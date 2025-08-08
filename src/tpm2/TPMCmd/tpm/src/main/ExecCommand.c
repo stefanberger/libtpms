@@ -119,7 +119,7 @@ LIB_EXPORT void ExecuteCommand(
     // Any command through this function will unceremoniously end the
     // _TPM_Hash_Data/_TPM_Hash_End sequence.
     if(g_DRTMHandle != TPM_RH_UNASSIGNED)
-        ObjectTerminateEvent();
+        ObjectTerminateDRTMEvent();
 
     // Get command buffer size and command buffer.
     command.tag = 0;				// libtpms added: Coverity

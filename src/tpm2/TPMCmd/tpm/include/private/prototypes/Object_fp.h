@@ -161,10 +161,10 @@ ObjectCreateEventSequence(TPM2B_AUTH*     auth,      // IN: authValue
                           TPMI_DH_OBJECT* newHandle  // OUT: sequence object handle
 );
 
-//*** ObjectTerminateEvent()
+//*** ObjectTerminateDRTMEvent()
 // This function is called to close out the event sequence and clean up the hash
 // context states.
-void ObjectTerminateEvent(void);
+void ObjectTerminateDRTMEvent(void);
 
 #if 0	// libtpms added
 //*** ObjectContextLoad()
