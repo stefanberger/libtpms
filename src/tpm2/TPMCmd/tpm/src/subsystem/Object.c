@@ -550,19 +550,21 @@ ObjectCreateEventSequence(TPM2B_AUTH*     auth,      // IN: authValue
     return TPM_RC_SUCCESS;
 }
 
-//*** ObjectTerminateEvent()
+//*** ObjectTerminateDRTMEvent()
 // This function is called to close out the event sequence and clean up the hash
 // context states.
-void ObjectTerminateEvent(void)
+void ObjectTerminateDRTMEvent(void)
 {
     HASH_OBJECT* hashObject;
     int          count;
     BYTE         buffer[MAX_DIGEST_SIZE];
-    //
+
+    // will trigger failure if g_DRTMHandle is invalid, and this function
+    // becomes a no-op after that.
     hashObject = (HASH_OBJECT*)HandleToObject(g_DRTMHandle);
 
     // Don't assume that this is a proper sequence object
-    if(hashObject->attributes.eventSeq)
+    if(hashObject && hashObject->attributes.eventSeq)
     {
         // If it is, close any open hash contexts. This is done in case
         // the cryptographic implementation has some context values that need to be
@@ -572,7 +574,8 @@ void ObjectTerminateEvent(void)
         {
             CryptHashEnd(&hashObject->state.hashState[count], 0, buffer);
         }
-        // Flush sequence object
+        // Flush sequence object.  If this fails, the calling code will
+        // check for failure mode
         FlushObject(g_DRTMHandle);
     }
     g_DRTMHandle = TPM_RH_UNASSIGNED;
