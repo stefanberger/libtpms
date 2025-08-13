@@ -9,13 +9,13 @@
 
 #if ALG_RSA
 
-//*** CryptRsaInit()
+//*** CryptRsaInitReference()
 // Function called at _TPM_Init().
-BOOL CryptRsaInit(void);
+BOOL CryptRsaInitReference(void);
 
-//*** CryptRsaStartup()
+//*** CryptRsaStartupReference()
 // Function called at TPM2_Startup()
-BOOL CryptRsaStartup(void);
+BOOL CryptRsaStartupReference(void);
 
 //*** CryptRsaPssSaltSize()
 // This function computes the salt size used in PSS. It is broken out so that
@@ -57,7 +57,7 @@ CryptRsaLoadPrivateExponent(TPMT_PUBLIC* publicArea, TPMT_SENSITIVE* sensitive,
     OBJECT                  *rsaKey						// libtpms added
 );
 
-//*** CryptRsaEncrypt()
+//*** CryptRsaEncryptReference()
 // This is the entry point for encryption using RSA. Encryption is
 // use of the public exponent. The padding parameter determines what
 // padding will be used.
@@ -78,7 +78,7 @@ CryptRsaLoadPrivateExponent(TPMT_PUBLIC* publicArea, TPMT_SENSITIVE* sensitive,
 //                        of the modulus)
 //      TPM_RC_SCHEME    'padType' is not a supported scheme
 //
-LIB_EXPORT TPM_RC CryptRsaEncrypt(
+LIB_EXPORT TPM_RC CryptRsaEncryptReference(
     TPM2B_PUBLIC_KEY_RSA* cOut,    // OUT: the encrypted data
     TPM2B*                dIn,     // IN: the data to encrypt
     OBJECT*               key,     // IN: the key used for encryption
@@ -89,7 +89,7 @@ LIB_EXPORT TPM_RC CryptRsaEncrypt(
                                    //     state (mostly for testing)
 );
 
-//*** CryptRsaDecrypt()
+//*** CryptRsaDecryptReference()
 // This is the entry point for decryption using RSA. Decryption is
 // use of the private exponent. The 'padType' parameter determines what
 // padding was used.
@@ -101,7 +101,7 @@ LIB_EXPORT TPM_RC CryptRsaEncrypt(
 //      TPM_RC_VALUE       'dOutSize' is not large enough for the result
 //      TPM_RC_SCHEME      'padType' is not supported
 //
-LIB_EXPORT TPM_RC CryptRsaDecrypt(
+LIB_EXPORT TPM_RC CryptRsaDecryptReference(
     TPM2B*            dOut,    // OUT: the decrypted data
     TPM2B*            cIn,     // IN: the data to decrypt
     OBJECT*           key,     // IN: the key to use for decryption
@@ -152,6 +152,40 @@ LIB_EXPORT TPM_RC CryptRsaGenerateKey(
     RAND_STATE*     rand  // IN: if not NULL, the deterministic
                           //     RNG state
 );
+
+//*** RSAEPReference()
+// This function performs the RSAEP operation defined in PKCS#1v2.1. It is
+// an exponentiation of a value ('m') with the public exponent ('e'), modulo
+// the public ('n').
+//
+//  Return Type: TPM_RC
+//      TPM_RC_VALUE     number to exponentiate is larger than the modulus
+//
+TPM_RC RSAEPReference(
+    TPM2B* dInOut,  // IN: size of the encrypted block and the size of
+                    //     the encrypted value. It must be the size of
+                    //     the modulus.
+                    // OUT: the encrypted data. Will receive the
+                    //      decrypted value
+    OBJECT* key     // IN: the key to use
+);
+
+//*** RSADPRef()
+// This function performs the RSADP operation defined in PKCS#1v2.1. It is
+// an exponentiation of a value ('c') with the private exponent ('d'), modulo
+// the public modulus ('n'). The decryption is in place.
+//
+// This function also checks the size of the private key. If the size indicates
+// that only a prime value is present, the key is converted to being a private
+// exponent.
+//
+//  Return Type: TPM_RC
+//      TPM_RC_SIZE         the value to decrypt is larger than the modulus
+//
+TPM_RC RSADPReference(TPM2B*  inOut,  // IN/OUT: the value to encrypt
+                      OBJECT* key     // IN: the key
+);
+
 #endif  // ALG_RSA
 
 #endif  // _CRYPT_RSA_FP_H_

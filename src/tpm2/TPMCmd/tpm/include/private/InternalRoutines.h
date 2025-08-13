@@ -94,6 +94,7 @@
 // Asymmetric Support library Interface
 // TODO_RENAME_INC_FOLDER: needs a component prefix
 #include <MathLibraryInterface.h>
+#include <TpmRsa_Interface.h>
 
 // Linkage to platform functions
 // TODO_RENAME_INC_FOLDER:platform_interface refers to the TPM_CoreLib platform interface
