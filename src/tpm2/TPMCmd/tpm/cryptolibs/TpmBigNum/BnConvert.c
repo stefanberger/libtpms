@@ -96,7 +96,7 @@ LIB_EXPORT BOOL BnToBytes(bigConst  bn,
     crypt_uword_t count;
     //
     // validate inputs
-    pAssert(bn && buffer && size);
+    pAssert_BOOL(bn && buffer && size);
 
     requiredSize = (BnSizeInBits(bn) + 7) / 8;
     if(requiredSize == 0)
@@ -118,7 +118,7 @@ LIB_EXPORT BOOL BnToBytes(bigConst  bn,
 #endif
         if(*size == 0)
             *size = (NUMBYTES)requiredSize;
-        pAssert(requiredSize <= *size);
+        pAssert_BOOL(requiredSize <= *size);
         // Byte swap the number (not words but the whole value)
         // count = *size;			// libtpms: deactivated since no reader
         // Start from the least significant word and offset to the most significant
@@ -196,8 +196,8 @@ LIB_EXPORT BOOL BnPointToBytes(
     BYTE*      y,
     NUMBYTES*  pBytesY)
 {
-    pAssert(ecP && x && y && pBytesX && pBytesY);
-    pAssert(BnEqualWord(ecP->z, 1));
+    pAssert_BOOL(ecP && x && y && pBytesX && pBytesY);
+    pAssert_BOOL(BnEqualWord(ecP->z, 1));
     BOOL result = BnToBytes(ecP->x, x, pBytesX);
     result      = result && BnToBytes(ecP->y, y, pBytesY);
     // TODO: zeroize on error?

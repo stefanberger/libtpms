@@ -4,6 +4,7 @@
 // This file contains the code for prime validation.
 
 #include "Tpm.h"
+#include "CryptRsaLib.h"
 #include "CryptPrime_fp.h"
 #include "TpmMath_Util_fp.h"
 
@@ -44,8 +45,11 @@ static uint32_t Root2(uint32_t n)
     } while(diff < -1 || diff > 1);
     if((n / next) > (unsigned)next)
         next++;
-    pAssert(next != 0);
-    pAssert(((n / next) <= (unsigned)next) && (n / (next + 1) < (unsigned)next));
+
+    // NORET assertion checked at single caller, below
+    pAssert_NORET(next != 0);
+    pAssert_NORET(
+        ((n / next) <= (unsigned)next) && (n / (next + 1) < (unsigned)next));
     return next;
 }
 
@@ -64,6 +68,9 @@ BOOL IsPrimeInt(uint32_t n)
     }
     // Need to search
     stop = Root2(n) >> 1;
+    if(_plat__InFailureMode())
+        return FALSE;
+
     // starting at 1 is equivalent to staring at  (1 << 1) + 1 = 3
     for(i = 1; i < stop; i++)
     {
@@ -108,8 +115,11 @@ BOOL TpmMath_IsProbablyPrime(Crypt_Int*  prime,  // IN:
     {
         CRYPT_INT_VAR(gcd, LARGEST_NUMBER_BITS);
         ExtMath_GCD(gcd, prime, s_CompositeOfSmallPrimes);
-        if(!ExtMath_IsEqualWord(gcd, 1))
+        BOOL possiblyPrime = ExtMath_IsEqualWord(gcd, 1);
+        if(!possiblyPrime)
+        {
             return FALSE;
+        }
     }
     return MillerRabin(prime, rand);
 }
@@ -143,7 +153,7 @@ BOOL MillerRabin(Crypt_Int* bnW, RAND_STATE* rand)
     CRYPT_PRIME_VAR(bnM);
     CRYPT_PRIME_VAR(bnB);
     CRYPT_PRIME_VAR(bnZ);
-    BOOL         ret = FALSE;  // Assumed composite for easy exit
+    BOOL         retVal = FALSE;  // Assumed composite for easy exit
     unsigned int a;
     unsigned int j;
     int          wLen;
@@ -152,10 +162,10 @@ BOOL MillerRabin(Crypt_Int* bnW, RAND_STATE* rand)
     //
     INSTRUMENT_INC(MillerRabinTrials[PrimeIndex]);
 
-    pAssert(bnW->size > 1);
+    pAssert_BOOL(bnW->size > 1);
     // Let a be the largest integer such that 2^a divides w1.
-    ExtMath_SubtractWord(bnWm1, bnW, 1);
-    pAssert(bnWm1->size != 0);
+    VERIFY_CRYPTO_OR_EXIT_FALSE(ExtMath_SubtractWord(bnWm1, bnW, 1));
+    pAssert_BOOL(bnWm1->size != 0);
 
     // Since w is odd (w-1) is even so start at bit number 1 rather than 0
     // Get the number of bits in bnWm1 so that it doesn't have to be recomputed
@@ -180,13 +190,17 @@ BOOL MillerRabin(Crypt_Int* bnW, RAND_STATE* rand)
               && ((ExtMath_UnsignedCmpWord(bnB, 1) <= 0)
                   || (ExtMath_UnsignedCmp(bnB, bnWm1) >= 0)))
             ;
+
         if( _plat__InFailureMode())
+        {
             return FALSE;
+        }
 
         // 4.3 z = b^m mod w.
         // if ModExp fails, then say this is not
         // prime and bail out.
-        ExtMath_ModExp(bnZ, bnB, bnM, bnW);
+        INSTRUMENT_INC(count_ModExp[PrimeIndex]);
+        VERIFY_CRYPTO_OR_EXIT_FALSE(ExtMath_ModExp(bnZ, bnB, bnM, bnW));
 
         // 4.4 If ((z == 1) or (z = w == 1)), then go to step 4.7.
         if((ExtMath_UnsignedCmpWord(bnZ, 1) == 0)
@@ -196,7 +210,9 @@ BOOL MillerRabin(Crypt_Int* bnW, RAND_STATE* rand)
         for(j = 1; j < a; j++)
         {
             // 4.5.1 z = z^2 mod w.
-            ExtMath_ModMult(bnZ, bnZ, bnZ, bnW);
+            INSTRUMENT_INC(count_ModMul[PrimeIndex]);
+            VERIFY_CRYPTO_OR_EXIT_FALSE(ExtMath_ModMult(bnZ, bnZ, bnZ, bnW));
+
             // 4.5.2 If (z = w1), then go to step 4.7.
             if(ExtMath_UnsignedCmp(bnZ, bnWm1) == 0)
                 goto step4point7;
@@ -207,15 +223,16 @@ BOOL MillerRabin(Crypt_Int* bnW, RAND_STATE* rand)
         // 4.6 Return COMPOSITE.
 step4point6:
         INSTRUMENT_INC(failedAtIteration[i]);
-        goto end;
+        goto Exit;
         // 4.7 Continue. Comment: Increment i for the do-loop in step 4.
 step4point7:
         continue;
     }
     // 5. Return PROBABLY PRIME
-    ret = TRUE;
-end:
-    return ret;
+    retVal = TRUE;
+Exit:
+    //TPM_DEBUG_PRINTF("MR: %d", retVal);
+    return retVal;
 }
 
 #if ALG_RSA
@@ -369,7 +386,7 @@ static TPM_RC TpmRsa_GeneratePrimeForRSA_Rev169(			// libtpms: renamed
 {
     // Only try to handle specific sizes of keys.
     // this is necessary so the RsaAdjustPrimeCandidate function works correctly.
-    pAssert((bits % 32) == 0);
+    pAssert_RC((bits % 32) == 0);
 
     // create buffer large enough for the largest key
     TPM2B_TYPE(LARGEST, LARGEST_NUMBER);

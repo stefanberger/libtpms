@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
 #include "Tpm.h"
+#include "EccLibPrivate.h"
+#include <private/CryptEcc.h>
+#include <private/prototypes/CryptEccMain_fp.h>
 #include "TpmEcc_Signature_ECDSA_fp.h"
 #include "TpmMath_Debug_fp.h"
 #include "TpmMath_Util_fp.h"
-#include "BnToOsslMath_fp.h"  // libtpms added
+#include "BnToOsslMath_fp.h"
+#include "EccUtil_fp.h"
 
 #if ALG_ECC && ALG_ECDSA
 //*** TpmEcc_AdjustEcdsaDigest()
 // Function to adjust the digest so that it is no larger than the order of the
 // curve. This is used for ECDSA sign and verification.
 #if !USE_OPENSSL_FUNCTIONS_ECDSA       // libtpms added
-static Crypt_Int* TpmEcc_AdjustEcdsaDigest(
+Crypt_Int* TpmEcc_AdjustEcdsaDigest(
     Crypt_Int*          bnD,     // OUT: the adjusted digest
     const TPM2B_DIGEST* digest,  // IN: digest to adjust
     const Crypt_Int*    max      // IN: value that indicates the maximum
@@ -52,7 +56,7 @@ TpmEcc_SignEcdsa(Crypt_Int*            bnR,   // OUT: 'r' component of the signa
 {
     CRYPT_ECC_NUM(bnK);
     CRYPT_ECC_NUM(bnIk);
-    CRYPT_INT_VAR(bnE, MAX_ECC_KEY_BITS);
+    CRYPT_INT_VAR(bnE, MAX(MAX_ECC_KEY_BYTES, MAX_DIGEST_SIZE) * 8);
     CRYPT_POINT_VAR(ecR);
     CRYPT_ECC_NUM(bnX);
     const Crypt_Int* order  = ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E));
@@ -60,7 +64,7 @@ TpmEcc_SignEcdsa(Crypt_Int*            bnR,   // OUT: 'r' component of the signa
     INT32            tries  = 10;
     BOOL             OK     = FALSE;
     //
-    pAssert(digest != NULL);
+    pAssert_RC(digest != NULL);
     // The algorithm as described in "Suite B Implementer's Guide to FIPS
     // 186-3(ECDSA)"
     // 1. Use one of the routines in Appendix A.2 to generate (k, k^-1), a
@@ -190,7 +194,7 @@ TpmEcc_ValidateSignatureEcdsa(
 {
     // Make sure that the allocation for the digest is big enough for a maximum
     // digest
-    CRYPT_INT_VAR(bnE, MAX_ECC_KEY_BITS);
+    CRYPT_INT_VAR(bnE, MAX(MAX_ECC_KEY_BYTES, MAX_DIGEST_SIZE) * 8);
     CRYPT_POINT_VAR(ecR);
     CRYPT_ECC_NUM(bnU1);
     CRYPT_ECC_NUM(bnU2);

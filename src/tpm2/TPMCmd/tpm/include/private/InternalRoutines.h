@@ -59,11 +59,6 @@
 #include "Memory_fp.h"
 #include "ResponseCodeProcessing_fp.h"
 
-// Asymmetric Support library Interface
-// TODO_RENAME_INC_FOLDER: needs a component prefix
-// Math interface must be included before other Crypt headers to define types
-#include <MathLibraryInterface.h>
-
 // Internal cryptographic functions
 #include "Ticket_fp.h"
 #include "CryptUtil_fp.h"
@@ -95,6 +90,10 @@
 #    include "CryptCmac_fp.h"
 #  endif
 #endif
+
+// Asymmetric Support library Interface
+// TODO_RENAME_INC_FOLDER: needs a component prefix
+#include <MathLibraryInterface.h>
 
 // Linkage to platform functions
 // TODO_RENAME_INC_FOLDER:platform_interface refers to the TPM_CoreLib platform interface

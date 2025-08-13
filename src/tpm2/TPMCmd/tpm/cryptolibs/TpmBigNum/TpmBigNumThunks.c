@@ -59,6 +59,7 @@ LIB_EXPORT Crypt_Int* ExtMath_SetWord(Crypt_Int* n, crypt_uword_t w)
 {
     return (Crypt_Int*)BnSetWord((bigNum)n, w);
 }
+
 // #################
 // Copy Functions
 // #################
@@ -172,7 +173,8 @@ LIB_EXPORT BOOL ExtMath_ModExp(Crypt_Int*       result,
 #endif  // ALG_RSA
 
 //** ExtMath_ModInverse()
-// Modular multiplicative inverse.
+// Modular multiplicative inverse. This function is only needed
+// when the TPM implements RSA.
 LIB_EXPORT BOOL ExtMath_ModInverse(
     Crypt_Int* result, const Crypt_Int* number, const Crypt_Int* modulus)
 {
@@ -240,10 +242,10 @@ LIB_EXPORT uint32_t ExtMath_GetLeastSignificant32bits(const Crypt_Int* bn)
 {
     MUST_BE(RADIX_BITS >= 32);
 #if RADIX_BITS == 32
-    return BnGetWord(bn, 0);
+    return BnGetWord((bigConst)bn, 0);
 #else
     // RADIX_BITS must be > 32 by MUST_BE above.
-    return (uint32_t)(BnGetWord(bn, 0) & 0xFFFFFFFF);
+    return (uint32_t)(BnGetWord((bigConst)bn, 0) & 0xFFFFFFFF);
 #endif
 }
 
@@ -337,7 +339,7 @@ LIB_EXPORT const Crypt_EccCurve* ExtEcc_CurveInitialize(Crypt_EccCurve* E,
 // #################
 // Curve DESTRUCTOR
 // #################
-// WARNING: Not guaranteed to be called in presence of LONGJMP.
+// WARNING: Not guaranteed to be called in presence of LONGJMP_SUPPORTED.
 LIB_EXPORT void ExtEcc_CurveFree(const Crypt_EccCurve* E)
 {
     BnCurveFree((bigCurveData*)E);

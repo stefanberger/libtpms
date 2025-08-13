@@ -8,6 +8,8 @@
 #ifndef _CRYPT_RAND_H
 #define _CRYPT_RAND_H
 
+#include "BackwardsCompatibility.h"	// libtpms added
+
 //** DRBG Structures and Defines
 
 // Values and structures for the random number generator. These values are defined

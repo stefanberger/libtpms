@@ -31,15 +31,14 @@ typedef CRYPT_CURVE_BUF(curvebuft, MAX_ECC_KEY_BITS) Crypt_EccCurve;
 #define CRYPT_INT_TYPE(typename, bits) \
     typedef CRYPT_INT_BUF(ci_##typename##_buf_t, bits) ci_##typename##_t
 
-// produces allocated `Crypt_Int* varname` backed by a
-// stack buffer named `<varname>_buf`.  Initialization at the discretion of the
-// ExtMath library.
+// produces allocated `Crypt_Int* varname` backed by a buffer named
+// `<varname>_buf`.  Initialization at the discretion of the ExtMath library.
 #define CRYPT_INT_VAR(varname, bits)                         \
     CRYPT_INT_BUF(ci_##varname##_buf_t, bits) varname##_buf; \
     Crypt_Int* varname = ExtMath_Initialize_Int((Crypt_Int*)&(varname##_buf), bits);
 
 // produces initialized `Crypt_Int* varname = (TPM2B) initializer` backed by a
-// stack buffer named `<varname>_buf`
+// buffer named `<varname>_buf`
 #define CRYPT_INT_INITIALIZED(varname, bits, initializer)           \
     CRYPT_INT_BUF(cibuf##varname, bits) varname##_buf;              \
     Crypt_Int* varname = TpmMath_IntFrom2B(                         \

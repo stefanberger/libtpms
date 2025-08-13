@@ -94,4 +94,10 @@
 
 #endif  // AUTO_ALIGN == NO
 
+//*** TpmSwapBufferEndian()
+// This function swaps the endian format of the buffer.
+void TpmSwapBufferEndian(BYTE*  buffer,    // IN/OUT: buffer to swap
+                         size_t byteCount  // IN: number of bytes to swap
+);
+
 #endif  // _SWAP_H

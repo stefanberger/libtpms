@@ -63,11 +63,11 @@ LIB_EXPORT BOOL BnGcd(bigNum gcd, bigConst number1, bigConst number2);
 // when the TPM implements RSA.
 LIB_EXPORT BOOL BnModExp(
     bigNum result, bigConst number, bigConst exponent, bigConst modulus);
-#endif  // ALG_RSA
-
 //** BnModInverse()
-// Modular multiplicative inverse.
+// Modular multiplicative inverse. This function is only needed
+// when the TPM implements RSA.
 LIB_EXPORT BOOL BnModInverse(bigNum result, bigConst number, bigConst modulus);
+#endif  // ALG_RSA
 
 #if ALG_ECC
 

@@ -105,7 +105,7 @@ LIB_EXPORT BOOL BnAdd(bigNum result, bigConst op1, bigConst op2)
         n1 = op2;
         n2 = op1;
     }
-    pAssert(result->allocated >= n1->size);
+    pAssert_BOOL(result->allocated >= n1->size);
     stop  = MIN(n1->size, n2->allocated);
     carry = (int)AddSame(result->d, n1->d, n2->d, (int)stop);
     if(n1->size > stop)
@@ -172,12 +172,12 @@ LIB_EXPORT BOOL BnSub(bigNum result, bigConst op1, bigConst op2)
     int stop = (int)MIN(op1->size, op2->allocated);
     //
     // Make sure that op2 is not obviously larger than op1
-    pAssert(op1->size >= op2->size);
+    pAssert_BOOL(op1->size >= op2->size);
     borrow = SubSame(result->d, op1->d, op2->d, stop);
     if(op1->size > (crypt_uword_t)stop)
         borrow = BorrowProp(
             &result->d[stop], &op1->d[stop], (int)(op1->size - stop), borrow);
-    pAssert(!borrow);
+    pAssert_BOOL(!borrow);
     BnSetTop(result, op1->size);
     return TRUE;
 }
@@ -189,11 +189,11 @@ LIB_EXPORT BOOL BnSubWord(bigNum result, bigConst op, crypt_uword_t word)
 {
     int borrow;
     //
-    pAssert(op->size > 1 || word <= op->d[0]);
+    pAssert_BOOL(op->size > 1 || word <= op->d[0]);
     borrow       = word > op->d[0];
     result->d[0] = op->d[0] - word;
     borrow       = BorrowProp(&result->d[1], &op->d[1], (int)(op->size - 1), borrow);
-    pAssert(!borrow);
+    pAssert_BOOL(!borrow);
     BnSetTop(result, op->size);
     return TRUE;
 }
@@ -312,6 +312,10 @@ static int Msb(crypt_uword_t word)
 LIB_EXPORT int BnMsb(bigConst bn)
 {
     // If the value is NULL, or the size is zero then treat as zero and return -1
+    // note that this takes a perf optimization in order to be constant time:
+    // the bn must be normalized so there are no leading-zero words.
+    // This is generally done by BnSetTop.  Do not call this on a non-normalized
+    // buffer.
     if(bn != NULL && bn->size > 0)
     {
         int retVal = Msb(bn->d[bn->size - 1]);
@@ -434,7 +438,7 @@ LIB_EXPORT BOOL BnShiftRight(bigNum result, bigConst toShift, uint32_t shiftAmou
     else
         finalSize = 0;
 
-    pAssert(finalSize <= result->allocated);
+    pAssert_BOOL(finalSize <= result->allocated);
     if(finalSize != 0)
     {
         for(i = 0; i < finalSize; i++)

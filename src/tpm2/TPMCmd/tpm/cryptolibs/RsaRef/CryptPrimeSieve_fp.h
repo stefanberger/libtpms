@@ -7,7 +7,7 @@
 
 #ifndef _CRYPT_PRIME_SIEVE_FP_H_
 #define _CRYPT_PRIME_SIEVE_FP_H_
-
+#include <private/CryptRand.h>
 #if RSA_KEY_SIEVE
 
 //*** RsaAdjustPrimeLimit()
@@ -84,24 +84,20 @@ LIB_EXPORT TPM_RC PrimeSelectWithSieve(
     UINT32      e,          // IN: the exponent
     RAND_STATE* rand        // IN: the random number generator state
 );
+
+//*** DumpRsaMeasurements()
+void DumpRsaMeasurements(void);
+void ClearRsaInstrumentationValues(void);
+
 #  if RSA_INSTRUMENT
 
 //*** PrintTuple()
 char* PrintTuple(UINT32* i);
-
-//*** RsaSimulationEnd()
-void RsaSimulationEnd(void);
 
 //*** GetSieveStats()
 LIB_EXPORT void GetSieveStats(
     uint32_t* trials, uint32_t* emptyFields, uint32_t* averageBits);
 #  endif
 #endif  // RSA_KEY_SIEVE
-#if !RSA_INSTRUMENT
-
-//*** RsaSimulationEnd()
-// Stub for call when not doing instrumentation.
-void RsaSimulationEnd(void);
-#endif
 
 #endif  // _CRYPT_PRIME_SIEVE_FP_H_

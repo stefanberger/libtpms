@@ -2,7 +2,10 @@
 
 //** Includes and defines
 
-#include "Tpm.h"
+#include "CryptRsaLib.h"
+#include <private/prototypes/Memory_fp.h>
+#include <private/prototypes/Bits_fp.h>
+#include <private/prototypes/CryptRand_fp.h>	// libtpms added
 
 #if RSA_KEY_SIEVE
 
@@ -185,6 +188,8 @@ LIB_EXPORT int FindNthSetBit(
 typedef struct
 {
     UINT32 prime;
+    // count is the number of primes smaller than prime
+    // that can fit in a 32-bit word when multiplied together.
     UINT16 count;
 } SIEVE_MARKS;
 
@@ -232,7 +237,7 @@ LIB_EXPORT UINT32 PrimeSieve(Crypt_Int* bnN,    // IN/OUT: number to sieve
     UINT32 pList[8];
     UINT32 next;
 
-    pAssert(field != NULL && bnN != NULL);
+    pAssert_ZERO(field != NULL && bnN != NULL);
 
     // If the remainder is odd, then subtracting the value will give an even number,
     // but we want an odd number, so subtract the 105+rem. Otherwise, just subtract
@@ -244,15 +249,18 @@ LIB_EXPORT UINT32 PrimeSieve(Crypt_Int* bnN,    // IN/OUT: number to sieve
     // Adjust the input number so that it points to the first number in a
     // aligned field.
     ExtMath_SubtractWord(bnN, bnN, adjust);
-    //    pAssert(ExtMath_ModWord(bnN, 105) == 0);
+    // way too slow to test every time, but
+    // something to consider during development
+    // pAssert_ZERO(ExtMath_ModWord(bnN, 105) == 0);
+
     pField = field;
     for(i = fieldSize; i >= sizeof(seedValues);
         pField += sizeof(seedValues), i -= sizeof(seedValues))
     {
-        memcpy(pField, seedValues, sizeof(seedValues));
+        MemoryCopy(pField, seedValues, sizeof(seedValues));
     }
     if(i != 0)
-        memcpy(pField, seedValues, i);
+        MemoryCopy(pField, seedValues, i);
 
     // Cycle through the primes, clearing bits
     // Have already done 3, 5, and 7
@@ -260,6 +268,8 @@ LIB_EXPORT UINT32 PrimeSieve(Crypt_Int* bnN,    // IN/OUT: number to sieve
 
 #  define NEXT_PRIME(iter) (iter = RsaNextPrime(iter))
     // Get the next N primes where N is determined by the mark in the sieveMarks
+    // This builds a composite consisting of consecutive primes that is guaranteed to fit
+    // in a 32-bit word without overflow.
     while((composite = NEXT_PRIME(iter)) != 0)
     {
         next       = 0;
@@ -288,7 +298,13 @@ LIB_EXPORT UINT32 PrimeSieve(Crypt_Int* bnN,    // IN/OUT: number to sieve
             next = pList[i];
             if(next == 0)
                 goto done;
+            // compute r = bnN % next
+
+            // This works due to the Chinese Remainder Theorem based on the fact
+            // that all the components of the original composite above are
+            // pair-wise co-prime (since they are all different primes).
             r = composite % next;
+
             // these computations deal with the fact that we have picked a field-sized
             // range that is aligned to a 105 count boundary. The problem is, this field
             // only contains odd numbers. If we take our prime guess and walk through all
@@ -313,11 +329,11 @@ LIB_EXPORT UINT32 PrimeSieve(Crypt_Int* bnN,    // IN/OUT: number to sieve
             // even stride, we need 0.5 strides (next - r/2) because the table only has
             // odd numbers. If the remainder happens to be zero, then the start of the
             // table is on stride so no adjustment is necessary.
-            if(r & 1)
+            if(r & 1)  // r is odd
                 j = (next - r) / 2;
-            else if(r == 0)
+            else if(r == 0)  // r = 0
                 j = 0;
-            else
+            else  // r is even != 0
                 j = next - (r / 2);
             for(; j < fieldBits; j += next)
                 ClearBit(j, field, fieldSize);
@@ -421,7 +437,7 @@ LIB_EXPORT TPM_RC PrimeSelectWithSieve(
     // PrimeSieve shouldn't fail, but does call functions that may.
     if(! _plat__InFailureMode())
     {
-        pAssert(ones > 0 && ones < (fieldSize * 8));
+        pAssert_RC(ones > 0 && ones < (fieldSize * 8));
         for(; ones > 0; ones--)
         {
             // Decide which bit to look at and find its offset
@@ -440,6 +456,7 @@ LIB_EXPORT TPM_RC PrimeSelectWithSieve(
             if((modE != 0) && (modE != 1) && MillerRabin(test, rand))
             {
                 ExtMath_Copy(candidate, test);
+                //TPM_DEBUG_TRACEX("Miller Rabin complete, found a prime");
                 return TPM_RC_SUCCESS;
             }
             // Clear the bit just tested
@@ -457,40 +474,55 @@ static char a[256];
 //*** PrintTuple()
 char* PrintTuple(UINT32* i)
 {
-    sprintf(a, "{%d, %d, %d}", i[0], i[1], i[2]);
+    TPM_DEBUG_PRINT("{xx, xx, xx}=");
+    TPM_DEBUG_PRINT_INT32("i0", i[0]);
+    TPM_DEBUG_PRINT_INT32("i1", i[1]);
+    TPM_DEBUG_PRINT_INT32("i2", i[2]);
+    TPM_DEBUG_PRINT("***********");
+    return a;
+}
+char* PrintTuple64(UINT64* i)
+{
+    TPM_DEBUG_PRINT("{xx, xx, xx}=");
+    TPM_DEBUG_PRINT_INT64("i0", i[0]);
+    TPM_DEBUG_PRINT_INT64("i1", i[1]);
+    TPM_DEBUG_PRINT_INT64("i2", i[2]);
+    TPM_DEBUG_PRINT("***********");
     return a;
 }
 
-#    define CLEAR_VALUE(x) memset(x, 0, sizeof(x))
+//MemorySet(x, 0, sizeof(x))
 
-//*** RsaSimulationEnd()
-void RsaSimulationEnd(void)
+#    define CLEAR_3ARRAY_VALUE(x) x[0] = x[1] = x[2] = 0
+
+void ClearRsaInstrumentationValues()
 {
     int    i;
     UINT32 averages[3];
     UINT32 nonFirst = 0;
     if((PrimeCounts[0] + PrimeCounts[1] + PrimeCounts[2]) != 0)
     {
-        printf("Primes generated = %s\n", PrintTuple(PrimeCounts));
-        printf("Fields sieved = %s\n", PrintTuple(totalFieldsSieved));
-        printf("Fields with no primes = %s\n", PrintTuple(noPrimeFields));
-        printf("Primes checked with Miller-Rabin = %s\n",
-               PrintTuple(MillerRabinTrials));
+        TPM_DEBUG_PRINT("Primes generated = \n");
+        PrintTuple(PrimeCounts);
+        TPM_DEBUG_PRINT("Fields sieved = \n");
+        PrintTuple(totalFieldsSieved);
+        TPM_DEBUG_PRINT("Fields with no primes = \n");
+        PrintTuple(noPrimeFields);
+        TPM_DEBUG_PRINT("Primes checked with Miller-Rabin = \n");
+        PrintTuple(MillerRabinTrials);
         for(i = 0; i < 3; i++)
             averages[i] = (totalFieldsSieved[i] != 0
                                ? bitsInFieldAfterSieve[i] / totalFieldsSieved[i]
                                : 0);
-        printf("Average candidates in field %s\n", PrintTuple(averages));
+        TPM_DEBUG_PRINT("Average candidates in field = \n");
+        PrintTuple(averages);
         for(i = 1; i < (sizeof(failedAtIteration) / sizeof(failedAtIteration[0]));
             i++)
             nonFirst += failedAtIteration[i];
         printf("Miller-Rabin failures not in first round = %d\n", nonFirst);
     }
-    CLEAR_VALUE(PrimeCounts);
-    CLEAR_VALUE(totalFieldsSieved);
-    CLEAR_VALUE(noPrimeFields);
-    CLEAR_VALUE(MillerRabinTrials);
-    CLEAR_VALUE(bitsInFieldAfterSieve);
+
+    ClearRsaInstrumentationValues();
 }
 
 //*** GetSieveStats()
@@ -508,24 +540,21 @@ LIB_EXPORT void GetSieveStats(
         *averageBits = totalBits / fields;
     else
         *averageBits = 0;
-    CLEAR_VALUE(PrimeCounts);
-    CLEAR_VALUE(totalFieldsSieved);
-    CLEAR_VALUE(noPrimeFields);
-    CLEAR_VALUE(MillerRabinTrials);
-    CLEAR_VALUE(bitsInFieldAfterSieve);
+
+    ClearRsaInstrumentationValues();
 }
-#  endif
+
+#  else  // !RSA_INSTRUMENT
+
+//*** DumpRsaMeasurements()
+// Stub for call when not doing instrumentation.
+void DumpRsaMeasurements(void)
+{
+}
+void ClearRsaInstrumentationValues(void)
+{
+}
+
+#  endif  // RSA_INSTRUMENT
 
 #endif  // RSA_KEY_SIEVE
-
-#if !RSA_INSTRUMENT
-
-//*** RsaSimulationEnd()
-// Stub for call when not doing instrumentation.
-#if 0		// libtpms added
-void RsaSimulationEnd(void)
-{
-    return;
-}
-#endif		// libtpms added
-#endif

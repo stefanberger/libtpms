@@ -53,30 +53,77 @@ extern const bignum_t BnConstZero;
 
 // The Functions to access the properties of a big number.
 // Get number of allocated words
-#define BnGetAllocated(x) (unsigned)((x)->allocated)
+// #define BnGetAllocated(x) (unsigned)((x)->allocated)
+TPM_INLINE unsigned BnGetAllocated(bigConst x)
+{
+    return (unsigned)((x)->allocated);
+}
+
+TPM_INLINE unsigned BnGetAllocatedBytes(bigConst x)
+{
+    return (unsigned)((x)->allocated) * RADIX_BYTES;
+}
 
 // Get number of words used
-#define BnGetSize(x) ((x)->size)
+// #define BnGetSize(x) ((x)->size)
+TPM_INLINE unsigned BnGetSize(bigConst x)
+{
+    return (unsigned)((x)->size);
+}
+
+TPM_INLINE unsigned BnGetSizeBytes(bigConst x)
+{
+    return (unsigned)((x)->size) * RADIX_BYTES;
+}
+
+TPM_INLINE unsigned BnGetSizeBits(bigConst x)
+{
+    return (unsigned)((x)->size) * RADIX_BITS;
+}
 
 // Get a pointer to the data array
-#define BnGetArray(x) ((crypt_uword_t*)&((x)->d[0]))
+// #define BnGetArray(x) ((crypt_uword_t *)&((x)->d[0]))
+TPM_INLINE crypt_uword_t* BnGetArray(bigConst x)
+{
+    return ((crypt_uword_t*)&((x)->d[0]));
+}
 
-// Get the nth word of a bigNum (zero-based)
-#define BnGetWord(x, i) (crypt_uword_t)((x)->d[i])
+TPM_INLINE BYTE* BnGetArrayAsBytes(bigConst x)
+{
+    return ((BYTE*)&((x)->d[0]));
+}
 
 // Some things that are done often.
+// Get the nth word of a bigNum (zero-based)
+// #define BnGetWord(x, i) (crypt_uword_t)((x)->d[i])
+TPM_INLINE crypt_uword_t BnGetWord(bigConst x, size_t i)
+{
+    return (crypt_uword_t)((x)->d[i]);
+}
 
 // Test to see if a bignum_t is equal to zero
-#define BnEqualZero(bn) (BnGetSize(bn) == 0)
+// #define BnEqualZero(bn) (BnGetSize(bn) == 0)
+TPM_INLINE BOOL BnEqualZero(bigConst bn)
+{
+    return (BnGetSize(bn) == 0);
+}
 
 // Test to see if a bignum_t is equal to a word type
-#define BnEqualWord(bn, word) \
-    ((BnGetSize(bn) == 1) && (BnGetWord(bn, 0) == (crypt_uword_t)word))
+// #define BnEqualWord(bn, word)
+//  ((BnGetSize(bn) == 1) && (BnGetWord(bn, 0) == (crypt_uword_t)word))
+TPM_INLINE BOOL BnEqualWord(bigConst bn, crypt_uword_t word)
+{
+    return ((BnGetSize(bn) == 1) && (BnGetWord(bn, 0) == (crypt_uword_t)word));
+}
 
 // Determine if a bigNum is even. A zero is even. Although the
 // indication that a number is zero is that its size is zero,
 // all words of the number are 0 so this test works on zero.
-#define BnIsEven(n) ((BnGetWord(n, 0) & 1) == 0)
+// #define BnIsEven(n) ((BnGetWord(n, 0) & 1) == 0)
+TPM_INLINE BOOL BnIsEven(bigConst n)
+{
+    return ((BnGetWord(n, 0) & 1) == 0);
+}
 
 // The macros below are used to define bigNum values of the required
 // size. The values are allocated on the stack so they can be

@@ -5,6 +5,8 @@
 #ifndef _CRYPT_RSA_H
 #define _CRYPT_RSA_H
 
+#include <private/CryptRand.h>
+
 // These values are used in the Crypt_Int* representation of various RSA values.
 // define ci_rsa_t as buffer containing a CRYPT_INT object with space for
 // (MAX_RSA_KEY_BITS) of actual data.
@@ -20,18 +22,25 @@ CRYPT_INT_TYPE(prime, (MAX_RSA_KEY_BITS / 2));
 #define CRYPT_PRIME_INITIALIZED(name, initializer) \
     CRYPT_INT_INITIALIZED(name, MAX_RSA_KEY_BITS / 2, initializer)
 
-#if !CRT_FORMAT_RSA
-#  error This verson only works with CRT formatted data
-#endif  // !CRT_FORMAT_RSA
-
 typedef struct privateExponent
 {
+#if CRT_FORMAT_RSA
     Crypt_Int* P;
     Crypt_Int* Q;
     Crypt_Int* dP;
     Crypt_Int* dQ;
     Crypt_Int* qInv;
+    // actual prime-sized values
     ci_prime_t entries[5];
+#else
+    Crypt_Int* P;
+    Crypt_Int* Q;
+    // actual prime-sized values
+    ci_prime_t entries[2];
+    // full-size private exponent
+    Crypt_Int* D;
+    ci_rsa_t   dEntry;
+#endif  // CRT_FORMAT_RSA
 } privateExponent;
 
 #define NEW_PRIVATE_EXPONENT(X) \

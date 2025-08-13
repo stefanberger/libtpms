@@ -292,6 +292,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/support/AlgorithmCap.c \
 	tpm2/TPMCmd/tpm/src/support/Bits.c \
 	tpm2/TPMCmd/tpm/src/support/CommandCodeAttributes.c \
+	tpm2/TPMCmd/tpm/src/support/Endian.c \
 	tpm2/TPMCmd/tpm/src/support/Entity.c \
 	tpm2/TPMCmd/tpm/src/support/Global.c \
 	tpm2/TPMCmd/tpm/src/support/Handle.c \
@@ -359,9 +360,12 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/EccConstantData.inl \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterfaceTypes.h \
+	tpm2/TPMCmd/tpm/cryptolibs/EccRef/EccLibPrivate.h \
+	tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef/EccUtil_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrime_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrimeSieve_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptRsa.h \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptRsaLib.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/RsaRef_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnEccConstants.c \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnSupport_Interface.h \
@@ -678,6 +682,8 @@ libtpms_tpm2_la_CFLAGS += \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/EccRef/ \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef
 
