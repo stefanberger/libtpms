@@ -7,7 +7,7 @@
 #include "X509_RSA_fp.h"
 #include "X509_spt_fp.h"
 #include "CryptHash_fp.h"
-#include "CryptRsa_fp.h"
+#include "RsaRef_fp.h"
 
 //** Functions
 

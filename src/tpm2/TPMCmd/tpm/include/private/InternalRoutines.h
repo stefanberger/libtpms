@@ -78,7 +78,7 @@
 #include "AlgorithmTests_fp.h"
 
 #if ALG_RSA
-#  include "CryptRsa_fp.h"
+#  include "RsaRef_fp.h"
 #  include "CryptPrimeSieve_fp.h"
 #endif
 
