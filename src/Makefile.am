@@ -236,6 +236,8 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnMath.c \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnMemory.c \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/TpmBigNumThunks.c \
+	tpm2/TPMCmd/tpm/src/command/Asymmetric/RSA_Decrypt.c \
+	tpm2/TPMCmd/tpm/src/command/Asymmetric/RSA_Encrypt.c \
 	tpm2/TPMCmd/tpm/src/command/Attestation/Attest_spt.c \
 	tpm2/TPMCmd/tpm/src/command/Attestation/Quote.c \
 	tpm2/TPMCmd/tpm/src/command/ClockTimer/ACT_spt.c \
