@@ -239,6 +239,8 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Attestation/Attest_spt.c \
 	tpm2/TPMCmd/tpm/src/command/Attestation/Quote.c \
 	tpm2/TPMCmd/tpm/src/command/ClockTimer/ACT_spt.c \
+	tpm2/TPMCmd/tpm/src/command/Context/ContextLoad.c \
+	tpm2/TPMCmd/tpm/src/command/Context/ContextSave.c \
 	tpm2/TPMCmd/tpm/src/command/Context/Context_spt.c \
 	tpm2/TPMCmd/tpm/src/command/Duplication/Duplicate.c \
 	tpm2/TPMCmd/tpm/src/command/Duplication/Import.c \
