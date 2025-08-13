@@ -45,6 +45,7 @@ MUST_BE_0_OR_1(SKIP_PROOF_ERRORS);
 MUST_BE_0_OR_1(TABLE_DRIVEN_MARSHAL);
 MUST_BE_0_OR_1(COMPRESSED_LISTS);		// libtpms added
 MUST_BE_0_OR_1(RSA_KEY_SIEVE);
+MUST_BE_0_OR_1(CRT_FORMAT_RSA);
 
 // Implementation alternatives - changes external behavior
 MUST_BE_0_OR_1(LONGJMP_SUPPORTED);

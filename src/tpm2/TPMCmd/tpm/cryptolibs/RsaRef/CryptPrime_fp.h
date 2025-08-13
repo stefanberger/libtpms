@@ -8,6 +8,7 @@
 #ifndef _CRYPT_PRIME_FP_H_
 #define _CRYPT_PRIME_FP_H_
 
+#include <private/CryptRand.h>
 //*** IsPrimeInt()
 // This will do a test of a word of up to 32-bits in size.
 BOOL IsPrimeInt(uint32_t n);

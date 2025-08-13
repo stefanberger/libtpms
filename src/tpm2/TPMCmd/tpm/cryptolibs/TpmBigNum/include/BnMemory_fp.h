@@ -40,6 +40,7 @@ LIB_EXPORT bigNum BnInit(bigNum bn, crypt_uword_t allocated);
 // nothing happens. If the input is NULL, the output is set
 // to zero.
 LIB_EXPORT BOOL BnCopy(bigNum out, bigConst in);
+
 #if ALG_ECC
 
 #if 0   /* libtpms added */

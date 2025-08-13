@@ -189,6 +189,7 @@ ObjectContextLoadLibtpms(BYTE           *buffer,      // IN: buffer holding the 
 // This function frees an object slot.
 //
 // This function requires that the object is loaded.
+// returns FALSE and enters failure mode if the handle is invalid.
 BOOL FlushObject(TPMI_DH_OBJECT handle  // IN: handle to be freed
 );
 

@@ -17,7 +17,11 @@
 #define PCR_SELECT_MAX    ((IMPLEMENTATION_PCR + 7) / 8)
 #define MAX_ORDERLY_COUNT ((1 << ORDERLY_BITS) - 1)
 #define RSA_MAX_PRIME     (MAX_RSA_KEY_BYTES / 2)
-#define RSA_PRIVATE_SIZE  (RSA_MAX_PRIME * 5)
+#if CRT_FORMAT_RSA
+#  define RSA_PRIVATE_SIZE (RSA_MAX_PRIME * 5)
+#else
+#  define RSA_PRIVATE_SIZE (RSA_MAX_PRIME * 4)
+#endif
 
 // If CONTEXT_INTEGRITY_HASH_ALG is defined, then the vendor is using the old style
 // table. Otherwise, pick the "strongest" implemented hash algorithm as the context

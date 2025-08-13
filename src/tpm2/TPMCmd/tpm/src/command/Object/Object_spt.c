@@ -1019,7 +1019,7 @@ UnwrapOuter(OBJECT* protector,   // IN: The object that provides
 // 'nameAlg'
 // Returns the size of the marshaled area.  0 indicates an error
 static UINT16 MarshalSensitive(
-    OBJECT*         parent LIBTPMS_ATTR_UNUSED,     // IN: the object parent (optional)
+    OBJECT*         parent,     // IN: the object parent (optional)
     BYTE*           buffer,     // OUT: receiving buffer
     TPMT_SENSITIVE* sensitive,  // IN: the sensitive area to marshal
     TPMI_ALG_HASH   nameAlg     // IN:
@@ -1044,17 +1044,38 @@ static UINT16 MarshalSensitive(
     {
         pAssert_ZERO(sensitive->sensitiveType == ALG_RSA_VALUE);
         UINT16 sizeSave = sensitive->sensitive.rsa.t.size;
-        //
+
+        // CRT Format flag in the data structure is expected to match the compile time flag.
+        pAssert_ZERO(((sizeSave & RSA_CRT_flag) == 0 && CRT_FORMAT_RSA == 0)
+                     || ((sizeSave & RSA_CRT_flag) > 0 && CRT_FORMAT_RSA == 1));
+
         // Turn off the flag that indicates that the sensitive->sensitive contains
         // the CRT form of the exponent.
-        sensitive->sensitive.rsa.t.size &= ~(RSA_prime_flag);
+        sensitive->sensitive.rsa.t.size &= ~(RSA_prime_flag | RSA_CRT_flag);
         // If the parent isn't fixedTPM, then truncate the sensitive data to be
         // the size of the prime. Otherwise, leave it at the current size which
         // is the full CRT size.
         if(parent == NULL
            || !IS_ATTRIBUTE(
                parent->publicArea.objectAttributes, TPMA_OBJECT, fixedTPM))
-            sensitive->sensitive.rsa.t.size /= 5;
+        {
+#  if CRT_FORMAT_RSA
+            // 5 because P, Q, dP, dQ, dInv
+            const uint16_t divisor = 5;
+#  else
+            // 4 because P, Q, D
+            const uint16_t divisor = 4;
+#  endif
+            pAssert_ZERO(sensitive->sensitive.rsa.t.size % divisor == 0);
+            sensitive->sensitive.rsa.t.size /= divisor;
+        }
+        else
+        {
+            // Write out using the full-size, fast-loading format for the sensitive block.
+            // The size should already be correct because the format flags were removed above.
+        }
+
+        // do the actual marshalling from sensitive->buffer
         retVal = TPMT_SENSITIVE_Marshal(sensitive, &buffer, NULL);
         // Restore the flag and the size.
         sensitive->sensitive.rsa.t.size = sizeSave;

@@ -65,12 +65,19 @@ BOOL TpmSizeChecks(void)
             TPMT_SENSITIVE* p;
             // This assignment keeps compiler from complaining about a conditional
             // comparison being between two constants
-            UINT16 max_rsa_key_bytes = MAX_RSA_KEY_BYTES;
-            if((max_rsa_key_bytes / 2) != (sizeof(p->sensitive.rsa.t.buffer) / 5))
+            size_t max_rsa_key_bytes = MAX_RSA_KEY_BYTES;
+#    if CRT_FORMAT_RSA
+            const UINT16 divisor = 5;
+#    else
+            const UINT16 divisor = 4;
+#    endif
+            if((max_rsa_key_bytes / 2)
+               != (sizeof(p->sensitive.rsa.t.buffer) / divisor))
             {
-                printf("Sensitive part of TPMT_SENSITIVE is undersized. May be "
-                       "caused"
-                       " by use of wrong version of Part 2.\n");
+                TPM_DEBUG_PRINT("Sensitive part of TPMT_SENSITIVE is undersized. "
+                                "May be "
+                                "caused"
+                                " by use of wrong version of Part 2.\n");
                 PASS = FALSE;
             }
         }

@@ -2,6 +2,8 @@
 
 //** Introduction
 // This file contains the headers necessary to build the tpm big num library.
+// This header is private to TpmBigNum and isn't published.
+
 // TODO_RENAME_INC_FOLDER: public refers to the TPM_CoreLib public headers
 #include <tpm_public/tpm_public.h>
 #include <tpm_public/prototypes/TpmFail_fp.h>

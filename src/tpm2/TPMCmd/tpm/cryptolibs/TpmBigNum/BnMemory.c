@@ -95,7 +95,7 @@ LIB_EXPORT BOOL BnCopy(bigNum out, bigConst in)
         if(in != NULL)
         {
             unsigned int i;
-            pAssert(BnGetAllocated(out) >= BnGetSize(in));
+            pAssert_BOOL(BnGetAllocated(out) >= BnGetSize(in));
             for(i = 0; i < BnGetSize(in); i++)
                 out->d[i] = in->d[i];
             BnSetTop(out, BnGetSize(in));

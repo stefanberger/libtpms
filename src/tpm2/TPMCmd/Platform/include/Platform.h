@@ -4,12 +4,9 @@
 #ifndef _PLATFORM_H_
 #define _PLATFORM_H_
 
-#include <TpmConfiguration/TpmBuildSwitches.h>
-#include <TpmConfiguration/TpmProfile.h>
 // TODO_RENAME_INC_FOLDER: public refers to the TPM_CoreLib public headers
-#include <tpm_public/BaseTypes.h>
-#include <tpm_public/TPMB.h>
-#include <tpm_public/MinMax.h>
+// includes configuration and profile files
+#include <tpm_public/tpm_public.h>
 
 #include "PlatformACT.h"
 #include "PlatformClock.h"

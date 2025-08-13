@@ -173,7 +173,7 @@ LIB_EXPORT void TpmEndSimulation(void)
     SymLibSimulationEnd();
     MathLibSimulationEnd();
 #  if ALG_RSA
-    RsaSimulationEnd();
+    //RsaSimulationEnd();
 #  endif
 #  if ALG_ECC
     EccSimulationEnd();

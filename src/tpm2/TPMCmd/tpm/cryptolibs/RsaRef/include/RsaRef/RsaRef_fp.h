@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
-#ifndef _CRYPT_RSA_FP_H_
-#define _CRYPT_RSA_FP_H_
+// RsaRef function prototypes.  This is separate from the
+// redirector file (TpmToRsaRefRsaFunctions.h) so these
+// functions can be used with other crypto libraries.
+
+#ifndef _RSA_REF_FP_H
+#define _RSA_REF_FP_H
 
 #if ALG_RSA
 

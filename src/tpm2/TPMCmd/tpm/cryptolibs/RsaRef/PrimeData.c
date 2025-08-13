@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
-#include "Tpm.h"
+#include "CryptRsaLib.h"
 
 // This table is the product of all of the primes up to 1000.
 // Checking to see if there is a GCD between a prime candidate
@@ -347,14 +347,36 @@ const unsigned char s_PrimeTable[] =
      0x01, 0x01};
 
 #if RSA_KEY_SIEVE && SIMULATION && RSA_INSTRUMENT
-UINT32 PrimeIndex               = 0;
-UINT32 failedAtIteration[10]    = {0};
-UINT32 PrimeCounts[3]           = {0};
-UINT32 MillerRabinTrials[3]     = {0};
-UINT32 totalFieldsSieved[3]     = {0};
-UINT32 bitsInFieldAfterSieve[3] = {0};
-UINT32 emptyFieldsSieved[3]     = {0};
-UINT32 noPrimeFields[3]         = {0};
-UINT32 primesChecked[3]         = {0};
-UINT16 lastSievePrime           = 0;
+UINT32 PrimeIndex                                    = 0;
+UINT16 lastSievePrime                                = 0;
+
+UINT32 failedAtIteration[10]                         = {0};
+UINT32 PrimeCounts[3]                                = {0};
+UINT32 MillerRabinTrials[3]                          = {0};
+UINT32 totalFieldsSieved[3]                          = {0};
+UINT32 bitsInFieldAfterSieve[3]                      = {0};
+UINT32 emptyFieldsSieved[3]                          = {0};
+UINT32 noPrimeFields[3]                              = {0};
+UINT32 primesChecked[3]                              = {0};
+UINT32 count_ModWord105[3]                           = {0};
+UINT32 count_ModWordSieveBuild[3]                    = {0};
+UINT32 count_ModWordSieveTest[3]                     = {0};
+UINT32 count_ModExp[3]                               = {0};
+UINT32 count_ModMul[3]                               = {0};
+UINT32 count_BnDivSlow[3]                            = {0};
+UINT32 count_BnDivMod[3]                             = {0};
+UINT32 count_sp_crypto_generate_rsa_key_pair[3]      = {0};
+UINT32 count_sp_crypto_rsa_private_exponentiation[3] = {0};
+UINT32 count_sp_modmath_int_mul[3]                   = {0};
+UINT32 count_sp_modmath_modular_reduction[3]         = {0};
+UINT32 count_sp_crypto_quick_mod_exp[3]              = {0};
+
+UINT64 g_instrumentation_timer                       = 0;
+UINT64 ticks_sp_crypto_generate_rsa_key_pair[3]      = {0};
+UINT64 ticks_sp_crypto_rsa_private_exponentiation[3] = {0};
+UINT64 ticks_sp_modmath_int_mul[3]                   = {0};
+UINT64 ticks_sp_modmath_modular_reduction[3]         = {0};
+UINT64 ticks_sp_crypto_quick_mod_exp[3]              = {0};
+UINT64 ticks_BnDivSlow[3]                            = {0};
+UINT64 ticks_BnDivMod[3]                             = {0};
 #endif
