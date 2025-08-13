@@ -359,6 +359,10 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/EccConstantData.inl \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterfaceTypes.h \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrime_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrimeSieve_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptRsa.h \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/RsaRef_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnEccConstants.c \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnSupport_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnUtil_fp.h \
@@ -382,7 +386,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/CryptEcc.h \
 	tpm2/TPMCmd/tpm/include/private/CryptHash.h \
 	tpm2/TPMCmd/tpm/include/private/CryptRand.h \
-	tpm2/TPMCmd/tpm/include/private/CryptRsa.h \
 	tpm2/TPMCmd/tpm/include/private/CryptSym.h \
 	tpm2/TPMCmd/tpm/include/private/CryptTest.h \
 	tpm2/TPMCmd/tpm/include/private/EccTestData.h \
@@ -426,10 +429,7 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptEccMain_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptEccSignature_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptHash_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptPrime_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptPrimeSieve_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptRand_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptRsa_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSelfTest_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSmac_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSym_fp.h \
@@ -631,8 +631,8 @@ libtpms_tpm2_la_SOURCES += \
 	tpm2/TPMCmd/tpm/src/crypt/CryptEccMain.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptEccSignature.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptHash.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptPrime.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptPrimeSieve.c \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrime.c \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrimeSieve.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptRand.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptRsa.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptSmac.c \
@@ -677,7 +677,9 @@ libtpms_tpm2_la_CFLAGS += \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/ \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef
 
 libtpms_tpm2_la_LIBADD += -lcrypto
 
