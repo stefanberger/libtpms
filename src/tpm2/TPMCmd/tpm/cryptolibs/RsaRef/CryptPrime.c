@@ -396,21 +396,36 @@ static TPM_RC TpmRsa_GeneratePrimeForRSA_Rev169(			// libtpms: renamed
     NUMBYTES      bytes = (NUMBYTES)BITS_TO_BYTES(bits);
     BOOL          OK    = (bytes <= sizeof(large.t.buffer));
     BOOL          found = FALSE;
-    while(OK && !found)
+    int           tries = 0;
+
+    // 10 tries should be plenty for sieving, but is too few for trial and error.
+    int max_tries = 1000;	// libtpms changed (FIXME?)
+
+#  if !RSA_KEY_SIEVE
+    max_tries = 2000;
+#  endif
+
+    while(OK && !found && tries < max_tries)
     {
-        OK           = TpmMath_GetRandomBits(large.t.buffer, bits, rand);  // new
+        OK = TpmMath_GetRandomBits(large.t.buffer, bits, rand);  // new
+        //TPM_DEBUG_PRINTF("TpmRsa_GeneratePrimeForRSA:TpmMath_GetRandomBits: OK:%d", OK);
         large.t.size = bytes;
         RsaAdjustPrimeCandidate_Rev169(large.t.buffer, bytes);	// libtpms renamed
         // convert from 2B to Integer for prime checks
         OK = OK
              && (ExtMath_IntFromBytes(prime, large.t.buffer, large.t.size) != NULL);
+        //TPM_DEBUG_PRINTF("TpmRsa_GeneratePrimeForRSA:ExtMath_IntFromBytes: OK:%d", OK);
         found = OK && (RsaCheckPrime(prime, exponent, rand) == TPM_RC_SUCCESS);
+        tries++;
+        //TPM_DEBUG_PRINTF("TpmRsa_GeneratePrimeForRSA: found:%d, OK:%d tries:%d", found, OK, tries);
     }
 
     if(!OK)
     {
         FAIL(FATAL_ERROR_CRYPTO);
     }
+
+    //TPM_DEBUG_PRINTF("Done TpmRsa_GeneratePrimeForRSA: found:%d, OK:%d tries:%d", found, OK, tries);
 
     return (OK && found) ? TPM_RC_SUCCESS : TPM_RC_FAILURE;
 }
