@@ -247,15 +247,18 @@ LIB_EXPORT int BnUnsignedCmpWord(bigConst op1, crypt_uword_t word)
 //*** BnModWord()
 // This function does modular division of a big number when the modulus is a
 // word value.
-LIB_EXPORT crypt_word_t BnModWord(bigConst numerator, crypt_word_t modulus)
+LIB_EXPORT BOOL BnModWord(
+    crypt_word_t* pResult, bigConst numerator, crypt_word_t modulus)
 {
     BN_MAX(remainder);
     BN_VAR(mod, RADIX_BITS);
     //
     mod->d[0] = modulus;
     mod->size = (modulus != 0);
-    BnDiv(NULL, remainder, numerator, mod);
-    return remainder->d[0];
+    VERIFY_CRYPTO_BOOL(BnDiv(NULL, remainder, numerator, mod));
+    VERIFY_CRYPTO_BOOL(pResult != NULL);
+    *pResult = remainder->d[0];
+    return TRUE;
 }
 
 //*** Msb()

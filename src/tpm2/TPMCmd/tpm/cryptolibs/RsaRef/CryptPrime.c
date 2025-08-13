@@ -253,8 +253,9 @@ TPM_RC
 RsaCheckPrime(Crypt_Int* prime, UINT32 exponent, RAND_STATE* rand)
 {
 #  if !RSA_KEY_SIEVE
-    TPM_RC retVal = TPM_RC_SUCCESS;
-    UINT32 modE   = ExtMath_ModWord(prime, exponent);
+    TPM_RC       retVal = TPM_RC_SUCCESS;
+    crypt_word_t modE;
+    VERIFY_CRYPTO(ExtMath_ModWord(&modE, prime, exponent));
 
     NOT_REFERENCED(rand);
 

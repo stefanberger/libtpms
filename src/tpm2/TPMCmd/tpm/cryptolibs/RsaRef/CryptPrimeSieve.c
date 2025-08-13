@@ -242,7 +242,14 @@ LIB_EXPORT UINT32 PrimeSieve(Crypt_Int* bnN,    // IN/OUT: number to sieve
     // If the remainder is odd, then subtracting the value will give an even number,
     // but we want an odd number, so subtract the 105+rem. Otherwise, just subtract
     // the even remainder.
-    adjust = (UINT32)ExtMath_ModWord(bnN, 105);
+    crypt_word_t modTemp;
+    VERIFY(ExtMath_ModWord(&modTemp, bnN, 105), FATAL_ERROR_CRYPTO, 0);
+    INSTRUMENT_INC(count_ModWord105[PrimeIndex]);
+
+    // this is a truncating cast on 64-bit machines but since the 0 < mod < 105 this
+    // is safe.
+    adjust = (UINT32)modTemp;
+
     if(adjust & 1)
         adjust += 105;
 
@@ -284,7 +291,12 @@ LIB_EXPORT UINT32 PrimeSieve(Crypt_Int* bnN,    // IN/OUT: number to sieve
         }
         // Get the remainder when dividing the base field address
         // by the composite
-        composite = (UINT32)ExtMath_ModWord(bnN, composite);
+        VERIFY(ExtMath_ModWord(&modTemp, bnN, composite), FATAL_ERROR_CRYPTO, 0);
+        composite = (UINT32)modTemp;
+        INSTRUMENT_INC(count_ModWordSieveBuild[PrimeIndex]);
+        // composite is now composite = bnN % composite
+        // but the variable name hasn't changed
+
         // 'composite' is divisible by the composite components. for each of the
         // composite components, divide 'composite'. That remainder (r) is used to
         // pick a starting point for clearing the array. The stride is equal to the
@@ -452,7 +464,11 @@ LIB_EXPORT TPM_RC PrimeSelectWithSieve(
             // The exponent might not have been one of the tested primes so
             // make sure that it isn't divisible and make sure that 0 != (p-1) mod e
             // Note: This is the same as 1 != p mod e
-            modE = (UINT32)ExtMath_ModWord(test, e);
+            crypt_word_t modTemp;
+            VERIFY_CRYPTO(ExtMath_ModWord(&modTemp, test, e));
+            modE = (UINT32)modTemp;
+            INSTRUMENT_INC(count_ModWordSieveTest[PrimeIndex]);
+
             if((modE != 0) && (modE != 1) && MillerRabin(test, rand))
             {
                 ExtMath_Copy(candidate, test);
