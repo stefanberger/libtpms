@@ -166,8 +166,8 @@ LIB_EXPORT BOOL ExtMath_ModInversePrime(
 // compute numerator
 // This function does modular division of a big number when the modulus is a
 // word value.
-LIB_EXPORT crypt_word_t ExtMath_ModWord(const Crypt_Int* numerator,
-                                        crypt_word_t     modulus);
+LIB_EXPORT BOOL ExtMath_ModWord(
+    crypt_word_t* pResult, const Crypt_Int* numerator, crypt_word_t modulus);
 
 // ###############################
 // Queries
