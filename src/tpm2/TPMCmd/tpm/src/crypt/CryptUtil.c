@@ -434,7 +434,7 @@ BOOL CryptInit(void)
     ok = ok && CryptRandInit();
     ok = ok && CryptHashInit();
 #if ALG_RSA
-    ok = ok && CryptRsaInit();
+    ok = ok && TpmRsa_LibInit();
 #endif  // ALG_RSA
 #if ALG_ECC
     ok = ok && CryptEccInit();
@@ -459,7 +459,7 @@ BOOL CryptStartup(STARTUP_TYPE type  // IN: the startup type
 
     OK = CryptSymStartup() && CryptRandStartup() && CryptHashStartup()
 #if ALG_RSA
-         && CryptRsaStartup()
+         && TpmRsa_LibStartup()
 #endif  // ALG_RSA
 #if ALG_ECC
          && CryptEccStartup()
@@ -567,12 +567,12 @@ CryptSecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key object
             CryptRandomGenerate(data->t.size, data->t.buffer);
 
             // Encrypt the data by RSA OAEP into encrypted secret
-            result = CryptRsaEncrypt((TPM2B_PUBLIC_KEY_RSA*)secret,
-                                     &data->b,
-                                     encryptKey,
-                                     &scheme,
-                                     label,
-                                     NULL);
+            result = TpmRsa_Encrypt((TPM2B_PUBLIC_KEY_RSA*)secret,
+                                    &data->b,
+                                    encryptKey,
+                                    &scheme,
+                                    label,
+                                    NULL);
         }
         break;
 #endif  // ALG_RSA
@@ -733,8 +733,7 @@ CryptSecretDecrypt(OBJECT*      decryptKey,   // IN: decrypt key
             data->t.size = sizeof(data->t.buffer);
 
             // Decrypt seed by RSA OAEP
-            result =
-                CryptRsaDecrypt(&data->b, &secret->b, decryptKey, &scheme, label);
+            result = TpmRsa_Decrypt(&data->b, &secret->b, decryptKey, &scheme, label);
             if((result == TPM_RC_SUCCESS) && (data->t.size > digestSize))
                 result = TPM_RC_VALUE;
         }

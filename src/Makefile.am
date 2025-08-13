@@ -230,7 +230,9 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/Platform/src/VendorInfo.c \
 	tpm2/TPMCmd/Simulator/src/TPMCmdp.c \
 	tpm2/TPMCmd/tpm/cryptolibs/EccRef/TpmEcc_Signature_ECDSA.c \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptRsa.c \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/PrimeData.c \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/RsaPadding.c \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnConvert.c \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnEccConstants.c \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnMath.c \
@@ -269,6 +271,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/EncryptDecrypt_spt.c \
 	tpm2/TPMCmd/tpm/src/crypt/AlgorithmTests.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptEccData.c \
+	tpm2/TPMCmd/tpm/src/crypt/CryptRsa_Thunks.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptSelfTest.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptUtil.c \
 	tpm2/TPMCmd/tpm/src/crypt/ecc/TpmEcc_Signature_ECDAA.c \
@@ -364,13 +367,16 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/EccConstantData.inl \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterfaceTypes.h \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/TpmRsa_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/EccRef/EccLibPrivate.h \
 	tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef/EccUtil_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrime_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrimeSieve_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptRsa.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptRsaLib.h \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/RsaPadding_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/RsaRef_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/TpmToRsaRefRsaFunctions.h \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnEccConstants.c \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnSupport_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnUtil_fp.h \
@@ -689,6 +695,7 @@ libtpms_tpm2_la_CFLAGS += \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/EccRef/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/ \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef
 
 libtpms_tpm2_la_LIBADD += -lcrypto

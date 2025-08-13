@@ -7,10 +7,10 @@
 // functions.
 
 //**  Includes
-// Need this define to get the 'private' defines for this function
-#define CRYPT_RSA_C
-#include "Tpm.h"
-#include "TpmMath_Util_fp.h"
+
+#include "CryptRsaLib.h"
+#include <private/Tpm.h>
+#include <tpm_public/GpMacros.h>
 #include "Helpers_fp.h"		// libtpms added begin
 
 #include <assert.h>
@@ -20,20 +20,6 @@
 #if ALG_RSA
 
 //**  Obligatory Initialization Functions
-
-//*** CryptRsaInit()
-// Function called at _TPM_Init().
-BOOL CryptRsaInit(void)
-{
-    return TRUE;
-}
-
-//*** CryptRsaStartup()
-// Function called at TPM2_Startup()
-BOOL CryptRsaStartup(void)
-{
-    return TRUE;
-}
 
 //** Internal Functions
 
@@ -195,7 +181,7 @@ Error:
     return FALSE;
 }
 
-//*** RSAEP()
+//*** RSAEPReference()
 // This function performs the RSAEP operation defined in PKCS#1v2.1. It is
 // an exponentiation of a value ('m') with the public exponent ('e'), modulo
 // the public ('n').
@@ -204,12 +190,13 @@ Error:
 //      TPM_RC_VALUE     number to exponentiate is larger than the modulus
 //
 #if !USE_OPENSSL_FUNCTIONS_RSA         // libtpms added
-static TPM_RC RSAEP(TPM2B* dInOut,  // IN: size of the encrypted block and the size of
-                                    //     the encrypted value. It must be the size of
-                                    //     the modulus.
-                                    // OUT: the encrypted data. Will receive the
-                                    //      decrypted value
-                    OBJECT* key     // IN: the key to use
+TPM_RC RSAEPReference(
+    TPM2B* dInOut,  // IN: size of the encrypted block and the size of
+                    //     the encrypted value. It must be the size of
+                    //     the modulus.
+                    // OUT: the encrypted data. Will receive the
+                    //      decrypted value
+    OBJECT* key     // IN: the key to use
 )
 {
     TPM2B_TYPE(4BYTES, 4);
@@ -230,7 +217,7 @@ static TPM_RC RSAEP(TPM2B* dInOut,  // IN: size of the encrypted block and the s
                    key->publicArea.unique.rsa.t.buffer);
 }
 
-//*** RSADP()
+//*** RSADPRef()
 // This function performs the RSADP operation defined in PKCS#1v2.1. It is
 // an exponentiation of a value ('c') with the private exponent ('d'), modulo
 // the public modulus ('n'). The decryption is in place.
@@ -242,22 +229,25 @@ static TPM_RC RSAEP(TPM2B* dInOut,  // IN: size of the encrypted block and the s
 //  Return Type: TPM_RC
 //      TPM_RC_SIZE         the value to decrypt is larger than the modulus
 //
-static TPM_RC RSADP(TPM2B*  inOut,  // IN/OUT: the value to encrypt
-                    OBJECT* key     // IN: the key
+TPM_RC RSADPReference(TPM2B*  inOut,  // IN/OUT: the value to encrypt
+                      OBJECT* key     // IN: the key
 )
 {
     CRYPT_RSA_INITIALIZED(bnM, inOut);
     NEW_PRIVATE_EXPONENT(Z);
+
     if(UnsignedCompareB(inOut->size,
                         inOut->buffer,
                         key->publicArea.unique.rsa.t.size,
                         key->publicArea.unique.rsa.t.buffer)
        >= 0)
+    {
         return TPM_RC_SIZE;
-    // private key operation requires that private exponent be loaded
+    }
+
+    // Private key operation requires that private exponent be loaded.
     // During self-test, this might not be the case so load it up if it hasn't
-    // already done
-    // been done
+    // already been done
     if(!key->attributes.privateExp)					// libtpms changed begin: use older verions
     {
         if(CryptRsaLoadPrivateExponent(&key->publicArea, &key->sensitive, key)
@@ -274,282 +264,6 @@ Error:
     return TPM_RC_FAILURE;
 }
 
-//*** OaepEncode()
-// This function performs OAEP padding. The size of the buffer to receive the
-// OAEP padded data must equal the size of the modulus
-//
-//  Return Type: TPM_RC
-//      TPM_RC_VALUE     'hashAlg' is not valid or message size is too large
-//
-static TPM_RC OaepEncode(
-    TPM2B*       padded,   // OUT: the pad data
-    TPM_ALG_ID   hashAlg,  // IN: algorithm to use for padding
-    const TPM2B* label,    // IN: null-terminated string (may be NULL)
-    TPM2B*       message,  // IN: the message being padded
-    RAND_STATE*  rand      // IN: the random number generator to use
-)
-{
-    INT32  padLen;
-    INT32  dbSize;
-    INT32  i;
-    BYTE   mySeed[MAX_DIGEST_SIZE];
-    BYTE*  seed = mySeed;
-    UINT16 hLen = CryptHashGetDigestSize(hashAlg);
-    BYTE   mask[MAX_RSA_KEY_BYTES];
-    BYTE*  pp;
-    BYTE*  pm;
-    TPM_RC retVal = TPM_RC_SUCCESS;
-
-    pAssert(padded != NULL && message != NULL);
-
-    // A value of zero is not allowed because the KDF can't produce a result
-    // if the digest size is zero.
-    if(hLen == 0)
-        return TPM_RC_VALUE;
-
-    // Basic size checks
-    //  make sure digest isn't too big for key size
-    if(padded->size < (2 * hLen) + 2)
-        ERROR_EXIT(TPM_RC_HASH);
-
-    // and that message will fit messageSize <= k - 2hLen - 2
-    if(message->size > (padded->size - (2 * hLen) - 2))
-        ERROR_EXIT(TPM_RC_VALUE);
-
-    // Hash L even if it is null
-    // Offset into padded leaving room for masked seed and byte of zero
-    pp = &padded->buffer[hLen + 1];
-    if(CryptHashBlock(hashAlg, label->size, (BYTE*)label->buffer, hLen, pp) != hLen)
-        ERROR_EXIT(TPM_RC_FAILURE);
-
-    // concatenate PS of k  mLen  2hLen  2
-    padLen = padded->size - message->size - (2 * hLen) - 2;
-    MemorySet(&pp[hLen], 0, padLen);
-    pp[hLen + padLen] = 0x01;
-    padLen += 1;
-    memcpy(&pp[hLen + padLen], message->buffer, message->size);
-
-    // The total size of db = hLen + pad + mSize;
-    dbSize = hLen + padLen + message->size;
-
-    DRBG_Generate(rand, mySeed, (UINT16)hLen);
-    if( _plat__InFailureMode())
-        ERROR_EXIT(TPM_RC_FAILURE);
-    // mask = MGF1 (seed, nSize  hLen  1)
-    CryptMGF_KDF(dbSize, mask, hashAlg, hLen, seed, 0);
-
-    // Create the masked db
-    pm = mask;
-    for(i = dbSize; i > 0; i--)
-        *pp++ ^= *pm++;
-    pp = &padded->buffer[hLen + 1];
-
-    // Run the masked data through MGF1
-    if(CryptMGF_KDF(hLen, &padded->buffer[1], hashAlg, dbSize, pp, 0)
-       != (unsigned)hLen)
-        ERROR_EXIT(TPM_RC_VALUE);
-    // Now XOR the seed to create masked seed
-    pp = &padded->buffer[1];
-    pm = seed;
-    for(i = hLen; i > 0; i--)
-        *pp++ ^= *pm++;
-    // Set the first byte to zero
-    padded->buffer[0] = 0x00;
-Exit:
-    return retVal;
-}
-
-//*** OaepDecode()
-// This function performs OAEP padding checking. The size of the buffer to receive
-// the recovered data. If the padding is not valid, the 'dSize' size is set to zero
-// and the function returns TPM_RC_VALUE.
-//
-// The 'dSize' parameter is used as an input to indicate the size available in the
-// buffer.
-
-// If insufficient space is available, the size is not changed and the return code
-// is TPM_RC_VALUE.
-//
-//  Return Type: TPM_RC
-//      TPM_RC_VALUE        the value to decode was larger than the modulus, or
-//                          the padding is wrong or the buffer to receive the
-//                          results is too small
-//
-//
-static TPM_RC OaepDecode(
-    TPM2B*       dataOut,  // OUT: the recovered data
-    TPM_ALG_ID   hashAlg,  // IN: algorithm to use for padding
-    const TPM2B* label,    // IN: null-terminated string (may be NULL)
-    TPM2B*       padded    // IN: the padded data
-)
-{
-    UINT32 i, j, k, l;
-    BYTE   seedMask[MAX_DIGEST_SIZE];
-    UINT32 hLen = CryptHashGetDigestSize(hashAlg);
-
-    BYTE   mask[MAX_RSA_KEY_BYTES];
-    BYTE*  pp;
-    BYTE*  pm;
-    TPM_RC retVal;
-    BOOL   bad = FALSE;
-    NUMBYTES sizemask;
-
-    // Strange size (anything smaller can't be an OAEP padded block)
-    // Also check for no leading 0
-    // padded->size should be the size of an RSA public key (128/256/384)
-    if(padded->size < (unsigned)((2 * hLen) + 2))
-       ERROR_EXIT(TPM_RC_VALUE);
-    bad |= (padded->buffer[0] != 0);
-    // Use the hash size to determine what to put through MGF1 in order
-    // to recover the seedMask
-    CryptMGF_KDF(hLen,
-                 seedMask,
-                 hashAlg,
-                 padded->size - hLen - 1,
-                 &padded->buffer[hLen + 1],
-                 0);
-
-    // Recover the seed into seedMask
-    pAssert(hLen <= sizeof(seedMask));
-    pp = &padded->buffer[1];
-    pm = seedMask;
-    for(i = hLen; i > 0; i--)
-        *pm++ ^= *pp++;
-
-    // Use the seed to generate the data mask
-    CryptMGF_KDF(padded->size - hLen - 1, mask, hashAlg, hLen, seedMask, 0);
-
-    // Use the mask generated from seed to recover the padded data
-    pp = &padded->buffer[hLen + 1];
-    pm = mask;
-    for(i = (padded->size - hLen - 1); i > 0; i--)
-        *pm++ ^= *pp++;
-
-    // Make sure that the recovered data has the hash of the label
-    // Put trial value in the seed mask
-    if((CryptHashBlock(hashAlg, label->size, (BYTE*)label->buffer, hLen, seedMask))
-       != hLen)
-        FAIL(FATAL_ERROR_INTERNAL);
-    bad |= (CRYPTO_memcmp(seedMask, mask, hLen) != 0);
-
-    // find the start of the data in constant-time (continue loop once found)
-    pm = &mask[hLen];
-    i = 0;
-    for(l = (UINT32)padded->size - (2 * hLen) - 1; l > 0; l--)
-    {
-        UINT32 is_nonzero = (*pm != 0);  // 0 or 1
-        UINT32 not_found_yet = (i == 0); // 1 if we haven't found a non-zero yet
-        // Latch position on first non-zero: if is_nonzero AND not_found_yet, set j = i
-        i |= (l & (0 - (is_nonzero & not_found_yet)));
-        pm++;
-    }
-    // adjust pm according to 'i'; we would have left the loop once (*pm++ != 0)
-    pm = &mask[(UINT32)padded->size - hLen - i];
-    // If we ran out of data or didn't end with 0x01, then return an error
-    bad |= i == 0;
-    // pm is at least at offset of hLen + 1 into mask => pm[-1] will not be out-of-bounds
-    bad |= pm[-1] != 0x01;
-
-    // pm should be pointing at the first part of the data
-    // and i is one greater than the number of bytes to move
-    i -= (i > 0);
-    bad |= i > dataOut->size;
-
-    // Limit i to dataOut->size;
-    j = i;
-    k = dataOut->size;
-    if(i > k)
-        i = k;
-    else
-        i = j;
-
-    memcpy(dataOut->buffer, pm, i);
-    dataOut->size = (UINT16)i;
-    retVal = bad ? TPM_RC_VALUE : TPM_RC_SUCCESS;
-
- Exit:
-    sizemask = retVal != TPM_RC_SUCCESS ? 0 : ~0;
-    dataOut->size &= sizemask;
-
-    return retVal;
-}
-
-//*** PKCS1v1_5Encode()
-// This function performs the encoding for RSAES-PKCS1-V1_5-ENCRYPT as defined in
-// PKCS#1V2.1
-//  Return Type: TPM_RC
-//      TPM_RC_VALUE     message size is too large
-//
-static TPM_RC RSAES_PKCS1v1_5Encode(TPM2B* padded,   // OUT: the pad data
-                                    TPM2B* message,  // IN: the message being padded
-                                    RAND_STATE* rand)
-{
-    UINT32 ps = padded->size - message->size - 3;
-    //
-    if(message->size > padded->size - 11)
-        return TPM_RC_VALUE;
-    // move the message to the end of the buffer
-    memcpy(&padded->buffer[padded->size - message->size],
-           message->buffer,
-           message->size);
-    // Set the first byte to 0x00 and the second to 0x02
-    padded->buffer[0] = 0;
-    padded->buffer[1] = 2;
-
-    // Fill with random bytes
-    DRBG_Generate(rand, &padded->buffer[2], (UINT16)ps);
-    if( _plat__InFailureMode())
-        return TPM_RC_FAILURE;
-
-    // Set the delimiter for the random field to 0
-    padded->buffer[2 + ps] = 0;
-
-    // Now, the only messy part. Make sure that all the 'ps' bytes are non-zero
-    // In this implementation, use the value of the current index
-    for(ps++; ps > 1; ps--)
-    {
-        if(padded->buffer[ps] == 0)
-            padded->buffer[ps] = 0x55;  // In the < 0.5% of the cases that the
-                                        // random value is 0, just pick a value to
-                                        // put into the spot.
-    }
-    return TPM_RC_SUCCESS;
-}
-
-//*** RSAES_Decode()
-// This function performs the decoding for RSAES-PKCS1-V1_5-ENCRYPT as defined in
-// PKCS#1V2.1
-//
-//  Return Type: TPM_RC
-//      TPM_RC_FAIL      decoding error or results would no fit into provided buffer
-//
-static TPM_RC RSAES_Decode(TPM2B* message,  // OUT: the recovered message
-                           TPM2B* coded     // IN: the encoded message
-)
-{
-    BOOL   fail = FALSE;
-    UINT16 pSize;
-
-    fail = (coded->size < 11);
-    fail = (coded->buffer[0] != 0x00) | fail;
-    fail = (coded->buffer[1] != 0x02) | fail;
-    for(pSize = 2; pSize < coded->size; pSize++)
-    {
-        if(coded->buffer[pSize] == 0)
-            break;
-    }
-    pSize++;
-
-    // Make sure that pSize has not gone over the end and that there are at least 8
-    // bytes of pad data.
-    fail = (pSize > coded->size) | fail;
-    fail = ((pSize - 2) <= 8) | fail;
-    if((message->size < (UINT16)(coded->size - pSize)) || fail)
-        return TPM_RC_VALUE;
-    message->size = coded->size - pSize;
-    memcpy(message->buffer, &coded->buffer[pSize], coded->size - pSize);
-    return TPM_RC_SUCCESS;
-}
 #endif                                  // libtpms added
 
 //*** CryptRsaPssSaltSize()
@@ -1044,14 +758,14 @@ CryptRSAPairwiseConsistencyTest(OBJECT *key)
 
     /* encrypt + decrypt */
     DRBG_Generate(NULL, plain.t.buffer, plain.t.size);
-    retVal = CryptRsaEncrypt(&enc, &plain.b, key, &scheme, &label.b, NULL);
+    retVal = TpmRsa_Encrypt(&enc, &plain.b, key, &scheme, &label.b, NULL);
     if (retVal)
 	return retVal;
     if (enc.b.size == plain.b.size ||
         enc.b.size != key->publicArea.unique.rsa.t.size)
         return TPM_RC_FAILURE;
 
-    retVal = CryptRsaDecrypt(&out.b, &enc.b, key, &scheme, &label.b);
+    retVal = TpmRsa_Decrypt(&out.b, &enc.b, key, &scheme, &label.b);
     if (retVal)
 	return retVal;
     if (out.b.size != plain.b.size ||
@@ -1067,160 +781,6 @@ CryptRSAPairwiseConsistencyTest(OBJECT *key)
 }									// libtpms added end
 
 #if !USE_OPENSSL_FUNCTIONS_RSA         // libtpms added
-
-//*** CryptRsaEncrypt()
-// This is the entry point for encryption using RSA. Encryption is
-// use of the public exponent. The padding parameter determines what
-// padding will be used.
-//
-// The 'cOutSize' parameter must be at least as large as the size of the key.
-//
-// If the padding is RSA_PAD_NONE, 'dIn' is treated as a number. It must be
-// lower in value than the key modulus.
-// NOTE: If dIn has fewer bytes than cOut, then we don't add low-order zeros to
-//       dIn to make it the size of the RSA key for the call to RSAEP. This is
-//       because the high order bytes of dIn might have a numeric value that is
-//       greater than the value of the key modulus. If this had low-order zeros
-//       added, it would have a numeric value larger than the modulus even though
-//       it started out with a lower numeric value.
-//
-//  Return Type: TPM_RC
-//      TPM_RC_VALUE     'cOutSize' is too small (must be the size
-//                        of the modulus)
-//      TPM_RC_SCHEME    'padType' is not a supported scheme
-//
-LIB_EXPORT TPM_RC CryptRsaEncrypt(
-    TPM2B_PUBLIC_KEY_RSA* cOut,    // OUT: the encrypted data
-    TPM2B*                dIn,     // IN: the data to encrypt
-    OBJECT*               key,     // IN: the key used for encryption
-    TPMT_RSA_DECRYPT*     scheme,  // IN: the type of padding and hash
-                                   //     if needed
-    const TPM2B* label,            // IN: in case it is needed
-    RAND_STATE*  rand              // IN: random number generator
-                                   //     state (mostly for testing)
-)
-{
-    TPM_RC               retVal = TPM_RC_SUCCESS;
-    TPM2B_PUBLIC_KEY_RSA dataIn;
-    //
-    // if the input and output buffers are the same, copy the input to a scratch
-    // buffer so that things don't get messed up.
-    if(dIn == &cOut->b)
-    {
-        MemoryCopy2B(&dataIn.b, dIn, sizeof(dataIn.t.buffer));
-        dIn = &dataIn.b;
-    }
-    // All encryption schemes return the same size of data
-    cOut->t.size = key->publicArea.unique.rsa.t.size;
-    TPM_DO_SELF_TEST(scheme->scheme);
-
-    switch(scheme->scheme)
-    {
-        case TPM_ALG_NULL:  // 'raw' encryption
-        {
-            INT32 i;
-            INT32 dSize = dIn->size;
-            // dIn can have more bytes than cOut as long as the extra bytes
-            // are zero. Note: the more significant bytes of a number in a byte
-            // buffer are the bytes at the start of the array.
-            if (RuntimeProfileRequiresAttributeFlags(&g_RuntimeProfile,	// libtpms added begin
-                                                     RUNTIME_ATTRIBUTE_NO_UNPADDED_ENCRYPTION))
-                ERROR_EXIT(TPM_RC_SCHEME);				// libtpms added end
-            for(i = 0; (i < dSize) && (dIn->buffer[i] == 0); i++)
-                ;
-            dSize -= i;
-            if(dSize > cOut->t.size)
-                ERROR_EXIT(TPM_RC_VALUE);
-            // Pad cOut with zeros if dIn is smaller
-            memset(cOut->t.buffer, 0, cOut->t.size - dSize);
-            // And copy the rest of the value
-            memcpy(&cOut->t.buffer[cOut->t.size - dSize], &dIn->buffer[i], dSize);
-
-            // If the size of dIn is the same as cOut dIn could be larger than
-            // the modulus. If it is, then RSAEP() will catch it.
-        }
-        break;
-        case TPM_ALG_RSAES:
-            retVal = RSAES_PKCS1v1_5Encode(&cOut->b, dIn, rand);
-            break;
-        case TPM_ALG_OAEP:
-            retVal =
-                OaepEncode(&cOut->b, scheme->details.oaep.hashAlg, label, dIn, rand);
-            break;
-        default:
-            ERROR_EXIT(TPM_RC_SCHEME);
-            break;
-    }
-    // All the schemes that do padding will come here for the encryption step
-    // Check that the Encoding worked
-    if(retVal == TPM_RC_SUCCESS)
-        // Padding OK so do the encryption
-        retVal = RSAEP(&cOut->b, key);
-Exit:
-    return retVal;
-}
-
-//*** CryptRsaDecrypt()
-// This is the entry point for decryption using RSA. Decryption is
-// use of the private exponent. The 'padType' parameter determines what
-// padding was used.
-//
-//  Return Type: TPM_RC
-//      TPM_RC_SIZE        'cInSize' is not the same as the size of the public
-//                          modulus of 'key'; or numeric value of the encrypted
-//                          data is greater than the modulus
-//      TPM_RC_VALUE       'dOutSize' is not large enough for the result
-//      TPM_RC_SCHEME      'padType' is not supported
-//
-LIB_EXPORT TPM_RC CryptRsaDecrypt(
-    TPM2B*            dOut,    // OUT: the decrypted data
-    TPM2B*            cIn,     // IN: the data to decrypt
-    OBJECT*           key,     // IN: the key to use for decryption
-    TPMT_RSA_DECRYPT* scheme,  // IN: the padding scheme
-    const TPM2B*      label    // IN: in case it is needed for the scheme
-)
-{
-    TPM_RC retVal;
-
-    // Make sure that the necessary parameters are provided
-    pAssert(cIn != NULL && dOut != NULL && key != NULL);
-
-    // Size is checked to make sure that the encrypted value is the right size
-    if(cIn->size != key->publicArea.unique.rsa.t.size)
-        ERROR_EXIT(TPM_RC_SIZE);
-
-    TPM_DO_SELF_TEST(scheme->scheme);
-
-    // For others that do padding, do the decryption in place and then
-    // go handle the decoding.
-    retVal = RSADP(cIn, key);
-    if(retVal == TPM_RC_SUCCESS)
-    {
-        // Remove padding
-        switch(scheme->scheme)
-        {
-            case TPM_ALG_NULL:
-                if (RuntimeProfileRequiresAttributeFlags(&g_RuntimeProfile,	// libtpms added begin
-                                                         RUNTIME_ATTRIBUTE_NO_UNPADDED_ENCRYPTION))
-                    return TPM_RC_SCHEME;					// libtpms added end
-                if(dOut->size < cIn->size)
-                    return TPM_RC_VALUE;
-                MemoryCopy2B(dOut, cIn, dOut->size);
-                break;
-            case TPM_ALG_RSAES:
-                retVal = RSAES_Decode(dOut, cIn);
-                break;
-            case TPM_ALG_OAEP:
-                retVal = OaepDecode(dOut, scheme->details.oaep.hashAlg, label, cIn);
-                break;
-            default:
-                retVal = TPM_RC_SCHEME;
-                break;
-        }
-    }
-Exit:
-    return retVal;
-}
 
 //*** CryptRsaSign()
 // This function is used to generate an RSA signature of the type indicated in
@@ -1272,7 +832,7 @@ LIB_EXPORT TPM_RC CryptRsaSign(TPMT_SIGNATURE* sigOut,
     if(retVal == TPM_RC_SUCCESS)
     {
         // Do the encryption using the private key
-        retVal = RSADP(&sigOut->signature.rsapss.sig.b, key);
+        retVal = TpmRsa_RSADP(&sigOut->signature.rsapss.sig.b, key);
     }
     return retVal;
 }
@@ -1312,7 +872,7 @@ LIB_EXPORT TPM_RC CryptRsaValidateSignature(
     TPM_DO_SELF_TEST(sig->sigAlg);
 
     // Decrypt the block
-    retVal = RSAEP(&sig->signature.rsassa.sig.b, key);
+    retVal = TpmRsa_RSAEP(&sig->signature.rsassa.sig.b, key);
     if(retVal == TPM_RC_SUCCESS)
     {
         switch(sig->sigAlg)
@@ -1564,7 +1124,7 @@ Exit:
 
 #if USE_OPENSSL_FUNCTIONS_RSA          // libtpms added begin
 LIB_EXPORT TPM_RC
-CryptRsaEncrypt(
+CryptRsaEncryptReference(
 		TPM2B_PUBLIC_KEY_RSA        *cOut,          // OUT: the encrypted data
 		TPM2B                       *dIn,           // IN: the data to encrypt
 		OBJECT                      *key,           // IN: the key used for encryption
@@ -1682,7 +1242,7 @@ CryptRsaEncrypt(
 }
 
 LIB_EXPORT TPM_RC
-CryptRsaDecrypt(
+CryptRsaDecryptReference(
 		TPM2B               *dOut,          // OUT: the decrypted data
 		TPM2B               *cIn,           // IN: the data to decrypt
 		OBJECT              *key,           // IN: the key to use for decryption

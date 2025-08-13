@@ -381,14 +381,14 @@ static TPM_RC TestRsaEncryptDecrypt(TPM_ALG_ID        scheme,  // IN: the scheme
         memcpy(testInput.t.buffer, c_RsaTestValue, sizeof(c_RsaTestValue));
         testInput.t.size = sizeof(c_RsaTestValue);
         if(TPM_RC_SUCCESS
-           != CryptRsaEncrypt(
+           != TpmRsa_Encrypt(
                &testOutput, &testInput.b, &testObject, &rsaScheme, NULL, NULL))
             SELF_TEST_FAILURE;
         if(!MemoryEqual(testOutput.t.buffer, c_RsaepKvt.buffer, c_RsaepKvt.size))
             SELF_TEST_FAILURE;
         MemoryCopy2B(&testInput.b, &testOutput.b, sizeof(testInput.t.buffer));
         if(TPM_RC_SUCCESS
-           != CryptRsaDecrypt(
+           != TpmRsa_Decrypt(
                &testOutput.b, &testInput.b, &testObject, &rsaScheme, NULL))
             SELF_TEST_FAILURE;
         if(!MemoryEqual(testOutput.t.buffer, c_RsaTestValue, sizeof(c_RsaTestValue)))
@@ -427,13 +427,13 @@ static TPM_RC TestRsaEncryptDecrypt(TPM_ALG_ID        scheme,  // IN: the scheme
 
         // See if the encryption works
         if(TPM_RC_SUCCESS
-           != CryptRsaEncrypt(
+           != TpmRsa_Encrypt(
                &testOutput, &testInput.b, &testObject, &rsaScheme, testLabel, NULL))
             SELF_TEST_FAILURE;
         MemoryCopy2B(&testInput.b, &testOutput.b, sizeof(testInput.t.buffer));
         // see if we can decrypt this value and get the original data back
         if(TPM_RC_SUCCESS
-           != CryptRsaDecrypt(
+           != TpmRsa_Decrypt(
                &testOutput.b, &testInput.b, &testObject, &rsaScheme, testLabel))
             SELF_TEST_FAILURE;
         // See if the results compare
@@ -444,7 +444,7 @@ static TPM_RC TestRsaEncryptDecrypt(TPM_ALG_ID        scheme,  // IN: the scheme
         // Now check that the decryption works on a known value
         MemoryCopy2B(&testInput.b, (P2B)kvtValue, sizeof(testInput.t.buffer));
         if(TPM_RC_SUCCESS
-           != CryptRsaDecrypt(
+           != TpmRsa_Decrypt(
                &testOutput.b, &testInput.b, &testObject, &rsaScheme, testLabel))
             SELF_TEST_FAILURE;
         if(testOutput.t.size != DEFAULT_TEST_DIGEST_SIZE

@@ -107,8 +107,9 @@ TPM2_RSA_Encrypt(RSA_Encrypt_In*  in,  // IN: input parameter list
     // Encryption.  TPM_RC_VALUE, or TPM_RC_SCHEME errors my be returned buy
     // CryptEncyptRSA.
     out->outData.t.size = sizeof(out->outData.t.buffer);
-    result = CryptRsaEncrypt(&out->outData, &in->message.b, rsaKey, scheme,
-			     &in->label.b, NULL);
+
+    result              = TpmRsa_Encrypt(
+        &out->outData, &in->message.b, rsaKey, scheme, &in->label.b, NULL);
     return result;
 }
 

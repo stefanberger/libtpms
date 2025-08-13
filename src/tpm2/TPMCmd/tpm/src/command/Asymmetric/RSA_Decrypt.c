@@ -120,12 +120,12 @@ TPM2_RSA_Decrypt(RSA_Decrypt_In*  in,  // IN: input parameter list
         return TPM_RCS_SCHEME + RC_RSA_Decrypt_inScheme;
 
     // Decryption.  TPM_RC_VALUE, TPM_RC_SIZE, and TPM_RC_KEY error may be
-    // returned by CryptRsaDecrypt.
-    // NOTE: CryptRsaDecrypt can also return TPM_RC_ATTRIBUTES or TPM_RC_BINDING
+    // returned by TpmRsa_Decrypt.
+    // NOTE: TpmRsa_Decrypt can also return TPM_RC_ATTRIBUTES or TPM_RC_BINDING
     // when the key is not a decryption key but that was checked above.
     out->message.t.size = sizeof(out->message.t.buffer);
-    result = CryptRsaDecrypt(&out->message.b, &in->cipherText.b, rsaKey,
-			     scheme, &in->label.b);
+    result              = TpmRsa_Decrypt(
+        &out->message.b, &in->cipherText.b, rsaKey, scheme, &in->label.b);
     return result;
 }
 
