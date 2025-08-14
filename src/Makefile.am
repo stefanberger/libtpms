@@ -372,6 +372,8 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/TpmRsa_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/EccRef/EccLibPrivate.h \
 	tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef/EccUtil_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef/EccRef_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef/TpmToEccRefEccFunctions.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrime_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrimeSieve_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptRsa.h \
@@ -677,7 +679,8 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/TpmToOsslSym.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/TpmToOsslSymTDES.h \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/TpmBigNum/TpmToTpmBigNumMath.h \
-	tpm2/TPMCmd/tpm/include/private/LibSupport.h \
+	tpm2/TPMCmd/tpm/include/private/LibSupportFunctions.h \
+	tpm2/TPMCmd/tpm/include/private/LibSupportTypes.h \
 	tpm2/TPMCmd/tpm/include/tpm_public/tpm_radix.h
 
 libtpms_tpm2_la_CFLAGS += \

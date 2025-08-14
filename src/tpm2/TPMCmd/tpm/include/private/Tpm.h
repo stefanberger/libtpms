@@ -8,12 +8,13 @@
 #include <tpm_public/tpm_public.h>
 
 #include "tpm_public/TpmAlgorithmDefines.h"
-#include "LibSupport.h"        // Types from the library. These need to come before
+#include "LibSupportTypes.h"        // Types from the library. These need to come before
                                // Global.h because some of the structures in
                                // that file depend on the structures used by the
                                // cryptographic libraries.
 #include "tpm_public/GpMacros.h"          // Define additional macros
 #include "Global.h"            // Define other TPM types
+#include "LibSupportFunctions.h"  // CryptoFunctions defiend by the crypto libs
 #include "InternalRoutines.h"  // Function prototypes
 #include "RuntimeProfile_fp.h" // libtpms added
 

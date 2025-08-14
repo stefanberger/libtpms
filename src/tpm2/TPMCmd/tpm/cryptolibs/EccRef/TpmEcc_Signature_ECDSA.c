@@ -45,13 +45,14 @@ Crypt_Int* TpmEcc_AdjustEcdsaDigest(
 // in the comments below.
 #if !USE_OPENSSL_FUNCTIONS_ECDSA       // libtpms added
 TPM_RC
-TpmEcc_SignEcdsa(Crypt_Int*            bnR,   // OUT: 'r' component of the signature
-                 Crypt_Int*            bnS,   // OUT: 's' component of the signature
-                 const Crypt_EccCurve* E,     // IN: the curve used in the signature
-                                              //     process
-                 Crypt_Int*          bnD,     // IN: private signing key
-                 const TPM2B_DIGEST* digest,  // IN: the digest to sign
-                 RAND_STATE*         rand     // IN: used in debug of signing
+TpmEcc_SignEcdsaReference(
+    Crypt_Int*            bnR,   // OUT: 'r' component of the signature
+    Crypt_Int*            bnS,   // OUT: 's' component of the signature
+    const Crypt_EccCurve* E,     // IN: the curve used in the signature
+                                 //     process
+    Crypt_Int*          bnD,     // IN: private signing key
+    const TPM2B_DIGEST* digest,  // IN: the digest to sign
+    RAND_STATE*         rand     // IN: used in debug of signing
 )
 {
     CRYPT_ECC_NUM(bnK);
@@ -124,14 +125,15 @@ Exit:
 }
 #else // !USE_OPENSSL_FUNCTIONS_ECDSA				libtpms added begin
 TPM_RC
-TpmEcc_SignEcdsa(Crypt_Int*            bnR,   // OUT: 'r' component of the signature
-		 Crypt_Int*            bnS,   // OUT: 's' component of the signature
-		 const Crypt_EccCurve* E,     // IN: the curve used in the signature
-		 //     process
-		 Crypt_Int*          bnD,     // IN: private signing key
-		 const TPM2B_DIGEST* digest,  // IN: the digest to sign
-		 RAND_STATE*         rand LIBTPMS_ATTR_UNUSED  // IN: used in debug of signing
-		 )
+TpmEcc_SignEcdsaReference(
+    Crypt_Int*            bnR,   // OUT: 'r' component of the signature
+    Crypt_Int*            bnS,   // OUT: 's' component of the signature
+    const Crypt_EccCurve* E,     // IN: the curve used in the signature
+                                 //     process
+    Crypt_Int*          bnD,     // IN: private signing key
+    const TPM2B_DIGEST* digest,  // IN: the digest to sign
+    RAND_STATE*         rand LIBTPMS_ATTR_UNUSED  // IN: used in debug of signing
+)
 {
     ECDSA_SIG*    sig = NULL;
     EC_KEY*       eckey;
@@ -183,7 +185,7 @@ TpmEcc_SignEcdsa(Crypt_Int*            bnR,   // OUT: 'r' component of the signa
 //      TPM_RC_SIGNATURE           signature not valid
 #if !USE_OPENSSL_FUNCTIONS_ECDSA					// libtpms added
 TPM_RC
-TpmEcc_ValidateSignatureEcdsa(
+TpmEcc_ValidateSignatureEcdsaReference(
     Crypt_Int*            bnR,  // IN: 'r' component of the signature
     Crypt_Int*            bnS,  // IN: 's' component of the signature
     const Crypt_EccCurve* E,    // IN: the curve used in the signature
@@ -243,14 +245,14 @@ Exit:
 }
 #else // USE_OPENSSL_FUNCTIONS_ECDSA     libtpms added begin
 TPM_RC
-TpmEcc_ValidateSignatureEcdsa(
-			      Crypt_Int*            bnR,  // IN: 'r' component of the signature
-			      Crypt_Int*            bnS,  // IN: 's' component of the signature
-			      const Crypt_EccCurve* E,    // IN: the curve used in the signature
-			      //     process
-			      const Crypt_Point*  ecQ,    // IN: the public point of the key
-			      const TPM2B_DIGEST* digest  // IN: the digest that was signed
-			      )
+TpmEcc_ValidateSignatureEcdsaReference(
+    Crypt_Int*            bnR,  // IN: 'r' component of the signature
+    Crypt_Int*            bnS,  // IN: 's' component of the signature
+    const Crypt_EccCurve* E,    // IN: the curve used in the signature
+                                //     process
+    const Crypt_Point*  ecQ,    // IN: the public point of the key
+    const TPM2B_DIGEST* digest  // IN: the digest that was signed
+)
 {
     int        retVal;
     int        rc;
