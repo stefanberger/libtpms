@@ -7,6 +7,7 @@
 #include "X509_RSA_fp.h"
 #include "X509_spt_fp.h"
 #include "CryptHash_fp.h"
+#include "CryptRsaLib.h"		// libtpms added
 
 //** Functions
 
@@ -80,7 +81,7 @@ X509AddSigningAlgorithmRSA(
                         //    INTEGER 32
                         ASN1StartMarshalContext(ctx);
                         {
-                            INT16 saltSize = CryptRsaPssSaltSize(
+                            INT16 saltSize = TpmRsa_GetPssSaltSize(
                                 (INT16)hashDef->digestSize,
                                 (INT16)signKey->publicArea.unique.rsa.t.size);
                             ASN1PushUINT(ctx, saltSize);

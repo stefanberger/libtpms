@@ -17,21 +17,6 @@ BOOL CryptRsaInitReference(void);
 // Function called at TPM2_Startup()
 BOOL CryptRsaStartupReference(void);
 
-//*** CryptRsaPssSaltSize()
-// This function computes the salt size used in PSS. It is broken out so that
-// the X509 code can get the same value that is used by the encoding function in this
-// module.
-INT16
-CryptRsaPssSaltSize(INT16 hashSize, INT16 outSize);
-
-//*** MakeDerTag()
-// Construct the DER value that is used in RSASSA
-//  Return Type: INT16
-//   > 0        size of value
-//   <= 0       no hash exists
-INT16
-MakeDerTag(TPM_ALG_ID hashAlg, INT16 sizeOfBuffer, BYTE* buffer);
-
 //*** CryptRsaSelectScheme()
 // This function is used by TPM2_RSA_Decrypt and TPM2_RSA_Encrypt.  It sets up
 // the rules to select a scheme between input and object default.
