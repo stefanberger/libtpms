@@ -381,6 +381,7 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/RsaUtil_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/TpmToRsaRefRsaFunctions.h \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnEccConstants.c \
+	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnDebug.h \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnSupport_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnUtil_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/TpmBigNum.h \
@@ -700,7 +701,8 @@ libtpms_tpm2_la_CFLAGS += \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/ \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include
 
 libtpms_tpm2_la_LIBADD += -lcrypto
 
