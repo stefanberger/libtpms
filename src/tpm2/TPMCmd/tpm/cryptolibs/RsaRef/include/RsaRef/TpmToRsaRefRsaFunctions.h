@@ -34,10 +34,10 @@
 #define TpmRsa_Sign_IMPL(sigOut, key, hIn, rand) \
     CryptRsaSignReference(sigOut, key, hIn, rand)
 
-#if 0
 #define TpmRsa_ValidateSignature_IMPL(sig, key, digest) \
     CryptRsaValidateSignatureReference(sig, key, digest)
 
+#if 0
 #define TpmRsa_GenerateKey_IMPL(                                       \
     TPMT_PUBLIC_publicArea, TPMT_SENSITIVE_sensitive, RAND_STATE_rand) \
     CryptRsaGenerateKeyReference(                                      \

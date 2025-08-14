@@ -318,7 +318,7 @@ static TPM_RC TestSymmetric(TPM_ALG_ID alg, ALGORITHM_VECTOR* toTest)
 // The tests are for public key only operations and for private key operations.
 // Signature verification and encryption are public key operations. They are tested
 // by using a KVT. For signature verification, this means that a known good
-// signature is checked by CryptRsaValidateSignature(). If it fails, then the
+// signature is checked by TpmRsa_ValidateSignature(). If it fails, then the
 // TPM enters failure mode. For encryption, the TPM encrypts known values using
 // the selected scheme and checks that the returned value matches the expected
 // value.
@@ -501,7 +501,7 @@ static TPM_RC TestRsaSignAndVerify(TPM_ALG_ID scheme, ALGORITHM_VECTOR* toTest)
     // if testing RSAPSS, do a verify of a known good signature. This ensures that
     // the validation function works.
 
-    if(TPM_RC_SUCCESS != CryptRsaSign(&testSig, &testObject, &testDigest, NULL))
+    if(TPM_RC_SUCCESS != TpmRsa_Sign(&testSig, &testObject, &testDigest, NULL))
         SELF_TEST_FAILURE;
     // For RSASSA, make sure the results is what we are looking for
     if(testSig.sigAlg == TPM_ALG_RSASSA)
@@ -513,8 +513,7 @@ static TPM_RC TestRsaSignAndVerify(TPM_ALG_ID scheme, ALGORITHM_VECTOR* toTest)
             SELF_TEST_FAILURE;
     }
     // See if the TPM will validate its own signatures
-    if(TPM_RC_SUCCESS
-       != CryptRsaValidateSignature(&testSig, &testObject, &testDigest))
+    if(TPM_RC_SUCCESS != TpmRsa_ValidateSignature(&testSig, &testObject, &testDigest))
         SELF_TEST_FAILURE;
     // If this is RSAPSS, check the verification with known signature
     // Have to copy because  CrytpRsaValidateSignature() eats the signature
@@ -524,7 +523,7 @@ static TPM_RC TestRsaSignAndVerify(TPM_ALG_ID scheme, ALGORITHM_VECTOR* toTest)
                      (P2B)&c_RsapssKvt,
                      sizeof(testSig.signature.rsapss.sig.t.buffer));
         if(TPM_RC_SUCCESS
-           != CryptRsaValidateSignature(&testSig, &testObject, &testDigest))
+           != TpmRsa_ValidateSignature(&testSig, &testObject, &testDigest))
             SELF_TEST_FAILURE;
     }
     return result;
