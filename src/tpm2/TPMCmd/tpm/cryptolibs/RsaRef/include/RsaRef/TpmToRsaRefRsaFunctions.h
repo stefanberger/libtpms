@@ -1,6 +1,4 @@
 
-// Copyright (c) Microsoft Corporation.  All rights reserved.
-
 // Hooks to swap the RSA implementation at the TPM Crypt* functional interface.
 //
 // NOTE: CAUTION - This implementation does a direct, brute-force lift of these

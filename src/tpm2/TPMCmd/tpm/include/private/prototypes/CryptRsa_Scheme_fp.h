@@ -1,8 +1,3 @@
-/*
- *  Copyright (c) Microsoft Corporation
- *
- *  All rights reserved.
-*/
 
 #ifndef _CRYPT_RSA_FP_H_
 #define _CRYPT_RSA_FP_H_

@@ -1,6 +1,4 @@
 
-// Copyright (c) Microsoft Corporation.  All rights reserved.
-//
 // This is the interface expected of the RSA Crypto Library. The RSA functions
 // are called through these functions which are implemented as one-line thunks
 // to the implemented RSA Cryptolib in CryptRsa_Thunks.c that call the

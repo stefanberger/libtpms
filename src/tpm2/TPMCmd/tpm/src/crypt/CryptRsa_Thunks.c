@@ -1,10 +1,4 @@
 
-// Copyright (c) Microsoft Corporation.  All rights reserved.
-// This is the interface expected of the RSA Crypto Library.
-// The RSA functions are called through these inline functions
-// and call the respective IMPL functions that are defined
-// by the actual RSA CryptoLib being used
-
 #include <private/Tpm.h>
 #include <tpm_public/GpMacros.h>
 
