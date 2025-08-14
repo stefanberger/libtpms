@@ -21,6 +21,12 @@
 #ifndef SYM_LIB
 #define SYM_LIB                         Ossl
 #endif
+#ifndef RSA_LIB
+#define RSA_LIB                         RsaRef
+#endif
+#ifndef ECC_LIB
+#define ECC_LIB                         EccRef
+#endif
 #ifndef MATH_LIB
 #define MATH_LIB                        TpmBigNum
 #endif

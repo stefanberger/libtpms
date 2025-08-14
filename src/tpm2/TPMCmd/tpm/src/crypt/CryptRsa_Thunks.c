@@ -7,7 +7,6 @@
 
 #include <private/Tpm.h>
 #include <tpm_public/GpMacros.h>
-#include "TpmToRsaRefRsaFunctions.h"
 
 #if ALG_RSA
 // Underlying declarations that all implementations must support
