@@ -1801,7 +1801,8 @@ typedef union
 #endif  // ALG_CAMELLIA
     TPM_KEY_BITS sym;
 #if ALG_XOR
-    TPMI_ALG_HASH xor ;
+    // xor is a reserved word in C++
+    TPMI_ALG_HASH xor_ ;
 #endif  // ALG_XOR
 } TPMU_SYM_KEY_BITS;
 
@@ -1934,7 +1935,8 @@ typedef union
     TPMS_SCHEME_HMAC hmac;
 #endif  // ALG_HMAC
 #if ALG_XOR
-    TPMS_SCHEME_XOR xor ;
+    // xor is a reserved word in C++
+    TPMS_SCHEME_XOR xor_ ;
 #endif  // ALG_XOR
 } TPMU_SCHEME_KEYEDHASH;
 

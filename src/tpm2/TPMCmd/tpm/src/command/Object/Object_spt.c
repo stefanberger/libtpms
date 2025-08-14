@@ -451,11 +451,11 @@ SchemeChecks(OBJECT*      parentObject,  // IN: parent (null if primary seed)
                 if(IS_ATTRIBUTE(attributes, TPMA_OBJECT, restricted))
                 {
                     if(parms->keyedHashDetail.scheme.details.
-                       xor.kdf != TPM_ALG_KDF1_SP800_108)
+                       xor_.kdf != TPM_ALG_KDF1_SP800_108)
                         return TPM_RCS_SCHEME;
                     // Must select a digest.
                     if(CryptHashGetDigestSize(
-                           parms->keyedHashDetail.scheme.details.xor.hashAlg)
+                           parms->keyedHashDetail.scheme.details.xor_.hashAlg)
                        == 0)
                         return TPM_RCS_HASH;
                 }
