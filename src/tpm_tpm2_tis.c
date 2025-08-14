@@ -41,6 +41,7 @@
 #include <stdint.h>
 
 #include "Tpm.h"
+#include <prototypes/platform_public_interface.h>
 #include "TpmTcpProtocol.h"
 #include "Simulator_fp.h"
 #include "prototypes/platform_public_interface.h"
