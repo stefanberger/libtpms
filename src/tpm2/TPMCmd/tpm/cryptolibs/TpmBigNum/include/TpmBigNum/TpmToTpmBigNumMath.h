@@ -58,5 +58,6 @@
 // Crypt_Int & related types
 // TODO_RENAME_INC_FOLDER: This should have a Tpm_Cryptolib_Common component prefix.
 #include <MathLibraryInterface.h>
+#include "BnDebug.h"
 
 #endif  // _TPM_TO_TPMBIGNUM_MATH_H_
