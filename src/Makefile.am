@@ -233,6 +233,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptRsa.c \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/PrimeData.c \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/RsaPadding.c \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/RsaUtil.c \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnConvert.c \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnEccConstants.c \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnMath.c \
@@ -376,6 +377,7 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptRsaLib.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/RsaPadding_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/RsaRef_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/RsaUtil_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/TpmToRsaRefRsaFunctions.h \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnEccConstants.c \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnSupport_Interface.h \

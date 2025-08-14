@@ -23,248 +23,6 @@
 
 //** Internal Functions
 
-//*** RsaInitializeExponent()
-// This function initializes the bignum data structure that holds the private
-// exponent. This function returns the pointer to the private exponent value so that
-// it can be used in an initializer for a data declaration.
-
-static privateExponent* RsaInitializeExponent(privateExponent* Z)
-{
-    // verify privateExponent packing matches the usage of the bn pointer as an
-    // array in below function
-    MUST_BE(offsetof(privateExponent, Q) == SIZEOF_MEMBER(privateExponent, P));
-
-    Crypt_Int** bn = (Crypt_Int**)&Z->P;
-    int         i;
-    //
-    for(i = 0; i < 5; i++)
-    {
-        bn[i] = (Crypt_Int*)&(Z->entries[i]);  // NOLINT(clang-analyzer-security.ArrayBound) libtpms: false positive
-        ExtMath_Initialize_Int(bn[i], MAX_RSA_KEY_BITS / 2);
-    }
-    return Z;
-}
-
-//*** MakePgreaterThanQ()
-// This function swaps the pointers for P and Q if Q happens to be larger than Q.
-static void MakePgreaterThanQ(privateExponent* Z)
-{
-    if(ExtMath_UnsignedCmp(Z->P, Z->Q) < 0)
-    {
-        Crypt_Int* bnT = Z->P;
-        Z->P           = Z->Q;
-        Z->Q           = bnT;
-    }
-}
-
-#if 0					// 	libtpms added
-//*** PackExponent()
-// This function takes the bignum private exponent and converts it into TPM2B form.
-// In this form, the size field contains the overall size of the packed data. The
-// buffer contains 5, equal sized values in P, Q, dP, dQ, qInv order. For example, if
-// a key has a 2Kb public key, then the packed private key will contain 5, 1Kb values.
-// This form makes it relatively easy to load and save the values without changing
-// the normal unmarshaling to do anything more than allow a larger TPM2B for the
-// private key. Also, when exporting the value, all that is needed is to change the
-// size field of the private key in order to save just the P value.
-//  Return Type: BOOL
-//      TRUE(1)     success
-//      FALSE(0)    failure         // The data is too big to fit
-static BOOL PackExponent(TPM2B_PRIVATE_KEY_RSA* packed, privateExponent* Z)
-{
-    int    i;
-    UINT16 primeSize = (UINT16)BITS_TO_BYTES(ExtMath_MostSigBitNum(Z->P));
-    UINT16 pS        = primeSize;
-    //
-    pAssert((size_t)(primeSize * 5) <= sizeof(packed->t.buffer));
-    packed->t.size = (primeSize * 5) + RSA_prime_flag;
-    for(i = 0; i < 5; i++)
-        if(!ExtMath_IntToBytes(
-               (Crypt_Int*)&Z->entries[i], &packed->t.buffer[primeSize * i], &pS))
-            return FALSE;
-    if(pS != primeSize)
-        return FALSE;
-    return TRUE;
-}
-
-//*** UnpackExponent()
-// This function unpacks the private exponent from its TPM2B form into its bignum
-// form.
-//  Return Type: BOOL
-//      TRUE(1)         success
-//      FALSE(0)        TPM2B is not the correct size
-static BOOL UnpackExponent(TPM2B_PRIVATE_KEY_RSA* b, privateExponent* Z)
-{
-    UINT16      primeSize = b->t.size & ~RSA_prime_flag;
-    int         i;
-    Crypt_Int** bn = &Z->P;
-    //
-    GOTO_ERROR_UNLESS(b->t.size & RSA_prime_flag);
-    RsaInitializeExponent(Z);
-    GOTO_ERROR_UNLESS((primeSize % 5) == 0);
-    primeSize /= 5;
-    for(i = 0; i < 5; i++)
-        GOTO_ERROR_UNLESS(
-            ExtMath_IntFromBytes(bn[i], &b->t.buffer[primeSize * i], primeSize)
-            != NULL);
-    MakePgreaterThanQ(Z);
-    return TRUE;
-Error:
-    return FALSE;
-}
-#endif					// libtpms added
-
-//*** ComputePrivateExponent()
-// This function computes the private exponent from the primes.
-//  Return Type: BOOL
-//      TRUE(1)         success
-//      FALSE(0)        failure
-static BOOL ComputePrivateExponent(
-    Crypt_Int*       pubExp,  // IN: the public exponent
-    privateExponent* Z        // IN/OUT: on input, has primes P and Q. On
-                              //         output, has P, Q, dP, dQ, and pInv
-)
-{
-    BOOL pOK;
-    BOOL qOK;
-    CRYPT_PRIME_VAR(pT);
-    //
-    // make p the larger value so that m2 is always less than p
-    MakePgreaterThanQ(Z);
-
-    //dP = (1/e) mod (p-1)
-    pOK = ExtMath_SubtractWord(pT, Z->P, 1);
-    pOK = pOK && ExtMath_ModInverse(Z->dP, pubExp, pT);
-    //dQ = (1/e) mod (q-1)
-    qOK = ExtMath_SubtractWord(pT, Z->Q, 1);
-    qOK = qOK && ExtMath_ModInverse(Z->dQ, pubExp, pT);
-    // qInv = (1/q) mod p
-    if(pOK && qOK)
-        pOK = qOK = ExtMath_ModInverse(Z->qInv, Z->Q, Z->P);
-    if(!pOK)
-        ExtMath_SetWord(Z->P, 0);
-    if(!qOK)
-        ExtMath_SetWord(Z->Q, 0);
-    return pOK && qOK;
-}
-
-//*** RsaPrivateKeyOp()
-// This function is called to do the exponentiation with the private key. Compile
-// options allow use of the simple (but slow) private exponent, or the more complex
-// but faster CRT method.
-//  Return Type: BOOL
-//      TRUE(1)         success
-//      FALSE(0)        failure
-static BOOL RsaPrivateKeyOp(Crypt_Int* inOut,  // IN/OUT: number to be exponentiated
-                            privateExponent* Z)
-{
-    CRYPT_RSA_VAR(M1);
-    CRYPT_RSA_VAR(M2);
-    CRYPT_RSA_VAR(M);
-    CRYPT_RSA_VAR(H);
-    //
-    MakePgreaterThanQ(Z);
-    // m1 = cdP mod p
-    GOTO_ERROR_UNLESS(ExtMath_ModExp(M1, inOut, Z->dP, Z->P));
-    // m2 = cdQ mod q
-    GOTO_ERROR_UNLESS(ExtMath_ModExp(M2, inOut, Z->dQ, Z->Q));
-    // h = qInv * (m1 - m2) mod p = qInv * (m1 + P - m2) mod P because Q < P
-    // so m2 < P
-    GOTO_ERROR_UNLESS(ExtMath_Subtract(H, Z->P, M2));
-    GOTO_ERROR_UNLESS(ExtMath_Add(H, H, M1));
-    GOTO_ERROR_UNLESS(ExtMath_ModMult(H, H, Z->qInv, Z->P));
-    // m = m2 + h * q
-    GOTO_ERROR_UNLESS(ExtMath_Multiply(M, H, Z->Q));
-    GOTO_ERROR_UNLESS(ExtMath_Add(inOut, M2, M));
-    return TRUE;
-Error:
-    return FALSE;
-}
-
-//*** RSAEPReference()
-// This function performs the RSAEP operation defined in PKCS#1v2.1. It is
-// an exponentiation of a value ('m') with the public exponent ('e'), modulo
-// the public ('n').
-//
-//  Return Type: TPM_RC
-//      TPM_RC_VALUE     number to exponentiate is larger than the modulus
-//
-#if !USE_OPENSSL_FUNCTIONS_RSA         // libtpms added
-TPM_RC RSAEPReference(
-    TPM2B* dInOut,  // IN: size of the encrypted block and the size of
-                    //     the encrypted value. It must be the size of
-                    //     the modulus.
-                    // OUT: the encrypted data. Will receive the
-                    //      decrypted value
-    OBJECT* key     // IN: the key to use
-)
-{
-    TPM2B_TYPE(4BYTES, 4);
-    TPM2B_4BYTES e2B;
-    UINT32       e = key->publicArea.parameters.rsaDetail.exponent;
-    //
-    if(e == 0)
-        e = RSA_DEFAULT_PUBLIC_EXPONENT;
-    UINT32_TO_BYTE_ARRAY(e, e2B.t.buffer);
-    e2B.t.size = 4;
-    return ModExpB(dInOut->size,
-                   dInOut->buffer,
-                   dInOut->size,
-                   dInOut->buffer,
-                   e2B.t.size,
-                   e2B.t.buffer,
-                   key->publicArea.unique.rsa.t.size,
-                   key->publicArea.unique.rsa.t.buffer);
-}
-
-//*** RSADPRef()
-// This function performs the RSADP operation defined in PKCS#1v2.1. It is
-// an exponentiation of a value ('c') with the private exponent ('d'), modulo
-// the public modulus ('n'). The decryption is in place.
-//
-// This function also checks the size of the private key. If the size indicates
-// that only a prime value is present, the key is converted to being a private
-// exponent.
-//
-//  Return Type: TPM_RC
-//      TPM_RC_SIZE         the value to decrypt is larger than the modulus
-//
-TPM_RC RSADPReference(TPM2B*  inOut,  // IN/OUT: the value to encrypt
-                      OBJECT* key     // IN: the key
-)
-{
-    CRYPT_RSA_INITIALIZED(bnM, inOut);
-    NEW_PRIVATE_EXPONENT(Z);
-
-    if(UnsignedCompareB(inOut->size,
-                        inOut->buffer,
-                        key->publicArea.unique.rsa.t.size,
-                        key->publicArea.unique.rsa.t.buffer)
-       >= 0)
-    {
-        return TPM_RC_SIZE;
-    }
-
-    // Private key operation requires that private exponent be loaded.
-    // During self-test, this might not be the case so load it up if it hasn't
-    // already been done
-    if(!key->attributes.privateExp)					// libtpms changed begin: use older verions
-    {
-        if(CryptRsaLoadPrivateExponent(&key->publicArea, &key->sensitive, key)
-           != TPM_RC_SUCCESS)
-            return TPM_RC_BINDING;
-    }
-    GOTO_ERROR_UNLESS(TpmMath_IntFrom2B(Z->P, &key->sensitive.sensitive.rsa.b) != NULL);
-    RsaSetExponentFromOld(Z, &key->privateExponent);
-    // GOTO_ERROR_UNLESS(UnpackExponent(&key->sensitive.sensitive.rsa, Z));	// libtpms changed end
-    GOTO_ERROR_UNLESS(RsaPrivateKeyOp(bnM, Z));
-    GOTO_ERROR_UNLESS(TpmMath_IntTo2B(bnM, inOut, inOut->size));
-    return TPM_RC_SUCCESS;
-Error:
-    return TPM_RC_FAILURE;
-}
-
-#endif                                  // libtpms added
 
 //*** CryptRsaPssSaltSize()
 // This function computes the salt size used in PSS. It is broken out so that
@@ -712,7 +470,7 @@ CryptRsaLoadPrivateExponent(TPMT_PUBLIC* publicArea, TPMT_SENSITIVE* sensitive,
                 RsaInitializeExponentOld(&rsaKey->privateExponent);
                 ExtMath_Copy((Crypt_Int *)&rsaKey->privateExponent.Q, Z->Q);	// preserve Q
             }							// libtpms added end
-            GOTO_ERROR_UNLESS(ComputePrivateExponent(bnE, Z));
+            GOTO_ERROR_UNLESS(TpmRsaUtil_ComputePrivateExponent(bnE, bnN, Z));
             // GOTO_ERROR_UNLESS(PackExponent(&sensitive->sensitive.rsa, Z)); // libtpms: never pack/unpack
 
             if (rsaKey)	{					// libtpms added begin
@@ -1059,7 +817,7 @@ LIB_EXPORT TPM_RC CryptRsaGenerateKey(
         ExtMath_Copy((Crypt_Int*)&rsaKey->privateExponent.Q, Z->Q);	// libtpms added: preserve Q
 
         // Make sure that we can form the private exponent values
-        if(ComputePrivateExponent(bnPubExp, Z) != TRUE)
+        if(TpmRsaUtil_ComputePrivateExponent(bnPubExp, bnN, Z) != TRUE)
         {
             // If ComputePrivateExponent could not find an inverse for
             // Q, then copy P and recompute P. This might
@@ -1088,7 +846,7 @@ LIB_EXPORT TPM_RC CryptRsaGenerateKey(
             // Encrypt with public exponent...
             ExtMath_ModExp(temp2, temp1, bnPubExp, bnN);
             // ...  then decrypt with private exponent
-            RsaPrivateKeyOp(temp2, Z);
+            TpmRsaUtil_PrivateKeyOp(temp2, bnN, Z);
 
             // If the starting and ending values are not the same,
             // start over )-;
