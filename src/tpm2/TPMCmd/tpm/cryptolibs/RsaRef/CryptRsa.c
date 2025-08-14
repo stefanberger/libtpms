@@ -271,6 +271,121 @@ Exit:
     return retVal;
 }
 
+//*** CryptRsaSignReference()
+// This function is used to generate an RSA signature of the type indicated in
+// 'scheme'.
+//
+//  Return Type: TPM_RC
+//      TPM_RC_SCHEME       'scheme' or 'hashAlg' are not supported
+//      TPM_RC_VALUE        'hInSize' does not match 'hashAlg' (for RSASSA)
+//
+LIB_EXPORT TPM_RC CryptRsaSignReference(
+    TPMT_SIGNATURE* sigOut,
+    OBJECT*         key,  // IN: key to use
+    TPM2B_DIGEST*   hIn,  // IN: the digest to sign
+    RAND_STATE*     rand  // IN: the random number generator
+                          //      to use (mostly for testing)
+)
+{
+    TPM_RC retVal = TPM_RC_SUCCESS;
+    UINT16 modSize;
+
+    // parameter checks
+    pAssert_RC(sigOut != NULL && key != NULL && hIn != NULL);
+
+    modSize = key->publicArea.unique.rsa.t.size;
+
+    // for all non-null signatures, the size is the size of the key modulus
+    sigOut->signature.rsapss.sig.t.size = modSize;
+
+    TPM_DO_SELF_TEST(sigOut->sigAlg);
+
+    switch(sigOut->sigAlg)
+    {
+        case TPM_ALG_NULL:
+            sigOut->signature.rsapss.sig.t.size = 0;
+            return TPM_RC_SUCCESS;
+        case TPM_ALG_RSAPSS:
+            retVal = TpmRsa_PssEncode(&sigOut->signature.rsapss.sig.b,
+                                      sigOut->signature.rsapss.hash,
+                                      &hIn->b,
+                                      rand);
+            break;
+        case TPM_ALG_RSASSA:
+            retVal = TpmRsa_RSASSA_Encode(&sigOut->signature.rsassa.sig.b,
+                                          sigOut->signature.rsassa.hash,
+                                          &hIn->b);
+            break;
+        default:
+            retVal = TPM_RC_SCHEME;
+    }
+    if(retVal == TPM_RC_SUCCESS)
+    {
+        // Do the encryption using the private key
+        retVal = TpmRsa_RSADP(&sigOut->signature.rsapss.sig.b, key);
+    }
+    return retVal;
+}
+
+//*** CryptRsaValidateSignatureReference()
+// This function is used to validate an RSA signature. If the signature is valid
+// TPM_RC_SUCCESS is returned. If the signature is not valid, TPM_RC_SIGNATURE is
+// returned. Other return codes indicate either parameter problems or fatal errors.
+//
+//  Return Type: TPM_RC
+//      TPM_RC_SIGNATURE    the signature does not check
+//      TPM_RC_SCHEME       unsupported scheme or hash algorithm
+//
+LIB_EXPORT TPM_RC CryptRsaValidateSignatureReference(
+    TPMT_SIGNATURE* sig,    // IN: signature
+    OBJECT*         key,    // IN: public modulus
+    TPM2B_DIGEST*   digest  // IN: The digest being validated
+)
+{
+    TPM_RC retVal;
+    //
+    // Fatal programming errors
+    pAssert_RC(key != NULL && sig != NULL && digest != NULL);
+    switch(sig->sigAlg)
+    {
+        case TPM_ALG_RSAPSS:
+        case TPM_ALG_RSASSA:
+            break;
+        default:
+            return TPM_RC_SCHEME;
+    }
+
+    // Errors that might be caused by calling parameters
+    if(sig->signature.rsassa.sig.t.size != key->publicArea.unique.rsa.t.size)
+        ERROR_EXIT(TPM_RC_SIGNATURE);
+
+    TPM_DO_SELF_TEST(sig->sigAlg);
+
+    // Decrypt the block
+    retVal = TpmRsa_RSAEP(&sig->signature.rsassa.sig.b, key);
+    if(retVal == TPM_RC_SUCCESS)
+    {
+        switch(sig->sigAlg)
+        {
+            case TPM_ALG_RSAPSS:
+                retVal = TpmRsa_PssDecode(sig->signature.any.hashAlg,
+                                          &digest->b,
+                                          &sig->signature.rsassa.sig.b);
+                break;
+            case TPM_ALG_RSASSA:
+                retVal = TpmRsa_RSASSA_Decode(sig->signature.any.hashAlg,
+                                              &digest->b,
+                                              &sig->signature.rsassa.sig.b);
+                break;
+            default:
+                return TPM_RC_SCHEME;
+        }
+    }
+Exit:
+    return (retVal != TPM_RC_SUCCESS) ? TPM_RC_SIGNATURE : TPM_RC_SUCCESS;
+}
+
+
 #endif
 
 #endif  // ALG_RSA

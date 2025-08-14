@@ -84,7 +84,6 @@ LIB_EXPORT TPM_RC TpmRsa_Decrypt(
     return TpmRsa_Decrypt_IMPL(dOut, cIn, key, scheme, label);
 }
 
-#if 0		// temporary
 //*** TpmRsa_Sign()
 // This function is used to generate an RSA signature of the type indicated in
 // 'scheme'.
@@ -121,6 +120,7 @@ LIB_EXPORT TPM_RC TpmRsa_ValidateSignature(
     return TpmRsa_ValidateSignature_IMPL(sig, key, digest);
 }
 
+#if 0		// temporary
 //*** TpmRsa_GenerateKey()
 // Generate an RSA key from a provided seed
 //  Return Type: TPM_RC

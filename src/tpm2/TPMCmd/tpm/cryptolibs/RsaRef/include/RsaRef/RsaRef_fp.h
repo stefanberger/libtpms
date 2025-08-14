@@ -94,7 +94,7 @@ LIB_EXPORT TPM_RC CryptRsaDecryptReference(
     const TPM2B*      label    // IN: in case it is needed for the scheme
 );
 
-//*** CryptRsaSign()
+//*** CryptRsaSignReference()
 // This function is used to generate an RSA signature of the type indicated in
 // 'scheme'.
 //
@@ -102,14 +102,15 @@ LIB_EXPORT TPM_RC CryptRsaDecryptReference(
 //      TPM_RC_SCHEME       'scheme' or 'hashAlg' are not supported
 //      TPM_RC_VALUE        'hInSize' does not match 'hashAlg' (for RSASSA)
 //
-LIB_EXPORT TPM_RC CryptRsaSign(TPMT_SIGNATURE* sigOut,
-                               OBJECT*         key,  // IN: key to use
-                               TPM2B_DIGEST*   hIn,  // IN: the digest to sign
-                               RAND_STATE* rand  // IN: the random number generator
-                                                 //      to use (mostly for testing)
+LIB_EXPORT TPM_RC CryptRsaSignReference(
+    TPMT_SIGNATURE* sigOut,
+    OBJECT*         key,  // IN: key to use
+    TPM2B_DIGEST*   hIn,  // IN: the digest to sign
+    RAND_STATE*     rand  // IN: the random number generator
+                          //      to use (mostly for testing)
 );
 
-//*** CryptRsaValidateSignature()
+//*** CryptRsaValidateSignatureReference()
 // This function is used to validate an RSA signature. If the signature is valid
 // TPM_RC_SUCCESS is returned. If the signature is not valid, TPM_RC_SIGNATURE is
 // returned. Other return codes indicate either parameter problems or fatal errors.
@@ -118,7 +119,7 @@ LIB_EXPORT TPM_RC CryptRsaSign(TPMT_SIGNATURE* sigOut,
 //      TPM_RC_SIGNATURE    the signature does not check
 //      TPM_RC_SCHEME       unsupported scheme or hash algorithm
 //
-LIB_EXPORT TPM_RC CryptRsaValidateSignature(
+LIB_EXPORT TPM_RC CryptRsaValidateSignatureReference(
     TPMT_SIGNATURE* sig,    // IN: signature
     OBJECT*         key,    // IN: public modulus
     TPM2B_DIGEST*   digest  // IN: The digest being validated

@@ -1606,7 +1606,7 @@ CryptSign(OBJECT*          signKey,     // IN: signing key
     {
 #if ALG_RSA
         case TPM_ALG_RSA:
-            result = CryptRsaSign(signature, signKey, digest, NULL);
+            result = TpmRsa_Sign(signature, signKey, digest, NULL);
             break;
 #endif  // ALG_RSA
 #if ALG_ECC
@@ -1668,7 +1668,7 @@ CryptValidateSignature(TPMI_DH_OBJECT  keyHandle,  // IN: The handle of sign key
         {
             //
             // Call RSA code to verify signature
-            result = CryptRsaValidateSignature(signature, signObject, digest);
+            result = TpmRsa_ValidateSignature(signature, signObject, digest);
             break;
         }
 #endif  // ALG_RSA
