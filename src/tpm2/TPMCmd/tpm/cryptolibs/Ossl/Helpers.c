@@ -823,8 +823,8 @@ InitOpenSSLRSAPrivateKey(OBJECT     *rsaKey,   // IN
         goto Exit;
 
     if(!rsaKey->attributes.privateExp)
-        CryptRsaLoadPrivateExponent(&rsaKey->publicArea, &rsaKey->sensitive,
-                                    rsaKey);
+        TpmRsa_LoadPrivateExponent(&rsaKey->publicArea, &rsaKey->sensitive,
+                                   rsaKey);
 
     P = BN_bin2bn(rsaKey->sensitive.sensitive.rsa.t.buffer,
                   rsaKey->sensitive.sensitive.rsa.t.size, NULL);
@@ -936,8 +936,8 @@ OpenSSLCryptRsaGenerateKey(
 
     // CryptRsaGenerateKey calls ComputePrivateExponent; we have to call
     // it via CryptRsaLoadPrivateExponent
-    retVal = CryptRsaLoadPrivateExponent(&rsaKey->publicArea, &rsaKey->sensitive,
-                                         rsaKey);
+    retVal = TpmRsa_LoadPrivateExponent(&rsaKey->publicArea, &rsaKey->sensitive,
+                                        rsaKey);
 
  Exit:
     OSSL_PARAM_BLD_free(bld);
@@ -995,8 +995,8 @@ OpenSSLCryptRsaGenerateKey(
 
     // CryptRsaGenerateKey calls ComputePrivateExponent; we have to call
     // it via CryptRsaLoadPrivateExponent
-    retVal = CryptRsaLoadPrivateExponent(&rsaKey->publicArea, &rsaKey->sensitive,
-                                         rsaKey);
+    retVal = TpmRsa_LoadPrivateExponent(&rsaKey->publicArea, &rsaKey->sensitive,
+                                        rsaKey);
 
  Exit:
     BN_free(bnE);

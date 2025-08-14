@@ -74,7 +74,7 @@
 
 #if ALG_RSA
 #  include "RsaRef_fp.h"
-#  include "CryptPrimeSieve_fp.h"
+#  include "CryptRsa_Scheme_fp.h"
 #endif
 
 #if ALG_ECC

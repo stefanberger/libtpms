@@ -120,7 +120,6 @@ LIB_EXPORT TPM_RC TpmRsa_ValidateSignature(
     return TpmRsa_ValidateSignature_IMPL(sig, key, digest);
 }
 
-#if 0		// temporary
 //*** TpmRsa_GenerateKey()
 // Generate an RSA key from a provided seed
 //  Return Type: TPM_RC
@@ -130,11 +129,12 @@ LIB_EXPORT TPM_RC TpmRsa_ValidateSignature(
 LIB_EXPORT TPM_RC TpmRsa_GenerateKey(
     TPMT_PUBLIC*    publicArea,
     TPMT_SENSITIVE* sensitive,
+    OBJECT*         rsaKey,
     RAND_STATE*     rand  // IN: if not NULL, the deterministic
                           //     RNG state
 )
 {
-    return TpmRsa_GenerateKey_IMPL(publicArea, sensitive, rand);
+    return TpmRsa_GenerateKey_IMPL(publicArea, sensitive, rsaKey, rand);
 }
 
 //*** TpmRsa_LoadPrivateExponent()
@@ -142,11 +142,11 @@ LIB_EXPORT TPM_RC TpmRsa_GenerateKey(
 //  Return Type: TPM_RC
 //      TPM_RC_BINDING      public and private parts of 'rsaKey' are not matched
 TPM_RC
-TpmRsa_LoadPrivateExponent(TPMT_PUBLIC* publicArea, TPMT_SENSITIVE* sensitive)
+TpmRsa_LoadPrivateExponent(TPMT_PUBLIC* publicArea, TPMT_SENSITIVE* sensitive,
+                           OBJECT *rsaKey) /* libtpms added OBJECT* */
 {
-    return TpmRsa_LoadPrivateExponent_IMPL(publicArea, sensitive);
+    return TpmRsa_LoadPrivateExponent_IMPL(publicArea, sensitive, rsaKey);
 }
-#endif
 
 #if !USE_OPENSSL_FUNCTIONS_RSA	// libtpms added
 //*** TpmRsa_RSAEP()

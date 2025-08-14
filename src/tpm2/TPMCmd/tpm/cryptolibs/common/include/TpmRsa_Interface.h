@@ -112,6 +112,7 @@ LIB_EXPORT TPM_RC TpmRsa_ValidateSignature(
 LIB_EXPORT TPM_RC TpmRsa_GenerateKey(
     TPMT_PUBLIC*    publicArea,
     TPMT_SENSITIVE* sensitive,
+    OBJECT*         rsaKey,
     RAND_STATE*     rand  // IN: if not NULL, the deterministic
                           //     RNG state
 );
@@ -121,7 +122,9 @@ LIB_EXPORT TPM_RC TpmRsa_GenerateKey(
 //  Return Type: TPM_RC
 //      TPM_RC_BINDING      public and private parts of 'rsaKey' are not matched
 TPM_RC
-TpmRsa_LoadPrivateExponent(TPMT_PUBLIC* publicArea, TPMT_SENSITIVE* sensitive);
+TpmRsa_LoadPrivateExponent(TPMT_PUBLIC* publicArea, TPMT_SENSITIVE* sensitive,
+                           OBJECT *rsaKey /* libtpms added */
+);
 
 //*** TpmRsa_RSAEP()
 // This function performs the RSAEP operation defined in PKCS#1v2.1. It is

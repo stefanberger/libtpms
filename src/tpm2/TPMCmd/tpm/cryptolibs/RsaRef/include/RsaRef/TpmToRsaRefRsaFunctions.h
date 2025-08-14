@@ -37,17 +37,17 @@
 #define TpmRsa_ValidateSignature_IMPL(sig, key, digest) \
     CryptRsaValidateSignatureReference(sig, key, digest)
 
-#if 0
 #define TpmRsa_GenerateKey_IMPL(                                       \
-    TPMT_PUBLIC_publicArea, TPMT_SENSITIVE_sensitive, RAND_STATE_rand) \
+    TPMT_PUBLIC_publicArea, TPMT_SENSITIVE_sensitive, Object, RAND_STATE_rand) /* libtpms added OBJECT* */ \
     CryptRsaGenerateKeyReference(                                      \
-        TPMT_PUBLIC_publicArea, TPMT_SENSITIVE_sensitive, RAND_STATE_rand)
+        TPMT_PUBLIC_publicArea, TPMT_SENSITIVE_sensitive, Object, RAND_STATE_rand)
 
 #define TpmRsa_LoadPrivateExponent_IMPL(TPMT_PUBLIC_publicArea,   \
-                                        TPMT_SENSITIVE_sensitive) \
+                                        TPMT_SENSITIVE_sensitive, \
+                                        OBJECT_rsaKey) \
     CryptRsaLoadPrivateExponentReference(TPMT_PUBLIC_publicArea,  \
-                                         TPMT_SENSITIVE_sensitive)
-#endif
+                                         TPMT_SENSITIVE_sensitive, \
+                                         OBJECT_rsaKey)
 
 #define TpmRsa_RSAEP_IMPL(dInOut, key) RSAEPReference(dInOut, key)
 
