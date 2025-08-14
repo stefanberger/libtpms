@@ -105,8 +105,8 @@ TPM2_CreateLoaded(CreateLoaded_In*  in,  // IN: input parameter list
 
         // SP800-108 is the only KDF supported by this implementation and there is
         // no default hash algorithm.
-        pAssert_RC(scheme->details.xor.hashAlg != TPM_ALG_NULL
-                   && scheme->details.xor.kdf == TPM_ALG_KDF1_SP800_108);
+        pAssert_RC(scheme->details.xor_.hashAlg != TPM_ALG_NULL
+                   && scheme->details.xor_.kdf == TPM_ALG_KDF1_SP800_108);
         // Don't derive RSA keys
         if(publicArea->type == TPM_ALG_RSA)
             return TPM_RCS_TYPE + RC_CreateLoaded_inPublic;
@@ -130,8 +130,8 @@ TPM2_CreateLoaded(CreateLoaded_In*  in,  // IN: input parameter list
             return result;
         // Set up the KDF for object generation
         DRBG_InstantiateSeededKdf((KDF_STATE*)rand,
-                                  scheme->details.xor.hashAlg,
-                                  scheme->details.xor.kdf,
+                                  scheme->details.xor_.hashAlg,
+                                  scheme->details.xor_.kdf,
                                   &parent->sensitive.sensitive.bits.b,
                                   &labelContext.label.b,
                                   &labelContext.context.b,

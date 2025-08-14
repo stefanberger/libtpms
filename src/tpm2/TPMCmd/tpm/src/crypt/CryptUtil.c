@@ -132,7 +132,7 @@ static TPM_RC CryptGenerateKeyedHash(
     if(scheme->scheme == TPM_ALG_NULL)
         hashAlg = publicArea->nameAlg;
     else if(scheme->scheme == TPM_ALG_XOR)
-        hashAlg = scheme->details.xor.hashAlg;
+        hashAlg = scheme->details.xor_.hashAlg;
     else
         hashAlg = scheme->details.hmac.hashAlg;
     digestSize = CryptHashGetDigestSize(hashAlg);
@@ -1865,7 +1865,7 @@ CryptValidateKeys(TPMT_PUBLIC*    publicArea,
                     scheme = &params->keyedHashDetail.scheme;
                     if(scheme->scheme == TPM_ALG_XOR)
                     {
-                        maxSize = CryptHashGetBlockSize(scheme->details.xor.hashAlg);
+                        maxSize = CryptHashGetBlockSize(scheme->details.xor_.hashAlg);
                     }
                     else if(scheme->scheme == TPM_ALG_HMAC)
                     {
