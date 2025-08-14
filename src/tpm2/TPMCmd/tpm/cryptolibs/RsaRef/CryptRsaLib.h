@@ -18,4 +18,4 @@
 #include "CryptPrimeSieve_fp.h"
 #include <private/prototypes/TpmMath_Util_fp.h>
 #include <RsaRef/RsaPadding_fp.h>
-//#include <RsaRef/RsaUtil_fp.h>
+#include <RsaRef/RsaUtil_fp.h>

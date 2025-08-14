@@ -31,6 +31,91 @@ BOOL CryptRsaStartupReference(void)
 
 #if !USE_OPENSSL_FUNCTIONS_RSA         // libtpms added
 
+//*** RSAEPReference()
+// This function performs the RSAEP operation defined in PKCS#1v2.1. It is
+// an exponentiation of a value ('m') with the public exponent ('e'), modulo
+// the public ('n').
+//
+//  Return Type: TPM_RC
+//      TPM_RC_VALUE     number to exponentiate is larger than the modulus
+//
+TPM_RC RSAEPReference(
+    TPM2B* dInOut,  // IN: size of the encrypted block and the size of
+                    //     the encrypted value. It must be the size of
+                    //     the modulus.
+                    // OUT: the encrypted data. Will receive the
+                    //      decrypted value
+    OBJECT* key     // IN: the key to use
+)
+{
+    TPM2B_TYPE(4BYTES, 4);
+    TPM2B_4BYTES e2B;
+    UINT32       e = key->publicArea.parameters.rsaDetail.exponent;
+    //
+    if(e == 0)
+        e = RSA_DEFAULT_PUBLIC_EXPONENT;
+    UINT32_TO_BYTE_ARRAY(e, e2B.t.buffer);
+    e2B.t.size = 4;
+    return ModExpB(dInOut->size,
+                   dInOut->buffer,
+                   dInOut->size,
+                   dInOut->buffer,
+                   e2B.t.size,
+                   e2B.t.buffer,
+                   key->publicArea.unique.rsa.t.size,
+                   key->publicArea.unique.rsa.t.buffer);
+}
+
+//*** RSADPRef()
+// This function performs the RSADP operation defined in PKCS#1v2.1. It is
+// an exponentiation of a value ('c') with the private exponent ('d'), modulo
+// the public modulus ('n'). The decryption is in place.
+//
+// This function also checks the size of the private key. If the size indicates
+// that only a prime value is present, the key is converted to being a private
+// exponent.
+//
+//  Return Type: TPM_RC
+//      TPM_RC_SIZE         the value to decrypt is larger than the modulus
+//
+TPM_RC RSADPReference(TPM2B*  inOut,  // IN/OUT: the value to encrypt
+                      OBJECT* key     // IN: the key
+)
+{
+    CRYPT_RSA_INITIALIZED(bnM, inOut);
+    CRYPT_RSA_INITIALIZED(bnN, &key->publicArea.unique.rsa);
+    NEW_PRIVATE_EXPONENT(Z);
+
+    if(UnsignedCompareB(inOut->size,
+                        inOut->buffer,
+                        key->publicArea.unique.rsa.t.size,
+                        key->publicArea.unique.rsa.t.buffer)
+       >= 0)
+    {
+        return TPM_RC_SIZE;
+    }
+
+    // Private key operation requires that private exponent be loaded.
+    // During self-test, this might not be the case so load it up if it hasn't
+    // already been done
+    if(!key->attributes.privateExp)					// libtpms changed begin: use older verions
+    {
+        if(CryptRsaLoadPrivateExponent(&key->publicArea, &key->sensitive, key)
+           != TPM_RC_SUCCESS)
+            return TPM_RC_BINDING;
+    }
+    GOTO_ERROR_UNLESS(TpmMath_IntFrom2B(Z->P, &key->sensitive.sensitive.rsa.b) != NULL);
+    RsaSetExponentFromOld(Z, &key->privateExponent);
+    // GOTO_ERROR_UNLESS(UnpackExponent(&key->sensitive.sensitive.rsa, Z));	// libtpms changed end
+    GOTO_ERROR_UNLESS(TpmRsaUtil_PrivateKeyOp(bnM, bnN, Z));
+    GOTO_ERROR_UNLESS(TpmMath_IntTo2B(bnM, inOut, inOut->size));
+    return TPM_RC_SUCCESS;
+Error:
+    return TPM_RC_FAILURE;
+}
+
+
+
 //*** CryptRsaEncrypt()
 // This is the entry point for encryption using RSA. Encryption is
 // use of the public exponent. The padding parameter determines what
