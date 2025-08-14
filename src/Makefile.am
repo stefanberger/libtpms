@@ -272,6 +272,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/EncryptDecrypt_spt.c \
 	tpm2/TPMCmd/tpm/src/crypt/AlgorithmTests.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptEccData.c \
+	tpm2/TPMCmd/tpm/src/crypt/CryptRsa_Scheme.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptRsa_Thunks.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptSelfTest.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptUtil.c \
@@ -446,6 +447,7 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptEccSignature_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptHash_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptRand_fp.h \
+	tpm2/TPMCmd/tpm/include/private/prototypes/CryptRsa_Scheme_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSelfTest_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSmac_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSym_fp.h \

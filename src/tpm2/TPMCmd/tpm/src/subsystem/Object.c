@@ -390,7 +390,7 @@ ObjectLoad(OBJECT* object,           // IN: pointer to object slot
     // whenever it is loaded
     if((publicArea->type == TPM_ALG_RSA) && (sensitive != NULL))
     {
-        result = CryptRsaLoadPrivateExponent(publicArea, sensitive, object); // libtpms: Added object (may be NULL)
+        result = TpmRsa_LoadPrivateExponent(publicArea, sensitive, object); // libtpms: Added object (may be NULL)
         if(result != TPM_RC_SUCCESS)
             return result;
     }

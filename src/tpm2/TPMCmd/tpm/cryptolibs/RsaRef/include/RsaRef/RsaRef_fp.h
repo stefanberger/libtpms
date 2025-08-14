@@ -7,7 +7,7 @@
 #ifndef _RSA_REF_FP_H
 #define _RSA_REF_FP_H
 
-#if ALG_RSA
+// Underlying declarations for our functions, which are expected to exactly match CryptRsa_Interface.h
 
 //*** CryptRsaInitReference()
 // Function called at _TPM_Init().
@@ -16,31 +16,6 @@ BOOL CryptRsaInitReference(void);
 //*** CryptRsaStartupReference()
 // Function called at TPM2_Startup()
 BOOL CryptRsaStartupReference(void);
-
-//*** CryptRsaSelectScheme()
-// This function is used by TPM2_RSA_Decrypt and TPM2_RSA_Encrypt.  It sets up
-// the rules to select a scheme between input and object default.
-// This function assume the RSA object is loaded.
-// If a default scheme is defined in object, the default scheme should be chosen,
-// otherwise, the input scheme should be chosen.
-// In the case that both the object and 'scheme' are not TPM_ALG_NULL, then
-// if the schemes are the same, the input scheme will be chosen.
-// if the scheme are not compatible, a NULL pointer will be returned.
-//
-// The return pointer may point to a TPM_ALG_NULL scheme.
-TPMT_RSA_DECRYPT* CryptRsaSelectScheme(
-    TPMI_DH_OBJECT    rsaHandle,  // IN: handle of an RSA key
-    TPMT_RSA_DECRYPT* scheme      // IN: a sign or decrypt scheme
-);
-
-//*** CryptRsaLoadPrivateExponent()
-// This function is called to generate the private exponent of an RSA key.
-//  Return Type: TPM_RC
-//      TPM_RC_BINDING      public and private parts of 'rsaKey' are not matched
-TPM_RC
-CryptRsaLoadPrivateExponent(TPMT_PUBLIC* publicArea, TPMT_SENSITIVE* sensitive,
-    OBJECT                  *rsaKey						// libtpms added
-);
 
 //*** CryptRsaEncryptReference()
 // This is the entry point for encryption using RSA. Encryption is
@@ -125,19 +100,28 @@ LIB_EXPORT TPM_RC CryptRsaValidateSignatureReference(
     TPM2B_DIGEST*   digest  // IN: The digest being validated
 );
 
-//*** CryptRsaGenerateKey()
+//*** CryptRsaGenerateKeyReference()
 // Generate an RSA key from a provided seed
 //  Return Type: TPM_RC
 //      TPM_RC_CANCELED     operation was canceled
 //      TPM_RC_RANGE        public exponent is not supported
 //      TPM_RC_VALUE        could not find a prime using the provided parameters
-LIB_EXPORT TPM_RC CryptRsaGenerateKey(
+LIB_EXPORT TPM_RC CryptRsaGenerateKeyReference(
     TPMT_PUBLIC*    publicArea,
     TPMT_SENSITIVE* sensitive,
-     OBJECT*        rsaKey,		// libtpms added: IN/OUT: The object structure in which the key is created.
+    OBJECT*         rsaKey,		// libtpms added: IN/OUT: The object structure in which the key is created.
     RAND_STATE*     rand  // IN: if not NULL, the deterministic
                           //     RNG state
 );
+
+//*** CryptRsaLoadPrivateExponentReference()
+// This function is called to generate the private exponent of an RSA key.
+//  Return Type: TPM_RC
+//      TPM_RC_BINDING      public and private parts of 'rsaKey' are not matched
+TPM_RC
+CryptRsaLoadPrivateExponentReference(TPMT_PUBLIC*    publicArea,
+                                     TPMT_SENSITIVE* sensitive,
+                                     OBJECT*         rsaKey);
 
 //*** RSAEPReference()
 // This function performs the RSAEP operation defined in PKCS#1v2.1. It is
@@ -172,6 +156,4 @@ TPM_RC RSADPReference(TPM2B*  inOut,  // IN/OUT: the value to encrypt
                       OBJECT* key     // IN: the key
 );
 
-#endif  // ALG_RSA
-
-#endif  // _CRYPT_RSA_FP_H_
+#endif  //_TPM_TO_RSA_REF_RSA_FUNCTIONS_H

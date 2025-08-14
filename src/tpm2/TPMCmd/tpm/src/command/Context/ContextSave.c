@@ -88,7 +88,7 @@ TPM2_ContextSave(ContextSave_In*  in,  // IN: input parameter list
             // computed before saving.
             if(object->publicArea.type == TPM_ALG_RSA
                && !(object->attributes.publicOnly))
-                CryptRsaLoadPrivateExponent(&object->publicArea, &object->sensitive, object); // libtpms: added object param
+                TpmRsa_LoadPrivateExponent(&object->publicArea, &object->sensitive, object); // libtpms: added object param
 #  endif
             objectSize = ANY_OBJECT_Marshal(object, &bufptr, &size, &g_RuntimeProfile);	// libtpms: added begin
 
