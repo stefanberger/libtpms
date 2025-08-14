@@ -20,7 +20,7 @@
 #include <openssl/bn.h>
 
 #if 0 // libtpms added
-#if OPENSSL_VERSION_NUMBER >= 0x30100ff0L
+#if OPENSSL_VERSION_NUMBER >= 0x30600000L
 // Check the bignum_st definition against the one below and either update the
 // version check or provide the new definition for this version.
 #  error Untested OpenSSL version

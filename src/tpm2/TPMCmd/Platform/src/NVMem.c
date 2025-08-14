@@ -231,6 +231,7 @@ LIB_EXPORT void _plat__NVDisable(
     NOT_REFERENCED(paramSize);  // to keep compiler quiet
     // IN: If TRUE (!=0), delete the NV contents.
     int delete = ((intptr_t)platParameter != 0) ? TRUE : FALSE;
+    NOT_REFERENCED(delete);  // to keep compiler quiet when FILE_BACKED_NV == NO
 
 #ifdef TPM_LIBTPMS_CALLBACKS
     int ret = libtpms_plat__NVDisable();
