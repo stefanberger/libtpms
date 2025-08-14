@@ -160,9 +160,9 @@ LIB_EXPORT void _plat_GetSpecCapabilityValue(SPEC_CAPABILITY_VALUE* returnData)
     // this is on the title page of part1 of the TPM spec
     returnData->tpmSpecLevel      = 0;
     // these come from part2 of the TPM spec
-    returnData->tpmSpecVersion    = 183;			// libtpms changed
-    returnData->tpmSpecYear       = 2024;			// libtpms changed
-    returnData->tpmSpecDayOfYear  = 25;				// libtpms changed
+    returnData->tpmSpecVersion    = 185;
+    returnData->tpmSpecYear       = 2025;
+    returnData->tpmSpecDayOfYear  = 1; // TBD
     // these come from the PC CLient Platform TPM Profile Specification
     returnData->platformFamily    = 1;
     returnData->platfromLevel     = 0;
@@ -171,8 +171,8 @@ LIB_EXPORT void _plat_GetSpecCapabilityValue(SPEC_CAPABILITY_VALUE* returnData)
     // more recent TCG specs have discontinued using this field, but Windows displays it, so we
     // retain it using the historical encoding.
     returnData->platformRevision  = 0x106;			// libtpms changed
-    returnData->platformYear      = 2024;			// libtpms changed
-    returnData->platformDayOfYear = 25;				// libtpms changed
+    returnData->platformYear      = 2025;			// libtpms changed
+    returnData->platformDayOfYear = 1;				// libtpms changed
     // clang-format on
     return;
 }
