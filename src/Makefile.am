@@ -333,7 +333,6 @@ libtpms_tpm2_la_SOURCES = \
 noinst_HEADERS += \
 	compiler.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptCmac_fp.h \
-	tpm2/CryptDes_fp.h \
 	tpm2/TPMCmd/Platform/include/PlatformACT.h \
 	tpm2/TPMCmd/Platform/include/PlatformClock.h \
 	tpm2/TPMCmd/Platform/include/PlatformData.h \
@@ -421,6 +420,7 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Create_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CreateLoaded_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CreatePrimary_fp.h \
+	tpm2/TPMCmd/tpm/include/private/prototypes/CryptDes_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptEccCrypt_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptEccKeyExchange_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptEccMain_fp.h \
