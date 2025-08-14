@@ -164,7 +164,7 @@ done:
 // does not exist or the allocation fails, it is a catastrophic failure.
 static BIGNUM* BnNewVariable(BN_CTX* CTX)
 {
-    BIGNUM* new;
+    BIGNUM* new = NULL;
     //
     // This check is intended to protect against calling this function without
     // having initialized the CTX.
