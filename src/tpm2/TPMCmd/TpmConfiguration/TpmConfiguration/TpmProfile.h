@@ -29,7 +29,11 @@
 #  endif
 #endif
 #ifndef ECC_LIB
-#define ECC_LIB                         EccRef
+#  if USE_OPENSSL_FUNCTIONS_ECDSA
+#     define ECC_LIB                    EccOssl
+#  else
+#     define ECC_LIB                    EccRef
+#endif
 #endif
 #ifndef MATH_LIB
 #define MATH_LIB                        TpmBigNum
