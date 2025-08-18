@@ -33,6 +33,7 @@ HEADER_CFLAGS = \
 	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include \
 	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl \
 	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ \
+	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/EccOssl/include/EccOssl \
 	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef \
 	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/RsaOssl/include/RsaOssl \
 	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/ \

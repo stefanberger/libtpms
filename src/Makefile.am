@@ -229,6 +229,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/Platform/src/Unique.c \
 	tpm2/TPMCmd/Platform/src/VendorInfo.c \
 	tpm2/TPMCmd/Simulator/src/TPMCmdp.c \
+	tpm2/TPMCmd/tpm/cryptolibs/EccOssl/TpmEcc_Signature_ECDSA.c \
 	tpm2/TPMCmd/tpm/cryptolibs/EccRef/TpmEcc_Signature_ECDSA.c \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptRsa.c \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/PrimeData.c \
@@ -370,6 +371,8 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterfaceTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/TpmRsa_Interface.h \
+	tpm2/TPMCmd/tpm/cryptolibs/EccOssl/include/EccOssl/EccOssl_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/EccOssl/include/EccOssl/TpmToEccOsslEccFunctions.h \
 	tpm2/TPMCmd/tpm/cryptolibs/EccRef/EccLibPrivate.h \
 	tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef/EccUtil_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef/EccRef_fp.h \
@@ -702,6 +705,7 @@ libtpms_tpm2_la_CFLAGS += \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/EccOssl/include/EccOssl \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/EccRef/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaOssl/include/RsaOssl \
