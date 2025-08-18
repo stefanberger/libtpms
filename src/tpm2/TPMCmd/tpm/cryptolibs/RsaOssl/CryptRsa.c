@@ -26,7 +26,7 @@
 
 #if USE_OPENSSL_FUNCTIONS_RSA          // libtpms added begin
 LIB_EXPORT TPM_RC
-CryptRsaEncryptReference(
+CryptRsaEncryptOssl(
 		TPM2B_PUBLIC_KEY_RSA        *cOut,          // OUT: the encrypted data
 		TPM2B                       *dIn,           // IN: the data to encrypt
 		OBJECT                      *key,           // IN: the key used for encryption
@@ -144,7 +144,7 @@ CryptRsaEncryptReference(
 }
 
 LIB_EXPORT TPM_RC
-CryptRsaDecryptReference(
+CryptRsaDecryptOssl(
 		TPM2B               *dOut,          // OUT: the decrypted data
 		TPM2B               *cIn,           // IN: the data to decrypt
 		OBJECT              *key,           // IN: the key to use for decryption
@@ -240,7 +240,7 @@ CryptRsaDecryptReference(
 }
 
 LIB_EXPORT TPM_RC
-CryptRsaSignReference(
+CryptRsaSignOssl(
     TPMT_SIGNATURE *sigOut,
     OBJECT         *key,           // IN: key to use
     TPM2B_DIGEST   *hIn,           // IN: the digest to sign
@@ -329,7 +329,7 @@ CryptRsaSignReference(
 }
 
 LIB_EXPORT TPM_RC
-CryptRsaValidateSignatureReference(
+CryptRsaValidateSignatureOssl(
     TPMT_SIGNATURE *sig,           // IN: signature
     OBJECT         *key,           // IN: public modulus
     TPM2B_DIGEST   *digest         // IN: The digest being validated

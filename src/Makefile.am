@@ -374,6 +374,8 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef/EccUtil_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef/EccRef_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef/TpmToEccRefEccFunctions.h \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaOssl/include/RsaOssl/RsaOssl_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaOssl/include/RsaOssl/TpmToRsaOsslRsaFunctions.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrime_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrimeSieve_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptRsa.h \
@@ -655,13 +657,13 @@ libtpms_tpm2_la_SOURCES += \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrime.c \
 	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrimeSieve.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptRand.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptRsa.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptSmac.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptSym.c \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/ExpDCache.c \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/Helpers.c \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/TpmToOsslDesSupport.c \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/TpmToOsslSupport.c
+	tpm2/TPMCmd/tpm/cryptolibs/Ossl/TpmToOsslSupport.c \
+	tpm2/TPMCmd/tpm/cryptolibs/RsaOssl/CryptRsa.c
 
 noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/BnOssl.h \
@@ -702,6 +704,7 @@ libtpms_tpm2_la_CFLAGS += \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/EccRef/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaOssl/include/RsaOssl \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef \
