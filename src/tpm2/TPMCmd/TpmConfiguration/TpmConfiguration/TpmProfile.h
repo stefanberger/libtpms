@@ -22,7 +22,11 @@
 #define SYM_LIB                         Ossl
 #endif
 #ifndef RSA_LIB
-#define RSA_LIB                         RsaRef
+#  if USE_OPENSSL_FUNCTIONS_RSA
+#     define RSA_LIB                    RsaOssl
+#  else
+#     define RSA_LIB                    RsaRef
+#  endif
 #endif
 #ifndef ECC_LIB
 #define ECC_LIB                         EccRef
