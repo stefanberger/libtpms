@@ -11,7 +11,7 @@
 
 //** Functions
 
-//*** TicketIsSafe()
+//*** CryptoCommon_TicketIsSafe()
 // This function indicates if producing a ticket is safe.
 // It checks if the leading bytes of an input buffer is TPM_GENERATED_VALUE
 // or its substring of canonical form.  If so, it is not safe to produce ticket
@@ -19,7 +19,7 @@
 //  Return Type: BOOL
 //      TRUE(1)         safe to produce ticket
 //      FALSE(0)        not safe to produce ticket
-BOOL TicketIsSafe(TPM2B* buffer)
+BOOL CryptoCommon_TicketIsSafe(TPM2B* buffer)
 {
     TPM_CONSTANTS32 valueToCompare = TPM_GENERATED_VALUE;
     BYTE            bufferToCompare[sizeof(valueToCompare)];
@@ -37,7 +37,7 @@ BOOL TicketIsSafe(TPM2B* buffer)
         return TRUE;
 }
 
-//*** TicketComputeVerified()
+//*** CryptoCommon_TicketComputeVerified()
 // This function creates a TPMT_TK_VERIFIED ticket.
 /*(See part 2 specification)
 //  The ticket is computed as:
@@ -50,7 +50,7 @@ BOOL TicketIsSafe(TPM2B* buffer)
 //      digest              the signed digest
 //      keyName             the Name of the key that signed digest
 */
-TPM_RC TicketComputeVerified(
+TPM_RC CryptoCommon_TicketComputeVerified(
     TPMI_RH_HIERARCHY hierarchy,  // IN: hierarchy constant for ticket
     TPM2B_DIGEST*     digest,     // IN: digest
     TPM2B_NAME*       keyName,    // IN: name of key that signed the values
@@ -74,18 +74,18 @@ TPM_RC TicketComputeVerified(
     MemorySet(proof.b.buffer, 0, proof.b.size);
 
     //  TPM_ST_VERIFIED
-    CryptDigestUpdateInt(&hmacState, sizeof(TPM_ST), ticket->tag);
+    CryptoCommon_DigestUpdateInt(&hmacState, sizeof(TPM_ST), ticket->tag);
     //  digest
-    CryptDigestUpdate2B(&hmacState.hashState, &digest->b);
+    CryptoCommon_DigestUpdate2B(&hmacState.hashState, &digest->b);
     // key name
-    CryptDigestUpdate2B(&hmacState.hashState, &keyName->b);
+    CryptoCommon_DigestUpdate2B(&hmacState.hashState, &keyName->b);
     // done
     CryptHmacEnd2B(&hmacState, &ticket->digest.b);
 
     return TPM_RC_SUCCESS;
 }
 
-//*** TicketComputeAuth()
+//*** CryptoCommon_TicketComputeAuth()
 // This function creates a TPMT_TK_AUTH ticket.
 /*(See part 2 specification)
 //  The ticket is computed as:
@@ -103,7 +103,7 @@ TPM_RC TicketComputeVerified(
 //      policyRef   optional reference to a policy value
 //      keyName name of the key that signed the authorization
 */
-TPM_RC TicketComputeAuth(
+TPM_RC CryptoCommon_TicketComputeAuth(
     TPM_ST            type,            // IN: the type of ticket.
     TPMI_RH_HIERARCHY hierarchy,       // IN: hierarchy constant for ticket
     UINT64            timeout,         // IN: timeout
@@ -134,22 +134,22 @@ TPM_RC TicketComputeAuth(
     MemorySet(proof.b.buffer, 0, proof.b.size);
 
     //  TPM_ST_AUTH_SECRET or TPM_ST_AUTH_SIGNED,
-    CryptDigestUpdateInt(&hmacState, sizeof(UINT16), ticket->tag);
+    CryptoCommon_DigestUpdateInt(&hmacState, sizeof(UINT16), ticket->tag);
     // cpHash
-    CryptDigestUpdate2B(&hmacState.hashState, &cpHashA->b);
+    CryptoCommon_DigestUpdate2B(&hmacState.hashState, &cpHashA->b);
     //  policyRef
-    CryptDigestUpdate2B(&hmacState.hashState, &policyRef->b);
+    CryptoCommon_DigestUpdate2B(&hmacState.hashState, &policyRef->b);
     //  keyName
-    CryptDigestUpdate2B(&hmacState.hashState, &entityName->b);
+    CryptoCommon_DigestUpdate2B(&hmacState.hashState, &entityName->b);
     //  timeout
-    CryptDigestUpdateInt(&hmacState, sizeof(timeout), timeout);
+    CryptoCommon_DigestUpdateInt(&hmacState, sizeof(timeout), timeout);
     if(timeout != 0)
     {
         //  epoch
-        CryptDigestUpdateInt(&hmacState.hashState, sizeof(CLOCK_NONCE), g_timeEpoch);
+        CryptoCommon_DigestUpdateInt(&hmacState.hashState, sizeof(CLOCK_NONCE), g_timeEpoch);
         // reset count
         if(expiresOnReset)
-            CryptDigestUpdateInt(
+            CryptoCommon_DigestUpdateInt(
                 &hmacState.hashState, sizeof(gp.totalResetCount), gp.totalResetCount);
     }
     // done
@@ -158,7 +158,7 @@ TPM_RC TicketComputeAuth(
     return TPM_RC_SUCCESS;
 }
 
-//*** TicketComputeHashCheck()
+//*** CryptoCommon_TicketComputeHashCheck()
 // This function creates a TPMT_TK_HASHCHECK ticket.
 /*(See part 2 specification)
 //  The ticket is computed as:
@@ -170,7 +170,7 @@ TPM_RC TicketComputeAuth(
 //              a value to differentiate the tickets
 //      digest  the digest of the data
 */
-TPM_RC TicketComputeHashCheck(
+TPM_RC CryptoCommon_TicketComputeHashCheck(
     TPMI_RH_HIERARCHY  hierarchy,  // IN: hierarchy constant for ticket
     TPM_ALG_ID         hashAlg,    // IN: the hash algorithm for 'digest'
     TPM2B_DIGEST*      digest,     // IN: input digest
@@ -196,18 +196,18 @@ TPM_RC TicketComputeHashCheck(
     MemorySet(proof.b.buffer, 0, proof.b.size);
 
     //  TPM_ST_HASHCHECK
-    CryptDigestUpdateInt(&hmacState, sizeof(TPM_ST), ticket->tag);
+    CryptoCommon_DigestUpdateInt(&hmacState, sizeof(TPM_ST), ticket->tag);
     //  hash algorithm
-    CryptDigestUpdateInt(&hmacState, sizeof(hashAlg), hashAlg);
+    CryptoCommon_DigestUpdateInt(&hmacState, sizeof(hashAlg), hashAlg);
     //  digest
-    CryptDigestUpdate2B(&hmacState.hashState, &digest->b);
+    CryptoCommon_DigestUpdate2B(&hmacState.hashState, &digest->b);
     // done
     CryptHmacEnd2B(&hmacState, &ticket->digest.b);
 
     return TPM_RC_SUCCESS;
 }
 
-//*** TicketComputeCreation()
+//*** CryptoCommon_TicketComputeCreation()
 // This function creates a TPMT_TK_CREATION ticket.
 /*(See part 2 specification)
 // The ticket is computed as:
@@ -219,10 +219,11 @@ TPM_RC TicketComputeHashCheck(
 //  Name    the Name of the object to which the creation data is to be associated
 //  TPMS_CREATION_DATA  the creation data structure associated with Name
 */
-TPM_RC TicketComputeCreation(TPMI_RH_HIERARCHY hierarchy,  // IN: hierarchy for ticket
-                             TPM2B_NAME*       name,       // IN: object name
-                             TPM2B_DIGEST*     creation,   // IN: creation hash
-                             TPMT_TK_CREATION* ticket      // OUT: created ticket
+TPM_RC CryptoCommon_TicketComputeCreation(
+    TPMI_RH_HIERARCHY hierarchy,  // IN: hierarchy for ticket
+    TPM2B_NAME*       name,       // IN: object name
+    TPM2B_DIGEST*     creation,   // IN: creation hash
+    TPMT_TK_CREATION* ticket      // OUT: created ticket
 )
 {
     TPM_RC      result = TPM_RC_SUCCESS;
@@ -244,12 +245,12 @@ TPM_RC TicketComputeCreation(TPMI_RH_HIERARCHY hierarchy,  // IN: hierarchy for 
     MemorySet(proof.b.buffer, 0, proof.b.size);
 
     //  TPM_ST_CREATION
-    CryptDigestUpdateInt(&hmacState, sizeof(TPM_ST), ticket->tag);
+    CryptoCommon_DigestUpdateInt(&hmacState, sizeof(TPM_ST), ticket->tag);
     //  name if provided
     if(name != NULL)
-        CryptDigestUpdate2B(&hmacState.hashState, &name->b);
+        CryptoCommon_DigestUpdate2B(&hmacState.hashState, &name->b);
     //  creation hash
-    CryptDigestUpdate2B(&hmacState.hashState, &creation->b);
+    CryptoCommon_DigestUpdate2B(&hmacState.hashState, &creation->b);
     // Done
     CryptHmacEnd2B(&hmacState, &ticket->digest.b);
 

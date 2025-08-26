@@ -59,8 +59,8 @@ TPM2_ContextSave(ContextSave_In*  in,  // IN: input parameter list
     fingerprintSize = sizeof(out->context.sequence);
 
     // Compute the integrity size at the beginning of context blob
-    integritySize =
-        sizeof(integrity.t.size) + CryptHashGetDigestSize(CONTEXT_INTEGRITY_HASH_ALG);
+    integritySize = sizeof(integrity.t.size)
+                    + CryptoCommon_HashGetDigestSize(CONTEXT_INTEGRITY_HASH_ALG);
 
     // Perform object or session specific context save
     switch(HandleGetType(in->saveHandle))

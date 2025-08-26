@@ -67,16 +67,16 @@ TPM_RC TpmEcc_SignEcdaa(
             }
             TpmMath_IntTo2B(bnT, &nonceK->b, 0);
 
-            T.t.size = CryptHashStart(&state, scheme->details.ecdaa.hashAlg);
+            T.t.size = CryptoHash_HashStart(&state, scheme->details.ecdaa.hashAlg);
             if(T.t.size == 0)
             {
                 retVal = TPM_RC_SCHEME;
             }
             else
             {
-                CryptDigestUpdate2B(&state, &nonceK->b);
-                CryptDigestUpdate2B(&state, &digest->b);
-                CryptHashEnd2B(&state, &T.b);
+                CryptoCommon_DigestUpdate2B(&state, &nonceK->b);
+                CryptoCommon_DigestUpdate2B(&state, &digest->b);
+                CryptoCommon_HashEnd2B(&state, &T.b);
                 TpmMath_IntFrom2B(bnT, &T.b);
                 // Watch out for the name collisions in this call!!
                 retVal = TpmEcc_SchnorrCalculateS(

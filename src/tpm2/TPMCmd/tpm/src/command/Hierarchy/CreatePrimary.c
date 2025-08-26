@@ -121,10 +121,10 @@ TPM2_CreatePrimary(CreatePrimary_In*  in,  // IN: input parameter list
         return result;
 
     // Compute creation ticket
-    result = TicketComputeCreation(EntityGetHierarchy(in->primaryHandle),
-                                   &out->name,
-                                   &out->creationHash,
-                                   &out->creationTicket);
+    result = CryptoCommon_TicketComputeCreation(EntityGetHierarchy(in->primaryHandle),
+                                                &out->name,
+                                                &out->creationHash,
+                                                &out->creationTicket);
     if(result != TPM_RC_SUCCESS)
         return result;
 

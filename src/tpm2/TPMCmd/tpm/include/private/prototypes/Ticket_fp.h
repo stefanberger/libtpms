@@ -8,7 +8,7 @@
 #ifndef _TICKET_FP_H_
 #define _TICKET_FP_H_
 
-//*** TicketIsSafe()
+//*** CryptoCommon_TicketIsSafe()
 // This function indicates if producing a ticket is safe.
 // It checks if the leading bytes of an input buffer is TPM_GENERATED_VALUE
 // or its substring of canonical form.  If so, it is not safe to produce ticket
@@ -16,20 +16,20 @@
 //  Return Type: BOOL
 //      TRUE(1)         safe to produce ticket
 //      FALSE(0)        not safe to produce ticket
-BOOL TicketIsSafe(TPM2B* buffer);
+BOOL CryptoCommon_TicketIsSafe(TPM2B* buffer);
 
-//*** TicketComputeVerified()
+//*** CryptoCommon_TicketComputeVerified()
 // This function creates a TPMT_TK_VERIFIED ticket.
-TPM_RC TicketComputeVerified(
+TPM_RC CryptoCommon_TicketComputeVerified(
     TPMI_RH_HIERARCHY hierarchy,  // IN: hierarchy constant for ticket
     TPM2B_DIGEST*     digest,     // IN: digest
     TPM2B_NAME*       keyName,    // IN: name of key that signed the values
     TPMT_TK_VERIFIED* ticket      // OUT: verified ticket
 );
 
-//*** TicketComputeAuth()
+//*** CryptoCommon_TicketComputeAuth()
 // This function creates a TPMT_TK_AUTH ticket.
-TPM_RC TicketComputeAuth(
+TPM_RC CryptoCommon_TicketComputeAuth(
     TPM_ST            type,            // IN: the type of ticket.
     TPMI_RH_HIERARCHY hierarchy,       // IN: hierarchy constant for ticket
     UINT64            timeout,         // IN: timeout
@@ -41,21 +41,22 @@ TPM_RC TicketComputeAuth(
     TPMT_TK_AUTH* ticket               // OUT: Created ticket
 );
 
-//*** TicketComputeHashCheck()
+//*** CryptoCommon_TicketComputeHashCheck()
 // This function creates a TPMT_TK_HASHCHECK ticket.
-TPM_RC TicketComputeHashCheck(
+TPM_RC CryptoCommon_TicketComputeHashCheck(
     TPMI_RH_HIERARCHY  hierarchy,  // IN: hierarchy constant for ticket
     TPM_ALG_ID         hashAlg,    // IN: the hash algorithm for 'digest'
     TPM2B_DIGEST*      digest,     // IN: input digest
     TPMT_TK_HASHCHECK* ticket      // OUT: Created ticket
 );
 
-//*** TicketComputeCreation()
+//*** CryptoCommon_TicketComputeCreation()
 // This function creates a TPMT_TK_CREATION ticket.
-TPM_RC TicketComputeCreation(TPMI_RH_HIERARCHY hierarchy,  // IN: hierarchy for ticket
-                             TPM2B_NAME*       name,       // IN: object name
-                             TPM2B_DIGEST*     creation,   // IN: creation hash
-                             TPMT_TK_CREATION* ticket      // OUT: created ticket
+TPM_RC CryptoCommon_TicketComputeCreation(
+    TPMI_RH_HIERARCHY hierarchy,  // IN: hierarchy for ticket
+    TPM2B_NAME*       name,       // IN: object name
+    TPM2B_DIGEST*     creation,   // IN: creation hash
+    TPMT_TK_CREATION* ticket      // OUT: created ticket
 );
 
 #endif  // _TICKET_FP_H_

@@ -80,14 +80,14 @@ TPM2_PolicySecret(PolicySecret_In*  in,  // IN: input parameter list
         BOOL expiresOnReset = (in->nonceTPM.t.size == 0);
         // Compute policy ticket
         authTimeout &= ~EXPIRATION_BIT;
-        result = TicketComputeAuth(TPM_ST_AUTH_SECRET,
-                                   EntityGetHierarchy(in->authHandle),
-                                   authTimeout,
-                                   expiresOnReset,
-                                   &in->cpHashA,
-                                   &in->policyRef,
-                                   &entityName,
-                                   &out->policyTicket);
+        result = CryptoCommon_TicketComputeAuth(TPM_ST_AUTH_SECRET,
+                                                EntityGetHierarchy(in->authHandle),
+                                                authTimeout,
+                                                expiresOnReset,
+                                                &in->cpHashA,
+                                                &in->policyRef,
+                                                &entityName,
+                                                &out->policyTicket);
         if(result != TPM_RC_SUCCESS)
             return result;
 

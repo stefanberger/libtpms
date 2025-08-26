@@ -47,7 +47,7 @@ TPM2_PolicyAuthorize(PolicyAuthorize_In* in  // IN: input parameter list
     if(!CryptHashIsValidAlg(hashAlg, FALSE))
         return TPM_RCS_HASH + RC_PolicyAuthorize_keySign;
 
-    digestSize = CryptHashGetDigestSize(hashAlg);
+    digestSize = CryptoCommon_HashGetDigestSize(hashAlg);
     if(digestSize != (in->keySign.t.size - 2))
         return TPM_RCS_SIZE + RC_PolicyAuthorize_keySign;
 
@@ -63,19 +63,19 @@ TPM2_PolicyAuthorize(PolicyAuthorize_In* in  // IN: input parameter list
         // Compute aHash.  The authorizing object sign a digest
         //  aHash := hash(approvedPolicy || policyRef).
         // Start hash
-        authHash.t.size = CryptHashStart(&hashState, hashAlg);
+        authHash.t.size = CryptoHash_HashStart(&hashState, hashAlg);
 
         // add approvedPolicy
-        CryptDigestUpdate2B(&hashState, &in->approvedPolicy.b);
+        CryptoCommon_DigestUpdate2B(&hashState, &in->approvedPolicy.b);
 
         // add policyRef
-        CryptDigestUpdate2B(&hashState, &in->policyRef.b);
+        CryptoCommon_DigestUpdate2B(&hashState, &in->policyRef.b);
 
         // complete hash
-        CryptHashEnd2B(&hashState, &authHash.b);
+        CryptoCommon_HashEnd2B(&hashState, &authHash.b);
 
         // re-compute TPMT_TK_VERIFIED
-        result = TicketComputeVerified(
+        result = CryptoCommon_TicketComputeVerified(
             in->checkTicket.hierarchy, &authHash, &in->keySign, &ticket);
         if(result != TPM_RC_SUCCESS)
             return result;

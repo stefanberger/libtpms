@@ -67,14 +67,14 @@ TPM2_PolicyTicket(PolicyTicket_In* in  // IN: input parameter list
         return result;
     // Validate Ticket
     // Re-generate policy ticket by input parameters
-    result = TicketComputeAuth(in->ticket.tag,
-                               in->ticket.hierarchy,
-                               authTimeout,
-                               expiresOnReset,
-                               &in->cpHashA,
-                               &in->policyRef,
-                               &in->authName,
-                               &ticketToCompare);
+    result = CryptoCommon_TicketComputeAuth(in->ticket.tag,
+                                            in->ticket.hierarchy,
+                                            authTimeout,
+                                            expiresOnReset,
+                                            &in->cpHashA,
+                                            &in->policyRef,
+                                            &in->authName,
+                                            &ticketToCompare);
     if(result != TPM_RC_SUCCESS)
         return result;
 

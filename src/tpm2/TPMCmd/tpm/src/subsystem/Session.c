@@ -470,7 +470,7 @@ SessionCreate(TPM_SE         sessionType,    // IN: the session type
         // of session algorithm digest size. Since the session is already clear.
         // Just need to set the size
         session->u2.policyDigest.t.size =
-            CryptHashGetDigestSize(session->authHashAlg);
+            CryptoCommon_HashGetDigestSize(session->authHashAlg);
     }
     // Create initial session nonce
     session->nonceTPM.t.size = nonceCaller->t.size;
@@ -492,7 +492,8 @@ SessionCreate(TPM_SE         sessionType,    // IN: the session type
         TPM2B_KEY key;
 
         // Get hash size, which is also the length of sessionKey
-        session->sessionKey.t.size = CryptHashGetDigestSize(session->authHashAlg);
+        session->sessionKey.t.size =
+            CryptoCommon_HashGetDigestSize(session->authHashAlg);
 
         // Get authValue of associated entity
         EntityGetAuthValue(bind, (TPM2B_AUTH*)&key);

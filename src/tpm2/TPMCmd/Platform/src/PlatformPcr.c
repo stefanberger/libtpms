@@ -6,9 +6,10 @@
 #include <tpm_public/TpmAlgorithmDefines.h>
 
 // use this as a convenient lookup for hash size for PCRs.
-UINT16 CryptHashGetDigestSize(TPM_ALG_ID hashAlg  // IN: hash algorithm to look up
+UINT16 CryptoCommon_HashGetDigestSize(
+    TPM_ALG_ID hashAlg  // IN: hash algorithm to look up
 );
-void   MemorySet(void* dest, int value, size_t size);
+void MemorySet(void* dest, int value, size_t size);
 
 // The initial value of PCR attributes.  The value of these fields should be
 // consistent with PC Client specification.  The bitfield meanings are defined by
@@ -142,7 +143,7 @@ TPM_RC _platPcr__GetInitialValueForPcr(
     // otherwise it is all zero.  Don't check with equal because
     // resetLocality is a bitfield of multiple values and does
     // not support extended localities.
-    uint16_t pcrSize = CryptHashGetDigestSize(pcrAlg);
+    uint16_t pcrSize = CryptoCommon_HashGetDigestSize(pcrAlg);
     pAssert_RC(pcrNumber < _platPcr__NumberOfPcrs());
     pAssert_RC(bufferSize >= pcrSize) pAssert_RC(pcrLength != NULL);
 

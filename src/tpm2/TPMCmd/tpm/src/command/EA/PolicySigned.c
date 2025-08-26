@@ -69,7 +69,8 @@ TPM2_PolicySigned(PolicySigned_In*  in,  // IN: input parameter list
         //                  object.  Set to the NULLdigest if no hash is present.
         */
         // Start hash
-        authHash.t.size = CryptHashStart(&hashState, CryptGetSignHashAlg(&in->auth));
+        authHash.t.size =
+            CryptoHash_HashStart(&hashState, CryptGetSignHashAlg(&in->auth));
         // If there is no digest size, then we don't have a verification function
         // for this algorithm (e.g. TPM_ALG_ECDAA) so indicate that it is a
         // bad scheme.
@@ -77,19 +78,19 @@ TPM2_PolicySigned(PolicySigned_In*  in,  // IN: input parameter list
             return TPM_RCS_SCHEME + RC_PolicySigned_auth;
 
         //  nonceTPM
-        CryptDigestUpdate2B(&hashState, &in->nonceTPM.b);
+        CryptoCommon_DigestUpdate2B(&hashState, &in->nonceTPM.b);
 
         //  expiration
-        CryptDigestUpdateInt(&hashState, sizeof(UINT32), in->expiration);
+        CryptoCommon_DigestUpdateInt(&hashState, sizeof(UINT32), in->expiration);
 
         //  cpHashA
-        CryptDigestUpdate2B(&hashState, &in->cpHashA.b);
+        CryptoCommon_DigestUpdate2B(&hashState, &in->cpHashA.b);
 
         //  policyRef
-        CryptDigestUpdate2B(&hashState, &in->policyRef.b);
+        CryptoCommon_DigestUpdate2B(&hashState, &in->policyRef.b);
 
         //  Complete digest
-        CryptHashEnd2B(&hashState, &authHash.b);
+        CryptoCommon_HashEnd2B(&hashState, &authHash.b);
 
         // Validate Signature.  A TPM_RC_SCHEME, TPM_RC_HANDLE or TPM_RC_SIGNATURE
         // error may be returned at this point
@@ -123,14 +124,14 @@ TPM2_PolicySigned(PolicySigned_In*  in,  // IN: input parameter list
         // Compute policy ticket
         authTimeout &= ~EXPIRATION_BIT;
 
-        result = TicketComputeAuth(TPM_ST_AUTH_SIGNED,
-                                   EntityGetHierarchy(in->authObject),
-                                   authTimeout,
-                                   expiresOnReset,
-                                   &in->cpHashA,
-                                   &in->policyRef,
-                                   &entityName,
-                                   &out->policyTicket);
+        result = CryptoCommon_TicketComputeAuth(TPM_ST_AUTH_SIGNED,
+                                                EntityGetHierarchy(in->authObject),
+                                                authTimeout,
+                                                expiresOnReset,
+                                                &in->cpHashA,
+                                                &in->policyRef,
+                                                &entityName,
+                                                &out->policyTicket);
         if(result != TPM_RC_SUCCESS)
             return result;
 

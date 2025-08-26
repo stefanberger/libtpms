@@ -90,11 +90,11 @@ LIB_EXPORT TPM_RC CryptEccEncrypt(
         ERROR_EXIT(TPM_RC_NO_RESULT);
 
     //Compute the C3 value hash(x2 || M || y2)
-    if(0 == CryptHashStart(&hashState, scheme->details.mgf1.hashAlg))
+    if(0 == CryptoHash_HashStart(&hashState, scheme->details.mgf1.hashAlg))
         ERROR_EXIT(TPM_RC_HASH);
-    CryptDigestUpdate2B(&hashState, &p2.x.b);
-    CryptDigestUpdate2B(&hashState, &plainText->b);
-    CryptDigestUpdate2B(&hashState, &p2.y.b);
+    CryptoCommon_DigestUpdate2B(&hashState, &p2.x.b);
+    CryptoCommon_DigestUpdate2B(&hashState, &plainText->b);
+    CryptoCommon_DigestUpdate2B(&hashState, &p2.y.b);
     c3->t.size = CryptHashEnd(&hashState, sizeof(c3->t.buffer), c3->t.buffer);
 
     MemoryCopy2B(&z.b, &p2.x.b, sizeof(z.t.buffer));
@@ -154,9 +154,9 @@ LIB_EXPORT TPM_RC CryptEccDecrypt(
     TpmEcc_PointTo2B(&p2, C1, E);
 
     // Start the hash to check the algorithm
-    if(0 == CryptHashStart(&hashState, scheme->details.mgf1.hashAlg))
+    if(0 == CryptoHash_HashStart(&hashState, scheme->details.mgf1.hashAlg))
         ERROR_EXIT(TPM_RC_HASH);
-    CryptDigestUpdate2B(&hashState, &p2.x.b);
+    CryptoCommon_DigestUpdate2B(&hashState, &p2.x.b);
 
     MemoryCopy2B(&z.b, &p2.x.b, sizeof(z.t.buffer));
     MemoryConcat2B(&z.b, &p2.y.b, sizeof(z.t.buffer));
@@ -173,8 +173,8 @@ LIB_EXPORT TPM_RC CryptEccDecrypt(
         plainText->t.buffer[i] ^= c2->t.buffer[i];
 
     // Complete the hash and verify the data
-    CryptDigestUpdate2B(&hashState, &plainText->b);
-    CryptDigestUpdate2B(&hashState, &p2.y.b);
+    CryptoCommon_DigestUpdate2B(&hashState, &plainText->b);
+    CryptoCommon_DigestUpdate2B(&hashState, &p2.y.b);
     check.t.size = CryptHashEnd(&hashState, sizeof(check.t.buffer), check.t.buffer);
     if(!MemoryEqual2B(&check.b, &c3->b))
         ERROR_EXIT(TPM_RC_VALUE);

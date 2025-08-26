@@ -348,7 +348,8 @@ ObjectLoad(OBJECT* object,           // IN: pointer to object slot
     {
         // For any sensitive area, make sure that the seedSize is no larger than the
         // digest size of nameAlg
-        if(sensitive->seedValue.t.size > CryptHashGetDigestSize(publicArea->nameAlg))
+        if(sensitive->seedValue.t.size
+           > CryptoCommon_HashGetDigestSize(publicArea->nameAlg))
             return TPM_RCS_KEY_SIZE + blameSensitive;
         // Check attributes and schemes for consistency
         // For the purposes of attributes validation on this non-primary object,
@@ -520,7 +521,7 @@ ObjectCreateHashSequence(TPMI_ALG_HASH   hashAlg,   // IN: hash algorithm
     hashObject->attributes.hashSeq = SET;
 
     // Start hash for hash sequence
-    CryptHashStart(&hashObject->state.hashState[0], hashAlg);
+    CryptoHash_HashStart(&hashObject->state.hashState[0], hashAlg);
 
     return TPM_RC_SUCCESS;
 }
@@ -546,7 +547,7 @@ ObjectCreateEventSequence(TPM2B_AUTH*     auth,      // IN: authValue
 
     // Initialize hash states for each implemented PCR algorithms
     for(count = 0; (hash = CryptHashGetAlgByIndex(count)) != TPM_ALG_NULL; count++)
-        CryptHashStart(&hashObject->state.hashState[count], hash);
+        CryptoHash_HashStart(&hashObject->state.hashState[count], hash);
     return TPM_RC_SUCCESS;
 }
 
@@ -765,7 +766,7 @@ TPM2B_NAME* ObjectComputeName(UINT32     size,  // IN: the size of the area to d
 )
 {
     // Hash the publicArea into the name buffer leaving room for the nameAlg
-    name->t.size = CryptHashBlock(
+    name->t.size = CryptoCommon_HashBlock(
         nameAlg, size, publicArea, sizeof(name->t.name) - 2, &name->t.name[2]);
     // set the nameAlg
     UINT16_TO_BYTE_ARRAY(nameAlg, name->t.name);
@@ -824,13 +825,13 @@ void ComputeQualifiedName(
         //      QN_A = hash_A (QN of parent || NAME_A)
 
         // Start hash
-        qualifiedName->t.size = CryptHashStart(&hashState, nameAlg);
+        qualifiedName->t.size = CryptoHash_HashStart(&hashState, nameAlg);
 
         // Add parent's qualified name
-        CryptDigestUpdate2B(&hashState, &parentName.b);
+        CryptoCommon_DigestUpdate2B(&hashState, &parentName.b);
 
         // Add self name
-        CryptDigestUpdate2B(&hashState, &name->b);
+        CryptoCommon_DigestUpdate2B(&hashState, &name->b);
 
         // Complete hash leaving room for the name algorithm
         CryptHashEnd(&hashState, qualifiedName->t.size, &qualifiedName->t.name[2]);

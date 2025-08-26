@@ -1017,7 +1017,7 @@ void NvHashIndexData(HASH_STATE* hashState,  // IN: Initialized hash state
         size = nvIndex->publicArea.dataSize - (UINT16)offset;
 #if BUFFER_SIZE >= MAX_NV_INDEX_SIZE
     NvGetIndexData(nvIndex, locator, offset, size, buffer);
-    CryptDigestUpdate(hashState, size, buffer);
+    CryptoHash_DigestUpdate(hashState, size, buffer);
 #else
     {
         INT16  i;
@@ -1027,7 +1027,7 @@ void NvHashIndexData(HASH_STATE* hashState,  // IN: Initialized hash state
         {
             readSize = (i < BUFFER_SIZE) ? i : BUFFER_SIZE;
             NvGetIndexData(nvIndex, locator, offset, readSize, buffer);
-            CryptDigestUpdate(hashState, readSize, buffer);
+            CryptoHash_DigestUpdate(hashState, readSize, buffer);
         }
     }
 #endif  // BUFFER_SIZE >= MAX_NV_INDEX_SIZE

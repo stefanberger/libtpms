@@ -522,7 +522,7 @@ BOOL PCRStartup(STARTUP_TYPE type,     // IN: startup type
         {
             TPMI_ALG_HASH hash    = gp.pcrAllocated.pcrSelections[j].hash;
             BYTE*         pcrData = GetPcrPointer(hash, pcr);
-            UINT16        pcrSize = CryptHashGetDigestSize(hash);
+            UINT16        pcrSize = CryptoCommon_HashGetDigestSize(hash);
 
             if(pcrData != NULL)
             {
@@ -614,8 +614,8 @@ void PCRStateSave(TPM_SU type  // IN: startup type
 
             if(pcrData != NULL)
             {
-                pcrSize =
-                    CryptHashGetDigestSize(gp.pcrAllocated.pcrSelections[j].hash);
+                pcrSize = CryptoCommon_HashGetDigestSize(
+                    gp.pcrAllocated.pcrSelections[j].hash);
 
                 if(stateSaved == 1)
                 {
@@ -743,10 +743,10 @@ void PCRExtend(TPMI_DH_PCR   handle,  // IN: PCR handle to be extended
     // Extend PCR if it is allocated
     if(pcrData != NULL)
     {
-        pcrSize = CryptHashGetDigestSize(hash);
-        CryptHashStart(&hashState, hash);
-        CryptDigestUpdate(&hashState, pcrSize, pcrData);
-        CryptDigestUpdate(&hashState, size, data);
+        pcrSize = CryptoCommon_HashGetDigestSize(hash);
+        CryptoHash_HashStart(&hashState, hash);
+        CryptoHash_DigestUpdate(&hashState, pcrSize, pcrData);
+        CryptoHash_DigestUpdate(&hashState, size, data);
         CryptHashEnd(&hashState, pcrSize, pcrData);
 
         // PCR has changed so update the pcrCounter if necessary
@@ -776,7 +776,7 @@ TPM_RC PCRComputeCurrentDigest(
     UINT32              i;
 
     // Initialize the hash
-    digest->t.size = CryptHashStart(&hashState, hashAlg);
+    digest->t.size = CryptoHash_HashStart(&hashState, hashAlg);
     pAssert_RC(digest->t.size > 0 && digest->t.size < UINT16_MAX);
 
     // Iterate through the list of PCR selection structures
@@ -787,7 +787,7 @@ TPM_RC PCRComputeCurrentDigest(
         FilterPcr(select);  // Clear out the bits for unimplemented PCR
 
         // Need the size of each digest
-        pcrSize = CryptHashGetDigestSize(selection->pcrSelections[i].hash);
+        pcrSize = CryptoCommon_HashGetDigestSize(selection->pcrSelections[i].hash);
 
         // Iterate through the selection
         for(pcr = 0; pcr < IMPLEMENTATION_PCR; pcr++)
@@ -797,12 +797,12 @@ TPM_RC PCRComputeCurrentDigest(
                 // Get pointer to the digest data for the bank
                 pcrData = GetPcrPointer(selection->pcrSelections[i].hash, pcr);
                 pAssert_RC(pcrData != NULL);
-                CryptDigestUpdate(&hashState, pcrSize, pcrData);  // add to digest
+                CryptoHash_DigestUpdate(&hashState, pcrSize, pcrData);  // add to digest
             }
         }
     }
     // Complete hash stack
-    CryptHashEnd2B(&hashState, &digest->b);
+    CryptoCommon_HashEnd2B(&hashState, &digest->b);
 
     return TPM_RC_SUCCESS;
 }
@@ -854,7 +854,7 @@ TPM_RC PCRRead(TPML_PCR_SELECTION* selection,  // IN/OUT: PCR selection (filtere
                 }
                 // Need the size of each digest
                 digest->digests[digest->count].t.size =
-                    CryptHashGetDigestSize(selection->pcrSelections[i].hash);
+                    CryptoCommon_HashGetDigestSize(selection->pcrSelections[i].hash);
 
                 // Get pointer to the digest data for the bank
                 pcrData = GetPcrPointer(selection->pcrSelections[i].hash, pcr);
@@ -941,7 +941,8 @@ PCRAllocate(TPML_PCR_SELECTION* allocate,      // IN: required allocation
     *sizeNeeded = 0;
     for(i = 0; i < newAllocate.count; i++)
     {
-        UINT32 digestSize = CryptHashGetDigestSize(newAllocate.pcrSelections[i].hash);
+        UINT32 digestSize =
+            CryptoCommon_HashGetDigestSize(newAllocate.pcrSelections[i].hash);
 #if defined(DRTM_PCR)
         // Make sure that we end up with at least one DRTM PCR
         pcrDrtm = pcrDrtm
@@ -1020,7 +1021,7 @@ void PCRSetValue(TPM_HANDLE handle,       // IN: the handle of the PCR to set
         if(pcrData != NULL)
         {
             // And the size of the digest
-            digestSize = CryptHashGetDigestSize(hash);
+            digestSize = CryptoCommon_HashGetDigestSize(hash);
 
             // Set the LSO to the input value
             pcrData[digestSize - 1] = initialValue;
@@ -1056,8 +1057,8 @@ void PCRResetDynamics(void)
 
             if(pcrData != NULL)
             {
-                pcrSize =
-                    CryptHashGetDigestSize(gp.pcrAllocated.pcrSelections[i].hash);
+                pcrSize = CryptoCommon_HashGetDigestSize(
+                    gp.pcrAllocated.pcrSelections[i].hash);
 
                 // Reset PCR
                 // Any PCR can be reset by locality 4 should be reset to 0

@@ -85,9 +85,9 @@ static TPM_RC TestHash(TPM_ALG_ID hashAlg, ALGORITHM_VECTOR* toTest)
         return TPM_RC_SUCCESS;
 
     // Set the HMAC key to twice the digest size
-    digestSize = CryptHashGetDigestSize(hashAlg);
+    digestSize = CryptoCommon_HashGetDigestSize(hashAlg);
     CryptHmacStart(&state, hashAlg, digestSize * 2, (BYTE*)c_hashTestKey.t.buffer);
-    CryptDigestUpdate(&state.hashState,
+    CryptoHash_DigestUpdate(&state.hashState,
                       2 * CryptHashGetBlockSize(hashAlg),
                       (BYTE*)c_hashTestData.t.buffer);
     computed.t.size = digestSize;
@@ -121,7 +121,7 @@ TestSMAC(
 	    blocksize = CryptMacStart(&state, &cmac_keyParms,
 				      TPM_ALG_CMAC, CMACTests[i].key);
 	    pAssert(blocksize <= outSize);
-	    CryptDigestUpdate(&state.hashState, CMACTests[i].datalen,
+	    CryptoHash_DigestUpdate(&state.hashState, CMACTests[i].datalen,
 			      CMACTests[i].data);
 	    copied = CryptMacEnd(&state, outSize, out);
 	    if((CMACTests[i].outlen != copied)

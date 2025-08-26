@@ -220,8 +220,8 @@ TPM2B_NAME* NvGetIndexName(
                                  (UINT32)HandleGetType(nvIndex->publicArea.nvIndex));
 
     // hash public area
-    digestSize = CryptHashStart(&hashState, nvIndex->publicArea.nameAlg);
-    CryptDigestUpdate(&hashState, dataSize, marshalBuffer);
+    digestSize = CryptoHash_HashStart(&hashState, nvIndex->publicArea.nameAlg);
+    CryptoHash_DigestUpdate(&hashState, dataSize, marshalBuffer);
 
     // Complete digest leaving room for the nameAlg
     CryptHashEnd(&hashState, digestSize, &name->b.buffer[2]);
@@ -350,7 +350,7 @@ TPM_RC NvDefineSpace(TPMI_RH_PROVISION authHandle,
     TPMA_NV attributes = publicInfo->attributes;
     UINT16  nameSize;
 
-    nameSize = CryptHashGetDigestSize(publicInfo->nameAlg);
+    nameSize = CryptoCommon_HashGetDigestSize(publicInfo->nameAlg);
 
     // Input Validation
 
@@ -370,7 +370,8 @@ TPM_RC NvDefineSpace(TPMI_RH_PROVISION authHandle,
         return TPM_RCS_SIZE + blamePublic;
 
     // make sure that the authValue is not too large
-    if(MemoryRemoveTrailingZeros(auth) > CryptHashGetDigestSize(publicInfo->nameAlg))
+    if(MemoryRemoveTrailingZeros(auth)
+       > CryptoCommon_HashGetDigestSize(publicInfo->nameAlg))
         return TPM_RCS_SIZE + blameAuth;
 
     // If an index is being created by the owner and shEnable is

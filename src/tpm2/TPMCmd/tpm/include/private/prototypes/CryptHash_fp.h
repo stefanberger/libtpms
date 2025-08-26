@@ -50,14 +50,14 @@ BOOL CryptHashIsValidAlg(
 LIB_EXPORT TPM_ALG_ID CryptHashGetAlgByIndex(UINT32 index  // IN: the index
 );
 
-//*** CryptHashGetDigestSize()
+//*** CryptoCommon_HashGetDigestSize()
 // Returns the size of the digest produced by the hash. If 'hashAlg' is not a hash
 // algorithm, the TPM will FAIL.
 //  Return Type: UINT16
 //   0       TPM_ALG_NULL
 //   > 0     the digest size
 //
-LIB_EXPORT UINT16 CryptHashGetDigestSize(
+LIB_EXPORT UINT16 CryptoCommon_HashGetDigestSize(
     TPM_ALG_ID hashAlg  // IN: hash algorithm to look up
 );
 
@@ -108,7 +108,7 @@ void CryptHashImportState(
     PCEXPORT_HASH_STATE externalFmt  // IN: the exported hash state
 );
 
-//*** CryptHashStart()
+//*** CryptoHash_HashStart()
 // Functions starts a hash stack
 // Start a hash stack and returns the digest size. As a side effect, the
 // value of 'stateSize' in hashState is updated to indicate the number of bytes
@@ -123,15 +123,15 @@ void CryptHashImportState(
 //  Return Type: UINT16
 //  0           hash is TPM_ALG_NULL
 // >0           digest size
-LIB_EXPORT UINT16 CryptHashStart(
+LIB_EXPORT UINT16 CryptoHash_HashStart(
     PHASH_STATE hashState,  // OUT: the running hash state
     TPM_ALG_ID  hashAlg     // IN: hash algorithm
 );
 
-//*** CryptDigestUpdate()
+//*** CryptoHash_DigestUpdate()
 // Add data to a hash or HMAC, SMAC stack.
 //
-void CryptDigestUpdate(PHASH_STATE hashState,  // IN: the hash context information
+void CryptoHash_DigestUpdate(PHASH_STATE hashState,  // IN: the hash context information
                        UINT32      dataSize,   // IN: the size of data to be added
                        const BYTE* data        // IN: data to be hashed
 );
@@ -149,7 +149,7 @@ LIB_EXPORT UINT16 CryptHashEnd(PHASH_STATE hashState,  // IN: the state of hash 
                                BYTE*       dOut        // OUT: hash digest
 );
 
-//*** CryptHashBlock()
+//*** CryptoCommon_HashBlock()
 // Start a hash, hash a single block, update 'digest' and return the size of
 // the results.
 //
@@ -157,39 +157,39 @@ LIB_EXPORT UINT16 CryptHashEnd(PHASH_STATE hashState,  // IN: the state of hash 
 // significant bytes are returned.
 //  Return Type: UINT16
 //  >= 0        number of bytes placed in 'dOut'
-LIB_EXPORT UINT16 CryptHashBlock(TPM_ALG_ID  hashAlg,   // IN: The hash algorithm
+LIB_EXPORT UINT16 CryptoCommon_HashBlock(TPM_ALG_ID  hashAlg,   // IN: The hash algorithm
                                  UINT32      dataSize,  // IN: size of buffer to hash
                                  const BYTE* data,      // IN: the buffer to hash
                                  UINT32 dOutSize,  // IN: size of the digest buffer
                                  BYTE*  dOut       // OUT: digest buffer
 );
 
-//*** CryptDigestUpdate2B()
+//*** CryptoCommon_DigestUpdate2B()
 // This function updates a digest (hash or HMAC) with a TPM2B.
 //
 // This function can be used for both HMAC and hash functions so the
 // 'digestState' is void so that either state type can be passed.
-LIB_EXPORT void CryptDigestUpdate2B(PHASH_STATE  state,  // IN: the digest state
+LIB_EXPORT void CryptoCommon_DigestUpdate2B(PHASH_STATE  state,  // IN: the digest state
                                     const TPM2B* bIn     // IN: 2B containing the data
 );
 
-//*** CryptHashEnd2B()
+//*** CryptoCommon_HashEnd2B()
 // This function is the same as CryptCompleteHash() but the digest is
 // placed in a TPM2B. This is the most common use and this is provided
 // for specification clarity. 'digest.size' should be set to indicate the number of
 // bytes to place in the buffer
 //  Return Type: UINT16
 //      >=0     the number of bytes placed in 'digest.buffer'
-LIB_EXPORT UINT16 CryptHashEnd2B(
+LIB_EXPORT UINT16 CryptoCommon_HashEnd2B(
     PHASH_STATE state,  // IN: the hash state
     P2B         digest  // IN: the size of the buffer Out: requested
                         //     number of bytes
 );
 
-//*** CryptDigestUpdateInt()
+//*** CryptoCommon_DigestUpdateInt()
 // This function is used to include an integer value to a hash stack. The function
-// marshals the integer into its canonical form before calling CryptDigestUpdate().
-LIB_EXPORT void CryptDigestUpdateInt(
+// marshals the integer into its canonical form before calling CryptoHash_DigestUpdate().
+LIB_EXPORT void CryptoCommon_DigestUpdateInt(
     void*  state,    // IN: the state of hash stack
     UINT32 intSize,  // IN: the size of 'intValue' in bytes
     UINT64 intValue  // IN: integer value to be hashed

@@ -67,24 +67,24 @@ TPM2_PolicyPCR(PolicyPCR_In* in  // IN: input parameter list
     // policyDigestnew = hash(   policyDigestold || TPM_CC_PolicyPCR
     //                      || PCRS || pcrDigest)
     //  Start hash
-    CryptHashStart(&hashState, session->authHashAlg);
+    CryptoHash_HashStart(&hashState, session->authHashAlg);
 
     //  add old digest
-    CryptDigestUpdate2B(&hashState, &session->u2.policyDigest.b);
+    CryptoCommon_DigestUpdate2B(&hashState, &session->u2.policyDigest.b);
 
     //  add commandCode
-    CryptDigestUpdateInt(&hashState, sizeof(TPM_CC), commandCode);
+    CryptoCommon_DigestUpdateInt(&hashState, sizeof(TPM_CC), commandCode);
 
     //  add PCRS
     buffer  = pcrs;
     pcrSize = TPML_PCR_SELECTION_Marshal(&in->pcrs, &buffer, NULL);
-    CryptDigestUpdate(&hashState, pcrSize, pcrs);
+    CryptoHash_DigestUpdate(&hashState, pcrSize, pcrs);
 
     //  add PCR digest
-    CryptDigestUpdate2B(&hashState, &pcrDigest.b);
+    CryptoCommon_DigestUpdate2B(&hashState, &pcrDigest.b);
 
     //  complete the hash and get the results
-    CryptHashEnd2B(&hashState, &session->u2.policyDigest.b);
+    CryptoCommon_HashEnd2B(&hashState, &session->u2.policyDigest.b);
 
     //  update pcrCounter in session context for non trial session
     if(session->attributes.isTrialPolicy == CLEAR)

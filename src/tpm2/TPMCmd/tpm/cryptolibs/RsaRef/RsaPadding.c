@@ -25,7 +25,7 @@ TPM_RC TpmRsa_OaepEncode(
     INT32  i;
     BYTE   mySeed[MAX_DIGEST_SIZE];
     BYTE*  seed = mySeed;
-    UINT16 hLen = CryptHashGetDigestSize(hashAlg);
+    UINT16 hLen = CryptoCommon_HashGetDigestSize(hashAlg);
     BYTE   mask[MAX_RSA_KEY_BYTES];
     BYTE*  pp;
     BYTE*  pm;
@@ -50,7 +50,8 @@ TPM_RC TpmRsa_OaepEncode(
     // Hash L even if it is null
     // Offset into padded leaving room for masked seed and byte of zero
     pp = &padded->buffer[hLen + 1];
-    if(CryptHashBlock(hashAlg, label->size, (BYTE*)label->buffer, hLen, pp) != hLen)
+    if(CryptoCommon_HashBlock(hashAlg, label->size, (BYTE*)label->buffer, hLen, pp)
+       != hLen)
         ERROR_EXIT(TPM_RC_FAILURE);
 
     // concatenate PS of k  mLen  2hLen  2
@@ -116,7 +117,7 @@ TPM_RC TpmRsa_OaepDecode(
 {
     UINT32 i, j, k, l;
     BYTE   seedMask[MAX_DIGEST_SIZE];
-    UINT32 hLen = CryptHashGetDigestSize(hashAlg);
+    UINT32 hLen = CryptoCommon_HashGetDigestSize(hashAlg);
 
     BYTE   mask[MAX_RSA_KEY_BYTES];
     BYTE*  pp;
@@ -158,7 +159,8 @@ TPM_RC TpmRsa_OaepDecode(
 
     // Make sure that the recovered data has the hash of the label
     // Put trial value in the seed mask
-    if((CryptHashBlock(hashAlg, label->size, (BYTE*)label->buffer, hLen, seedMask))
+    if((CryptoCommon_HashBlock(
+           hashAlg, label->size, (BYTE*)label->buffer, hLen, seedMask))
        != hLen)
         FAIL(FATAL_ERROR_INTERNAL);
     bad |= (CRYPTO_memcmp(seedMask, mask, hLen) != 0);
@@ -315,7 +317,7 @@ TPM_RC TpmRsa_PssEncode(TPM2B*      out,      // OUT: the encoded buffer
                         RAND_STATE* rand      // IN: random number source
 )
 {
-    UINT32     hLen = CryptHashGetDigestSize(hashAlg);
+    UINT32     hLen = CryptoCommon_HashGetDigestSize(hashAlg);
     BYTE       salt[MAX_RSA_KEY_BYTES - 1];
     UINT16     saltSize;
     BYTE*      ps = salt;
@@ -343,10 +345,10 @@ TPM_RC TpmRsa_PssEncode(TPM2B*      out,      // OUT: the encoded buffer
         return TPM_RC_FAILURE;
 
     // Create the hash of the pad || input hash || salt
-    CryptHashStart(&hashState, hashAlg);
-    CryptDigestUpdate(&hashState, 8, pOut);
-    CryptDigestUpdate2B(&hashState, digest);
-    CryptDigestUpdate(&hashState, saltSize, salt);
+    CryptoHash_HashStart(&hashState, hashAlg);
+    CryptoHash_DigestUpdate(&hashState, 8, pOut);
+    CryptoCommon_DigestUpdate2B(&hashState, digest);
+    CryptoHash_DigestUpdate(&hashState, saltSize, salt);
     CryptHashEnd(&hashState, hLen, &pOut[out->size - hLen - 1]);
 
     // Create a mask
@@ -394,7 +396,7 @@ TPM_RC TpmRsa_PssDecode(
     TPM2B*     eIn       // IN: the encoded data
 )
 {
-    UINT32     hLen = CryptHashGetDigestSize(hashAlg);
+    UINT32     hLen = CryptoCommon_HashGetDigestSize(hashAlg);
     BYTE       mask[MAX_RSA_KEY_BYTES];
     BYTE*      pm = mask;
     BYTE*      pe;
@@ -461,16 +463,16 @@ TPM_RC TpmRsa_PssDecode(
     }
     // i contains the salt size and pm points to the salt. Going to use the input
     // hash and the seed to recreate the hash in the lower portion of eIn.
-    CryptHashStart(&hashState, hashAlg);
+    CryptoHash_HashStart(&hashState, hashAlg);
 
     // add the pad of 8 zeros
-    CryptDigestUpdate(&hashState, 8, pad);
+    CryptoHash_DigestUpdate(&hashState, 8, pad);
 
     // add the provided digest value
-    CryptDigestUpdate(&hashState, dIn->size, dIn->buffer);
+    CryptoHash_DigestUpdate(&hashState, dIn->size, dIn->buffer);
 
     // and the salt
-    CryptDigestUpdate(&hashState, i, pm);
+    CryptoHash_DigestUpdate(&hashState, i, pm);
 
     // get the result
     fail |= (CryptHashEnd(&hashState, hLen, mask) != hLen);
@@ -552,7 +554,7 @@ TPM_RC TpmRsa_RSASSA_Encode(TPM2B* pOut,  // IN:OUT on in, the size of the publi
 
     // If the digest size of 'hashAl' doesn't match the input digest size, then
     // the DER will misidentify the digest so return an error
-    if(CryptHashGetDigestSize(hashAlg) != hIn->size)
+    if(CryptoCommon_HashGetDigestSize(hashAlg) != hIn->size)
         ERROR_EXIT(TPM_RC_VALUE);
     fillSize = pOut->size - derSize - hIn->size - 3;
     eOut     = pOut->buffer;
@@ -594,7 +596,7 @@ TPM_RC TpmRsa_RSASSA_Decode(
     BYTE*  der     = DER;
     INT32  derSize = MakeDerTag(hashAlg, sizeof(DER), DER);
     BYTE*  pe;
-    INT32  hashSize = CryptHashGetDigestSize(hashAlg);
+    INT32  hashSize = CryptoCommon_HashGetDigestSize(hashAlg);
     INT32  fillSize;
     TPM_RC retVal;
     BYTE*  digest;

@@ -40,7 +40,7 @@ static TPM_RC CryptHmacSign(TPMT_SIGNATURE* signature,  // OUT: signature
         digestSize = CryptHmacStart2B(&hmacState,
                                       signature->signature.any.hashAlg,
                                       &signKey->sensitive.sensitive.bits.b);
-        CryptDigestUpdate2B(&hmacState.hashState, &hashData->b);
+        CryptoCommon_DigestUpdate2B(&hmacState.hashState, &hashData->b);
         CryptHmacEnd(
             &hmacState, digestSize, (BYTE*)&signature->signature.hmac.digest);
         return TPM_RC_SUCCESS;
@@ -99,7 +99,7 @@ static TPM_RC CryptHMACVerifySignature(
     // Compare digest
     if(!MemoryEqual(&test.signature.hmac.digest,
                     &signature->signature.hmac.digest,
-                    CryptHashGetDigestSize(signature->signature.any.hashAlg)))
+                    CryptoCommon_HashGetDigestSize(signature->signature.any.hashAlg)))
         return TPM_RC_SIGNATURE;
 
     return TPM_RC_SUCCESS;
@@ -135,7 +135,7 @@ static TPM_RC CryptGenerateKeyedHash(
         hashAlg = scheme->details.xor_.hashAlg;
     else
         hashAlg = scheme->details.hmac.hashAlg;
-    digestSize = CryptHashGetDigestSize(hashAlg);
+    digestSize = CryptoCommon_HashGetDigestSize(hashAlg);
 
     // if this is a signing or a decryption key, then the limit
     // for the data size is the block size of the hash. This limit
@@ -173,11 +173,11 @@ static TPM_RC CryptGenerateKeyedHash(
     return TPM_RC_SUCCESS;
 }
 
-//*** CryptIsSchemeAnonymous()
+//*** CryptoCommon_IsSchemeAnonymous()
 // This function is used to test a scheme to see if it is an anonymous scheme
 // The only anonymous scheme is ECDAA. ECDAA can be used to do things
 // like U-Prove.
-BOOL CryptIsSchemeAnonymous(TPM_ALG_ID scheme  // IN: the scheme algorithm to test
+BOOL CryptoCommon_IsSchemeAnonymous(TPM_ALG_ID scheme  // IN: the scheme algorithm to test
 )
 {
     return scheme == TPM_ALG_ECDAA;
@@ -376,7 +376,7 @@ TPM_RC CryptXORObfuscation(TPM_ALG_ID hash,      // IN: hash algorithm for KDF
     BYTE*  pm;
     UINT32 i;
     UINT32 counter     = 0;
-    UINT16 hLen        = CryptHashGetDigestSize(hash);
+    UINT16 hLen        = CryptoCommon_HashGetDigestSize(hash);
     UINT32 requestSize = dataSize * 8;
     INT32  remainBytes = (INT32)dataSize;
 
@@ -549,7 +549,7 @@ CryptSecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key object
         return TPM_RC_FAILURE;
 
     // The output secret value has the size of the digest produced by the nameAlg.
-    data->t.size = CryptHashGetDigestSize(encryptKey->publicArea.nameAlg);
+    data->t.size = CryptoCommon_HashGetDigestSize(encryptKey->publicArea.nameAlg);
 
     if(!IS_ATTRIBUTE(encryptKey->publicArea.objectAttributes, TPMA_OBJECT, decrypt))
         return TPM_RC_ATTRIBUTES;
@@ -725,7 +725,7 @@ CryptSecretDecrypt(OBJECT*      decryptKey,   // IN: decrypt key
             // hash algorithm. It is checked after the decryption is done but, there
             // is no point in doing the decryption if the size is going to be
             // 'wrong' anyway.
-            digestSize = CryptHashGetDigestSize(scheme.details.oaep.hashAlg);
+            digestSize = CryptoCommon_HashGetDigestSize(scheme.details.oaep.hashAlg);
             if(scheme.scheme != TPM_ALG_OAEP || digestSize == 0)
                 return TPM_RC_SCHEME;
 
@@ -764,8 +764,8 @@ CryptSecretDecrypt(OBJECT*      decryptKey,   // IN: decrypt key
                 {
                     // Set the size of the "recovered" secret value to be the size
                     // of the digest produced by the nameAlg.
-                    data->t.size =
-                        CryptHashGetDigestSize(decryptKey->publicArea.nameAlg);
+                    data->t.size = CryptoCommon_HashGetDigestSize(
+                        decryptKey->publicArea.nameAlg);
 
                     // The secret value is computed from Z using KDFe as:
                     // secret := KDFe(HashID, Z, Use, PartyUInfo, PartyVInfo, bits)
@@ -798,7 +798,7 @@ CryptSecretDecrypt(OBJECT*      decryptKey,   // IN: decrypt key
         case TPM_ALG_KEYEDHASH:
             // The seed size can not be bigger than the digest size of nameAlg
             if(secret->t.size
-               > CryptHashGetDigestSize(decryptKey->publicArea.nameAlg))
+               > CryptoCommon_HashGetDigestSize(decryptKey->publicArea.nameAlg))
                 result = TPM_RC_VALUE;
             else
             {
@@ -832,7 +832,7 @@ CryptSecretDecrypt(OBJECT*      decryptKey,   // IN: decrypt key
             TPMT_SYM_DEF_OBJECT* symDef;
             // The seed size can not be bigger than the digest size of nameAlg
             if(secret->t.size
-               > CryptHashGetDigestSize(decryptKey->publicArea.nameAlg))
+               > CryptoCommon_HashGetDigestSize(decryptKey->publicArea.nameAlg))
                 result = TPM_RC_VALUE;
             else
             {
@@ -1049,17 +1049,17 @@ void CryptComputeSymmetricUnique(
         HMAC_STATE hmacState;
         unique->b.size = CryptHmacStart2B(
             &hmacState, publicArea->nameAlg, &sensitive->seedValue.b);
-        CryptDigestUpdate2B(&hmacState.hashState, &sensitive->sensitive.any.b);
+        CryptoCommon_DigestUpdate2B(&hmacState.hashState, &sensitive->sensitive.any.b);
         CryptHmacEnd2B(&hmacState, &unique->b);
     }
     else
     {
         HASH_STATE hashState;
         // Unique := Hash(sensitive->seedValue || sensitive->sensitive)
-        unique->t.size = CryptHashStart(&hashState, publicArea->nameAlg);
-        CryptDigestUpdate2B(&hashState, &sensitive->seedValue.b);
-        CryptDigestUpdate2B(&hashState, &sensitive->sensitive.any.b);
-        CryptHashEnd2B(&hashState, &unique->b);
+        unique->t.size = CryptoHash_HashStart(&hashState, publicArea->nameAlg);
+        CryptoCommon_DigestUpdate2B(&hashState, &sensitive->seedValue.b);
+        CryptoCommon_DigestUpdate2B(&hashState, &sensitive->sensitive.any.b);
+        CryptoCommon_HashEnd2B(&hashState, &unique->b);
     }
     return;
 }
@@ -1170,7 +1170,7 @@ CryptCreateObject(OBJECT*                object,  // IN: new object structure po
     sensitive->seedValue.t.size =
         DRBG_Generate(rand,
                       sensitive->seedValue.t.buffer,
-                      CryptHashGetDigestSize(publicArea->nameAlg));
+                      CryptoCommon_HashGetDigestSize(publicArea->nameAlg));
     if(_plat__InFailureMode())
         return TPM_RC_FAILURE;
     else if(sensitive->seedValue.t.size == 0)
@@ -1728,11 +1728,11 @@ CryptValidateKeys(TPMT_PUBLIC*    publicArea,
                   TPM_RC          blamePublic,
                   TPM_RC          blameSensitive)
 {
-    TPM_RC             result;
-    UINT16             keySizeInBytes;
-    UINT16             digestSize = CryptHashGetDigestSize(publicArea->nameAlg);
-    TPMU_PUBLIC_PARMS* params     = &publicArea->parameters;
-    TPMU_PUBLIC_ID*    unique     = &publicArea->unique;
+    TPM_RC result;
+    UINT16 keySizeInBytes;
+    UINT16 digestSize         = CryptoCommon_HashGetDigestSize(publicArea->nameAlg);
+    TPMU_PUBLIC_PARMS* params = &publicArea->parameters;
+    TPMU_PUBLIC_ID*    unique = &publicArea->unique;
 
     if(sensitive != NULL)
     {

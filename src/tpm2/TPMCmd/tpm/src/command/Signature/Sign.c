@@ -59,68 +59,6 @@
 /********************************************************************************/
 
 #include "Tpm.h"
-#include "VerifySignature_fp.h"
-
-#include "Tpm.h"
-#include "VerifySignature_fp.h"
-
-#if CC_VerifySignature  // Conditional expansion of this file
-
-/*(See part 3 specification)
-// This command uses loaded key to validate an asymmetric signature on a message
-// with the message digest passed to the TPM.
-*/
-//  Return Type: TPM_RC
-//      TPM_RC_ATTRIBUTES         'keyHandle' does not reference a signing key
-//      TPM_RC_SIGNATURE          signature is not genuine
-//      TPM_RC_SCHEME             CryptValidateSignature()
-//      TPM_RC_HANDLE             the input handle is references an HMAC key but
-//                                the private portion is not loaded
-TPM_RC
-TPM2_VerifySignature(VerifySignature_In*  in,  // IN: input parameter list
-		     VerifySignature_Out* out  // OUT: output parameter list
-		     )
-{
-    TPM_RC            result;
-    OBJECT*           signObject = HandleToObject(in->keyHandle);
-    TPMI_RH_HIERARCHY hierarchy;
-    // Input Validation
-    // The object to validate the signature must be a signing key.
-    if(!IS_ATTRIBUTE(signObject->publicArea.objectAttributes, TPMA_OBJECT, sign))
-	return TPM_RCS_ATTRIBUTES + RC_VerifySignature_keyHandle;
-
-    // Validate Signature.  TPM_RC_SCHEME, TPM_RC_HANDLE or TPM_RC_SIGNATURE
-    // error may be returned by CryptCVerifySignatrue()
-    result = CryptValidateSignature(in->keyHandle, &in->digest, &in->signature);
-    if(result != TPM_RC_SUCCESS)
-	return RcSafeAddToResult(result, RC_VerifySignature_signature);
-
-    // Command Output
-
-    hierarchy = GetHierarchy(in->keyHandle);
-    if(hierarchy == TPM_RH_NULL || signObject->publicArea.nameAlg == TPM_ALG_NULL)
-	{
-	    // produce empty ticket if hierarchy is TPM_RH_NULL or nameAlg is
-	    // TPM_ALG_NULL
-	    out->validation.tag           = TPM_ST_VERIFIED;
-	    out->validation.hierarchy     = TPM_RH_NULL;
-	    out->validation.digest.t.size = 0;
-	}
-    else
-	{
-	    // Compute ticket
-	    result = TicketComputeVerified(
-					   hierarchy, &in->digest, &signObject->name, &out->validation);
-	    if(result != TPM_RC_SUCCESS)
-		return result;
-	}
-
-    return TPM_RC_SUCCESS;
-}
-
-#endif  // CC_VerifySignature
-
-#include "Tpm.h"
 #include "Sign_fp.h"
 
 #if CC_Sign  // Conditional expansion of this file
@@ -149,8 +87,8 @@ TPM2_VerifySignature(VerifySignature_In*  in,  // IN: input parameter list
 
 TPM_RC
 TPM2_Sign(Sign_In*  in,  // IN: input parameter list
-	  Sign_Out* out  // OUT: output parameter list
-	  )
+          Sign_Out* out  // OUT: output parameter list
+)
 {
     TPM_RC            result;
     TPMT_TK_HASHCHECK ticket;
@@ -159,13 +97,13 @@ TPM2_Sign(Sign_In*  in,  // IN: input parameter list
     // Input Validation
     if(!IsSigningObject(signObject))
     {
-	return TPM_RCS_KEY + RC_Sign_keyHandle;
+        return TPM_RCS_KEY + RC_Sign_keyHandle;
     }
 
     // A key that will be used for x.509 signatures can't be used in TPM2_Sign().
     if(IS_ATTRIBUTE(signObject->publicArea.objectAttributes, TPMA_OBJECT, x509sign))
     {
-	return TPM_RCS_ATTRIBUTES + RC_Sign_keyHandle;
+        return TPM_RCS_ATTRIBUTES + RC_Sign_keyHandle;
     }
 
     // Pick a scheme for signing. If the input signing scheme is not compatible
@@ -173,35 +111,35 @@ TPM2_Sign(Sign_In*  in,  // IN: input parameter list
     // valid hash algorithm is not specified, return an error.
     if(!CryptSelectSignScheme(signObject, &in->inScheme))
     {
-	return TPM_RCS_SCHEME + RC_Sign_inScheme;
+        return TPM_RCS_SCHEME + RC_Sign_inScheme;
     }
 
     // If validation is provided, or the key is restricted, check the ticket
     if(in->validation.digest.t.size != 0
        || IS_ATTRIBUTE(
-		       signObject->publicArea.objectAttributes, TPMA_OBJECT, restricted))
-	{
-	    // Compute and compare ticket
-	    result = TicketComputeHashCheck(in->validation.hierarchy,
-					    in->inScheme.details.any.hashAlg,
-					    &in->digest,
-					    &ticket);
-	    if(result != TPM_RC_SUCCESS)
-		return result;
+           signObject->publicArea.objectAttributes, TPMA_OBJECT, restricted))
+    {
+        // Compute and compare ticket
+        result = CryptoCommon_TicketComputeHashCheck(in->validation.hierarchy,
+                                                     in->inScheme.details.any.hashAlg,
+                                                     &in->digest,
+                                                     &ticket);
+        if(result != TPM_RC_SUCCESS)
+            return result;
 
-	    if(!MemoryEqual2B(&in->validation.digest.b, &ticket.digest.b))
-		return TPM_RCS_TICKET + RC_Sign_validation;
-	}
+        if(!MemoryEqual2B(&in->validation.digest.b, &ticket.digest.b))
+            return TPM_RCS_TICKET + RC_Sign_validation;
+    }
     else
-	// If we don't have a ticket, at least verify that the provided 'digest'
-	// is the size of the scheme hashAlg digest.
-	// NOTE: this does not guarantee that the 'digest' is actually produced using
-	// the indicated hash algorithm, but at least it might be.
-	{
-	    if(in->digest.t.size
-	       != CryptHashGetDigestSize(in->inScheme.details.any.hashAlg))
-		return TPM_RCS_SIZE + RC_Sign_digest;
-	}
+    // If we don't have a ticket, at least verify that the provided 'digest'
+    // is the size of the scheme hashAlg digest.
+    // NOTE: this does not guarantee that the 'digest' is actually produced using
+    // the indicated hash algorithm, but at least it might be.
+    {
+        if(in->digest.t.size
+           != CryptoCommon_HashGetDigestSize(in->inScheme.details.any.hashAlg))
+            return TPM_RCS_SIZE + RC_Sign_digest;
+    }
 
     // Command Output
     // Sign the hash. A TPM_RC_VALUE or TPM_RC_SCHEME
