@@ -113,7 +113,7 @@ TPM2_StartAuthSession(StartAuthSession_In*  in,  // IN: input parameter buffer
         // command does not require authorization, the presence of the sensitive
         // area was not already checked as it is with most other commands that
         // use the sensitive are so check it here
-        if(!CryptIsAsymAlgorithm(tpmKey->publicArea.type))
+        if(!CryptoCommon_IsAsymAlgorithm(tpmKey->publicArea.type))
             return TPM_RCS_KEY + RC_StartAuthSession_tpmKey;
         // secret size cannot be 0
         if(in->encryptedSalt.t.size == 0)
@@ -128,7 +128,7 @@ TPM2_StartAuthSession(StartAuthSession_In*  in,  // IN: input parameter buffer
             return TPM_RCS_ATTRIBUTES + RC_StartAuthSession_tpmKey;
         // Secret Decryption.  A TPM_RC_VALUE, TPM_RC_KEY or Unmarshal errors
         // may be returned at this point
-        result = CryptSecretDecrypt(
+        result = CryptoCommon_SecretDecrypt(
             tpmKey, &in->nonceCaller, SECRET_KEY, &in->encryptedSalt, &salt);
         if(result != TPM_RC_SUCCESS)
             return TPM_RCS_VALUE + RC_StartAuthSession_encryptedSalt;

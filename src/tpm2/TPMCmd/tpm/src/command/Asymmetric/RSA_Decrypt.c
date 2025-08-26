@@ -115,7 +115,7 @@ TPM2_RSA_Decrypt(RSA_Decrypt_In*  in,  // IN: input parameter list
         return TPM_RCS_VALUE + RC_RSA_Decrypt_label;
     // Command Output
     // Select a scheme for decrypt.
-    scheme = CryptRsaSelectScheme(in->keyHandle, &in->inScheme);
+    scheme = CryptoCommon_RsaSelectScheme(in->keyHandle, &in->inScheme);
     if(scheme == NULL)
         return TPM_RCS_SCHEME + RC_RSA_Decrypt_inScheme;
 
@@ -124,7 +124,7 @@ TPM2_RSA_Decrypt(RSA_Decrypt_In*  in,  // IN: input parameter list
     // NOTE: TpmRsa_Decrypt can also return TPM_RC_ATTRIBUTES or TPM_RC_BINDING
     // when the key is not a decryption key but that was checked above.
     out->message.t.size = sizeof(out->message.t.buffer);
-    result              = TpmRsa_Decrypt(
+    result              = CryptoRsa_Decrypt(
         &out->message.b, &in->cipherText.b, rsaKey, scheme, &in->label.b);
     return result;
 }

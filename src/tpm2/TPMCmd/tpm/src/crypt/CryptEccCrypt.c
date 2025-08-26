@@ -95,7 +95,7 @@ LIB_EXPORT TPM_RC CryptEccEncrypt(
     CryptoCommon_DigestUpdate2B(&hashState, &p2.x.b);
     CryptoCommon_DigestUpdate2B(&hashState, &plainText->b);
     CryptoCommon_DigestUpdate2B(&hashState, &p2.y.b);
-    c3->t.size = CryptHashEnd(&hashState, sizeof(c3->t.buffer), c3->t.buffer);
+    c3->t.size = CryptoHash_HashEnd(&hashState, sizeof(c3->t.buffer), c3->t.buffer);
 
     MemoryCopy2B(&z.b, &p2.x.b, sizeof(z.t.buffer));
     MemoryConcat2B(&z.b, &p2.y.b, sizeof(z.t.buffer));
@@ -175,7 +175,8 @@ LIB_EXPORT TPM_RC CryptEccDecrypt(
     // Complete the hash and verify the data
     CryptoCommon_DigestUpdate2B(&hashState, &plainText->b);
     CryptoCommon_DigestUpdate2B(&hashState, &p2.y.b);
-    check.t.size = CryptHashEnd(&hashState, sizeof(check.t.buffer), check.t.buffer);
+    check.t.size =
+        CryptoHash_HashEnd(&hashState, sizeof(check.t.buffer), check.t.buffer);
     if(!MemoryEqual2B(&check.b, &c3->b))
         ERROR_EXIT(TPM_RC_VALUE);
 Exit:

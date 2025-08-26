@@ -10,12 +10,12 @@
 
 #if CC_ZGen_2Phase == YES
 
-//*** CryptEcc2PhaseKeyExchange()
+//*** CryptoEcc_2PhaseKeyExchange()
 // This function is the dispatch routine for the EC key exchange functions that use
 // two ephemeral and two static keys.
 //  Return Type: TPM_RC
 //      TPM_RC_SCHEME             scheme is not defined
-LIB_EXPORT TPM_RC CryptEcc2PhaseKeyExchange(
+LIB_EXPORT TPM_RC CryptoEcc_2PhaseKeyExchange(
     TPMS_ECC_POINT*      outZ1,    // OUT: a computed point
     TPMS_ECC_POINT*      outZ2,    // OUT: and optional second point
     TPM_ECC_CURVE        curveId,  // IN: the curve for the computations

@@ -1264,7 +1264,7 @@ skip_future_versions:
 static TPM_RC
 HierarchyPolicyAlg_Check(TPM_ALG_ID alg, const char *name)
 {
-    if (alg != 0 && !CryptHashIsValidAlg(alg, TRUE)) {
+    if (alg != 0 && !CryptoHash_IsValidAlg(alg, TRUE)) {
         TPMLIB_LogTPM2Error("%s: Invalid hash algorithm 0x%x\n", name, alg);
         return TPM_RC_BAD_PARAMETER;
     }
@@ -2279,7 +2279,7 @@ tpmCmacState_Unmarshal(tpmCmacState_t *state, BYTE **buffer, INT32 *size)
          state->bcount > state->iv.t.size ||
          BITS_TO_BYTES(state->keySizeBits) != state->symKey.t.size ||
          state->iv.t.size == 0 ||
-         CryptGetSymmetricBlockSize(state->symAlg, state->keySizeBits) !=
+         CryptoSym_GetBlockSize(state->symAlg, state->keySizeBits) !=
              state->iv.t.size)) {
         rc = TPM_RC_BAD_PARAMETER;
     }
@@ -2552,7 +2552,7 @@ HASH_STATE_Unmarshal(HASH_STATE *data, BYTE **buffer, INT32 *size)
     }
     if (rc == TPM_RC_SUCCESS) {
         if (data->type != HASH_STATE_SMAC && data->hashAlg != 0 &&
-            !CryptHashIsValidAlg(data->hashAlg, TRUE)) {
+            !CryptoHash_IsValidAlg(data->hashAlg, TRUE)) {
             TPMLIB_LogTPM2Error("HASH_STATE_Unmarshal: Invalid hashAlg 0x%02x\n",
                                 data->hashAlg);
             /*
@@ -3159,7 +3159,7 @@ SESSION_Unmarshal(SESSION *data, BYTE **buffer, INT32 *size)
         rc = UINT16_Unmarshal(&data->authHashAlg, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS) {
-        if (!CryptHashIsValidAlg(data->authHashAlg, FALSE)) {
+        if (!CryptoHash_IsValidAlg(data->authHashAlg, FALSE)) {
             TPMLIB_LogTPM2Error("SESSION: Invalid authHashAlg 0x%x\n",
                                 data->authHashAlg);
             rc = TPM_RC_BAD_PARAMETER;
@@ -4956,7 +4956,7 @@ skip_num_policy_pcr_group:
         rc = TPM_ALG_ID_Unmarshal(&data->auditHashAlg, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS) {
-        if (!CryptHashIsValidAlg(data->auditHashAlg, FALSE)) {
+        if (!CryptoHash_IsValidAlg(data->auditHashAlg, FALSE)) {
             TPMLIB_LogTPM2Error("PERSISTENT_DATA: Invalid auditHashAlg 0x%x\n",
                                 data->auditHashAlg);
             rc = TPM_RC_BAD_PARAMETER;

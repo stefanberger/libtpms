@@ -42,7 +42,7 @@ TPM_RC TpmEcc_SignEcdaa(
     CRYPT_INT_MAX(bnT);
     //
     NOT_REFERENCED(rand);
-    if(!CryptGenerateR(&r,
+    if(!CryptoEcc_GenerateR(&r,
                        &scheme->details.ecdaa.count,
                        eccKey->publicArea.parameters.eccDetail.curveID,
                        &eccKey->name))
@@ -94,7 +94,7 @@ TPM_RC TpmEcc_SignEcdaa(
         // the result will still be zero. This means that the Commit command will
         // need to be run again to get a new commit value for the signature.
         if(retVal == TPM_RC_SUCCESS)
-            CryptEndCommit(scheme->details.ecdaa.count);
+            CryptoEcc_EndCommit(scheme->details.ecdaa.count);
     }
     return retVal;
 }

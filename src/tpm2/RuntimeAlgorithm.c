@@ -107,7 +107,7 @@ static const struct {
     [TPM_ALG_RSASSA] = SIGNING(ALG_RSASSA, "rsassa", true, 1),
     [TPM_ALG_RSAES] = ENCRYPTING(ALG_RSAES, "rsaes", true, 1),
     [TPM_ALG_RSAPSS] = SIGNING(ALG_RSAPSS, "rsapss", true, 1),
-    [TPM_ALG_OAEP] = ENCRYPTING(ALG_OAEP, "oaep", false, 1), // never disable: CryptSecretEncrypt/Decrypt needs it
+    [TPM_ALG_OAEP] = ENCRYPTING(ALG_OAEP, "oaep", false, 1), // never disable: CryptoCommon_SecretEncrypt/Decrypt needs it
     [TPM_ALG_ECDSA] = SIGNING(ALG_ECDSA, "ecdsa", false, 1),
     [TPM_ALG_ECDH] = OTHER(ALG_ECDH, "ecdh", false, 1),
     [TPM_ALG_ECDAA] = OTHER(ALG_ECDAA, "ecdaa", true, 1),

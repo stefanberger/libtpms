@@ -91,7 +91,7 @@ TPM2_MAC(MAC_In*  in,  // IN: input parameter list
 
     // If the key is not able to do a MAC, indicate that the handle selects an
     // object that can't do a MAC
-    result = CryptSelectMac(publicArea, &in->inScheme);
+    result = CryptoCommon_SelectMac(publicArea, &in->inScheme);
     if(result == TPM_RCS_TYPE)
         return TPM_RCS_TYPE + RC_MAC_handle;
     // If there is another error type, indicate that the scheme and key are not
@@ -105,16 +105,17 @@ TPM2_MAC(MAC_In*  in,  // IN: input parameter list
     if(!IS_ATTRIBUTE(publicArea->objectAttributes, TPMA_OBJECT, sign))
         return TPM_RCS_KEY + RC_MAC_handle;
     // Command Output
-    out->outMAC.t.size = CryptMacStart(&state, &publicArea->parameters,
-				       in->inScheme,
-				       &keyObject->sensitive.sensitive.any.b);
+    out->outMAC.t.size = CryptoHash_MacStart(&state,
+                                             &publicArea->parameters,
+                                             in->inScheme,
+                                             &keyObject->sensitive.sensitive.any.b);
     // If the mac can't start, treat it as a fatal error
     if(out->outMAC.t.size == 0)
         return TPM_RC_FAILURE;
     CryptoCommon_DigestUpdate2B(&state.hashState, &in->buffer.b);
     // If the MAC result is not what was expected, it is a fatal error
-    if(CryptHmacEnd2B(&state, &out->outMAC.b) != out->outMAC.t.size)
-	return TPM_RC_FAILURE;
+    if(CryptoCommon_HmacEnd2B(&state, &out->outMAC.b) != out->outMAC.t.size)
+        return TPM_RC_FAILURE;
     return TPM_RC_SUCCESS;
 }
 

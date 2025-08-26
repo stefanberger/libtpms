@@ -98,7 +98,7 @@ TPM2_Create(Create_In*  in,  // IN: input parameter list
 
     // Command Output
     // Create the object using the default TPM random-number generator
-    result = CryptCreateObject(newObject, &in->inSensitive.sensitive, NULL);
+    result = CryptoCommon_CreateObject(newObject, &in->inSensitive.sensitive, NULL);
     if(result != TPM_RC_SUCCESS)
         return result;
     // Fill in creation data

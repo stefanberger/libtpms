@@ -188,14 +188,12 @@ libtpms_tpm2_la_CFLAGS += -DTPM_POSIX
 libtpms_tpm2_la_SOURCES = \
 	tpm2/ACTCommands.c \
 	tpm2/AsymmetricCommands.c \
-	tpm2/AttestationCommands.c \
 	tpm2/AuditCommands.c \
 	tpm2/CapabilityCommands.c \
 	tpm2/ClockCommands.c \
 	tpm2/ContextCommands.c \
 	tpm2/DictionaryCommands.c \
 	tpm2/EACommands.c \
-	tpm2/EphemeralCommands.c \
 	tpm2/HashCommands.c \
 	tpm2/HierarchyCommands.c \
 	tpm2/IntegrityCommands.c \
@@ -240,11 +238,19 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/TpmBigNumThunks.c \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/RSA_Decrypt.c \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/RSA_Encrypt.c \
+	tpm2/TPMCmd/tpm/src/command/Asymmetric/EC_Ephemeral.c \
+	tpm2/TPMCmd/tpm/src/command/Asymmetric/ECDH_KeyGen.c \
+	tpm2/TPMCmd/tpm/src/command/Asymmetric/ECDH_ZGen.c \
+	tpm2/TPMCmd/tpm/src/command/Asymmetric/ZGen_2Phase.c \
 	tpm2/TPMCmd/tpm/src/command/Attestation/Attest_spt.c \
 	tpm2/TPMCmd/tpm/src/command/Attestation/Certify.c \
 	tpm2/TPMCmd/tpm/src/command/Attestation/CertifyCreation.c \
 	tpm2/TPMCmd/tpm/src/command/Attestation/CertifyX509.c \
+	tpm2/TPMCmd/tpm/src/command/Attestation/GetCommandAuditDigest.c \
+	tpm2/TPMCmd/tpm/src/command/Attestation/GetSessionAuditDigest.c \
+	tpm2/TPMCmd/tpm/src/command/Attestation/GetTime.c \
 	tpm2/TPMCmd/tpm/src/command/Attestation/Quote.c \
+	tpm2/TPMCmd/tpm/src/command/Capability/GetCapability.c \
 	tpm2/TPMCmd/tpm/src/command/ClockTimer/ACT_spt.c \
 	tpm2/TPMCmd/tpm/src/command/Context/ContextLoad.c \
 	tpm2/TPMCmd/tpm/src/command/Context/ContextSave.c \
@@ -279,6 +285,10 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/HashHMAC/EventSequenceComplete.c \
 	tpm2/TPMCmd/tpm/src/command/HashHMAC/SequenceComplete.c \
 	tpm2/TPMCmd/tpm/src/command/HashHMAC/SequenceUpdate.c \
+	tpm2/TPMCmd/tpm/src/command/HashHMAC/MAC_Start.c \
+	tpm2/TPMCmd/tpm/src/command/Hierarchy/ChangeEPS.c \
+	tpm2/TPMCmd/tpm/src/command/Hierarchy/ChangePPS.c \
+	tpm2/TPMCmd/tpm/src/command/Hierarchy/Clear.c \
 	tpm2/TPMCmd/tpm/src/command/Hierarchy/CreatePrimary.c \
 	tpm2/TPMCmd/tpm/src/command/Hierarchy/ReadOnlyControl.c \
 	tpm2/TPMCmd/tpm/src/command/Hierarchy/SetPrimaryPolicy.c \
@@ -289,6 +299,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_ReadPublic2.c \
 	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_ReadPublic.c \
 	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_spt.c \
+	tpm2/TPMCmd/tpm/src/command/Object/ActivateCredential.c \
 	tpm2/TPMCmd/tpm/src/command/Object/Create.c \
 	tpm2/TPMCmd/tpm/src/command/Object/CreateLoaded.c \
 	tpm2/TPMCmd/tpm/src/command/Object/MakeCredential.c \
@@ -298,9 +309,11 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/PCR/PCR_Extend.c \
 	tpm2/TPMCmd/tpm/src/command/PCR/PCR_Read.c \
 	tpm2/TPMCmd/tpm/src/command/PCR/PCR_SetAuthPolicy.c \
+	tpm2/TPMCmd/tpm/src/command/Random/GetRandom.c \
 	tpm2/TPMCmd/tpm/src/command/Session/StartAuthSession.c \
 	tpm2/TPMCmd/tpm/src/command/Signature/Sign.c \
 	tpm2/TPMCmd/tpm/src/command/Signature/VerifySignature.c \
+	tpm2/TPMCmd/tpm/src/command/Symmetric/EncryptDecrypt.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/EncryptDecrypt_spt.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/Hash.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/HMAC.c \

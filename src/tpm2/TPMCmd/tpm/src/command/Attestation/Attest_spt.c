@@ -56,15 +56,15 @@ void FillInAttestInfo(
         // For signing key that is not in platform or endorsement hierarchy,
         // obfuscate the reset, restart and firmware version information
         UINT64 obfuscation[2];
-        CryptKDFa(CONTEXT_INTEGRITY_HASH_ALG,
-                  &gp.shProof.b,
-                  OBFUSCATE_STRING,
-                  &attest->qualifiedSigner.b,
-                  NULL,
-                  128,
-                  (BYTE*)&obfuscation[0],
-                  NULL,
-                  FALSE);
+        CryptoKdf_KDFa(CONTEXT_INTEGRITY_HASH_ALG,
+                       &gp.shProof.b,
+                       OBFUSCATE_STRING,
+                       &attest->qualifiedSigner.b,
+                       NULL,
+                       128,
+                       (BYTE*)&obfuscation[0],
+                       NULL,
+                       FALSE);
         // Obfuscate data
         attest->firmwareVersion += obfuscation[0];
         attest->clockInfo.resetCount += (UINT32)(obfuscation[1] >> 32);
@@ -141,7 +141,7 @@ SignAttestInfo(OBJECT*          signKey,         // IN: sign object
         }
         // Sign the hash. A TPM_RC_VALUE, TPM_RC_SCHEME, or
         // TPM_RC_ATTRIBUTES error may be returned at this point
-        result = CryptSign(signKey, scheme, &digest, signature);
+        result = CryptoCommon_Sign(signKey, scheme, &digest, signature);
 
         // Since the clock is used in an attestation, the state in NV is no longer
         // "orderly" with respect to the data in RAM if the signature is valid

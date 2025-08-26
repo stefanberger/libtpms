@@ -88,16 +88,16 @@ TPM2_SequenceComplete(SequenceComplete_In*  in,  // IN: input parameter list
     // Command Output
     if(hashObject->attributes.hashSeq == SET)  // sequence object for hash
     {
-        // Get the hash algorithm before the algorithm is lost in CryptHashEnd
+        // Get the hash algorithm before the algorithm is lost in TpmHash_HashEnd
         TPM_ALG_ID hashAlg = hashObject->state.hashState[0].hashAlg;
 
         // Update last piece of the data
         CryptoCommon_DigestUpdate2B(&hashObject->state.hashState[0], &in->buffer.b);
 
         // Complete hash
-        out->result.t.size = CryptHashEnd(&hashObject->state.hashState[0],
-                                          sizeof(out->result.t.buffer),
-                                          out->result.t.buffer);
+        out->result.t.size = CryptoHash_HashEnd(&hashObject->state.hashState[0],
+                                                sizeof(out->result.t.buffer),
+                                                out->result.t.buffer);
         // Check if the first block of the sequence has been received
         if(hashObject->attributes.firstBlock == CLEAR)
         {
@@ -135,17 +135,17 @@ TPM2_SequenceComplete(SequenceComplete_In*  in,  // IN: input parameter list
     {
         //   Update last piece of data
         CryptoCommon_DigestUpdate2B(&hashObject->state.hmacState.hashState,
-                            &in->buffer.b);
+                                    &in->buffer.b);
 #  if !SMAC_IMPLEMENTED
         // Complete HMAC
-        out->result.t.size = CryptHmacEnd(&(hashObject->state.hmacState),
-                                          sizeof(out->result.t.buffer),
-                                          out->result.t.buffer);
+        out->result.t.size = CryptoHash_HmacEnd(&(hashObject->state.hmacState),
+                                                sizeof(out->result.t.buffer),
+                                                out->result.t.buffer);
 #  else
         // Complete the MAC
-        out->result.t.size = CryptMacEnd(&hashObject->state.hmacState,
-                                         sizeof(out->result.t.buffer),
-                                         out->result.t.buffer);
+        out->result.t.size = CryptoHash_MacEnd(&hashObject->state.hmacState,
+                                               sizeof(out->result.t.buffer),
+                                               out->result.t.buffer);
 #  endif
         // No ticket is generated for HMAC sequence
         out->validation.tag           = TPM_ST_HASHCHECK;

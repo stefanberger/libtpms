@@ -18,10 +18,10 @@
 //      1          if (a > b)
 //      0          if (a = b)
 //      -1         if (a < b)
-LIB_EXPORT int UnsignedCompareB(UINT32      aSize,  // IN: size of a
-                                const BYTE* a,      // IN: a
-                                UINT32      bSize,  // IN: size of b
-                                const BYTE* b       // IN: b
+LIB_EXPORT int CryptoCommon_UnsignedCompareB(UINT32      aSize,  // IN: size of a
+                                             const BYTE* a,      // IN: a
+                                             UINT32      bSize,  // IN: size of b
+                                             const BYTE* b       // IN: b
 )
 {
     UINT32 i;
@@ -41,16 +41,16 @@ LIB_EXPORT int UnsignedCompareB(UINT32      aSize,  // IN: size of a
     return 0;
 }
 
-//***SignedCompareB()
+//***CryptoCommon_SignedCompareB()
 // Compare two signed integers:
 //  Return Type: int
 //      1         if a > b
 //      0         if a = b
 //      -1        if a < b
-int SignedCompareB(const UINT32 aSize,  // IN: size of a
-                   const BYTE*  a,      // IN: a buffer
-                   const UINT32 bSize,  // IN: size of b
-                   const BYTE*  b       // IN: b buffer
+int CryptoCommon_SignedCompareB(const UINT32 aSize,  // IN: size of a
+                                const BYTE*  a,      // IN: a buffer
+                                const UINT32 bSize,  // IN: size of b
+                                const BYTE*  b       // IN: b buffer
 )
 {
     // are the signs different ?
@@ -59,7 +59,7 @@ int SignedCompareB(const UINT32 aSize,  // IN: size of a
         return a[0] & 0x80 ? -1 : 1;
     else
         // do unsigned compare function
-        return UnsignedCompareB(aSize, a, bSize, b);
+        return CryptoCommon_UnsignedCompareB(aSize, a, bSize, b);
 }
 
 #if ALG_RSA
@@ -120,7 +120,7 @@ Exit:
 }
 #endif  // ALG_RSA
 
-//*** DivideB()
+//*** CryptoEcc_DivideB()
 // Divide an integer ('n') by an integer ('d') producing a quotient ('q') and
 // a remainder ('r'). If 'q' or 'r' is not needed, then the pointer to them
 // may be set to NULL.
@@ -128,7 +128,7 @@ Exit:
 //  Return Type: TPM_RC
 //      TPM_RC_NO_RESULT         'q' or 'r' is too small to receive the result
 //
-LIB_EXPORT TPM_RC DivideB(const TPM2B* n,  // IN: numerator
+LIB_EXPORT TPM_RC CryptoEcc_DivideB(const TPM2B* n,  // IN: numerator
                           const TPM2B* d,  // IN: denominator
                           TPM2B*       q,  // OUT: quotient
                           TPM2B*       r   // OUT: remainder

@@ -33,7 +33,7 @@ CryptCmacStart(
     // set up the encryption algorithm and parameters
     cState->symAlg      = def->algorithm;
     cState->keySizeBits = def->keyBits.sym;
-    cState->iv.t.size = CryptGetSymmetricBlockSize(def->algorithm, def->keyBits.sym);
+    cState->iv.t.size = CryptoSym_GetBlockSize(def->algorithm, def->keyBits.sym);
     pAssert(cState->iv.t.size > 0 && cState->iv.t.size <= sizeof(cState->iv.t.buffer));	// libtpms added
     MemoryCopy2B(&cState->symKey.b, key, sizeof(cState->symKey.t.buffer));
 

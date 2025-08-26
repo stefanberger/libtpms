@@ -31,7 +31,7 @@ void TimePowerOn(void)
 static void TimeNewEpoch(void)
 {
 #if CLOCK_STOPS
-    CryptRandomGenerate(sizeof(CLOCK_NONCE), (BYTE*)&g_timeEpoch);
+    CryptoRand_Generate(sizeof(CLOCK_NONCE), (BYTE*)&g_timeEpoch);
 #else
     // if the epoch is kept in NV, update it.
     gp.timeEpoch++;

@@ -91,10 +91,10 @@ TPM_RC RSADPReference(TPM2B*  inOut,  // IN/OUT: the value to encrypt
     CRYPT_RSA_INITIALIZED(bnN, &key->publicArea.unique.rsa);
     NEW_PRIVATE_EXPONENT(Z);
 
-    if(UnsignedCompareB(inOut->size,
-                        inOut->buffer,
-                        key->publicArea.unique.rsa.t.size,
-                        key->publicArea.unique.rsa.t.buffer)
+    if(CryptoCommon_UnsignedCompareB(inOut->size,
+                                     inOut->buffer,
+                                     key->publicArea.unique.rsa.t.size,
+                                     key->publicArea.unique.rsa.t.buffer)
        >= 0)
     {
         return TPM_RC_SIZE;
@@ -105,7 +105,7 @@ TPM_RC RSADPReference(TPM2B*  inOut,  // IN/OUT: the value to encrypt
     // already been done
     if(!key->attributes.privateExp)					// libtpms changed begin: use older verions
     {
-        if(TpmRsa_LoadPrivateExponent(&key->publicArea, &key->sensitive, key)
+        if(CryptoRsa_LoadPrivateExponent(&key->publicArea, &key->sensitive, key)
            != TPM_RC_SUCCESS)
             return TPM_RC_BINDING;
     }
@@ -545,14 +545,14 @@ CryptRSAPairwiseConsistencyTest(OBJECT *key)
 
     /* encrypt + decrypt */
     DRBG_Generate(NULL, plain.t.buffer, plain.t.size);
-    retVal = TpmRsa_Encrypt(&enc, &plain.b, key, &scheme, &label.b, NULL);
+    retVal = CryptoRsa_Encrypt(&enc, &plain.b, key, &scheme, &label.b, NULL);
     if (retVal)
 	return retVal;
     if (enc.b.size == plain.b.size ||
         enc.b.size != key->publicArea.unique.rsa.t.size)
         return TPM_RC_FAILURE;
 
-    retVal = TpmRsa_Decrypt(&out.b, &enc.b, key, &scheme, &label.b);
+    retVal = CryptoRsa_Decrypt(&out.b, &enc.b, key, &scheme, &label.b);
     if (retVal)
 	return retVal;
     if (out.b.size != plain.b.size ||

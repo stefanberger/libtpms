@@ -54,7 +54,7 @@ EncryptDecryptShared(TPMI_DH_OBJECT      keyHandleIn,
         return TPM_RCS_ATTRIBUTES + RC_EncryptDecrypt_keyHandle;
 
     // Make sure that key is an encrypt/decrypt key and not SMAC
-    if(!CryptSymModeIsValid(mode, TRUE))
+    if(!CryptoCommon_SymModeIsValid(mode, TRUE))
         return TPM_RCS_MODE + RC_EncryptDecrypt_keyHandle;
 
     // If the key mode is not TPM_ALG_NULL...
@@ -76,7 +76,7 @@ EncryptDecryptShared(TPMI_DH_OBJECT      keyHandleIn,
     // should have an iv size same as encryption block size
     keySize   = symKey->publicArea.parameters.symDetail.sym.keyBits.sym;
     alg       = symKey->publicArea.parameters.symDetail.sym.algorithm;
-    blockSize = CryptGetSymmetricBlockSize(alg, keySize);
+    blockSize = CryptoSym_GetBlockSize(alg, keySize);
 
     // reverify the algorithm. This is mainly to keep static analysis tools happy
     if(blockSize == 0)
@@ -105,26 +105,26 @@ EncryptDecryptShared(TPMI_DH_OBJECT      keyHandleIn,
     if(decryptIn == YES)
     {
         // Decrypt data to output
-        result = CryptSymmetricDecrypt(out->outData.t.buffer,
-                                       alg,
-                                       keySize,
-                                       key,
-                                       &(out->ivOut),
-                                       mode,
-                                       inData->t.size,
-                                       inData->t.buffer);
+        result = CryptoSym_Decrypt(out->outData.t.buffer,
+                                   alg,
+                                   keySize,
+                                   key,
+                                   &(out->ivOut),
+                                   mode,
+                                   inData->t.size,
+                                   inData->t.buffer);
     }
     else
     {
         // Encrypt data to output
-        result = CryptSymmetricEncrypt(out->outData.t.buffer,
-                                       alg,
-                                       keySize,
-                                       key,
-                                       &(out->ivOut),
-                                       mode,
-                                       inData->t.size,
-                                       inData->t.buffer);
+        result = CryptoSym_Encrypt(out->outData.t.buffer,
+                                   alg,
+                                   keySize,
+                                   key,
+                                   &(out->ivOut),
+                                   mode,
+                                   inData->t.size,
+                                   inData->t.buffer);
     }
     return result;
 }

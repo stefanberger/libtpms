@@ -112,14 +112,14 @@ TPM2_EventSequenceComplete(
 
     for(i = 0; i < HASH_COUNT; i++)
     {
-        hashAlg = CryptHashGetAlgByIndex(i);
+        hashAlg = CryptoHash_GetAlgByIndex(i);
         // Update last piece of data
         CryptoCommon_DigestUpdate2B(&hashObject->state.hashState[i], &in->buffer.b);
         // Complete hash
         out->results.digests[out->results.count].hashAlg = hashAlg;
-        CryptHashEnd(&hashObject->state.hashState[i],
-                     CryptoCommon_HashGetDigestSize(hashAlg),
-                     (BYTE*)&out->results.digests[out->results.count].digest);
+        CryptoHash_HashEnd(&hashObject->state.hashState[i],
+                           CryptoCommon_HashGetDigestSize(hashAlg),
+                           (BYTE*)&out->results.digests[out->results.count].digest);
         // Extend PCR
         if(in->pcrHandle != TPM_RH_NULL)
             PCRExtend(in->pcrHandle,

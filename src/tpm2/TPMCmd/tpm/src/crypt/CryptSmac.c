@@ -42,19 +42,19 @@ CryptSmacStart(HASH_STATE*        state,
     return retVal;
 }
 
-//*** CryptMacStart()
+//*** CryptoHash_MacStart()
 // Function to start either an HMAC or an SMAC. Cannot reuse the CryptHmacStart
 // function because of the difference in number of parameters.
 UINT16
-CryptMacStart(HMAC_STATE*        state,
+CryptoHash_MacStart(HMAC_STATE*        state,
               TPMU_PUBLIC_PARMS* keyParameters,
               TPM_ALG_ID         macAlg,  // IN: the type of MAC
               TPM2B*             key)
 {
     MemorySet(state, 0, sizeof(HMAC_STATE));
-    if(CryptHashIsValidAlg(macAlg, FALSE))
+    if(CryptoHash_IsValidAlg(macAlg, FALSE))
     {
-        return CryptHmacStart(state, macAlg, key->size, key->buffer);
+        return CryptoHash_HmacStart(state, macAlg, key->size, key->buffer);
     }
     else if(CryptSmacIsValidAlg(macAlg, FALSE))
     {
@@ -64,17 +64,17 @@ CryptMacStart(HMAC_STATE*        state,
         return 0;
 }
 
-//*** CryptMacEnd()
+//*** CryptoHash_MacEnd()
 // Dispatch to the MAC end function using a size and buffer pointer.
 UINT16
-CryptMacEnd(HMAC_STATE* state, UINT32 size, BYTE* buffer)
+CryptoHash_MacEnd(HMAC_STATE* state, UINT32 size, BYTE* buffer)
 {
     UINT16 retVal = 0;
     if(state->hashState.type == HASH_STATE_SMAC)
         retVal = (state->hashState.state.smac.smacMethods.end)(
             &state->hashState.state.smac.state, size, buffer);
     else if(state->hashState.type == HASH_STATE_HMAC)
-        retVal = CryptHmacEnd(state, size, buffer);
+        retVal = CryptoHash_HmacEnd(state, size, buffer);
     state->hashState.type = HASH_STATE_EMPTY;
     return retVal;
 }
@@ -85,7 +85,7 @@ CryptMacEnd(HMAC_STATE* state, UINT32 size, BYTE* buffer)
 UINT16
 CryptMacEnd2B(HMAC_STATE* state, TPM2B* data)
 {
-    return CryptMacEnd(state, data->size, data->buffer);
+    return CryptoHash_MacEnd(state, data->size, data->buffer);
 }
 #endif /* libtpms added */
 #endif  // SMAC_IMPLEMENTED

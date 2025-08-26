@@ -380,7 +380,7 @@ ObjectLoad(OBJECT* object,           // IN: pointer to object slot
     {
         // Do the cryptographic key validation
         result =
-            CryptValidateKeys(publicArea, sensitive, blamePublic, blameSensitive);
+            CryptoCommon_ValidateKeys(publicArea, sensitive, blamePublic, blameSensitive);
         if(result != TPM_RC_SUCCESS)
             return result;
     }
@@ -391,7 +391,7 @@ ObjectLoad(OBJECT* object,           // IN: pointer to object slot
     // whenever it is loaded
     if((publicArea->type == TPM_ALG_RSA) && (sensitive != NULL))
     {
-        result = TpmRsa_LoadPrivateExponent(publicArea, sensitive, object); // libtpms: Added object (may be NULL)
+        result = CryptoRsa_LoadPrivateExponent(publicArea, sensitive, object); // libtpms: Added object (may be NULL)
         if(result != TPM_RC_SUCCESS)
             return result;
     }
@@ -485,16 +485,16 @@ ObjectCreateHMACSequence(
     hmacObject->attributes.hmacSeq = SET;
 
 #  if !SMAC_IMPLEMENTED
-    if(CryptHmacStart(&hmacObject->state.hmacState,
-                      hashAlg,
-                      keyObject->sensitive.sensitive.bits.b.size,
-                      keyObject->sensitive.sensitive.bits.b.buffer)
+    if(CryptoHash_HmacStart(&hmacObject->state.hmacState,
+                            hashAlg,
+                            keyObject->sensitive.sensitive.bits.b.size,
+                            keyObject->sensitive.sensitive.bits.b.buffer)
        == 0)
 #  else
-    if(CryptMacStart(&hmacObject->state.hmacState,
-                     &keyObject->publicArea.parameters,
-                     hashAlg,
-                     &keyObject->sensitive.sensitive.any.b)
+    if(CryptoHash_MacStart(&hmacObject->state.hmacState,
+                           &keyObject->publicArea.parameters,
+                           hashAlg,
+                           &keyObject->sensitive.sensitive.any.b)
        == 0)
 #  endif  // SMAC_IMPLEMENTED
         return TPM_RC_FAILURE;
@@ -546,7 +546,7 @@ ObjectCreateEventSequence(TPM2B_AUTH*     auth,      // IN: authValue
     hashObject->attributes.eventSeq = SET;
 
     // Initialize hash states for each implemented PCR algorithms
-    for(count = 0; (hash = CryptHashGetAlgByIndex(count)) != TPM_ALG_NULL; count++)
+    for(count = 0; (hash = CryptoHash_GetAlgByIndex(count)) != TPM_ALG_NULL; count++)
         CryptoHash_HashStart(&hashObject->state.hashState[count], hash);
     return TPM_RC_SUCCESS;
 }
@@ -571,9 +571,9 @@ void ObjectTerminateDRTMEvent(void)
         // the cryptographic implementation has some context values that need to be
         // cleaned up (hygiene).
         //
-        for(count = 0; CryptHashGetAlgByIndex(count) != TPM_ALG_NULL; count++)
+        for(count = 0; CryptoHash_GetAlgByIndex(count) != TPM_ALG_NULL; count++)
         {
-            CryptHashEnd(&hashObject->state.hashState[count], 0, buffer);
+            CryptoHash_HashEnd(&hashObject->state.hashState[count], 0, buffer);
         }
         // Flush sequence object.  If this fails, the calling code will
         // check for failure mode
@@ -834,7 +834,8 @@ void ComputeQualifiedName(
         CryptoCommon_DigestUpdate2B(&hashState, &name->b);
 
         // Complete hash leaving room for the name algorithm
-        CryptHashEnd(&hashState, qualifiedName->t.size, &qualifiedName->t.name[2]);
+        CryptoHash_HashEnd(
+            &hashState, qualifiedName->t.size, &qualifiedName->t.name[2]);
         UINT16_TO_BYTE_ARRAY(nameAlg, qualifiedName->t.name);
         qualifiedName->t.size += 2;
     }

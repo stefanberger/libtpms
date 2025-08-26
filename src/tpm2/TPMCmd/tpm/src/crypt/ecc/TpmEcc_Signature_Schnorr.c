@@ -85,7 +85,7 @@ TPM_RC TpmEcc_SignEcSchnorr(
         CryptoHash_HashStart(&hashState, hashAlg);
         CryptoCommon_DigestUpdate2B(&hashState, e);
         CryptoCommon_DigestUpdate2B(&hashState, &digest->b);
-        e->size = CryptHashEnd(&hashState, digestSize, e->buffer);
+        e->size = CryptoHash_HashEnd(&hashState, digestSize, e->buffer);
         // Reduce the hash size if it is larger than the curve order
         SchnorrReduce(e, order);
         // Convert hash to number
@@ -148,7 +148,7 @@ TPM_RC TpmEcc_ValidateSignatureEcSchnorr(
         CryptoHash_HashStart(&hashState, hashAlg);
         CryptoHash_DigestUpdate(&hashState, Ex2.t.size, Ex2.t.buffer);
         CryptoHash_DigestUpdate(&hashState, digest->t.size, digest->t.buffer);
-        Ex2.t.size = CryptHashEnd(&hashState, digestSize, Ex2.t.buffer);
+        Ex2.t.size = CryptoHash_HashEnd(&hashState, digestSize, Ex2.t.buffer);
         SchnorrReduce(&Ex2.b, order);
         TpmMath_IntFrom2B(bnEx, &Ex2.b);
         // see if Ex matches R

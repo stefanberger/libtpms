@@ -70,7 +70,7 @@ TPM_RC CryptoCommon_TicketComputeVerified(
 
     // Start HMAC using the proof value of the hierarchy as the HMAC key
     ticket->digest.t.size =
-        CryptHmacStart2B(&hmacState, CONTEXT_INTEGRITY_HASH_ALG, &proof.b);
+        CryptoCommon_HmacStart2B(&hmacState, CONTEXT_INTEGRITY_HASH_ALG, &proof.b);
     MemorySet(proof.b.buffer, 0, proof.b.size);
 
     //  TPM_ST_VERIFIED
@@ -80,7 +80,7 @@ TPM_RC CryptoCommon_TicketComputeVerified(
     // key name
     CryptoCommon_DigestUpdate2B(&hmacState.hashState, &keyName->b);
     // done
-    CryptHmacEnd2B(&hmacState, &ticket->digest.b);
+    CryptoCommon_HmacEnd2B(&hmacState, &ticket->digest.b);
 
     return TPM_RC_SUCCESS;
 }
@@ -130,7 +130,7 @@ TPM_RC CryptoCommon_TicketComputeAuth(
 
     // Start HMAC with hierarchy proof as the HMAC key
     ticket->digest.t.size =
-        CryptHmacStart2B(&hmacState, CONTEXT_INTEGRITY_HASH_ALG, &proof.b);
+        CryptoCommon_HmacStart2B(&hmacState, CONTEXT_INTEGRITY_HASH_ALG, &proof.b);
     MemorySet(proof.b.buffer, 0, proof.b.size);
 
     //  TPM_ST_AUTH_SECRET or TPM_ST_AUTH_SIGNED,
@@ -153,7 +153,7 @@ TPM_RC CryptoCommon_TicketComputeAuth(
                 &hmacState.hashState, sizeof(gp.totalResetCount), gp.totalResetCount);
     }
     // done
-    CryptHmacEnd2B(&hmacState, &ticket->digest.b);
+    CryptoCommon_HmacEnd2B(&hmacState, &ticket->digest.b);
 
     return TPM_RC_SUCCESS;
 }
@@ -192,7 +192,7 @@ TPM_RC CryptoCommon_TicketComputeHashCheck(
 
     // Start HMAC using hierarchy proof as HMAC key
     ticket->digest.t.size =
-        CryptHmacStart2B(&hmacState, CONTEXT_INTEGRITY_HASH_ALG, &proof.b);
+        CryptoCommon_HmacStart2B(&hmacState, CONTEXT_INTEGRITY_HASH_ALG, &proof.b);
     MemorySet(proof.b.buffer, 0, proof.b.size);
 
     //  TPM_ST_HASHCHECK
@@ -202,7 +202,7 @@ TPM_RC CryptoCommon_TicketComputeHashCheck(
     //  digest
     CryptoCommon_DigestUpdate2B(&hmacState.hashState, &digest->b);
     // done
-    CryptHmacEnd2B(&hmacState, &ticket->digest.b);
+    CryptoCommon_HmacEnd2B(&hmacState, &ticket->digest.b);
 
     return TPM_RC_SUCCESS;
 }
@@ -241,7 +241,7 @@ TPM_RC CryptoCommon_TicketComputeCreation(
 
     // Start HMAC using hierarchy proof as HMAC key
     ticket->digest.t.size =
-        CryptHmacStart2B(&hmacState, CONTEXT_INTEGRITY_HASH_ALG, &proof.b);
+        CryptoCommon_HmacStart2B(&hmacState, CONTEXT_INTEGRITY_HASH_ALG, &proof.b);
     MemorySet(proof.b.buffer, 0, proof.b.size);
 
     //  TPM_ST_CREATION
@@ -252,7 +252,7 @@ TPM_RC CryptoCommon_TicketComputeCreation(
     //  creation hash
     CryptoCommon_DigestUpdate2B(&hmacState.hashState, &creation->b);
     // Done
-    CryptHmacEnd2B(&hmacState, &ticket->digest.b);
+    CryptoCommon_HmacEnd2B(&hmacState, &ticket->digest.b);
 
     return TPM_RC_SUCCESS;
 }

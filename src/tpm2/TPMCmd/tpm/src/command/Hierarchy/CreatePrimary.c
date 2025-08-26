@@ -83,13 +83,13 @@ TPM2_CreatePrimary(CreatePrimary_In*  in,  // IN: input parameter list
     if(result != TPM_RC_SUCCESS)
         return result;
 
-    result =
-        DRBG_InstantiateSeeded(&rand,
-                               &primary_seed.b,
-                               PRIMARY_OBJECT_CREATION,
-                               (TPM2B*)PublicMarshalAndComputeName(publicArea, &name),
-                               &in->inSensitive.sensitive.data.b,
-                               HierarchyGetPrimarySeedCompatLevel(in->primaryHandle)); // libtpms added
+    result = CryptoRand_DRBG_InstantiateSeeded(
+        &rand,
+        &primary_seed.b,
+        PRIMARY_OBJECT_CREATION,
+        (TPM2B*)PublicMarshalAndComputeName(publicArea, &name),
+        &in->inSensitive.sensitive.data.b,
+        HierarchyGetPrimarySeedCompatLevel(in->primaryHandle)); // libtpms added
     MemorySet(primary_seed.b.buffer, 0, primary_seed.b.size);
 
     if(result == TPM_RC_SUCCESS)
@@ -99,9 +99,9 @@ TPM2_CreatePrimary(CreatePrimary_In*  in,  // IN: input parameter list
             newObject->attributes.epsHierarchy = SET;
 
         // Create the primary object.
-        result = CryptCreateObject(
+        result = CryptoCommon_CreateObject(
             newObject, &in->inSensitive.sensitive, (RAND_STATE*)&rand);
-        DRBG_Uninstantiate(&rand);
+        CryptoRand_DRBG_Uninstantiate(&rand);
     }
     if(result != TPM_RC_SUCCESS)
         return result;

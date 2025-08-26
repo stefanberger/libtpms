@@ -35,7 +35,7 @@ BOOL CryptSymStartup(void)
     return TRUE;
 }
 
-//*** CryptGetSymmetricBlockSize()
+//*** CryptoSym_GetBlockSize()
 // This function returns the block size of the algorithm. The table of bit sizes has
 // an entry for each allowed key size. The entry for a key size is 0 if the TPM does
 // not implement that key size. The key size table is delimited with a negative number
@@ -45,7 +45,7 @@ BOOL CryptSymStartup(void)
 //  Return Type: INT16
 //   <= 0     cipher not supported
 //   > 0      the cipher block size in bytes
-LIB_EXPORT INT16 CryptGetSymmetricBlockSize(
+LIB_EXPORT INT16 CryptoSym_GetBlockSize(
     TPM_ALG_ID symmetricAlg,  // IN: the symmetric algorithm
     UINT16     keySizeInBits  // IN: the key size
 )
@@ -95,7 +95,7 @@ LIB_EXPORT INT16 CryptGetSymmetricBlockSize(
 //      TPM_RC_SIZE         'dSize' is not a multiple of the block size for an
 //                          algorithm that requires it
 //      TPM_RC_FAILURE      Fatal error
-LIB_EXPORT TPM_RC CryptSymmetricEncrypt(
+LIB_EXPORT TPM_RC CryptoSym_Encrypt(
     BYTE*       dOut,           // OUT:
     TPM_ALG_ID  algorithm,      // IN: the symmetric algorithm
     UINT16      keySizeInBits,  // IN: key size in bits
@@ -125,7 +125,7 @@ LIB_EXPORT TPM_RC CryptSymmetricEncrypt(
         return TPM_RC_SUCCESS;
 
     TPM_DO_SELF_TEST(algorithm);
-    blockSize = CryptGetSymmetricBlockSize(algorithm, keySizeInBits);
+    blockSize = CryptoSym_GetBlockSize(algorithm, keySizeInBits);
     if(blockSize == 0)
         return TPM_RC_FAILURE;
     // If the iv is provided, then it is expected to be block sized. In some cases,
@@ -244,13 +244,13 @@ LIB_EXPORT TPM_RC CryptSymmetricEncrypt(
     return TPM_RC_SUCCESS;
 }
 
-//*** CryptSymmetricDecrypt()
+//*** CryptoSym_Decrypt()
 // This function performs symmetric decryption based on the mode.
 //  Return Type: TPM_RC
 //      TPM_RC_FAILURE      A fatal error
 //      TPM_RCS_SIZE        'dSize' is not a multiple of the block size for an
 //                          algorithm that requires it
-LIB_EXPORT TPM_RC CryptSymmetricDecrypt(
+LIB_EXPORT TPM_RC CryptoSym_Decrypt(
     BYTE*       dOut,           // OUT: decrypted data
     TPM_ALG_ID  algorithm,      // IN: the symmetric algorithm
     UINT16      keySizeInBits,  // IN: key size in bits
@@ -288,7 +288,7 @@ LIB_EXPORT TPM_RC CryptSymmetricDecrypt(
         return TPM_RC_SUCCESS;
 
     TPM_DO_SELF_TEST(algorithm);
-    blockSize = CryptGetSymmetricBlockSize(algorithm, keySizeInBits);
+    blockSize = CryptoSym_GetBlockSize(algorithm, keySizeInBits);
     if(blockSize == 0)
         return TPM_RC_FAILURE;
     // If the iv is provided, then it is expected to be block sized. In some cases,
@@ -479,18 +479,18 @@ static TPM_RC CryptSymmetricGetUpdatedIV(EVP_CIPHER_CTX *ctx, TPM2B_IV *ivOut)
 /* TPM_RC_SIZE dSize is not a multiple of the block size for an algorithm that requires it */
 /* TPM_RC_FAILURE Fatal error */
 LIB_EXPORT TPM_RC
-CryptSymmetricEncrypt(
-		      BYTE                *dOut,          // OUT:
-		      TPM_ALG_ID           algorithm,     // IN: the symmetric algorithm
-		      UINT16               keySizeInBits, // IN: key size in bits
-		      const BYTE          *key,           // IN: key buffer. The size of this buffer
-		      //     in bytes is (keySizeInBits + 7) / 8
-		      TPM2B_IV            *ivInOut,       // IN/OUT: IV for decryption.
-		      TPM_ALG_ID           mode,          // IN: Mode to use
-		      INT32                dSize,         // IN: data size (may need to be a
-		      //     multiple of the blockSize)
-		      const BYTE          *dIn            // IN: data buffer
-		      )
+CryptoSym_Encrypt(
+    BYTE                *dOut,          // OUT:
+    TPM_ALG_ID           algorithm,     // IN: the symmetric algorithm
+    UINT16               keySizeInBits, // IN: key size in bits
+    const BYTE          *key,           // IN: key buffer. The size of this buffer
+                                        //     in bytes is (keySizeInBits + 7) / 8
+    TPM2B_IV            *ivInOut,       // IN/OUT: IV for decryption.
+    TPM_ALG_ID           mode,          // IN: Mode to use
+    INT32                dSize,         // IN: data size (may need to be a
+                                        //     multiple of the blockSize)
+    const BYTE          *dIn            // IN: data buffer
+)
 {
     INT16                blockSize;
     BYTE                *iv;
@@ -510,7 +510,7 @@ CryptSymmetricEncrypt(
     if(dSize == 0)
 	return TPM_RC_SUCCESS;
     TPM_DO_SELF_TEST(algorithm);
-    blockSize = CryptGetSymmetricBlockSize(algorithm, keySizeInBits);
+    blockSize = CryptoSym_GetBlockSize(algorithm, keySizeInBits);
     if(blockSize == 0)
 	return TPM_RC_FAILURE;
     // If the iv is provided, then it is expected to be block sized. In some cases,
@@ -582,24 +582,24 @@ CryptSymmetricEncrypt(
     return retVal;
 }
 
-/* 10.2.20.5.1 CryptSymmetricDecrypt() */
+/* 10.2.20.5.1 CryptoSym_Decrypt() */
 /* This function performs symmetric decryption based on the mode. */
 /* Error Returns Meaning */
 /* TPM_RC_FAILURE A fatal error */
 /* TPM_RCS_SIZE dSize is not a multiple of the block size for an algorithm that requires it */
 LIB_EXPORT TPM_RC
-CryptSymmetricDecrypt(
-		      BYTE                *dOut,          // OUT: decrypted data
-		      TPM_ALG_ID           algorithm,     // IN: the symmetric algorithm
-		      UINT16               keySizeInBits, // IN: key size in bits
-		      const BYTE          *key,           // IN: key buffer. The size of this buffer
-		      //     in bytes is (keySizeInBits + 7) / 8
-		      TPM2B_IV            *ivInOut,       // IN/OUT: IV for decryption.
-		      TPM_ALG_ID           mode,          // IN: Mode to use
-		      INT32                dSize,         // IN: data size (may need to be a
-		      //     multiple of the blockSize)
-		      const BYTE          *dIn            // IN: data buffer
-		      )
+CryptoSym_Decrypt(
+    BYTE                *dOut,          // OUT: decrypted data
+    TPM_ALG_ID           algorithm,     // IN: the symmetric algorithm
+    UINT16               keySizeInBits, // IN: key size in bits
+    const BYTE          *key,           // IN: key buffer. The size of this buffer
+                                        //     in bytes is (keySizeInBits + 7) / 8
+    TPM2B_IV            *ivInOut,       // IN/OUT: IV for decryption.
+    TPM_ALG_ID           mode,          // IN: Mode to use
+    INT32                dSize,         // IN: data size (may need to be a
+                                        //     multiple of the blockSize)
+    const BYTE          *dIn            // IN: data buffer
+)
 {
     INT16                blockSize;
     BYTE                *iv;
@@ -622,7 +622,7 @@ CryptSymmetricDecrypt(
     if(dSize == 0)
 	return TPM_RC_SUCCESS;
     TPM_DO_SELF_TEST(algorithm);
-    blockSize = CryptGetSymmetricBlockSize(algorithm, keySizeInBits);
+    blockSize = CryptoSym_GetBlockSize(algorithm, keySizeInBits);
     if(blockSize == 0)
 	return TPM_RC_FAILURE;
     // If the iv is provided, then it is expected to be block sized. In some cases,

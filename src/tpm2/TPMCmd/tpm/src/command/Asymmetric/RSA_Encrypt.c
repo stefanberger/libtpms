@@ -100,7 +100,7 @@ TPM2_RSA_Encrypt(RSA_Encrypt_In*  in,  // IN: input parameter list
         return TPM_RCS_VALUE + RC_RSA_Encrypt_label;
     // Command Output
     // Select a scheme for encryption
-    scheme = CryptRsaSelectScheme(in->keyHandle, &in->inScheme);
+    scheme = CryptoCommon_RsaSelectScheme(in->keyHandle, &in->inScheme);
     if(scheme == NULL)
         return TPM_RCS_SCHEME + RC_RSA_Encrypt_inScheme;
 
@@ -108,7 +108,7 @@ TPM2_RSA_Encrypt(RSA_Encrypt_In*  in,  // IN: input parameter list
     // CryptEncyptRSA.
     out->outData.t.size = sizeof(out->outData.t.buffer);
 
-    result              = TpmRsa_Encrypt(
+    result              = CryptoRsa_Encrypt(
         &out->outData, &in->message.b, rsaKey, scheme, &in->label.b, NULL);
     return result;
 }

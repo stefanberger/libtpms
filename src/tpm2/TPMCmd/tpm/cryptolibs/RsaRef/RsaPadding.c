@@ -349,7 +349,7 @@ TPM_RC TpmRsa_PssEncode(TPM2B*      out,      // OUT: the encoded buffer
     CryptoHash_DigestUpdate(&hashState, 8, pOut);
     CryptoCommon_DigestUpdate2B(&hashState, digest);
     CryptoHash_DigestUpdate(&hashState, saltSize, salt);
-    CryptHashEnd(&hashState, hLen, &pOut[out->size - hLen - 1]);
+    CryptoHash_HashEnd(&hashState, hLen, &pOut[out->size - hLen - 1]);
 
     // Create a mask
     if(CryptMGF_KDF(mLen, pOut, hashAlg, hLen, &pOut[mLen], 0) != mLen)
@@ -475,7 +475,7 @@ TPM_RC TpmRsa_PssDecode(
     CryptoHash_DigestUpdate(&hashState, i, pm);
 
     // get the result
-    fail |= (CryptHashEnd(&hashState, hLen, mask) != hLen);
+    fail |= (CryptoHash_HashEnd(&hashState, hLen, mask) != hLen);
 
     // Compare all bytes
     for(pm = mask; hLen > 0; hLen--)
@@ -613,7 +613,7 @@ TPM_RC TpmRsa_RSASSA_Decode(
     // Make sure that this combination will fit in the provided space
     // Since no data movement takes place, can just walk though this
     // and accept nearly random values. This can only be called from
-    // CryptValidateSignature() so eInSize is known to be in range.
+    // CryptoCommon_ValidateSignature() so eInSize is known to be in range.
     fillSize = eIn->size - derSize - hashSize - 3;
 
     // Start checking (fail will become non-zero if any of the bytes do not have

@@ -70,7 +70,7 @@
 //  Return Type: TPM_RC
 //      TPM_RC_ATTRIBUTES         'keyHandle' does not reference a signing key
 //      TPM_RC_SIGNATURE          signature is not genuine
-//      TPM_RC_SCHEME             CryptValidateSignature()
+//      TPM_RC_SCHEME             CryptoCommon_ValidateSignature()
 //      TPM_RC_HANDLE             the input handle is references an HMAC key but
 //                                the private portion is not loaded
 TPM_RC
@@ -89,7 +89,8 @@ TPM2_VerifySignature(VerifySignature_In*  in,  // IN: input parameter list
 
     // Validate Signature.  TPM_RC_SCHEME, TPM_RC_HANDLE or TPM_RC_SIGNATURE
     // error may be returned by CryptCVerifySignatrue()
-    result = CryptValidateSignature(in->keyHandle, &in->digest, &in->signature);
+    result =
+        CryptoCommon_ValidateSignature(in->keyHandle, &in->digest, &in->signature);
     if(result != TPM_RC_SUCCESS)
         return RcSafeAddToResult(result, RC_VerifySignature_signature);
 

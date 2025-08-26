@@ -26,7 +26,7 @@ TPM2_Quote(Quote_In*  in,  // IN: input parameter list
     // Input Validation
     if(!IsSigningObject(signObject))
         return TPM_RCS_KEY + RC_Quote_signHandle;
-    if(!CryptSelectSignScheme(signObject, &in->inScheme))
+    if(!CryptoCommon_SelectSignScheme(signObject, &in->inScheme))
         return TPM_RCS_SCHEME + RC_Quote_inScheme;
 
     // Command Output

@@ -112,7 +112,7 @@ TPM2_Rewrap(Rewrap_In*  in,  // IN: input parameter list
         // Decrypt input secret data via asymmetric decryption.  A
         // TPM_RC_VALUE, TPM_RC_KEY or unmarshal errors may be returned at this
         // point
-        result = CryptSecretDecrypt(
+        result = CryptoCommon_SecretDecrypt(
             oldParent, NULL, DUPLICATE_STRING, &in->inSymSeed, &data);
         if(result != TPM_RC_SUCCESS)
             return TPM_RCS_VALUE + RC_Rewrap_inSymSeed;
@@ -155,7 +155,7 @@ TPM2_Rewrap(Rewrap_In*  in,  // IN: input parameter list
         // TPM_RC_VALUE error may be returned at this point if RSA algorithm is
         // enabled in TPM
         out->outSymSeed.t.size = sizeof(out->outSymSeed.t.secret);
-        result                 = CryptSecretEncrypt(
+        result                 = CryptoCommon_SecretEncrypt(
             newParent, DUPLICATE_STRING, &data, &out->outSymSeed);
         if(result != TPM_RC_SUCCESS)
             return result;

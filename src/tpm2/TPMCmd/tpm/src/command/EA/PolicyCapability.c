@@ -156,7 +156,7 @@ TPM2_PolicyCapability(PolicyCapability_In* in  // IN: input parameter list
             case TPM_CAP_ECC_CURVES:
             {
                 TPM_ECC_CURVE curve = (TPM_ECC_CURVE)in->property;
-                if(CryptCapGetOneECCCurve(curve))
+                if(CryptoEcc_CapGetOneECCCurve(curve))
                 {
                     propertySize =
                         TPM_ECC_CURVE_Marshal(&curve, &buffer, &bufferSize);

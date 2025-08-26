@@ -129,13 +129,13 @@ TPM2_CreateLoaded(CreateLoaded_In*  in,  // IN: input parameter list
         if(result != TPM_RC_SUCCESS)
             return result;
         // Set up the KDF for object generation
-        DRBG_InstantiateSeededKdf((KDF_STATE*)rand,
-                                  scheme->details.xor_.hashAlg,
-                                  scheme->details.xor_.kdf,
-                                  &parent->sensitive.sensitive.bits.b,
-                                  &labelContext.label.b,
-                                  &labelContext.context.b,
-                                  TPM_MAX_DERIVATION_BITS);
+        CryptoRand_DRBG_InstantiateSeededKdf((KDF_STATE*)rand,
+                                             scheme->details.xor_.hashAlg,
+                                             scheme->details.xor_.kdf,
+                                             &parent->sensitive.sensitive.bits.b,
+                                             &labelContext.label.b,
+                                             &labelContext.context.b,
+                                             TPM_MAX_DERIVATION_BITS);
         // Clear the sensitive size so that the creation functions will not try
         // to use this value.
         in->inSensitive.sensitive.data.t.size = 0;
@@ -172,7 +172,7 @@ TPM2_CreateLoaded(CreateLoaded_In*  in,  // IN: input parameter list
 
             // If so, use the primary seed and the digest of the template
             // to seed the DRBG
-            result = DRBG_InstantiateSeeded(
+            result = CryptoRand_DRBG_InstantiateSeeded(
                 (DRBG_STATE*)rand,
                 &primary_seed.b,
                 PRIMARY_OBJECT_CREATION,
@@ -192,8 +192,8 @@ TPM2_CreateLoaded(CreateLoaded_In*  in,  // IN: input parameter list
     }
     // Internal data update
     // Create the object
-    result = CryptCreateObject(newObject, &in->inSensitive.sensitive, rand);
-    DRBG_Uninstantiate((DRBG_STATE*)rand);
+    result = CryptoCommon_CreateObject(newObject, &in->inSensitive.sensitive, rand);
+    CryptoRand_DRBG_Uninstantiate((DRBG_STATE*)rand);
     if(result != TPM_RC_SUCCESS)
         return result;
     // if this is not a Primary key and not a derived key, then return the sensitive

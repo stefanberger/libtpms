@@ -19,7 +19,7 @@ BOOL TpmRsa_LibStartup(void)
     return TpmRsa_LibStartup_IMPL();
 }
 
-//*** TpmRsa_Encrypt()
+//*** CryptoRsa_Encrypt()
 // This is the entry point for encryption using RSA. Encryption is
 // use of the public exponent. The padding parameter determines what
 // padding will be used.
@@ -40,7 +40,7 @@ BOOL TpmRsa_LibStartup(void)
 //                        of the modulus)
 //      TPM_RC_SCHEME    'padType' is not a supported scheme
 //
-LIB_EXPORT TPM_RC TpmRsa_Encrypt(
+LIB_EXPORT TPM_RC CryptoRsa_Encrypt(
     TPM2B_PUBLIC_KEY_RSA* cOut,    // OUT: the encrypted data
     TPM2B*                dIn,     // IN: the data to encrypt
     OBJECT*               key,     // IN: the key used for encryption
@@ -54,7 +54,7 @@ LIB_EXPORT TPM_RC TpmRsa_Encrypt(
     return TpmRsa_Encrypt_IMPL(cOut, dIn, key, scheme, label, rand);
 }
 
-//*** TpmRsa_Decrypt()
+//*** CryptoRsa_Decrypt()
 // This is the entry point for decryption using RSA. Decryption is
 // use of the private exponent. The 'padType' parameter determines what
 // padding was used.
@@ -66,7 +66,7 @@ LIB_EXPORT TPM_RC TpmRsa_Encrypt(
 //      TPM_RC_VALUE       'dOutSize' is not large enough for the result
 //      TPM_RC_SCHEME      'padType' is not supported
 //
-LIB_EXPORT TPM_RC TpmRsa_Decrypt(
+LIB_EXPORT TPM_RC CryptoRsa_Decrypt(
     TPM2B*            dOut,    // OUT: the decrypted data
     TPM2B*            cIn,     // IN: the data to decrypt
     OBJECT*           key,     // IN: the key to use for decryption
@@ -130,12 +130,12 @@ LIB_EXPORT TPM_RC TpmRsa_GenerateKey(
     return TpmRsa_GenerateKey_IMPL(publicArea, sensitive, rsaKey, rand);
 }
 
-//*** TpmRsa_LoadPrivateExponent()
+//*** CryptoRsa_LoadPrivateExponent()
 // This function is called to generate the private exponent of an RSA key.
 //  Return Type: TPM_RC
 //      TPM_RC_BINDING      public and private parts of 'rsaKey' are not matched
 TPM_RC
-TpmRsa_LoadPrivateExponent(TPMT_PUBLIC* publicArea, TPMT_SENSITIVE* sensitive,
+CryptoRsa_LoadPrivateExponent(TPMT_PUBLIC* publicArea, TPMT_SENSITIVE* sensitive,
                            OBJECT *rsaKey) /* libtpms added OBJECT* */
 {
     return TpmRsa_LoadPrivateExponent_IMPL(publicArea, sensitive, rsaKey);

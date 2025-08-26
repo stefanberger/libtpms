@@ -95,7 +95,7 @@ TPM2_CertifyCreation(CertifyCreation_In*  in,  // IN: input parameter list
 
     if(!IsSigningObject(signObject))
         return TPM_RCS_KEY + RC_CertifyCreation_signHandle;
-    if(!CryptSelectSignScheme(signObject, &in->inScheme))
+    if(!CryptoCommon_SelectSignScheme(signObject, &in->inScheme))
         return TPM_RCS_SCHEME + RC_CertifyCreation_inScheme;
 
     pAssert_RC(certified != NULL);

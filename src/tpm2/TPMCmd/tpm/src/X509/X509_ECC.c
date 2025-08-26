@@ -80,7 +80,7 @@ INT16
 X509AddPublicECC(OBJECT* object, ASN1MarshalContext* ctx)
 {
     const BYTE* curveOid =
-        CryptEccGetOID(object->publicArea.parameters.eccDetail.curveID);
+        CryptoCommon_EccGetOID(object->publicArea.parameters.eccDetail.curveID);
     if((curveOid == NULL) || (*curveOid != ASN1_OBJECT_IDENTIFIER))
         return 0;
     //
