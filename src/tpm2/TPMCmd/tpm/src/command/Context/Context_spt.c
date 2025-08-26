@@ -148,29 +148,29 @@ TPM_RC ComputeContextIntegrity(TPMS_CONTEXT* contextBlob,  // IN: context blob
 
     // Adding total reset counter so that the context cannot be
     // used after a TPM Reset
-    CryptDigestUpdateInt(
+    CryptoCommon_DigestUpdateInt(
         &hmacState.hashState, sizeof(gp.totalResetCount), gp.totalResetCount);
 
     // If this is a ST_CLEAR object, add the clear count
     // so that this context cannot be loaded after a TPM Restart
     if(contextBlob->savedHandle == 0x80000002)
-        CryptDigestUpdateInt(
+        CryptoCommon_DigestUpdateInt(
             &hmacState.hashState, sizeof(gr.clearCount), gr.clearCount);
 
     // Adding sequence number to the HMAC to make sure that it doesn't
     // get changed
-    CryptDigestUpdateInt(
+    CryptoCommon_DigestUpdateInt(
         &hmacState.hashState, sizeof(contextBlob->sequence), contextBlob->sequence);
 
     // Protect the handle
-    CryptDigestUpdateInt(&hmacState.hashState,
-                         sizeof(contextBlob->savedHandle),
-                         contextBlob->savedHandle);
+    CryptoCommon_DigestUpdateInt(&hmacState.hashState,
+                                 sizeof(contextBlob->savedHandle),
+                                 contextBlob->savedHandle);
 
     // Adding sensitive contextData, skip the leading integrity area
-    CryptDigestUpdate(&hmacState.hashState,
-                      contextBlob->contextBlob.t.size - integritySize,
-                      contextBlob->contextBlob.t.buffer + integritySize);
+    CryptoHash_DigestUpdate(&hmacState.hashState,
+                            contextBlob->contextBlob.t.size - integritySize,
+                            contextBlob->contextBlob.t.buffer + integritySize);
 
     // Complete HMAC
     CryptHmacEnd2B(&hmacState, &integrity->b);

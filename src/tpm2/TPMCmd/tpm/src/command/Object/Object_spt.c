@@ -159,7 +159,7 @@ static void ComputeOuterIntegrity(
     if(seed == NULL)
         seed = GetSeedForKDF(protector);
     // Determine the HMAC key bits
-    hmacKey.t.size = CryptHashGetDigestSize(hashAlg);
+    hmacKey.t.size = CryptoCommon_HashGetDigestSize(hashAlg);
 
     // KDFa to generate HMAC key
     CryptKDFa(hashAlg,
@@ -175,10 +175,10 @@ static void ComputeOuterIntegrity(
     integrity->t.size = CryptHmacStart2B(&hmacState, hashAlg, &hmacKey.b);
 
     // Adding the marshaled sensitive area to the integrity value
-    CryptDigestUpdate(&hmacState.hashState, sensitiveSize, sensitiveData);
+    CryptoHash_DigestUpdate(&hmacState.hashState, sensitiveSize, sensitiveData);
 
     // Adding name
-    CryptDigestUpdate2B(&hmacState.hashState, name);
+    CryptoCommon_DigestUpdate2B(&hmacState.hashState, name);
 
     // Compute HMAC
     CryptHmacEnd2B(&hmacState, &integrity->b);
@@ -199,16 +199,16 @@ static void ComputeInnerIntegrity(
     HASH_STATE hashState;
     //
     // Start hash and get the size of the digest which will become the integrity
-    integrity->t.size = CryptHashStart(&hashState, hashAlg);
+    integrity->t.size = CryptoHash_HashStart(&hashState, hashAlg);
 
     // Adding the marshaled sensitive area to the integrity value
-    CryptDigestUpdate(&hashState, dataSize, sensitiveData);
+    CryptoHash_DigestUpdate(&hashState, dataSize, sensitiveData);
 
     // Adding name
-    CryptDigestUpdate2B(&hashState, name);
+    CryptoCommon_DigestUpdate2B(&hashState, name);
 
     // Compute hash
-    CryptHashEnd2B(&hashState, &integrity->b);
+    CryptoCommon_HashEnd2B(&hashState, &integrity->b);
 
     return;
 }
@@ -237,7 +237,7 @@ static UINT16 ProduceInnerIntegrity(
     BYTE*        buffer;  // Auxiliary buffer pointer
                           //
     // sensitiveData points to the beginning of sensitive data in innerBuffer
-    integritySize = sizeof(UINT16) + CryptHashGetDigestSize(hashAlg);
+    integritySize = sizeof(UINT16) + CryptoCommon_HashGetDigestSize(hashAlg);
     sensitiveData = innerBuffer + integritySize;
 
     ComputeInnerIntegrity(hashAlg, name, dataSize, sensitiveData, &integrity);
@@ -300,7 +300,7 @@ BOOL AdjustAuthSize(TPM2B_AUTH*   auth,    // IN/OUT: value to adjust
     // If there is no nameAlg, then this is a LoadExternal and the authVale can
     // be any size up to the maximum allowed by the implementation
     digestSize = (nameAlg == TPM_ALG_NULL) ? sizeof(TPMU_HA)
-                                           : CryptHashGetDigestSize(nameAlg);
+                                           : CryptoCommon_HashGetDigestSize(nameAlg);
     if(digestSize < MemoryRemoveTrailingZeros(auth))
         return FALSE;
     else if(digestSize > auth->t.size)
@@ -454,7 +454,7 @@ SchemeChecks(OBJECT*      parentObject,  // IN: parent (null if primary seed)
                        xor_.kdf != TPM_ALG_KDF1_SP800_108)
                         return TPM_RCS_SCHEME;
                     // Must select a digest.
-                    if(CryptHashGetDigestSize(
+                    if(CryptoCommon_HashGetDigestSize(
                            parms->keyedHashDetail.scheme.details.xor_.hashAlg)
                        == 0)
                         return TPM_RCS_HASH;
@@ -622,7 +622,7 @@ PublicAttributesValidation(
     // by the nameAlg of the object
     if((publicArea->authPolicy.t.size != 0
         && (publicArea->authPolicy.t.size
-            != CryptHashGetDigestSize(publicArea->nameAlg))))
+            != CryptoCommon_HashGetDigestSize(publicArea->nameAlg))))
         return TPM_RCS_SIZE;
     // If the parent is fixedTPM (including a Primary Object) the object must have
     // the same value for fixedTPM and fixedParent
@@ -806,9 +806,9 @@ TPM_RC FillInCreationData(
     outCreation->size =
         TPMS_CREATION_DATA_Marshal(&outCreation->creationData, &buffer, NULL);
     // Compute hash for creation field in public template
-    creationDigest->t.size = CryptHashStart(&hashState, nameHashAlg);
-    CryptDigestUpdate(&hashState, outCreation->size, creationBuffer);
-    CryptHashEnd2B(&hashState, &creationDigest->b);
+    creationDigest->t.size = CryptoHash_HashStart(&hashState, nameHashAlg);
+    CryptoHash_DigestUpdate(&hashState, outCreation->size, creationBuffer);
+    CryptoCommon_HashEnd2B(&hashState, &creationDigest->b);
 
     return TPM_RC_SUCCESS;
 }
@@ -871,7 +871,7 @@ ProduceOuterWrap(OBJECT* protector,   // IN: The handle of the object that provi
                            //
     // Compute the beginning of sensitive data.  The outer integrity should
     // always exist if this function is called to make an outer wrap
-    integritySize = sizeof(UINT16) + CryptHashGetDigestSize(hashAlg);
+    integritySize = sizeof(UINT16) + CryptoCommon_HashGetDigestSize(hashAlg);
     sensitiveData = outerBuffer + integritySize;
 
     // If iv is used, adjust the pointer of sensitive data and add iv before it
@@ -1030,7 +1030,7 @@ static UINT16 MarshalSensitive(
     UINT16 retVal;
     //
     // Pad the authValue if needed
-    MemoryPad2B(&sensitive->authValue.b, CryptHashGetDigestSize(nameAlg));
+    MemoryPad2B(&sensitive->authValue.b, CryptoCommon_HashGetDigestSize(nameAlg));
     buffer += 2;
 
 #if !ALG_RSA
@@ -1132,7 +1132,7 @@ TPM_RC SensitiveToPrivate(
     sensitiveData = outPrivate->t.buffer;
 
     // Compute the integrity size
-    integritySize = sizeof(UINT16) + CryptHashGetDigestSize(hashAlg);
+    integritySize = sizeof(UINT16) + CryptoCommon_HashGetDigestSize(hashAlg);
 
     // Reserve space for integrity
     sensitiveData += integritySize;
@@ -1208,7 +1208,7 @@ PrivateToSensitive(TPM2B*     inPrivate,  // IN: input private structure
     if(result != TPM_RC_SUCCESS)
         return result;
     // Compute the inner integrity size.
-    integritySize = sizeof(UINT16) + CryptHashGetDigestSize(hashAlg);
+    integritySize = sizeof(UINT16) + CryptoCommon_HashGetDigestSize(hashAlg);
 
     // Get iv size
     ivSize = GetIV2BSize(parent);
@@ -1291,7 +1291,7 @@ TPM_RC SensitiveToDuplicate(
         innerHash = nameAlg;
 
         // Adjust sensitive data pointer
-        sensitiveData += sizeof(UINT16) + CryptHashGetDigestSize(innerHash);
+        sensitiveData += sizeof(UINT16) + CryptoCommon_HashGetDigestSize(innerHash);
     }
     // Find out if outer wrap is required
     if(seed->size != 0)
@@ -1302,7 +1302,7 @@ TPM_RC SensitiveToDuplicate(
         outerHash = parent->publicArea.nameAlg;
 
         // Adjust sensitive data pointer
-        sensitiveData += sizeof(UINT16) + CryptHashGetDigestSize(outerHash);
+        sensitiveData += sizeof(UINT16) + CryptoCommon_HashGetDigestSize(outerHash);
     }
     // Marshal sensitive area
     dataSize = MarshalSensitive(NULL, sensitiveData, sensitive, nameAlg);
@@ -1317,7 +1317,7 @@ TPM_RC SensitiveToDuplicate(
         innerBuffer       = outPrivate->t.buffer;
         // Skip outer integrity space
         if(doOuterWrap)
-            innerBuffer += sizeof(UINT16) + CryptHashGetDigestSize(outerHash);
+            innerBuffer += sizeof(UINT16) + CryptoCommon_HashGetDigestSize(outerHash);
         dataSize = ProduceInnerIntegrity(name, innerHash, dataSize, innerBuffer);
         // Generate inner encryption key if needed
         if(innerSymKey->t.size == 0)
@@ -1421,8 +1421,8 @@ DuplicateToSensitive(
         if(result != TPM_RC_SUCCESS)
             return result;
         // Adjust sensitive data pointer and size
-        sensitiveData += sizeof(UINT16) + CryptHashGetDigestSize(outerHash);
-        dataSize -= sizeof(UINT16) + CryptHashGetDigestSize(outerHash);
+        sensitiveData += sizeof(UINT16) + CryptoCommon_HashGetDigestSize(outerHash);
+        dataSize -= sizeof(UINT16) + CryptoCommon_HashGetDigestSize(outerHash);
     }
     // Find out if inner wrap is applied
     if(symDef->algorithm != TPM_ALG_NULL)
@@ -1444,8 +1444,8 @@ DuplicateToSensitive(
         if(result != TPM_RC_SUCCESS)
             return result;
         // Adjust sensitive data pointer and size
-        sensitiveData += sizeof(UINT16) + CryptHashGetDigestSize(nameAlg);
-        dataSize -= sizeof(UINT16) + CryptHashGetDigestSize(nameAlg);
+        sensitiveData += sizeof(UINT16) + CryptoCommon_HashGetDigestSize(nameAlg);
+        dataSize -= sizeof(UINT16) + CryptoCommon_HashGetDigestSize(nameAlg);
     }
     // Unmarshal input data size
     buffer = sensitiveData;
@@ -1494,7 +1494,7 @@ TPM_RC SecretToCredential(TPM2B_DIGEST*    secret,      // IN: secret informatio
 
     // Marshal secret area to credential buffer, leave space for integrity
     sensitiveData = outIDObject->t.credential + sizeof(UINT16)
-                    + CryptHashGetDigestSize(outerHash);
+                    + CryptoCommon_HashGetDigestSize(outerHash);
     // Marshal secret area
     buffer   = sensitiveData;
     dataSize = TPM2B_DIGEST_Marshal(secret, &buffer, NULL);
@@ -1548,10 +1548,10 @@ CredentialToSecret(TPM2B*        inIDObject,  // IN: input credential blob
     if(result == TPM_RC_SUCCESS)
     {
         // Compute the beginning of sensitive data
-        sensitiveData =
-            inIDObject->buffer + sizeof(UINT16) + CryptHashGetDigestSize(outerHash);
-        dataSize =
-            inIDObject->size - (sizeof(UINT16) + CryptHashGetDigestSize(outerHash));
+        sensitiveData = inIDObject->buffer + sizeof(UINT16)
+                        + CryptoCommon_HashGetDigestSize(outerHash);
+        dataSize = inIDObject->size
+                   - (sizeof(UINT16) + CryptoCommon_HashGetDigestSize(outerHash));
         // Unmarshal secret buffer to TPM2B_DIGEST structure
         buffer = sensitiveData;
         size   = (INT32)dataSize;

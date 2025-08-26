@@ -116,7 +116,8 @@ BOOL TpmSizeChecks(void)
     {
         UINT32 fingerprintSize = sizeof(UINT64);
         UINT32 integritySize =
-            sizeof(UINT16) + CryptHashGetDigestSize(CONTEXT_INTEGRITY_HASH_ALG);
+            sizeof(UINT16)
+            + CryptoCommon_HashGetDigestSize(CONTEXT_INTEGRITY_HASH_ALG);
         UINT32 biggestObject =
             MAX(MAX(sizeof(HASH_OBJECT), sizeof(OBJECT)), sizeof(SESSION));
         UINT32 biggestContext = fingerprintSize + integritySize + biggestObject;

@@ -35,7 +35,7 @@ void FillInAttestInfo(
     {
         // Certifying object qualified name
         // if the scheme is anonymous, this is an empty buffer
-        if(CryptIsSchemeAnonymous(scheme->scheme))
+        if(CryptoCommon_IsSchemeAnonymous(scheme->scheme))
             attest->qualifiedSigner.t.size = 0;
         else
             attest->qualifiedSigner = signObject->qualifiedName;
@@ -71,7 +71,7 @@ void FillInAttestInfo(
         attest->clockInfo.restartCount += (UINT32)obfuscation[1];
     }
     // External data
-    if(CryptIsSchemeAnonymous(scheme->scheme))
+    if(CryptoCommon_IsSchemeAnonymous(scheme->scheme))
         attest->extraData.t.size = 0;
     else
     {
@@ -125,19 +125,19 @@ SignAttestInfo(OBJECT*          signKey,         // IN: sign object
         hashAlg = scheme->details.any.hashAlg;
         // need to set the receive buffer to get something put in it
         digest.t.size = sizeof(digest.t.buffer);
-        digest.t.size = CryptHashBlock(hashAlg,
-                                       attest->t.size,
-                                       attest->t.attestationData,
-                                       digest.t.size,
-                                       digest.t.buffer);
+        digest.t.size = CryptoCommon_HashBlock(hashAlg,
+                                               attest->t.size,
+                                               attest->t.attestationData,
+                                               digest.t.size,
+                                               digest.t.buffer);
         // If there is qualifying data, need to rehash the data
         // hash(qualifyingData || hash(attestationData))
         if(qualifyingData->t.size != 0)
         {
-            CryptHashStart(&hashState, hashAlg);
-            CryptDigestUpdate2B(&hashState, &qualifyingData->b);
-            CryptDigestUpdate2B(&hashState, &digest.b);
-            CryptHashEnd2B(&hashState, &digest.b);
+            CryptoHash_HashStart(&hashState, hashAlg);
+            CryptoCommon_DigestUpdate2B(&hashState, &qualifyingData->b);
+            CryptoCommon_DigestUpdate2B(&hashState, &digest.b);
+            CryptoCommon_HashEnd2B(&hashState, &digest.b);
         }
         // Sign the hash. A TPM_RC_VALUE, TPM_RC_SCHEME, or
         // TPM_RC_ATTRIBUTES error may be returned at this point

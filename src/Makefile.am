@@ -194,7 +194,6 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/ClockCommands.c \
 	tpm2/ContextCommands.c \
 	tpm2/DictionaryCommands.c \
-	tpm2/DuplicationCommands.c \
 	tpm2/EACommands.c \
 	tpm2/EphemeralCommands.c \
 	tpm2/HashCommands.c \
@@ -205,7 +204,6 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/ObjectCommands.c \
 	tpm2/RandomCommands.c \
 	tpm2/SessionCommands.c \
-	tpm2/SigningCommands.c \
 	tpm2/StartupCommands.c \
 	tpm2/SymmetricCommands.c \
 	tpm2/TestingCommands.c \
@@ -243,6 +241,9 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/RSA_Decrypt.c \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/RSA_Encrypt.c \
 	tpm2/TPMCmd/tpm/src/command/Attestation/Attest_spt.c \
+	tpm2/TPMCmd/tpm/src/command/Attestation/Certify.c \
+	tpm2/TPMCmd/tpm/src/command/Attestation/CertifyCreation.c \
+	tpm2/TPMCmd/tpm/src/command/Attestation/CertifyX509.c \
 	tpm2/TPMCmd/tpm/src/command/Attestation/Quote.c \
 	tpm2/TPMCmd/tpm/src/command/ClockTimer/ACT_spt.c \
 	tpm2/TPMCmd/tpm/src/command/Context/ContextLoad.c \
@@ -250,16 +251,40 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Context/Context_spt.c \
 	tpm2/TPMCmd/tpm/src/command/Duplication/Duplicate.c \
 	tpm2/TPMCmd/tpm/src/command/Duplication/Import.c \
+	tpm2/TPMCmd/tpm/src/command/Duplication/Rewrap.c \
+	tpm2/TPMCmd/tpm/src/command/Ecdaa/Commit.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyAuthorize.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyAuthorizeNV.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyAuthValue.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyCapability.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyCommandCode.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyCounterTimer.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyCpHash.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyDuplicationSelect.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyParameters.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyOR.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyPassword.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyPCR.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyPhysicalPresence.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyLocality.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyNameHash.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyNV.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyNvWritten.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicySecret.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicySigned.c \
 	tpm2/TPMCmd/tpm/src/command/EA/Policy_spt.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyTemplate.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyTicket.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyTransportSPDM.c \
+	tpm2/TPMCmd/tpm/src/command/HashHMAC/EventSequenceComplete.c \
+	tpm2/TPMCmd/tpm/src/command/HashHMAC/SequenceComplete.c \
+	tpm2/TPMCmd/tpm/src/command/HashHMAC/SequenceUpdate.c \
 	tpm2/TPMCmd/tpm/src/command/Hierarchy/CreatePrimary.c \
 	tpm2/TPMCmd/tpm/src/command/Hierarchy/ReadOnlyControl.c \
+	tpm2/TPMCmd/tpm/src/command/Hierarchy/SetPrimaryPolicy.c \
+	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_Certify.c \
+	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_ChangeAuth.c \
+	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_Extend.c \
 	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_Read.c \
 	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_ReadPublic2.c \
 	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_ReadPublic.c \
@@ -269,8 +294,17 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Object/MakeCredential.c \
 	tpm2/TPMCmd/tpm/src/command/Object/ObjectChangeAuth.c \
 	tpm2/TPMCmd/tpm/src/command/Object/Object_spt.c \
+	tpm2/TPMCmd/tpm/src/command/PCR/PCR_Event.c \
+	tpm2/TPMCmd/tpm/src/command/PCR/PCR_Extend.c \
 	tpm2/TPMCmd/tpm/src/command/PCR/PCR_Read.c \
+	tpm2/TPMCmd/tpm/src/command/PCR/PCR_SetAuthPolicy.c \
+	tpm2/TPMCmd/tpm/src/command/Session/StartAuthSession.c \
+	tpm2/TPMCmd/tpm/src/command/Signature/Sign.c \
+	tpm2/TPMCmd/tpm/src/command/Signature/VerifySignature.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/EncryptDecrypt_spt.c \
+	tpm2/TPMCmd/tpm/src/command/Symmetric/Hash.c \
+	tpm2/TPMCmd/tpm/src/command/Symmetric/HMAC.c \
+	tpm2/TPMCmd/tpm/src/command/Symmetric/MAC.c \
 	tpm2/TPMCmd/tpm/src/crypt/AlgorithmTests.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptEccData.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptRsa_Scheme.c \
@@ -286,6 +320,8 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/crypt/math/TpmMath_Util.c \
 	tpm2/TPMCmd/tpm/src/crypt/Ticket.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Init.c \
+	tpm2/TPMCmd/tpm/src/events/_TPM_Hash_Data.c \
+	tpm2/TPMCmd/tpm/src/events/_TPM_Hash_End.c \
 	tpm2/TPMCmd/tpm/src/main/CommandDispatcher.c \
 	tpm2/TPMCmd/tpm/src/main/ExecCommand.c \
 	tpm2/TPMCmd/tpm/src/main/SessionProcess.c \

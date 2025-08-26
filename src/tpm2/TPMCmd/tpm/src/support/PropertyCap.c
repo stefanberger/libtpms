@@ -222,7 +222,7 @@ static BOOL TPMPropertyIsDefined(TPM_PT  property,  // IN: property
             *value += sizeof(UINT16);
             // add integrity hash size
             *value += sizeof(UINT16) +
-                CryptHashGetDigestSize(CONTEXT_INTEGRITY_HASH_ALG);
+                CryptoCommon_HashGetDigestSize(CONTEXT_INTEGRITY_HASH_ALG);
             // Add fingerprint size, which is the same as sequence size
             *value += sizeof(UINT64);
             // Add OBJECT structure size
@@ -246,7 +246,7 @@ static BOOL TPMPropertyIsDefined(TPM_PT  property,  // IN: property
             *value += sizeof(UINT16);
 // Add integrity hash size
             *value += sizeof(UINT16) +
-                CryptHashGetDigestSize(CONTEXT_INTEGRITY_HASH_ALG);
+                CryptoCommon_HashGetDigestSize(CONTEXT_INTEGRITY_HASH_ALG);
       // Add fingerprint size, which is the same as sequence size
             *value += sizeof(UINT64);
             // Add SESSION structure size

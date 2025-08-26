@@ -46,7 +46,7 @@ TPM_RC TpmEcc_SignEcSchnorr(
 )
 {
     HASH_STATE hashState;
-    UINT16     digestSize = CryptHashGetDigestSize(hashAlg);
+    UINT16     digestSize = CryptoCommon_HashGetDigestSize(hashAlg);
     TPM2B_TYPE(T, MAX(MAX_DIGEST_SIZE, MAX_ECC_KEY_BYTES));
     TPM2B_T          T2b;
     TPM2B*           e      = &T2b.b;
@@ -82,9 +82,9 @@ TPM_RC TpmEcc_SignEcSchnorr(
                         (NUMBYTES)BITS_TO_BYTES(ExtMath_SizeInBits(prime)));
 
         // f) compute r = Hash(e || P) (mod n)
-        CryptHashStart(&hashState, hashAlg);
-        CryptDigestUpdate2B(&hashState, e);
-        CryptDigestUpdate2B(&hashState, &digest->b);
+        CryptoHash_HashStart(&hashState, hashAlg);
+        CryptoCommon_DigestUpdate2B(&hashState, e);
+        CryptoCommon_DigestUpdate2B(&hashState, &digest->b);
         e->size = CryptHashEnd(&hashState, digestSize, e->buffer);
         // Reduce the hash size if it is larger than the curve order
         SchnorrReduce(e, order);
@@ -116,7 +116,7 @@ TPM_RC TpmEcc_ValidateSignatureEcSchnorr(
     CRYPT_POINT_VAR(ecE);
     CRYPT_INT_MAX(bnEx);
     const Crypt_Int* order      = ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E));
-    UINT16           digestSize = CryptHashGetDigestSize(hashAlg);
+    UINT16           digestSize = CryptoCommon_HashGetDigestSize(hashAlg);
     HASH_STATE       hashState;
     TPM2B_TYPE(BUFFER, MAX(MAX_ECC_PARAMETER_BYTES, MAX_DIGEST_SIZE));
     TPM2B_BUFFER Ex2 = {{sizeof(Ex2.t.buffer), {0}}};
@@ -145,9 +145,9 @@ TPM_RC TpmEcc_ValidateSignatureEcSchnorr(
     if(OK)
     {
         // Ex = h(pE.x || digest)
-        CryptHashStart(&hashState, hashAlg);
-        CryptDigestUpdate(&hashState, Ex2.t.size, Ex2.t.buffer);
-        CryptDigestUpdate(&hashState, digest->t.size, digest->t.buffer);
+        CryptoHash_HashStart(&hashState, hashAlg);
+        CryptoHash_DigestUpdate(&hashState, Ex2.t.size, Ex2.t.buffer);
+        CryptoHash_DigestUpdate(&hashState, digest->t.size, digest->t.buffer);
         Ex2.t.size = CryptHashEnd(&hashState, digestSize, Ex2.t.buffer);
         SchnorrReduce(&Ex2.b, order);
         TpmMath_IntFrom2B(bnEx, &Ex2.b);

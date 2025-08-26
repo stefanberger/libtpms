@@ -111,14 +111,14 @@ LIB_EXPORT TPM_ALG_ID CryptHashGetAlgByIndex(UINT32 index  // IN: the index
     return hashAlg;
 }
 
-//*** CryptHashGetDigestSize()
+//*** CryptoCommon_HashGetDigestSize()
 // Returns the size of the digest produced by the hash. If 'hashAlg' is not a hash
 // algorithm, the TPM will FAIL.
 //  Return Type: UINT16
 //   0       TPM_ALG_NULL
 //   > 0     the digest size
 //
-LIB_EXPORT UINT16 CryptHashGetDigestSize(
+LIB_EXPORT UINT16 CryptoCommon_HashGetDigestSize(
     TPM_ALG_ID hashAlg  // IN: hash algorithm to look up
 )
 {
@@ -299,7 +299,7 @@ static UINT16 HashEnd(PHASH_STATE hashState,  // IN: the hash state
     return (UINT16)dOutSize;
 }
 
-//*** CryptHashStart()
+//*** CryptoHash_HashStart()
 // Functions starts a hash stack
 // Start a hash stack and returns the digest size. As a side effect, the
 // value of 'stateSize' in hashState is updated to indicate the number of bytes
@@ -314,7 +314,7 @@ static UINT16 HashEnd(PHASH_STATE hashState,  // IN: the hash state
 //  Return Type: UINT16
 //  0           hash is TPM_ALG_NULL
 // >0           digest size
-LIB_EXPORT UINT16 CryptHashStart(
+LIB_EXPORT UINT16 CryptoHash_HashStart(
     PHASH_STATE hashState,  // OUT: the running hash state
     TPM_ALG_ID  hashAlg     // IN: hash algorithm
 )
@@ -339,10 +339,10 @@ LIB_EXPORT UINT16 CryptHashStart(
     return retVal;
 }
 
-//*** CryptDigestUpdate()
+//*** CryptoHash_DigestUpdate()
 // Add data to a hash or HMAC, SMAC stack.
 //
-void CryptDigestUpdate(PHASH_STATE hashState,  // IN: the hash context information
+void CryptoHash_DigestUpdate(PHASH_STATE hashState,  // IN: the hash context information
                        UINT32      dataSize,   // IN: the size of data to be added
                        const BYTE* data        // IN: data to be hashed
 )
@@ -387,7 +387,7 @@ LIB_EXPORT UINT16 CryptHashEnd(PHASH_STATE hashState,  // IN: the state of hash 
     return HashEnd(hashState, dOutSize, dOut);
 }
 
-//*** CryptHashBlock()
+//*** CryptoCommon_HashBlock()
 // Start a hash, hash a single block, update 'digest' and return the size of
 // the results.
 //
@@ -395,48 +395,49 @@ LIB_EXPORT UINT16 CryptHashEnd(PHASH_STATE hashState,  // IN: the state of hash 
 // significant bytes are returned.
 //  Return Type: UINT16
 //  >= 0        number of bytes placed in 'dOut'
-LIB_EXPORT UINT16 CryptHashBlock(TPM_ALG_ID  hashAlg,   // IN: The hash algorithm
-                                 UINT32      dataSize,  // IN: size of buffer to hash
-                                 const BYTE* data,      // IN: the buffer to hash
-                                 UINT32 dOutSize,  // IN: size of the digest buffer
-                                 BYTE*  dOut       // OUT: digest buffer
+LIB_EXPORT UINT16 CryptoCommon_HashBlock(
+    TPM_ALG_ID  hashAlg,   // IN: The hash algorithm
+    UINT32      dataSize,  // IN: size of buffer to hash
+    const BYTE* data,      // IN: the buffer to hash
+    UINT32      dOutSize,  // IN: size of the digest buffer
+    BYTE*       dOut       // OUT: digest buffer
 )
 {
     HASH_STATE state;
-    CryptHashStart(&state, hashAlg);
-    CryptDigestUpdate(&state, dataSize, data);
+    CryptoHash_HashStart(&state, hashAlg);
+    CryptoHash_DigestUpdate(&state, dataSize, data);
     return HashEnd(&state, dOutSize, dOut);
 }
 
-//*** CryptDigestUpdate2B()
+//*** CryptoCommon_DigestUpdate2B()
 // This function updates a digest (hash or HMAC) with a TPM2B.
 //
 // This function can be used for both HMAC and hash functions so the
 // 'digestState' is void so that either state type can be passed.
-LIB_EXPORT void CryptDigestUpdate2B(PHASH_STATE  state,  // IN: the digest state
+LIB_EXPORT void CryptoCommon_DigestUpdate2B(PHASH_STATE  state,  // IN: the digest state
                                     const TPM2B* bIn     // IN: 2B containing the data
 )
 {
     // Only compute the digest if a pointer to the 2B is provided.
-    // In CryptDigestUpdate(), if size is zero or buffer is NULL, then no change
+    // In CryptoHash_DigestUpdate(), if size is zero or buffer is NULL, then no change
     // to the digest occurs. This function should not provide a buffer if bIn is
     // not provided.
     // as indicated by the comment above CryptDigestUpdate is tolerant of null, but
     // we don't expect a null pointer here, so simply return but trigger failure
     // mode because this is an unexpected internal programming error.
     pAssert_VOID_OK(bIn != NULL);
-    CryptDigestUpdate(state, bIn->size, bIn->buffer);
+    CryptoHash_DigestUpdate(state, bIn->size, bIn->buffer);
     return;
 }
 
-//*** CryptHashEnd2B()
+//*** CryptoCommon_HashEnd2B()
 // This function is the same as CryptCompleteHash() but the digest is
 // placed in a TPM2B. This is the most common use and this is provided
 // for specification clarity. 'digest.size' should be set to indicate the number of
 // bytes to place in the buffer
 //  Return Type: UINT16
 //      >=0     the number of bytes placed in 'digest.buffer'
-LIB_EXPORT UINT16 CryptHashEnd2B(
+LIB_EXPORT UINT16 CryptoCommon_HashEnd2B(
     PHASH_STATE state,  // IN: the hash state
     P2B         digest  // IN: the size of the buffer Out: requested
                         //     number of bytes
@@ -445,10 +446,10 @@ LIB_EXPORT UINT16 CryptHashEnd2B(
     return CryptHashEnd(state, digest->size, digest->buffer);
 }
 
-//*** CryptDigestUpdateInt()
+//*** CryptoCommon_DigestUpdateInt()
 // This function is used to include an integer value to a hash stack. The function
-// marshals the integer into its canonical form before calling CryptDigestUpdate().
-LIB_EXPORT void CryptDigestUpdateInt(
+// marshals the integer into its canonical form before calling CryptoHash_DigestUpdate().
+LIB_EXPORT void CryptoCommon_DigestUpdateInt(
     void*  state,    // IN: the state of hash stack
     UINT32 intSize,  // IN: the size of 'intValue' in bytes
     UINT64 intValue  // IN: integer value to be hashed
@@ -457,7 +458,7 @@ LIB_EXPORT void CryptDigestUpdateInt(
 #if LITTLE_ENDIAN_TPM
     intValue = REVERSE_ENDIAN_64(intValue);
 #endif
-    CryptDigestUpdate(state, intSize, &((BYTE*)&intValue)[8 - intSize]);
+    CryptoHash_DigestUpdate(state, intSize, &((BYTE*)&intValue)[8 - intSize]);
 }
 
 //** HMAC Functions
@@ -490,7 +491,7 @@ LIB_EXPORT UINT16 CryptHmacStart(PHMAC_STATE state,    // IN/OUT: the state buff
         if(keySize > hashDef->blockSize)
         {
             // if the key is too big, reduce it to a digest of itself
-            state->hmacKey.t.size = CryptHashBlock(
+            state->hmacKey.t.size = CryptoCommon_HashBlock(
                 hashAlg, keySize, key, hashDef->digestSize, state->hmacKey.t.buffer);
         }
         else
@@ -512,8 +513,8 @@ LIB_EXPORT UINT16 CryptHmacStart(PHMAC_STATE state,    // IN/OUT: the state buff
 
         // Start a new hash with the HMAC key
         // This will go in the caller's state structure and may be a sequence or not
-        CryptHashStart((PHASH_STATE)state, hashAlg);
-        CryptDigestUpdate(
+        CryptoHash_HashStart((PHASH_STATE)state, hashAlg);
+        CryptoHash_DigestUpdate(
             (PHASH_STATE)state, state->hmacKey.t.size, state->hmacKey.t.buffer);
         // XOR the key block with 0x5c ^ 0x36
         for(pb = state->hmacKey.t.buffer, i = hashDef->blockSize; i > 0; i--)
@@ -558,9 +559,9 @@ LIB_EXPORT UINT16 CryptHmacEnd(PHMAC_STATE state,     // IN: the hash state buff
         // Complete the current hash
         HashEnd(hState, hState->def->digestSize, temp);
         // Do another hash starting with the oPad
-        CryptHashStart(hState, hState->hashAlg);
-        CryptDigestUpdate(hState, state->hmacKey.t.size, state->hmacKey.t.buffer);
-        CryptDigestUpdate(hState, hState->def->digestSize, temp);
+        CryptoHash_HashStart(hState, hState->hashAlg);
+        CryptoHash_DigestUpdate(hState, state->hmacKey.t.size, state->hmacKey.t.buffer);
+        CryptoHash_DigestUpdate(hState, hState->def->digestSize, temp);
     }
     return HashEnd(hState, dOutSize, dOut);
 }
@@ -637,9 +638,9 @@ LIB_EXPORT UINT16 CryptMGF_KDF(UINT32 mSize,  // IN: length of the mask to be pr
     for(bytes = 0; bytes < mSize; bytes += hLen)
     {
         // Start the hash and include the seed and counter
-        CryptHashStart(&hashState, hashAlg);
-        CryptDigestUpdate(&hashState, seedSize, seed);
-        CryptDigestUpdateInt(&hashState, 4, counter);
+        CryptoHash_HashStart(&hashState, hashAlg);
+        CryptoHash_DigestUpdate(&hashState, seedSize, seed);
+        CryptoCommon_DigestUpdateInt(&hashState, 4, counter);
         // Get as much as will fit.
         CryptHashEnd(&hashState, MIN((mSize - bytes), hLen), &mask[bytes]);
         counter++;
@@ -690,7 +691,7 @@ LIB_EXPORT UINT16 CryptKDFa(
     UINT16     generated;    // number of bytes generated
     BYTE*      stream = keyStream;
     HMAC_STATE hState;
-    UINT16     digestSize = CryptHashGetDigestSize(hashAlg);
+    UINT16     digestSize = CryptoCommon_HashGetDigestSize(hashAlg);
 
     pAssert_ZERO(key != NULL && keyStream != NULL);
 
@@ -721,7 +722,7 @@ LIB_EXPORT UINT16 CryptKDFa(
         if(CryptHmacStart(&hState, hashAlg, key->size, key->buffer) == 0)
             return 0;
         // Adding counter
-        CryptDigestUpdateInt(&hState.hashState, 4, counter);
+        CryptoCommon_DigestUpdateInt(&hState.hashState, 4, counter);
 
         // Adding label
         if(label != NULL)
@@ -733,7 +734,7 @@ LIB_EXPORT UINT16 CryptKDFa(
         // is present.
         if((label == NULL) || (label->size == 0)
            || (label->buffer[label->size - 1] != 0))
-            CryptDigestUpdateInt(&hState.hashState, 1, 0);
+            CryptoCommon_DigestUpdateInt(&hState.hashState, 1, 0);
         // Adding contextU
         if(contextU != NULL)
             HASH_DATA(&hState.hashState, contextU->size, contextU->buffer);
@@ -741,7 +742,7 @@ LIB_EXPORT UINT16 CryptKDFa(
         if(contextV != NULL)
             HASH_DATA(&hState.hashState, contextV->size, contextV->buffer);
         // Adding size in bits
-        CryptDigestUpdateInt(&hState.hashState, 4, sizeInBits);
+        CryptoCommon_DigestUpdateInt(&hState.hashState, 4, sizeInBits);
 
         // Complete and put the data in the buffer
         CryptHmacEnd(&hState, bytes, stream);
@@ -813,16 +814,16 @@ LIB_EXPORT UINT16 CryptKDFe(TPM_ALG_ID   hashAlg,  // IN: hash algorithm used in
             hLen = bytes;
         counter++;
         // Do the hash
-        CryptHashStart(&hashState, hashAlg);
+        CryptoHash_HashStart(&hashState, hashAlg);
         // Add counter
-        CryptDigestUpdateInt(&hashState, 4, counter);
+        CryptoCommon_DigestUpdateInt(&hashState, 4, counter);
 
         // Add Z
         if(Z != NULL)
-            CryptDigestUpdate2B(&hashState, Z);
+            CryptoCommon_DigestUpdate2B(&hashState, Z);
         // Add label
         if(label != NULL)
-            CryptDigestUpdate2B(&hashState, label);
+            CryptoCommon_DigestUpdate2B(&hashState, label);
 
         // NIST.SP.800-56Cr2.pdf section 4.1 states that no NULL
         // character is required here.
@@ -832,11 +833,11 @@ LIB_EXPORT UINT16 CryptKDFe(TPM_ALG_ID   hashAlg,  // IN: hash algorithm used in
 
         // Add PartyUInfo
         if(partyUInfo != NULL)
-            CryptDigestUpdate2B(&hashState, partyUInfo);
+            CryptoCommon_DigestUpdate2B(&hashState, partyUInfo);
 
         // Add PartyVInfo
         if(partyVInfo != NULL)
-            CryptDigestUpdate2B(&hashState, partyVInfo);
+            CryptoCommon_DigestUpdate2B(&hashState, partyVInfo);
 
         // Compute Hash. hLen was changed to be the smaller of bytes or hLen
         // at the start of each iteration.

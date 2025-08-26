@@ -42,7 +42,8 @@ TPM2_MakeCredential(MakeCredential_In*  in,  // IN: input parameter list
 
     // The credential information may not be larger than the digest size used for
     // the Name of the key associated with handle.
-    if(in->credential.t.size > CryptHashGetDigestSize(object->publicArea.nameAlg))
+    if(in->credential.t.size
+       > CryptoCommon_HashGetDigestSize(object->publicArea.nameAlg))
         return TPM_RCS_SIZE + RC_MakeCredential_credential;
 
     // Command Output

@@ -8,11 +8,11 @@
 #ifndef _CRYPT_UTIL_FP_H_
 #define _CRYPT_UTIL_FP_H_
 
-//*** CryptIsSchemeAnonymous()
+//*** CryptoCommon_IsSchemeAnonymous()
 // This function is used to test a scheme to see if it is an anonymous scheme
 // The only anonymous scheme is ECDAA. ECDAA can be used to do things
 // like U-Prove.
-BOOL CryptIsSchemeAnonymous(TPM_ALG_ID scheme  // IN: the scheme algorithm to test
+BOOL CryptoCommon_IsSchemeAnonymous(TPM_ALG_ID scheme  // IN: the scheme algorithm to test
 );
 
 //*** ParmDecryptSym()

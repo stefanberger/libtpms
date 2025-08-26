@@ -253,11 +253,11 @@ BOOL TpmRsaUtil_StorePrivateExponentInCache(
     }
     BYTE   hashOfN[SHA256_DIGEST_SIZE] = {0};
 
-    UINT16 hashresult                  = CryptHashBlock(TPM_ALG_SHA256,
-                                       BnGetSizeBytes((bigConst)N),
-                                       BnGetArrayAsBytes((bigConst)N),
-                                       sizeof(hashOfN),
-                                       hashOfN);
+    UINT16 hashresult                  = CryptoCommon_HashBlock(TPM_ALG_SHA256,
+                                               BnGetSizeBytes((bigConst)N),
+                                               BnGetArrayAsBytes((bigConst)N),
+                                               sizeof(hashOfN),
+                                               hashOfN);
     if(hashresult != sizeof(hashOfN))  // hash failure
     {
         FAIL_BOOL(FATAL_ERROR_INTERNAL);
@@ -309,11 +309,11 @@ BOOL TpmRsaUtil_LoadPrivateExponentFromCache(Crypt_Int* E,  // IN: the public ex
     }
     BYTE   hashOfN[SHA256_DIGEST_SIZE] = {0};
 
-    UINT16 hashresult                  = CryptHashBlock(TPM_ALG_SHA256,
-                                       BnGetSizeBytes((bigConst)N),
-                                       BnGetArrayAsBytes((bigConst)N),
-                                       sizeof(hashOfN),
-                                       hashOfN);
+    UINT16 hashresult                  = CryptoCommon_HashBlock(TPM_ALG_SHA256,
+                                               BnGetSizeBytes((bigConst)N),
+                                               BnGetArrayAsBytes((bigConst)N),
+                                               sizeof(hashOfN),
+                                               hashOfN);
     if(hashresult != sizeof(hashOfN))  // hash failure
     {
         FAIL_BOOL(FATAL_ERROR_INTERNAL);

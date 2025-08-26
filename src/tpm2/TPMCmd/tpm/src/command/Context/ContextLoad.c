@@ -55,7 +55,7 @@ TPM2_ContextLoad(ContextLoad_In*  in,  // IN: input parameter list
 
     // the size of the integrity value has to match the size of digest produced
     // by the integrity hash
-    if(integrity.t.size != CryptHashGetDigestSize(CONTEXT_INTEGRITY_HASH_ALG))
+    if(integrity.t.size != CryptoCommon_HashGetDigestSize(CONTEXT_INTEGRITY_HASH_ALG))
         return TPM_RCS_SIZE + RC_ContextLoad_context;
 
     // Make sure that the context blob has enough space for the fingerprint. This

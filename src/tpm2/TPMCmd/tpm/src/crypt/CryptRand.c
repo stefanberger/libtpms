@@ -600,7 +600,7 @@ LIB_EXPORT BOOL DRBG_InstantiateSeededKdf(
     state->kdf             = kdf;
     state->label           = label;
     state->context         = context;
-    state->digestSize      = CryptHashGetDigestSize(hashAlg);
+    state->digestSize      = CryptoCommon_HashGetDigestSize(hashAlg);
     state->counter         = 0;
     state->residual.t.size = 0;
     return TRUE;

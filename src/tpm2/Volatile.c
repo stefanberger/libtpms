@@ -41,9 +41,8 @@ VolatileState_Load(BYTE **buffer, INT32 *size)
     }
 
     if (rc == TPM_RC_SUCCESS) {
-
-        CryptHashBlock(hashAlg, *size - sizeof(hash), *buffer,
-                       sizeof(acthash), acthash);
+        CryptoCommon_HashBlock(hashAlg, *size - sizeof(hash), *buffer,
+                               sizeof(acthash), acthash);
         rc = VolatileState_Unmarshal(buffer, size);
         /* specific error has already been reported */
     }
@@ -95,7 +94,7 @@ VolatileState_Save(BYTE **buffer, INT32 *size)
     written = VolatileState_Marshal(buffer, size, &g_RuntimeProfile);
 
     /* append the checksum */
-    CryptHashBlock(hashAlg, written, start, sizeof(hash), hash);
+    CryptoCommon_HashBlock(hashAlg, written, start, sizeof(hash), hash);
     written += Array_Marshal(hash, sizeof(hash), buffer, size);
 
     return written;
