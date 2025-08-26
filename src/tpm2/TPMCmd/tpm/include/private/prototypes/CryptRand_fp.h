@@ -8,7 +8,7 @@
 #ifndef _CRYPT_RAND_FP_H_
 #define _CRYPT_RAND_FP_H_
 
-//*** DRBG_GetEntropy()
+//*** CryptoRand_DRBG_GetEntropy()
 // Even though this implementation never fails, it may get blocked
 // indefinitely long in the call to get entropy from the platform
 // (DRBG_GetEntropy32()).
@@ -18,7 +18,7 @@
 //  Return Type: BOOL
 //      TRUE(1)         requested entropy returned
 //      FALSE(0)        entropy Failure
-BOOL DRBG_GetEntropy(UINT32 requiredEntropy,  // IN: requested number of bytes of full
+BOOL CryptoRand_DRBG_GetEntropy(UINT32 requiredEntropy,  // IN: requested number of bytes of full
                                               //     entropy
                      BYTE* entropy  // OUT: buffer to return collected entropy
 );
@@ -56,14 +56,14 @@ BOOL DRBG_SelfTest(void);
 //      TPM_RC_NO_RESULT        failure of the entropy generator
 LIB_EXPORT TPM_RC CryptRandomStir(UINT16 additionalDataSize, BYTE* additionalData);
 
-//*** CryptRandomGenerate()
+//*** CryptoRand_Generate()
 // Generate a 'randomSize' number or random bytes.
-LIB_EXPORT UINT16 CryptRandomGenerate(UINT16 randomSize, BYTE* buffer);
+LIB_EXPORT UINT16 CryptoRand_Generate(UINT16 randomSize, BYTE* buffer);
 
-//*** DRBG_InstantiateSeededKdf()
+//*** CryptoRand_CryptoRand_DRBG_InstantiateSeededKdf()
 // This function is used to instantiate a KDF-based RNG. This is used for derivations.
 // This function always returns TRUE.
-LIB_EXPORT BOOL DRBG_InstantiateSeededKdf(
+LIB_EXPORT BOOL CryptoRand_DRBG_InstantiateSeededKdf(
     KDF_STATE*   state,    // OUT: buffer to hold the state
     TPM_ALG_ID   hashAlg,  // IN: hash algorithm
     TPM_ALG_ID   kdf,      // IN: the KDF to use
@@ -81,14 +81,14 @@ LIB_EXPORT void DRBG_AdditionalData(DRBG_STATE* drbgState,  // IN:OUT state to u
                                     TPM2B* additionalData  // IN: value to incorporate
 );
 
-//*** DRBG_InstantiateSeeded()
+//*** CryptoRand_DRBG_InstantiateSeeded()
 // This function is used to instantiate a random number generator from seed values.
 // The nominal use of this generator is to create sequences of pseudo-random
 // numbers from a seed value.
 //
 // Return Type: TPM_RC
 //  TPM_RC_FAILURE      DRBG self-test failure
-LIB_EXPORT TPM_RC DRBG_InstantiateSeeded(
+LIB_EXPORT TPM_RC CryptoRand_DRBG_InstantiateSeeded(
     DRBG_STATE*  drbgState,  // IN/OUT: buffer to hold the state
     const TPM2B* seed,       // IN: the seed to use
     const TPM2B* purpose,    // IN: a label for the generation process.
@@ -97,10 +97,10 @@ LIB_EXPORT TPM_RC DRBG_InstantiateSeeded(
     SEED_COMPAT_LEVEL seedCompatLevel// IN: compatibility level (associated with seed); libtpms added
 );
 
-//*** CryptRandStartup()
+//*** CryptoRand_LibStartup()
 // This function is called when TPM_Startup is executed. This function always returns
 // TRUE.
-LIB_EXPORT BOOL CryptRandStartup(void);
+LIB_EXPORT BOOL CryptoRand_LibStartup(void);
 
 //**** CryptRandInit()
 // This function is called when _TPM_Init is being processed.
@@ -131,7 +131,7 @@ DRBG_GetSeedCompatLevel(
               );
 // libtpms added end
 
-//*** DRBG_Instantiate()
+//*** CryptoRand_DRBG_Instantiate()
 // This is CTR_DRBG_Instantiate_algorithm() from [SP 800-90A 10.2.1.3.1].
 // This is called when a the TPM DRBG is to be instantiated. This is
 // called to instantiate a DRBG used by the TPM for normal
@@ -140,18 +140,18 @@ DRBG_GetSeedCompatLevel(
 //  Return Type: BOOL
 //      TRUE(1)         instantiation succeeded
 //      FALSE(0)        instantiation failed
-LIB_EXPORT BOOL DRBG_Instantiate(
+LIB_EXPORT BOOL CryptoRand_DRBG_Instantiate(
     DRBG_STATE* drbgState,       // OUT: the instantiated value
     UINT16      pSize,           // IN: Size of personalization string
     BYTE*       personalization  // IN: The personalization string
 );
 
-//*** DRBG_Uninstantiate()
+//*** CryptoRand_DRBG_Uninstantiate()
 // This is Uninstantiate_function() from [SP 800-90A 9.4].
 //
 //  Return Type: TPM_RC
 //      TPM_RC_VALUE        not a valid state
-LIB_EXPORT TPM_RC DRBG_Uninstantiate(
+LIB_EXPORT TPM_RC CryptoRand_DRBG_Uninstantiate(
     DRBG_STATE* drbgState  // IN/OUT: working state to erase
 );
 

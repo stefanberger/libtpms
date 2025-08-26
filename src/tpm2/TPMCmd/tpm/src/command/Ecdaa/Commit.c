@@ -69,7 +69,7 @@ TPM2_Commit(Commit_In*  in,  // IN: input parameter list
 
     // Get the random value that will be used in the point multiplications
     // Note: this does not commit the count.
-    if(!CryptGenerateR(&r, NULL, parms->curveID, &eccKey->name))
+    if(!CryptoEcc_GenerateR(&r, NULL, parms->curveID, &eccKey->name))
         return TPM_RC_NO_RESULT;
 
     // Set up P2 if s2 and Y2 are provided
@@ -94,14 +94,14 @@ TPM2_Commit(Commit_In*  in,  // IN: input parameter list
         // with the hash algorithm selection
         if(x2.t.size == 0)
             return TPM_RCS_HASH + RC_Commit_signHandle;
-        // The size of the remainder will be same as the size of p. DivideB() will
+        // The size of the remainder will be same as the size of p. CryptoEcc_DivideB() will
         // pad the results (leading zeros) if necessary to make the size the same
         P2.x.t.size = p.t.size;
         //  set p2.x = hash(s2) mod p
-        if(DivideB(&x2.b, &p.b, NULL, &P2.x.b) != TPM_RC_SUCCESS)
+        if(CryptoEcc_DivideB(&x2.b, &p.b, NULL, &P2.x.b) != TPM_RC_SUCCESS)
             return TPM_RC_NO_RESULT;
 
-        if(!CryptEccIsPointOnCurve(parms->curveID, pP2))
+        if(!CryptoEcc_IsPointOnCurve(parms->curveID, pP2))
             return TPM_RCS_ECC_POINT + RC_Commit_s2;
 
         if(eccKey->attributes.publicOnly == SET)
@@ -111,11 +111,11 @@ TPM2_Commit(Commit_In*  in,  // IN: input parameter list
     // NOTE: an "empty" point has two UINT16 values which are the size values
     // for each of the coordinates.
     if(in->P1.size > 4)
-	{
-	    pP1 = &in->P1.point;
-	    if(!CryptEccIsPointOnCurve(parms->curveID, pP1))
-		return TPM_RCS_ECC_POINT + RC_Commit_P1;
-	}
+    {
+        pP1 = &in->P1.point;
+        if(!CryptoEcc_IsPointOnCurve(parms->curveID, pP1))
+            return TPM_RCS_ECC_POINT + RC_Commit_P1;
+    }
 
     // Pass the parameters to CryptCommit.
     // The work is not done in-line because it does several point multiplies
@@ -134,7 +134,7 @@ TPM2_Commit(Commit_In*  in,  // IN: input parameter list
 
     // The commit computation was successful so complete the commit by setting
     // the bit
-    out->counter = CryptCommit();
+    out->counter = CryptoEcc_Commit();
 
     return TPM_RC_SUCCESS;
 }

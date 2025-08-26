@@ -16,11 +16,11 @@
 // These includes pull in the data structures. They contain data definitions for the
 // various tests.
 #  include "SelfTest.h"
-#  include "SymmetricTest.h"
-#  include "RsaTestData.h"
-#  include "EccTestData.h"
-#  include "HashTestData.h"
-#  include "KdfTestData.h"
+#  include "private/SymmetricTest.h"
+#  include "private/RsaTestData.h"
+#  include "private/EccTestData.h"
+#  include "private/HashTestData.h"
+#  include "private/KdfTestData.h"
 
 #  define TEST_DEFAULT_TEST_HASH(vector)        \
       if(TEST_BIT(DEFAULT_TEST_HASH, g_toTest)) \
@@ -86,12 +86,12 @@ static TPM_RC TestHash(TPM_ALG_ID hashAlg, ALGORITHM_VECTOR* toTest)
 
     // Set the HMAC key to twice the digest size
     digestSize = CryptoCommon_HashGetDigestSize(hashAlg);
-    CryptHmacStart(&state, hashAlg, digestSize * 2, (BYTE*)c_hashTestKey.t.buffer);
+    CryptoHash_HmacStart(&state, hashAlg, digestSize * 2, (BYTE*)c_hashTestKey.t.buffer);
     CryptoHash_DigestUpdate(&state.hashState,
                       2 * CryptHashGetBlockSize(hashAlg),
                       (BYTE*)c_hashTestData.t.buffer);
     computed.t.size = digestSize;
-    CryptHmacEnd(&state, digestSize, computed.t.buffer);
+    CryptoHash_HmacEnd(&state, digestSize, computed.t.buffer);
     if((testDigest->size != computed.t.size)
        || (memcmp(testDigest->buffer, computed.t.buffer, computed.b.size) != 0))
         SELF_TEST_FAILURE;
@@ -118,12 +118,12 @@ TestSMAC(
 
     for (i = 0; CMACTests[i].key; i++ )
 	{
-	    blocksize = CryptMacStart(&state, &cmac_keyParms,
-				      TPM_ALG_CMAC, CMACTests[i].key);
+	    blocksize = CryptoHash_MacStart(&state, &cmac_keyParms,
+				            TPM_ALG_CMAC, CMACTests[i].key);
 	    pAssert(blocksize <= outSize);
 	    CryptoHash_DigestUpdate(&state.hashState, CMACTests[i].datalen,
 			      CMACTests[i].data);
-	    copied = CryptMacEnd(&state, outSize, out);
+	    copied = CryptoHash_MacEnd(&state, outSize, out);
 	    if((CMACTests[i].outlen != copied)
 	      || (memcmp(out, CMACTests[i].out, CMACTests[i].outlen) != 0)) {
 		SELF_TEST_FAILURE;
@@ -186,28 +186,28 @@ static void TestSymmetricAlgorithm(const SYMMETRIC_TEST_VECTOR* test,  //
     iv.t.size = (UINT16)MakeIv(mode, test->ivSize, iv.t.buffer);
 
     // Encrypt known data
-    CryptSymmetricEncrypt(encrypted,
-                          test->alg,
-                          test->keyBits,
-                          test->key,
-                          &iv,
-                          mode,
-                          test->dataInOutSize,
-                          test->dataIn);
+    CryptoSym_Encrypt(encrypted,
+                      test->alg,
+                      test->keyBits,
+                      test->key,
+                      &iv,
+                      mode,
+                      test->dataInOutSize,
+                      test->dataIn);
     // Check that it matches the expected value
     if(!MemoryEqual(
            encrypted, test->dataOut[mode - TPM_ALG_CTR], test->dataInOutSize))
         SELF_TEST_FAILURE;
     // Reinitialize the iv for decryption
     MakeIv(mode, test->ivSize, iv.t.buffer);
-    CryptSymmetricDecrypt(decrypted,
-                          test->alg,
-                          test->keyBits,
-                          test->key,
-                          &iv,
-                          mode,
-                          test->dataInOutSize,
-                          test->dataOut[mode - TPM_ALG_CTR]);
+    CryptoSym_Decrypt(decrypted,
+                      test->alg,
+                      test->keyBits,
+                      test->key,
+                      &iv,
+                      mode,
+                      test->dataInOutSize,
+                      test->dataOut[mode - TPM_ALG_CTR]);
     // Make sure that it matches what we started with
     if(!MemoryEqual(decrypted, test->dataIn, test->dataInOutSize))
         SELF_TEST_FAILURE;
@@ -381,14 +381,14 @@ static TPM_RC TestRsaEncryptDecrypt(TPM_ALG_ID        scheme,  // IN: the scheme
         memcpy(testInput.t.buffer, c_RsaTestValue, sizeof(c_RsaTestValue));
         testInput.t.size = sizeof(c_RsaTestValue);
         if(TPM_RC_SUCCESS
-           != TpmRsa_Encrypt(
+           != CryptoRsa_Encrypt(
                &testOutput, &testInput.b, &testObject, &rsaScheme, NULL, NULL))
             SELF_TEST_FAILURE;
         if(!MemoryEqual(testOutput.t.buffer, c_RsaepKvt.buffer, c_RsaepKvt.size))
             SELF_TEST_FAILURE;
         MemoryCopy2B(&testInput.b, &testOutput.b, sizeof(testInput.t.buffer));
         if(TPM_RC_SUCCESS
-           != TpmRsa_Decrypt(
+           != CryptoRsa_Decrypt(
                &testOutput.b, &testInput.b, &testObject, &rsaScheme, NULL))
             SELF_TEST_FAILURE;
         if(!MemoryEqual(testOutput.t.buffer, c_RsaTestValue, sizeof(c_RsaTestValue)))
@@ -427,13 +427,13 @@ static TPM_RC TestRsaEncryptDecrypt(TPM_ALG_ID        scheme,  // IN: the scheme
 
         // See if the encryption works
         if(TPM_RC_SUCCESS
-           != TpmRsa_Encrypt(
+           != CryptoRsa_Encrypt(
                &testOutput, &testInput.b, &testObject, &rsaScheme, testLabel, NULL))
             SELF_TEST_FAILURE;
         MemoryCopy2B(&testInput.b, &testOutput.b, sizeof(testInput.t.buffer));
         // see if we can decrypt this value and get the original data back
         if(TPM_RC_SUCCESS
-           != TpmRsa_Decrypt(
+           != CryptoRsa_Decrypt(
                &testOutput.b, &testInput.b, &testObject, &rsaScheme, testLabel))
             SELF_TEST_FAILURE;
         // See if the results compare
@@ -444,7 +444,7 @@ static TPM_RC TestRsaEncryptDecrypt(TPM_ALG_ID        scheme,  // IN: the scheme
         // Now check that the decryption works on a known value
         MemoryCopy2B(&testInput.b, (P2B)kvtValue, sizeof(testInput.t.buffer));
         if(TPM_RC_SUCCESS
-           != TpmRsa_Decrypt(
+           != CryptoRsa_Decrypt(
                &testOutput.b, &testInput.b, &testObject, &rsaScheme, testLabel))
             SELF_TEST_FAILURE;
         if(testOutput.t.size != DEFAULT_TEST_DIGEST_SIZE
@@ -608,7 +608,7 @@ static TPM_RC TestECDH(TPM_ALG_ID        scheme,  // IN: for consistency
     CLEAR_BOTH(TPM_ALG_ECDH);
     LoadEccParameter(&ds, &c_ecTestKey_ds);
     LoadEccPoint(&Qe, &c_ecTestKey_QeX, &c_ecTestKey_QeY);
-    if(TPM_RC_SUCCESS != CryptEccPointMultiply(&Z, c_testCurve, &Qe, &ds, NULL, NULL))
+    if(TPM_RC_SUCCESS != CryptoEcc_PointMultiply(&Z, c_testCurve, &Qe, &ds, NULL, NULL))
         SELF_TEST_FAILURE;
     if(!MemoryEqual2B(&c_ecTestEcdh_X.b, &Z.x.b)
        || !MemoryEqual2B(&c_ecTestEcdh_Y.b, &Z.y.b))
@@ -698,15 +698,15 @@ static TPM_RC TestKDFa(ALGORITHM_VECTOR* toTest)
     //
     CLEAR_BOTH(TPM_ALG_KDF1_SP800_108);
 
-    keyOut.t.size = CryptKDFa(KDF_TEST_ALG,
-                              &c_kdfTestKeyIn.b,
-                              &c_kdfTestLabel.b,
-                              &c_kdfTestContextU.b,
-                              &c_kdfTestContextV.b,
-                              TEST_KDF_KEY_SIZE * 8,
-                              keyOut.t.buffer,
-                              &counter,
-                              FALSE);
+    keyOut.t.size = CryptoKdf_KDFa(KDF_TEST_ALG,
+                                   &c_kdfTestKeyIn.b,
+                                   &c_kdfTestLabel.b,
+                                   &c_kdfTestContextU.b,
+                                   &c_kdfTestContextV.b,
+                                   TEST_KDF_KEY_SIZE * 8,
+                                   keyOut.t.buffer,
+                                   &counter,
+                                   FALSE);
     if(keyOut.t.size != TEST_KDF_KEY_SIZE
        || !MemoryEqual(keyOut.t.buffer, c_kdfTestKeyOut.t.buffer, TEST_KDF_KEY_SIZE))
         SELF_TEST_FAILURE;

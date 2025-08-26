@@ -70,7 +70,7 @@ TPM2_PolicySigned(PolicySigned_In*  in,  // IN: input parameter list
         */
         // Start hash
         authHash.t.size =
-            CryptoHash_HashStart(&hashState, CryptGetSignHashAlg(&in->auth));
+            CryptoHash_HashStart(&hashState, CryptoCommon_GetSignHashAlg(&in->auth));
         // If there is no digest size, then we don't have a verification function
         // for this algorithm (e.g. TPM_ALG_ECDAA) so indicate that it is a
         // bad scheme.
@@ -94,7 +94,7 @@ TPM2_PolicySigned(PolicySigned_In*  in,  // IN: input parameter list
 
         // Validate Signature.  A TPM_RC_SCHEME, TPM_RC_HANDLE or TPM_RC_SIGNATURE
         // error may be returned at this point
-        result = CryptValidateSignature(in->authObject, &authHash, &in->auth);
+        result = CryptoCommon_ValidateSignature(in->authObject, &authHash, &in->auth);
         if(result != TPM_RC_SUCCESS)
             return RcSafeAddToResult(result, RC_PolicySigned_auth);
     }

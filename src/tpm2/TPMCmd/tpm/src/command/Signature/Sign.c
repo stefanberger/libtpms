@@ -109,7 +109,7 @@ TPM2_Sign(Sign_In*  in,  // IN: input parameter list
     // Pick a scheme for signing. If the input signing scheme is not compatible
     // with the default scheme or the signing key type, return an error. If a
     // valid hash algorithm is not specified, return an error.
-    if(!CryptSelectSignScheme(signObject, &in->inScheme))
+    if(!CryptoCommon_SelectSignScheme(signObject, &in->inScheme))
     {
         return TPM_RCS_SCHEME + RC_Sign_inScheme;
     }
@@ -144,7 +144,8 @@ TPM2_Sign(Sign_In*  in,  // IN: input parameter list
     // Command Output
     // Sign the hash. A TPM_RC_VALUE or TPM_RC_SCHEME
     // error may be returned at this point
-    result = CryptSign(signObject, &in->inScheme, &in->digest, &out->signature);
+    result =
+        CryptoCommon_Sign(signObject, &in->inScheme, &in->digest, &out->signature);
 
     return result;
 }

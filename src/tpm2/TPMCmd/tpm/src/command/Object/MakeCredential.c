@@ -35,7 +35,7 @@ TPM2_MakeCredential(MakeCredential_In*  in,  // IN: input parameter list
 
     // input key must be an asymmetric, restricted decryption key
     // NOTE: Needs to be restricted to have a symmetric value.
-    if(!CryptIsAsymAlgorithm(object->publicArea.type)
+    if(!CryptoCommon_IsAsymAlgorithm(object->publicArea.type)
        || !IS_ATTRIBUTE(object->publicArea.objectAttributes, TPMA_OBJECT, decrypt)
        || !IS_ATTRIBUTE(object->publicArea.objectAttributes, TPMA_OBJECT, restricted))
         return TPM_RCS_TYPE + RC_MakeCredential_handle;
@@ -50,7 +50,7 @@ TPM2_MakeCredential(MakeCredential_In*  in,  // IN: input parameter list
 
     // Make encrypt key and its associated secret structure.
     out->secret.t.size = sizeof(out->secret.t.secret);
-    result = CryptSecretEncrypt(object, IDENTITY_STRING, &data, &out->secret);
+    result = CryptoCommon_SecretEncrypt(object, IDENTITY_STRING, &data, &out->secret);
     if(result != TPM_RC_SUCCESS)
         return result;
 

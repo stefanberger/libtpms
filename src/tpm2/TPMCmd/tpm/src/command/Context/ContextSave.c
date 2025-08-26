@@ -88,7 +88,7 @@ TPM2_ContextSave(ContextSave_In*  in,  // IN: input parameter list
             // computed before saving.
             if(object->publicArea.type == TPM_ALG_RSA
                && !(object->attributes.publicOnly))
-                TpmRsa_LoadPrivateExponent(&object->publicArea, &object->sensitive, object); // libtpms: added object param
+                CryptoRsa_LoadPrivateExponent(&object->publicArea, &object->sensitive, object); // libtpms: added object param
 #  endif
             objectSize = ANY_OBJECT_Marshal(object, &bufptr, &size, &g_RuntimeProfile);	// libtpms: added begin
 
@@ -189,14 +189,14 @@ TPM2_ContextSave(ContextSave_In*  in,  // IN: input parameter list
         return result;
 
     // Encrypt context blob
-    CryptSymmetricEncrypt(out->context.contextBlob.t.buffer + integritySize,
-                          CONTEXT_ENCRYPT_ALG,
-                          CONTEXT_ENCRYPT_KEY_BITS,
-                          symKey.t.buffer,
-                          &iv,
-                          TPM_ALG_CFB,
-                          out->context.contextBlob.t.size - integritySize,
-                          out->context.contextBlob.t.buffer + integritySize);
+    CryptoSym_Encrypt(out->context.contextBlob.t.buffer + integritySize,
+                      CONTEXT_ENCRYPT_ALG,
+                      CONTEXT_ENCRYPT_KEY_BITS,
+                      symKey.t.buffer,
+                      &iv,
+                      TPM_ALG_CFB,
+                      out->context.contextBlob.t.size - integritySize,
+                      out->context.contextBlob.t.buffer + integritySize);
 
     // Compute integrity hash for the object
     // In this implementation, the same routine is used for both sessions

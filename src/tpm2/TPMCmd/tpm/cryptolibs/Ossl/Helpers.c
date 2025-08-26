@@ -823,7 +823,7 @@ InitOpenSSLRSAPrivateKey(OBJECT     *rsaKey,   // IN
         goto Exit;
 
     if(!rsaKey->attributes.privateExp)
-        TpmRsa_LoadPrivateExponent(&rsaKey->publicArea, &rsaKey->sensitive,
+        CryptoRsa_LoadPrivateExponent(&rsaKey->publicArea, &rsaKey->sensitive,
                                    rsaKey);
 
     P = BN_bin2bn(rsaKey->sensitive.sensitive.rsa.t.buffer,
@@ -936,7 +936,7 @@ OpenSSLCryptRsaGenerateKey(
 
     // CryptRsaGenerateKey calls ComputePrivateExponent; we have to call
     // it via CryptRsaLoadPrivateExponent
-    retVal = TpmRsa_LoadPrivateExponent(&rsaKey->publicArea, &rsaKey->sensitive,
+    retVal = CryptoRsa_LoadPrivateExponent(&rsaKey->publicArea, &rsaKey->sensitive,
                                         rsaKey);
 
  Exit:
@@ -995,8 +995,8 @@ OpenSSLCryptRsaGenerateKey(
 
     // CryptRsaGenerateKey calls ComputePrivateExponent; we have to call
     // it via CryptRsaLoadPrivateExponent
-    retVal = TpmRsa_LoadPrivateExponent(&rsaKey->publicArea, &rsaKey->sensitive,
-                                        rsaKey);
+    retVal = CryptoRsa_LoadPrivateExponent(&rsaKey->publicArea, &rsaKey->sensitive,
+                                           rsaKey);
 
  Exit:
     BN_free(bnE);
@@ -1010,7 +1010,7 @@ OpenSSLCryptRsaGenerateKey(
 
 #if USE_OPENSSL_FUNCTIONS_SSKDF
 
-UINT16 OSSLCryptKDFe(TPM_ALG_ID   hashAlg,  // IN: hash algorithm used in HMAC
+UINT16 OSSLCryptoKdf_KDFe(TPM_ALG_ID   hashAlg,  // IN: hash algorithm used in HMAC
 		     TPM2B*       Z,        // IN: Z
 		     const TPM2B* label,    // IN: a label value for the KDF
 		     TPM2B*       partyUInfo,  // IN: PartyUInfo

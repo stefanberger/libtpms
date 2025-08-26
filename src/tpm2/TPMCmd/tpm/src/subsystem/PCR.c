@@ -211,7 +211,7 @@ void PCRManufacture(void)
     for(gp.pcrAllocated.count = 0; gp.pcrAllocated.count < HASH_COUNT;
         gp.pcrAllocated.count++)
     {
-        TPM_ALG_ID currentBank  = CryptHashGetAlgByIndex(gp.pcrAllocated.count);
+        TPM_ALG_ID currentBank  = CryptoHash_GetAlgByIndex(gp.pcrAllocated.count);
         BOOL       isBankActive = _platPcr_IsPcrBankDefaultActive(currentBank);
 
         gp.pcrAllocated.pcrSelections[gp.pcrAllocated.count].hash = currentBank;
@@ -747,7 +747,7 @@ void PCRExtend(TPMI_DH_PCR   handle,  // IN: PCR handle to be extended
         CryptoHash_HashStart(&hashState, hash);
         CryptoHash_DigestUpdate(&hashState, pcrSize, pcrData);
         CryptoHash_DigestUpdate(&hashState, size, data);
-        CryptHashEnd(&hashState, pcrSize, pcrData);
+        CryptoHash_HashEnd(&hashState, pcrSize, pcrData);
 
         // PCR has changed so update the pcrCounter if necessary
         PCRChanged(handle);
@@ -797,7 +797,8 @@ TPM_RC PCRComputeCurrentDigest(
                 // Get pointer to the digest data for the bank
                 pcrData = GetPcrPointer(selection->pcrSelections[i].hash, pcr);
                 pAssert_RC(pcrData != NULL);
-                CryptoHash_DigestUpdate(&hashState, pcrSize, pcrData);  // add to digest
+                CryptoHash_DigestUpdate(
+                    &hashState, pcrSize, pcrData);  // add to digest
             }
         }
     }
@@ -1009,7 +1010,7 @@ void PCRSetValue(TPM_HANDLE handle,       // IN: the handle of the PCR to set
     // Iterate supported PCR bank algorithms to reset
     for(i = 0; i < HASH_COUNT; i++)
     {
-        hash = CryptHashGetAlgByIndex(i);
+        hash = CryptoHash_GetAlgByIndex(i);
         // Prevent runaway
         if(hash == TPM_ALG_NULL)
             break;

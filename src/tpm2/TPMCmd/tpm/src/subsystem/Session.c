@@ -474,7 +474,7 @@ SessionCreate(TPM_SE         sessionType,    // IN: the session type
     }
     // Create initial session nonce
     session->nonceTPM.t.size = nonceCaller->t.size;
-    CryptRandomGenerate(session->nonceTPM.t.size, session->nonceTPM.t.buffer);
+    CryptoRand_Generate(session->nonceTPM.t.size, session->nonceTPM.t.buffer);
     MemoryCopy2B(&nonceTpm->b, &session->nonceTPM.b, sizeof(nonceTpm->t.buffer));
 
     // Set up session parameter encryption algorithm
@@ -503,15 +503,15 @@ SessionCreate(TPM_SE         sessionType,    // IN: the session type
         MemoryConcat2B(&key.b, &seed->b, sizeof(key.t.buffer));
 
         // Compute the session key
-        CryptKDFa(session->authHashAlg,
-                  &key.b,
-                  SESSION_KEY,
-                  &session->nonceTPM.b,
-                  &nonceCaller->b,
-                  session->sessionKey.t.size * 8,
-                  session->sessionKey.t.buffer,
-                  NULL,
-                  FALSE);
+        CryptoKdf_KDFa(session->authHashAlg,
+                       &key.b,
+                       SESSION_KEY,
+                       &session->nonceTPM.b,
+                       &nonceCaller->b,
+                       session->sessionKey.t.size * 8,
+                       session->sessionKey.t.buffer,
+                       NULL,
+                       FALSE);
     }
 
     // Copy the name of the entity that the HMAC session is bound to

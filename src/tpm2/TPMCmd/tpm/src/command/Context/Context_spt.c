@@ -61,7 +61,7 @@ TPM_RC ComputeContextProtectionKey(TPMS_CONTEXT*  contextBlob,  // IN: context b
     symKey->t.size = CONTEXT_ENCRYPT_KEY_BYTES;
     symKeyBits     = CONTEXT_ENCRYPT_KEY_BITS;
     // Get the size of the IV for the algorithm
-    iv->t.size = CryptGetSymmetricBlockSize(CONTEXT_ENCRYPT_ALG, symKeyBits);
+    iv->t.size = CryptoSym_GetBlockSize(CONTEXT_ENCRYPT_ALG, symKeyBits);
 
     // Get proof value
     result = HierarchyGetProof(contextBlob->hierarchy, &proof);
@@ -69,15 +69,15 @@ TPM_RC ComputeContextProtectionKey(TPMS_CONTEXT*  contextBlob,  // IN: context b
         return result;
 
     // KDFa to generate symmetric key and IV value
-    CryptKDFa(CONTEXT_INTEGRITY_HASH_ALG,
-              &proof.b,
-              CONTEXT_KEY,
-              &sequence2B.b,
-              &handle2B.b,
-              (symKey->t.size + iv->t.size) * 8,
-              kdfResult,
-              NULL,
-              FALSE);
+    CryptoKdf_KDFa(CONTEXT_INTEGRITY_HASH_ALG,
+                   &proof.b,
+                   CONTEXT_KEY,
+                   &sequence2B.b,
+                   &handle2B.b,
+                   (symKey->t.size + iv->t.size) * 8,
+                   kdfResult,
+                   NULL,
+                   FALSE);
 
     MemorySet(proof.b.buffer, 0, proof.b.size);
 
@@ -139,7 +139,7 @@ TPM_RC ComputeContextIntegrity(TPMS_CONTEXT* contextBlob,  // IN: context blob
 
     // Start HMAC
     integrity->t.size =
-        CryptHmacStart2B(&hmacState, CONTEXT_INTEGRITY_HASH_ALG, &proof.b);
+        CryptoCommon_HmacStart2B(&hmacState, CONTEXT_INTEGRITY_HASH_ALG, &proof.b);
 
     MemorySet(proof.b.buffer, 0, proof.b.size);
 
@@ -173,7 +173,7 @@ TPM_RC ComputeContextIntegrity(TPMS_CONTEXT* contextBlob,  // IN: context blob
                             contextBlob->contextBlob.t.buffer + integritySize);
 
     // Complete HMAC
-    CryptHmacEnd2B(&hmacState, &integrity->b);
+    CryptoCommon_HmacEnd2B(&hmacState, &integrity->b);
 
     return TPM_RC_SUCCESS;
 }
@@ -202,7 +202,7 @@ void SequenceDataExport(
         size_t      offset     = (BYTE*)hash - (BYTE*)object;
         BYTE*       exportHash = &((BYTE*)exportObject)[offset];
 
-        CryptHashExportState(hash, (EXPORT_HASH_STATE*)exportHash);
+        CryptoHash_ExportState(hash, (EXPORT_HASH_STATE*)exportHash);
     }
 }
 
@@ -229,7 +229,7 @@ void SequenceDataImport(
         size_t      offset     = (BYTE*)hash - (BYTE*)object;
         BYTE*       importHash = &((BYTE*)exportObject)[offset];
         //
-        CryptHashImportState(hash, (EXPORT_HASH_STATE*)importHash);
+        CryptoHash_ImportState(hash, (EXPORT_HASH_STATE*)importHash);
     }
 }
 #endif						// libtpms added

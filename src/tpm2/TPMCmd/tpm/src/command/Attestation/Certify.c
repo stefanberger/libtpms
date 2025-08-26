@@ -86,7 +86,7 @@ TPM2_Certify(Certify_In*  in,  // IN: input parameter list
     // Input validation
     if(!IsSigningObject(signObject))
         return TPM_RCS_KEY + RC_Certify_signHandle;
-    if(!CryptSelectSignScheme(signObject, &in->inScheme))
+    if(!CryptoCommon_SelectSignScheme(signObject, &in->inScheme))
         return TPM_RCS_SCHEME + RC_Certify_inScheme;
 
     // Cannot certify a sequence object

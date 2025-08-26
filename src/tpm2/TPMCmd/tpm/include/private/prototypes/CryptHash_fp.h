@@ -25,19 +25,19 @@ BOOL CryptHashStartup(void);
 PHASH_DEF
 CryptGetHashDef(TPM_ALG_ID hashAlg);
 
-//*** CryptHashIsValidAlg()
+//*** CryptoHash_IsValidAlg()
 // This function tests to see if an algorithm ID is a valid hash algorithm. If
 // flag is true, then TPM_ALG_NULL is a valid hash.
 //  Return Type: BOOL
 //      TRUE(1)         hashAlg is a valid, implemented hash on this TPM
 //      FALSE(0)        hashAlg is not valid for this TPM
-BOOL CryptHashIsValidAlg(
+BOOL CryptoHash_IsValidAlg(
     TPM_ALG_ID hashAlg,        // IN: the algorithm to check
     BOOL       isAlgNullValid  // IN: TRUE if TPM_ALG_NULL is to be treated
                                //     as a valid hash
 );
 
-//*** CryptHashGetAlgByIndex()
+//*** CryptoHash_GetAlgByIndex()
 // This function is used to iterate through the hashes. TPM_ALG_NULL
 // is returned for all indexes that are not valid hashes.
 // If the TPM implements 3 hashes, then an 'index' value of 0 will
@@ -47,7 +47,7 @@ BOOL CryptHashIsValidAlg(
 //  Return Type: TPM_ALG_ID
 // TPM_ALG_xxx         a hash algorithm
 // TPM_ALG_NULL        this can be used as a stop value
-LIB_EXPORT TPM_ALG_ID CryptHashGetAlgByIndex(UINT32 index  // IN: the index
+LIB_EXPORT TPM_ALG_ID CryptoHash_GetAlgByIndex(UINT32 index  // IN: the index
 );
 
 //*** CryptoCommon_HashGetDigestSize()
@@ -89,20 +89,20 @@ LIB_EXPORT void CryptHashCopyState(HASH_STATE* out,  // OUT: destination of the 
                                    const HASH_STATE* in  // IN: source of the state
 );
 
-//*** CryptHashExportState()
+//*** CryptoHash_ExportState()
 // This function is used to export a hash or HMAC hash state. This function
 // would be called when preparing to context save a sequence object.
-void CryptHashExportState(
+void CryptoHash_ExportState(
     PCHASH_STATE internalFmt,       // IN: the hash state formatted for use by
                                     //     library
     PEXPORT_HASH_STATE externalFmt  // OUT: the exported hash state
 );
 
-//*** CryptHashImportState()
+//*** CryptoHash_ImportState()
 // This function is used to import the hash state. This function
 // would be called to import a hash state when the context of a sequence object
 // was being loaded.
-void CryptHashImportState(
+void CryptoHash_ImportState(
     PHASH_STATE internalFmt,         // OUT: the hash state formatted for use by
                                      //     the library
     PCEXPORT_HASH_STATE externalFmt  // IN: the exported hash state
@@ -136,7 +136,7 @@ void CryptoHash_DigestUpdate(PHASH_STATE hashState,  // IN: the hash context inf
                        const BYTE* data        // IN: data to be hashed
 );
 
-//*** CryptHashEnd()
+//*** CryptoHash_HashEnd()
 // Complete a hash or HMAC computation. This function will place the smaller of
 // 'digestSize' or the size of the digest in 'dOut'. The number of bytes in the
 // placed in the buffer is returned. If there is a failure, the returned value
@@ -144,7 +144,7 @@ void CryptoHash_DigestUpdate(PHASH_STATE hashState,  // IN: the hash context inf
 //  Return Type: UINT16
 //       0      no data returned
 //      > 0     the number of bytes in the digest or dOutSize, whichever is smaller
-LIB_EXPORT UINT16 CryptHashEnd(PHASH_STATE hashState,  // IN: the state of hash stack
+LIB_EXPORT UINT16 CryptoHash_HashEnd(PHASH_STATE hashState,  // IN: the state of hash stack
                                UINT32      dOutSize,   // IN: size of digest buffer
                                BYTE*       dOut        // OUT: hash digest
 );
@@ -195,7 +195,7 @@ LIB_EXPORT void CryptoCommon_DigestUpdateInt(
     UINT64 intValue  // IN: integer value to be hashed
 );
 
-//*** CryptHmacStart()
+//*** CryptoHash_HmacStart()
 // This function is used to start an HMAC using a temp
 // hash context. The function does the initialization
 // of the hash with the HMAC key XOR iPad and updates the
@@ -205,25 +205,25 @@ LIB_EXPORT void CryptoCommon_DigestUpdateInt(
 //  Return Type: UINT16
 //  >= 0        number of bytes in digest produced by 'hashAlg' (may be zero)
 //
-LIB_EXPORT UINT16 CryptHmacStart(PHMAC_STATE state,    // IN/OUT: the state buffer
+LIB_EXPORT UINT16 CryptoHash_HmacStart(PHMAC_STATE state,    // IN/OUT: the state buffer
                                  TPM_ALG_ID  hashAlg,  // IN: the algorithm to use
                                  UINT16      keySize,  // IN: the size of the HMAC key
                                  const BYTE* key       // IN: the HMAC key
 );
 
-//*** CryptHmacEnd()
+//*** CryptoHash_HmacEnd()
 // This function is called to complete an HMAC. It will finish the current
 // digest, and start a new digest. It will then add the oPadKey and the
 // completed digest and return the results in dOut. It will not return more
 // than dOutSize bytes.
 //  Return Type: UINT16
 //  >= 0        number of bytes in 'dOut' (may be zero)
-LIB_EXPORT UINT16 CryptHmacEnd(PHMAC_STATE state,     // IN: the hash state buffer
+LIB_EXPORT UINT16 CryptoHash_HmacEnd(PHMAC_STATE state,     // IN: the hash state buffer
                                UINT32      dOutSize,  // IN: size of digest buffer
                                BYTE*       dOut       // OUT: hash digest
 );
 
-//*** CryptHmacStart2B()
+//*** CryptoCommon_HmacStart2B()
 // This function starts an HMAC and returns the size of the digest
 // that will be produced.
 //
@@ -237,19 +237,19 @@ LIB_EXPORT UINT16 CryptHmacEnd(PHMAC_STATE state,     // IN: the hash state buff
 //  Return Type: UINT16
 //      > 0     the digest size of the algorithm
 //      = 0     the hashAlg was TPM_ALG_NULL
-LIB_EXPORT UINT16 CryptHmacStart2B(
+LIB_EXPORT UINT16 CryptoCommon_HmacStart2B(
     PHMAC_STATE hmacState,  // OUT: the state of HMAC stack. It will be used
                             //     in HMAC update and completion
     TPMI_ALG_HASH hashAlg,  // IN: hash algorithm
     P2B           key       // IN: HMAC key
 );
 
-//*** CryptHmacEnd2B()
-//   This function is the same as CryptHmacEnd() but the HMAC result
+//*** CryptoCommon_HmacEnd2B()
+//   This function is the same as CryptoHash_HmacEnd() but the HMAC result
 //   is returned in a TPM2B which is the most common use.
 //  Return Type: UINT16
 //      >=0     the number of bytes placed in 'digest'
-LIB_EXPORT UINT16 CryptHmacEnd2B(
+LIB_EXPORT UINT16 CryptoCommon_HmacEnd2B(
     PHMAC_STATE hmacState,  // IN: the state of HMAC stack
     P2B         digest      // OUT: HMAC
 );
@@ -275,7 +275,7 @@ LIB_EXPORT UINT16 CryptMGF_KDF(UINT32 mSize,  // IN: length of the mask to be pr
                                UINT32     counter    // IN: counter initial value
 );
 
-//*** CryptKDFa()
+//*** CryptoKdf_KDFa()
 // This function performs the key generation according to Part 1 of the
 // TPM specification.
 //
@@ -297,7 +297,7 @@ LIB_EXPORT UINT16 CryptMGF_KDF(UINT32 mSize,  // IN: length of the mask to be pr
 //  Return Type: UINT16
 //     0            hash algorithm is not supported or is TPM_ALG_NULL
 //    > 0           the number of bytes in the 'keyStream' buffer
-LIB_EXPORT UINT16 CryptKDFa(
+LIB_EXPORT UINT16 CryptoKdf_KDFa(
     TPM_ALG_ID   hashAlg,       // IN: hash algorithm used in HMAC
     const TPM2B* key,           // IN: HMAC key
     const TPM2B* label,         // IN: a label for the KDF
@@ -313,7 +313,7 @@ LIB_EXPORT UINT16 CryptKDFa(
                                 //     of sizeInBits
 );
 
-//*** CryptKDFe()
+//*** CryptoKdf_KDFe()
 // This function implements KDFe() as defined in TPM specification part 1.
 //
 // This function returns the number of bytes generated which may be zero.
@@ -326,7 +326,7 @@ LIB_EXPORT UINT16 CryptKDFa(
 //     0            hash algorithm is not supported or is TPM_ALG_NULL
 //    > 0           the number of bytes in the 'keyStream' buffer
 //
-LIB_EXPORT UINT16 CryptKDFe(TPM_ALG_ID   hashAlg,  // IN: hash algorithm used in HMAC
+LIB_EXPORT UINT16 CryptoKdf_KDFe(TPM_ALG_ID   hashAlg,  // IN: hash algorithm used in HMAC
                             TPM2B*       Z,        // IN: Z
                             const TPM2B* label,    // IN: a label value for the KDF
                             TPM2B*       partyUInfo,  // IN: PartyUInfo

@@ -83,15 +83,15 @@ BOOL CryptStartup(STARTUP_TYPE type  // IN: the startup type
 // (e.g., symmetric encryption) is required.  The functions will modify the
 // parameters as required to interface to the indicated algorithms.
 //
-//*** CryptIsAsymAlgorithm()
+//*** CryptoCommon_IsAsymAlgorithm()
 // This function indicates if an algorithm is an asymmetric algorithm.
 //  Return Type: BOOL
 //      TRUE(1)         if it is an asymmetric algorithm
 //      FALSE(0)        if it is not an asymmetric algorithm
-BOOL CryptIsAsymAlgorithm(TPM_ALG_ID algID  // IN: algorithm ID
+BOOL CryptoCommon_IsAsymAlgorithm(TPM_ALG_ID algID  // IN: algorithm ID
 );
 
-//*** CryptSecretEncrypt()
+//*** CryptoCommon_SecretEncrypt()
 // This function creates a secret value and its associated secret structure using
 // an asymmetric algorithm.
 //
@@ -104,13 +104,13 @@ BOOL CryptIsAsymAlgorithm(TPM_ALG_ID algID  // IN: algorithm ID
 //      TPM_RC_VALUE        numeric value of the data to be decrypted is greater
 //                          than the RSA key modulus
 TPM_RC
-CryptSecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key object
+CryptoCommon_SecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key object
                    const TPM2B* label,       // IN: a null-terminated string as L
                    TPM2B_DATA*  data,        // OUT: secret value
                    TPM2B_ENCRYPTED_SECRET* secret  // OUT: secret structure
 );
 
-//*** CryptSecretDecrypt()
+//*** CryptoCommon_SecretDecrypt()
 // Decrypt a secret value by asymmetric (or symmetric) algorithm
 // This function is used for ActivateCredential and Import for asymmetric
 // decryption, and StartAuthSession for both asymmetric and symmetric
@@ -132,7 +132,7 @@ CryptSecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key object
 //                               the name algorithm.
 //      TPM_RC_FAILURE           internal error
 TPM_RC
-CryptSecretDecrypt(OBJECT*      decryptKey,   // IN: decrypt key
+CryptoCommon_SecretDecrypt(OBJECT*      decryptKey,   // IN: decrypt key
                    TPM2B_NONCE* nonceCaller,  // IN: nonceCaller.  It is needed for
                                               //     symmetric decryption.  For
                                               //     asymmetric decryption, this
@@ -179,7 +179,7 @@ void CryptComputeSymmetricUnique(
     TPM2B_DIGEST*   unique       // OUT: unique buffer
 );
 
-//*** CryptCreateObject()
+//*** CryptoCommon_CreateObject()
 // This function creates an object.
 // For an asymmetric key, it will create a key pair and, for a parent key, a seed
 // value for child protections.
@@ -216,18 +216,18 @@ void CryptComputeSymmetricUnique(
 //                          the provided parameters for an RSA key;
 //                          unsupported name algorithm for an ECC key
 TPM_RC
-CryptCreateObject(OBJECT*                object,  // IN: new object structure pointer
+CryptoCommon_CreateObject(OBJECT*                object,  // IN: new object structure pointer
                   TPMS_SENSITIVE_CREATE* sensitiveCreate,  // IN: sensitive creation
                   RAND_STATE*            rand  // IN: the random number generator
                                                //      to use
 );
 
-//*** CryptGetSignHashAlg()
+//*** CryptoCommon_GetSignHashAlg()
 // Get the hash algorithm of signature from a TPMT_SIGNATURE structure.
 // It assumes the signature is not NULL
 //  This is a function for easy access
 TPMI_ALG_HASH
-CryptGetSignHashAlg(TPMT_SIGNATURE* auth  // IN: signature
+CryptoCommon_GetSignHashAlg(TPMT_SIGNATURE* auth  // IN: signature
 );
 
 //*** CryptIsSplitSign()
@@ -237,20 +237,20 @@ CryptGetSignHashAlg(TPMT_SIGNATURE* auth  // IN: signature
 BOOL CryptIsSplitSign(TPM_ALG_ID scheme  // IN: the algorithm selector
 );
 
-//*** CryptIsAsymSignScheme()
+//*** CryptoCommon_IsAsymSignScheme()
 // This function indicates if a scheme algorithm is a sign algorithm valid for the
 // public key type.
-BOOL CryptIsAsymSignScheme(TPMI_ALG_PUBLIC      publicType,  // IN: Type of the object
+BOOL CryptoCommon_IsAsymSignScheme(TPMI_ALG_PUBLIC      publicType,  // IN: Type of the object
                            TPMI_ALG_ASYM_SCHEME scheme       // IN: the scheme
 );
 
-//*** CryptIsAsymDecryptScheme()
+//*** CryptoCommon_IsAsymDecryptScheme()
 // This function indicate if a scheme algorithm is a decrypt algorithm.
-BOOL CryptIsAsymDecryptScheme(TPMI_ALG_PUBLIC publicType,  // IN: Type of the object
+BOOL CryptoCommon_IsAsymDecryptScheme(TPMI_ALG_PUBLIC publicType,  // IN: Type of the object
                               TPMI_ALG_ASYM_SCHEME scheme  // IN: the scheme
 );
 
-//*** CryptSelectSignScheme()
+//*** CryptoCommon_SelectSignScheme()
 // This function is used by the attestation and signing commands.  It implements
 // the rules for selecting the signature scheme to use in signing. This function
 // requires that the signing key either be TPM_RH_NULL or be loaded.
@@ -269,11 +269,11 @@ BOOL CryptIsAsymDecryptScheme(TPMI_ALG_PUBLIC publicType,  // IN: Type of the ob
 //                      'scheme' is empty while key's default scheme requires
 //                      explicit input scheme (split signing); or
 //                      non-empty default key scheme differs from 'scheme'
-BOOL CryptSelectSignScheme(OBJECT*          signObject,  // IN: signing key
+BOOL CryptoCommon_SelectSignScheme(OBJECT*          signObject,  // IN: signing key
                            TPMT_SIG_SCHEME* scheme       // IN/OUT: signing scheme
 );
 
-//*** CryptSign()
+//*** CryptoCommon_Sign()
 // Sign a digest with asymmetric key or HMAC.
 // This function is called by attestation commands and the generic TPM2_Sign
 // command.
@@ -290,13 +290,13 @@ BOOL CryptSelectSignScheme(OBJECT*          signObject,  // IN: signing key
 //                         invalid commit status or failed to generate "r" value
 //                         (for an ECC key)
 TPM_RC
-CryptSign(OBJECT*          signKey,     // IN: signing key
+CryptoCommon_Sign(OBJECT*          signKey,     // IN: signing key
           TPMT_SIG_SCHEME* signScheme,  // IN: sign scheme.
           TPM2B_DIGEST*    digest,      // IN: The digest being signed
           TPMT_SIGNATURE*  signature    // OUT: signature
 );
 
-//*** CryptValidateSignature()
+//*** CryptoCommon_ValidateSignature()
 // This function is used to verify a signature.  It is called by
 // TPM2_VerifySignature() and TPM2_PolicySigned.
 //
@@ -311,7 +311,7 @@ CryptSign(OBJECT*          signKey,     // IN: signing key
 //      TPM_RC_HANDLE               an HMAC key was selected but the
 //                                  private part of the key is not loaded
 TPM_RC
-CryptValidateSignature(TPMI_DH_OBJECT  keyHandle,  // IN: The handle of sign key
+CryptoCommon_ValidateSignature(TPMI_DH_OBJECT  keyHandle,  // IN: The handle of sign key
                        TPM2B_DIGEST*   digest,     // IN: The digest being validated
                        TPMT_SIGNATURE* signature   // IN: signature
 );
@@ -326,7 +326,7 @@ TPM_RC
 CryptGetTestResult(TPM2B_MAX_BUFFER* outData  // OUT: test result data
 );
 
-//*** CryptValidateKeys()
+//*** CryptoCommon_ValidateKeys()
 // This function is used to verify that the key material of and object is valid.
 // For a 'publicOnly' object, the key is verified for size and, if it is an ECC
 // key, it is verified to be on the specified curve. For a key with a sensitive
@@ -344,12 +344,12 @@ CryptGetTestResult(TPM2B_MAX_BUFFER* outData  // OUT: test result data
 //      TPM_RC_KEY_SIZE     the private area key is not valid
 //      TPM_RC_TYPE         the types of the sensitive and private parts do not match
 TPM_RC
-CryptValidateKeys(TPMT_PUBLIC*    publicArea,
+CryptoCommon_ValidateKeys(TPMT_PUBLIC*    publicArea,
                   TPMT_SENSITIVE* sensitive,
                   TPM_RC          blamePublic,
                   TPM_RC          blameSensitive);
 
-//*** CryptSelectMac()
+//*** CryptoCommon_SelectMac()
 // This function is used to set the MAC scheme based on the key parameters and
 // the input scheme.
 //  Return Type: TPM_RC
@@ -357,7 +357,7 @@ CryptValidateKeys(TPMT_PUBLIC*    publicArea,
 //      TPM_RC_TYPE         the input key is not a type that supports a mac
 //      TPM_RC_VALUE        the input scheme and the key scheme are not compatible
 TPM_RC
-CryptSelectMac(TPMT_PUBLIC* publicArea, TPMI_ALG_MAC_SCHEME* inMac);
+CryptoCommon_SelectMac(TPMT_PUBLIC* publicArea, TPMI_ALG_MAC_SCHEME* inMac);
 
 //*** CryptMacIsValidForKey()
 // Check to see if the key type is compatible with the mac type
@@ -370,10 +370,10 @@ BOOL CryptSmacIsValidAlg(TPM_ALG_ID alg,
                          BOOL       FLAG  // IN: Indicates if TPM_ALG_NULL is valid
 );
 
-//*** CryptSymModeIsValid()
+//*** CryptoCommon_SymModeIsValid()
 // Function checks to see if an algorithm ID is a valid, symmetric block cipher
 // mode for the TPM. If 'flag' is SET, them TPM_ALG_NULL is a valid mode.
 // not include the modes used for SMAC
-BOOL CryptSymModeIsValid(TPM_ALG_ID mode, BOOL flag);
+BOOL CryptoCommon_SymModeIsValid(TPM_ALG_ID mode, BOOL flag);
 
 #endif  // _CRYPT_UTIL_FP_H_

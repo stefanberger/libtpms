@@ -109,7 +109,7 @@ LIB_EXPORT BOOL _TPM_Hash_End(void)
     // extend the H-CRTM data
     for(i = 0; i < HASH_COUNT; i++)
     {
-        TPMI_ALG_HASH hash = CryptHashGetAlgByIndex(i);
+        TPMI_ALG_HASH hash = CryptoHash_GetAlgByIndex(i);
         // make sure that the PCR is implemented for this algorithm
         if(PcrIsAllocated(pcrHandle, hashObject->state.hashState[i].hashAlg))
         {

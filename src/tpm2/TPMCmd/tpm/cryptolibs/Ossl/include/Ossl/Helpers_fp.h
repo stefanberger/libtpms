@@ -64,7 +64,7 @@ InitOpenSSLRSAPrivateKey(OBJECT     *rsaKey,   // IN
 
 #if USE_OPENSSL_FUNCTIONS_SSKDF
 LIB_EXPORT UINT16
-OSSLCryptKDFe(TPM_ALG_ID   hashAlg,  // IN: hash algorithm used in HMAC
+OSSLCryptoKdf_KDFe(TPM_ALG_ID   hashAlg,  // IN: hash algorithm used in HMAC
 	      TPM2B*       Z,        // IN: Z
 	      const TPM2B* label,    // IN: a label value for the KDF
 	      TPM2B*       partyUInfo,  // IN: PartyUInfo

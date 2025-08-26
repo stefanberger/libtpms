@@ -71,7 +71,7 @@ TPM2_CertifyX509(CertifyX509_In*  in,  // IN: input parameter list
         return TPM_RCS_KEY + RC_CertifyX509_signHandle;
     // Pick a scheme for sign.  If the input sign scheme is not compatible with
     // the default scheme, return an error.
-    if(!CryptSelectSignScheme(signKey, &in->inScheme))
+    if(!CryptoCommon_SelectSignScheme(signKey, &in->inScheme))
 	return TPM_RCS_SCHEME + RC_CertifyX509_inScheme;
     // Make sure that the public Key encoding is known
     if(X509AddPublicKey(NULL, object) == 0)
@@ -251,7 +251,7 @@ TPM2_CertifyX509(CertifyX509_In*  in,  // IN: input parameter list
                     "\naddedToCertificate");
 #  endif
     // only thing missing is the signature
-    result = CryptSign(signKey, &in->inScheme, &out->tbsDigest, &out->signature);
+    result = CryptoCommon_Sign(signKey, &in->inScheme, &out->tbsDigest, &out->signature);
 
     return result;
 }

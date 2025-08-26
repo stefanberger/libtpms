@@ -224,7 +224,7 @@ TPM2B_NAME* NvGetIndexName(
     CryptoHash_DigestUpdate(&hashState, dataSize, marshalBuffer);
 
     // Complete digest leaving room for the nameAlg
-    CryptHashEnd(&hashState, digestSize, &name->b.buffer[2]);
+    CryptoHash_HashEnd(&hashState, digestSize, &name->b.buffer[2]);
 
     // Include the nameAlg
     UINT16_TO_BYTE_ARRAY(nvIndex->publicArea.nameAlg, name->b.buffer);

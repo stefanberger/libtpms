@@ -46,8 +46,8 @@ LIB_EXPORT const TPM_ECC_CURVE_METADATA* CryptEccGetParametersByCurveId(
 LIB_EXPORT UINT16 CryptEccGetKeySizeForCurve(TPM_ECC_CURVE curveId  // IN: the curve
 );
 
-//***CryptEccGetOID()
-const BYTE* CryptEccGetOID(TPM_ECC_CURVE curveId);
+//***CryptoCommon_EccGetOID()
+const BYTE* CryptoCommon_EccGetOID(TPM_ECC_CURVE curveId);
 
 //*** CryptEccGetCurveByIndex()
 // This function returns the number of the 'i'-th implemented curve. The normal
@@ -55,29 +55,29 @@ const BYTE* CryptEccGetOID(TPM_ECC_CURVE curveId);
 // than or equal to the number of implemented curves, TPM_ECC_NONE is returned.
 LIB_EXPORT TPM_ECC_CURVE CryptEccGetCurveByIndex(UINT16 i);
 
-//*** CryptCapGetECCCurve()
+//*** CryptoEcc_CapGetCurve()
 // This function returns the list of implemented ECC curves.
 //  Return Type: TPMI_YES_NO
 //      YES             if no more ECC curve is available
 //      NO              if there are more ECC curves not reported
 TPMI_YES_NO
-CryptCapGetECCCurve(TPM_ECC_CURVE   curveID,   // IN: the starting ECC curve
+CryptoEcc_CapGetCurve(TPM_ECC_CURVE   curveID,   // IN: the starting ECC curve
                     UINT32          maxCount,  // IN: count of returned curves
                     TPML_ECC_CURVE* curveList  // OUT: ECC curve list
 );
 
-//*** CryptCapGetOneECCCurve()
+//*** CryptoEcc_CapGetOneECCCurve()
 // This function returns whether the ECC curve is implemented.
-BOOL CryptCapGetOneECCCurve(TPM_ECC_CURVE curveID  // IN: the  ECC curve
+BOOL CryptoEcc_CapGetOneECCCurve(TPM_ECC_CURVE curveID  // IN: the  ECC curve
 );
 
-//*** CryptGetCurveSignScheme()
+//*** CryptoCommon_GetCurveSignScheme()
 // This function will return a pointer to the scheme of the curve.
-const TPMT_ECC_SCHEME* CryptGetCurveSignScheme(
+const TPMT_ECC_SCHEME* CryptoCommon_GetCurveSignScheme(
     TPM_ECC_CURVE curveId  // IN: The curve selector
 );
 
-//*** CryptGenerateR()
+//*** CryptoEcc_GenerateR()
 // This function computes the commit random value for a split signing scheme.
 //
 // If 'c' is NULL, it indicates that 'r' is being generated
@@ -88,25 +88,25 @@ const TPMT_ECC_SCHEME* CryptGetCurveSignScheme(
 //  Return Type: BOOL
 //      TRUE(1)         r value computed
 //      FALSE(0)        no r value computed
-BOOL CryptGenerateR(TPM2B_ECC_PARAMETER* r,        // OUT: the generated random value
+BOOL CryptoEcc_GenerateR(TPM2B_ECC_PARAMETER* r,        // OUT: the generated random value
                     UINT16*              c,        // IN/OUT: count value.
                     TPMI_ECC_CURVE       curveID,  // IN: the curve for the value
                     TPM2B_NAME*          name      // IN: optional name of a key to
                                                    //     associate with 'r'
 );
 
-//*** CryptCommit()
+//*** CryptoEcc_Commit()
 // This function is called when the count value is committed. The 'gr.commitArray'
 // value associated with the current count value is SET and g_commitCounter is
 // incremented. The low-order 16 bits of old value of the counter is returned.
 UINT16
-CryptCommit(void);
+CryptoEcc_Commit(void);
 
-//*** CryptEndCommit()
+//*** CryptoEcc_EndCommit()
 // This function is called when the signing operation using the committed value
 // is completed. It clears the gr.commitArray bit associated with the count
 // value so that it can't be used again.
-void CryptEndCommit(UINT16 c  // IN: the counter value of the commitment
+void CryptoEcc_EndCommit(UINT16 c  // IN: the counter value of the commitment
 );
 
 //*** CryptEccGetParameters()
@@ -194,7 +194,7 @@ LIB_EXPORT TPM_RC CryptEccNewKeyPair(
     TPM_ECC_CURVE        curveId  // IN: the curve for the key
 );
 
-//*** CryptEccPointMultiply()
+//*** CryptoEcc_PointMultiply()
 // This function computes 'R' := ['dIn']'G' + ['uIn']'QIn'. Where 'dIn' and
 // 'uIn' are scalars, 'G' and 'QIn' are points on the specified curve and 'G' is the
 // default generator of the curve.
@@ -220,7 +220,7 @@ LIB_EXPORT TPM_RC CryptEccNewKeyPair(
 //      TPM_RC_CURVE             bad curve
 //      TPM_RC_VALUE             'dIn' or 'uIn' out of range
 //
-LIB_EXPORT TPM_RC CryptEccPointMultiply(
+LIB_EXPORT TPM_RC CryptoEcc_PointMultiply(
     TPMS_ECC_POINT*      Rout,     // OUT: the product point R
     TPM_ECC_CURVE        curveId,  // IN: the curve to use
     TPMS_ECC_POINT*      Pin,      // IN: first point (can be null)
@@ -231,7 +231,7 @@ LIB_EXPORT TPM_RC CryptEccPointMultiply(
                                    //     of Q
 );
 
-//*** CryptEccIsPointOnCurve()
+//*** CryptoEcc_IsPointOnCurve()
 // This function is used to test if a point is on a defined curve. It does this
 // by checking that 'y'^2 mod 'p' = 'x'^3 + 'a'*'x' + 'b' mod 'p'.
 //
@@ -239,7 +239,7 @@ LIB_EXPORT TPM_RC CryptEccPointMultiply(
 //  Return Type: BOOL
 //      TRUE(1)         point is on curve
 //      FALSE(0)        point is not on curve or curve is not supported
-LIB_EXPORT BOOL CryptEccIsPointOnCurve(
+LIB_EXPORT BOOL CryptoEcc_IsPointOnCurve(
     TPM_ECC_CURVE   curveId,  // IN: the curve selector
     TPMS_ECC_POINT* Qin       // IN: the point.
 );

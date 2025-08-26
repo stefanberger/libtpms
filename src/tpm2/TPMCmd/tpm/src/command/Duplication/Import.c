@@ -126,7 +126,7 @@ TPM2_Import(Import_In*  in,  // IN: input parameter list
         // Decrypt input secret data via asymmetric decryption. TPM_RC_ATTRIBUTES,
         // TPM_RC_ECC_POINT, TPM_RC_INSUFFICIENT, TPM_RC_KEY, TPM_RC_NO_RESULT,
         // TPM_RC_SIZE, TPM_RC_VALUE may be returned at this point
-        result = CryptSecretDecrypt(
+        result = CryptoCommon_SecretDecrypt(
             parentObject, NULL, DUPLICATE_STRING, &in->inSymSeed, &data);
         pAssert_RC(result != TPM_RC_BINDING);
         if(result != TPM_RC_SUCCESS)

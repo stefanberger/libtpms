@@ -18,7 +18,7 @@ BOOL CryptSymInit(void);
 // This function is called to do TPM2_Startup() processing
 BOOL CryptSymStartup(void);
 
-//*** CryptGetSymmetricBlockSize()
+//*** CryptoSym_GetBlockSize()
 // This function returns the block size of the algorithm. The table of bit sizes has
 // an entry for each allowed key size. The entry for a key size is 0 if the TPM does
 // not implement that key size. The key size table is delimited with a negative number
@@ -28,7 +28,7 @@ BOOL CryptSymStartup(void);
 //  Return Type: INT16
 //   <= 0     cipher not supported
 //   > 0      the cipher block size in bytes
-LIB_EXPORT INT16 CryptGetSymmetricBlockSize(
+LIB_EXPORT INT16 CryptoSym_GetBlockSize(
     TPM_ALG_ID symmetricAlg,  // IN: the symmetric algorithm
     UINT16     keySizeInBits  // IN: the key size
 );
@@ -39,7 +39,7 @@ LIB_EXPORT INT16 CryptGetSymmetricBlockSize(
 //      TPM_RC_SIZE         'dSize' is not a multiple of the block size for an
 //                          algorithm that requires it
 //      TPM_RC_FAILURE      Fatal error
-LIB_EXPORT TPM_RC CryptSymmetricEncrypt(
+LIB_EXPORT TPM_RC CryptoSym_Encrypt(
     BYTE*       dOut,           // OUT:
     TPM_ALG_ID  algorithm,      // IN: the symmetric algorithm
     UINT16      keySizeInBits,  // IN: key size in bits
@@ -52,13 +52,13 @@ LIB_EXPORT TPM_RC CryptSymmetricEncrypt(
     const BYTE* dIn             // IN: data buffer
 );
 
-//*** CryptSymmetricDecrypt()
+//*** CryptoSym_Decrypt()
 // This function performs symmetric decryption based on the mode.
 //  Return Type: TPM_RC
 //      TPM_RC_FAILURE      A fatal error
 //      TPM_RCS_SIZE        'dSize' is not a multiple of the block size for an
 //                          algorithm that requires it
-LIB_EXPORT TPM_RC CryptSymmetricDecrypt(
+LIB_EXPORT TPM_RC CryptoSym_Decrypt(
     BYTE*       dOut,           // OUT: decrypted data
     TPM_ALG_ID  algorithm,      // IN: the symmetric algorithm
     UINT16      keySizeInBits,  // IN: key size in bits

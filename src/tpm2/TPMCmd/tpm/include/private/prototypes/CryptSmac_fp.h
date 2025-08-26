@@ -18,19 +18,19 @@ CryptSmacStart(HASH_STATE*        state,
                TPM_ALG_ID         macAlg,  // IN: the type of MAC
                TPM2B*             key);
 
-//*** CryptMacStart()
+//*** CryptoHash_MacStart()
 // Function to start either an HMAC or an SMAC. Cannot reuse the CryptHmacStart
 // function because of the difference in number of parameters.
 UINT16
-CryptMacStart(HMAC_STATE*        state,
+CryptoHash_MacStart(HMAC_STATE*        state,
               TPMU_PUBLIC_PARMS* keyParameters,
               TPM_ALG_ID         macAlg,  // IN: the type of MAC
               TPM2B*             key);
 
-//*** CryptMacEnd()
+//*** CryptoHash_MacEnd()
 // Dispatch to the MAC end function using a size and buffer pointer.
 UINT16
-CryptMacEnd(HMAC_STATE* state, UINT32 size, BYTE* buffer);
+CryptoHash_MacEnd(HMAC_STATE* state, UINT32 size, BYTE* buffer);
 
 //*** CryptMacEnd2B()
 // Dispatch to the MAC end function using a 2B.

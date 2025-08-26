@@ -945,7 +945,7 @@ static TPM_RC ComputeCommandHMAC(
         return TPM_RC_SUCCESS;
     }
     // Start HMAC
-    hmac->t.size = CryptHmacStart2B(&hmacState, session->authHashAlg, &key.b);
+    hmac->t.size = CryptoCommon_HmacStart2B(&hmacState, session->authHashAlg, &key.b);
 
     //  Add cpHash
     CryptoCommon_DigestUpdate2B(&hmacState.hashState,
@@ -962,7 +962,7 @@ static TPM_RC ComputeCommandHMAC(
     marshalSize = TPMA_SESSION_Marshal(&(s_attributes[sessionIndex]), &buffer, NULL);
     CryptoHash_DigestUpdate(&hmacState.hashState, marshalSize, marshalBuffer);
     // Complete the HMAC computation
-    CryptHmacEnd2B(&hmacState, &hmac->b);
+    CryptoCommon_HmacEnd2B(&hmacState, &hmac->b);
 
     return TPM_RC_SUCCESS;
 }
@@ -2084,7 +2084,7 @@ static void ComputeResponseHMAC(
         return;
     }
     // Start HMAC computation.
-    hmac->t.size = CryptHmacStart2B(&hmacState, session->authHashAlg, &key.b);
+    hmac->t.size = CryptoCommon_HmacStart2B(&hmacState, session->authHashAlg, &key.b);
 
     // Add hash components.
     CryptoCommon_DigestUpdate2B(&hmacState.hashState, &rpHash->b);
@@ -2097,7 +2097,7 @@ static void ComputeResponseHMAC(
     CryptoHash_DigestUpdate(&hmacState.hashState, marshalSize, marshalBuffer);
 
     // Finalize HMAC.
-    CryptHmacEnd2B(&hmacState, &hmac->b);
+    CryptoCommon_HmacEnd2B(&hmacState, &hmac->b);
 
     return;
 }
@@ -2164,7 +2164,7 @@ static void UpdateAllNonceTPM(COMMAND* command  // IN: controlling structure
             session = SessionGet(s_sessionHandles[i]);
             pAssert_VOID_OK(session != NULL);
             // Update nonceTPM in both internal session and response.
-            CryptRandomGenerate(session->nonceTPM.t.size, session->nonceTPM.t.buffer);
+            CryptoRand_Generate(session->nonceTPM.t.size, session->nonceTPM.t.buffer);
         }
     }
     return;

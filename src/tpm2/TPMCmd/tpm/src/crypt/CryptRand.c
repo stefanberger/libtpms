@@ -224,19 +224,20 @@ static DRBG_SEED* DfBuffer(DRBG_SEED* output,  // OUT: receives the result
     return output;
 }
 
-//*** DRBG_GetEntropy()
+//*** CryptoRand_DRBG_GetEntropy()
 // Even though this implementation never fails, it may get blocked
 // indefinitely long in the call to get entropy from the platform
-// (DRBG_GetEntropy32()).
+// (TpmRand_DRBG_GetEntropy32()).
 // This function is only used during instantiation of the DRBG for
 // manufacturing and on each start-up after an non-orderly shutdown.
 //
 //  Return Type: BOOL
 //      TRUE(1)         requested entropy returned
 //      FALSE(0)        entropy Failure
-BOOL DRBG_GetEntropy(UINT32 requiredEntropy,  // IN: requested number of bytes of full
-                                              //     entropy
-                     BYTE* entropy  // OUT: buffer to return collected entropy
+BOOL CryptoRand_DRBG_GetEntropy(
+    UINT32 requiredEntropy,  // IN: requested number of bytes of full
+                             //     entropy
+    BYTE* entropy            // OUT: buffer to return collected entropy
 )
 {
 #if !USE_DEBUG_RNG
@@ -434,7 +435,7 @@ BOOL DRBG_Reseed(DRBG_STATE* drbgState,        // IN: the state to update
     if(providedEntropy == NULL)
     {
         providedEntropy = &seed;
-        if(!DRBG_GetEntropy(sizeof(DRBG_SEED), (BYTE*)providedEntropy))
+        if(!CryptoRand_DRBG_GetEntropy(sizeof(DRBG_SEED), (BYTE*)providedEntropy))
             return FALSE;
     }
     if(additionalData != NULL)
@@ -471,7 +472,7 @@ BOOL DRBG_SelfTest(void)
     SetSelfTest();
     SetDrbgTested();
     // Do an instantiate
-    if(!DRBG_Instantiate(&testState, 0, NULL))
+    if(!CryptoRand_DRBG_Instantiate(&testState, 0, NULL))
         return FALSE;
 #if DRBG_DEBUG_PRINT
     dbgDumpMemBlock(
@@ -506,7 +507,7 @@ BOOL DRBG_SelfTest(void)
         return FALSE;
     ClearSelfTest();
 
-    DRBG_Uninstantiate(&testState);
+    CryptoRand_DRBG_Uninstantiate(&testState);
     for(p = (BYTE*)&testState, i = 0; i < sizeof(DRBG_STATE); i++)
     {
         if(*p++)
@@ -515,7 +516,7 @@ BOOL DRBG_SelfTest(void)
     // Simulate hardware failure to make sure that we get an error when
     // trying to instantiate
     SetEntropyBad();
-    if(DRBG_Instantiate(&testState, 0, NULL))
+    if(CryptoRand_DRBG_Instantiate(&testState, 0, NULL))
         return FALSE;
     ClearEntropyBad();
 
@@ -540,7 +541,7 @@ LIB_EXPORT TPM_RC CryptRandomStir(UINT16 additionalDataSize, BYTE* additionalDat
     DRBG_SEED dfResult;
     //
     // All reseed with outside data starts with a buffer full of entropy
-    if(!DRBG_GetEntropy(sizeof(tmpBuf), (BYTE*)&tmpBuf))
+    if(!CryptoRand_DRBG_GetEntropy(sizeof(tmpBuf), (BYTE*)&tmpBuf))
         return TPM_RC_NO_RESULT;
 
     DRBG_Reseed(&drbgDefault,
@@ -573,17 +574,17 @@ LIB_EXPORT TPM_RC CryptRandomStir(UINT16 additionalDataSize, BYTE* additionalDat
 #endif
 }
 
-//*** CryptRandomGenerate()
+//*** CryptoRand_Generate()
 // Generate a 'randomSize' number or random bytes.
-LIB_EXPORT UINT16 CryptRandomGenerate(UINT16 randomSize, BYTE* buffer)
+LIB_EXPORT UINT16 CryptoRand_Generate(UINT16 randomSize, BYTE* buffer)
 {
     return DRBG_Generate((RAND_STATE*)&drbgDefault, buffer, randomSize);
 }
 
-//*** DRBG_InstantiateSeededKdf()
+//*** CryptoRand_DRBG_InstantiateSeededKdf()
 // This function is used to instantiate a KDF-based RNG. This is used for derivations.
 // This function always returns TRUE.
-LIB_EXPORT BOOL DRBG_InstantiateSeededKdf(
+LIB_EXPORT BOOL CryptoRand_DRBG_InstantiateSeededKdf(
     KDF_STATE*   state,    // OUT: buffer to hold the state
     TPM_ALG_ID   hashAlg,  // IN: hash algorithm
     TPM_ALG_ID   kdf,      // IN: the KDF to use
@@ -622,14 +623,14 @@ LIB_EXPORT void DRBG_AdditionalData(DRBG_STATE* drbgState,  // IN:OUT state to u
     }
 }
 
-//*** DRBG_InstantiateSeeded()
+//*** CryptoRand_DRBG_InstantiateSeeded()
 // This function is used to instantiate a random number generator from seed values.
 // The nominal use of this generator is to create sequences of pseudo-random
 // numbers from a seed value.
 //
 // Return Type: TPM_RC
 //  TPM_RC_FAILURE      DRBG self-test failure
-LIB_EXPORT TPM_RC DRBG_InstantiateSeeded(
+LIB_EXPORT TPM_RC CryptoRand_DRBG_InstantiateSeeded(
     DRBG_STATE*  drbgState,  // IN/OUT: buffer to hold the state
     const TPM2B* seed,       // IN: the seed to use
     const TPM2B* purpose,    // IN: a label for the generation process.
@@ -676,21 +677,21 @@ LIB_EXPORT TPM_RC DRBG_InstantiateSeeded(
     return TPM_RC_SUCCESS;
 }
 
-//*** CryptRandStartup()
+//*** CryptoRand_LibStartup()
 // This function is called when TPM_Startup is executed. This function always returns
 // TRUE.
-LIB_EXPORT BOOL CryptRandStartup(void)
+LIB_EXPORT BOOL CryptoRand_LibStartup(void)
 {
 #if !_DRBG_STATE_SAVE
     // If not saved in NV, re-instantiate on each startup
-    return DRBG_Instantiate(&drbgDefault, 0, NULL);
+    return CryptoRand_DRBG_Instantiate(&drbgDefault, 0, NULL);
 #else
     // If the running state is saved in NV, NV has to be loaded before it can
     // be updated
     if(go.drbgState.magic == DRBG_MAGIC)
         return DRBG_Reseed(&go.drbgState, NULL, NULL);
     else
-        return DRBG_Instantiate(&go.drbgState, 0, NULL);
+        return CryptoRand_DRBG_Instantiate(&go.drbgState, 0, NULL);
 #endif
 }
 
@@ -799,15 +800,15 @@ LIB_EXPORT UINT16 DRBG_Generate(
                 {
                     UINT16 size = blocks * kdf->digestSize;
                     // Get some number of full blocks and put them in the return buffer
-                    CryptKDFa(kdf->hash,
-                              kdf->seed,
-                              kdf->label,
-                              kdf->context,
-                              NULL,
-                              kdf->limit,
-                              random,
-                              &counter,
-                              blocks);
+                    CryptoKdf_KDFa(kdf->hash,
+                                   kdf->seed,
+                                   kdf->label,
+                                   kdf->context,
+                                   NULL,
+                                   kdf->limit,
+                                   random,
+                                   &counter,
+                                   blocks);
 
                     // reduce the size remaining to be moved and advance the pointer
                     bytesLeft -= size;
@@ -817,15 +818,15 @@ LIB_EXPORT UINT16 DRBG_Generate(
                 {
                     // Fill the residual buffer with a full block and then loop to
                     // top to get part of it copied to the output.
-                    kdf->residual.t.size = CryptKDFa(kdf->hash,
-                                                     kdf->seed,
-                                                     kdf->label,
-                                                     kdf->context,
-                                                     NULL,
-                                                     kdf->limit,
-                                                     kdf->residual.t.buffer,
-                                                     &counter,
-                                                     1);
+                    kdf->residual.t.size = CryptoKdf_KDFa(kdf->hash,
+                                                          kdf->seed,
+                                                          kdf->label,
+                                                          kdf->context,
+                                                          NULL,
+                                                          kdf->limit,
+                                                          kdf->residual.t.buffer,
+                                                          &counter,
+                                                          1);
                 }
             }
         }
@@ -884,8 +885,8 @@ LIB_EXPORT UINT16 DRBG_Generate(
     return randomSize;
 }
 
-//*** DRBG_Instantiate()
-// This is CTR_DRBG_Instantiate_algorithm() from [SP 800-90A 10.2.1.3.1].
+//*** CryptoRand_DRBG_Instantiate()
+// This is CTR_TpmRand_DRBG_Instantiate_algorithm() from [SP 800-90A 10.2.1.3.1].
 // This is called when a the TPM DRBG is to be instantiated. This is
 // called to instantiate a DRBG used by the TPM for normal
 // operations.
@@ -893,7 +894,7 @@ LIB_EXPORT UINT16 DRBG_Generate(
 //  Return Type: BOOL
 //      TRUE(1)         instantiation succeeded
 //      FALSE(0)        instantiation failed
-LIB_EXPORT BOOL DRBG_Instantiate(
+LIB_EXPORT BOOL CryptoRand_DRBG_Instantiate(
     DRBG_STATE* drbgState,       // OUT: the instantiated value
     UINT16      pSize,           // IN: Size of personalization string
     BYTE*       personalization  // IN: The personalization string
@@ -909,9 +910,9 @@ LIB_EXPORT BOOL DRBG_Instantiate(
     // loop.
     if(!IsDrbgTested() && !IsSelfTest() && !DRBG_SelfTest())
         return FALSE;
-    // If doing a self test, DRBG_GetEntropy will return the NIST
+    // If doing a self test, TpmRand_DRBG_GetEntropy will return the NIST
     // test vector value.
-    if(!DRBG_GetEntropy(sizeof(seed), (BYTE*)&seed))
+    if(!CryptoRand_DRBG_GetEntropy(sizeof(seed), (BYTE*)&seed))
         return FALSE;
     // set everything to zero
     memset(drbgState, 0, sizeof(DRBG_STATE));
@@ -925,12 +926,12 @@ LIB_EXPORT BOOL DRBG_Instantiate(
     return TRUE;
 }
 
-//*** DRBG_Uninstantiate()
+//*** CryptoRand_DRBG_Uninstantiate()
 // This is Uninstantiate_function() from [SP 800-90A 9.4].
 //
 //  Return Type: TPM_RC
 //      TPM_RC_VALUE        not a valid state
-LIB_EXPORT TPM_RC DRBG_Uninstantiate(
+LIB_EXPORT TPM_RC CryptoRand_DRBG_Uninstantiate(
     DRBG_STATE* drbgState  // IN/OUT: working state to erase
 )
 {

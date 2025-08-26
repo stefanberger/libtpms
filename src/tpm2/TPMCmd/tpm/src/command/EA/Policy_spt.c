@@ -185,43 +185,43 @@ BOOL PolicySptCheckCondition(TPM_EO operation, BYTE* opA, BYTE* opB, UINT16 size
     {
         case TPM_EO_EQ:
             // compare A = B
-            return (UnsignedCompareB(size, opA, size, opB) == 0);
+            return (CryptoCommon_UnsignedCompareB(size, opA, size, opB) == 0);
             break;
         case TPM_EO_NEQ:
             // compare A != B
-            return (UnsignedCompareB(size, opA, size, opB) != 0);
+            return (CryptoCommon_UnsignedCompareB(size, opA, size, opB) != 0);
             break;
         case TPM_EO_SIGNED_GT:
             // compare A > B signed
-            return (SignedCompareB(size, opA, size, opB) > 0);
+            return (CryptoCommon_SignedCompareB(size, opA, size, opB) > 0);
             break;
         case TPM_EO_UNSIGNED_GT:
             // compare A > B unsigned
-            return (UnsignedCompareB(size, opA, size, opB) > 0);
+            return (CryptoCommon_UnsignedCompareB(size, opA, size, opB) > 0);
             break;
         case TPM_EO_SIGNED_LT:
             // compare A < B signed
-            return (SignedCompareB(size, opA, size, opB) < 0);
+            return (CryptoCommon_SignedCompareB(size, opA, size, opB) < 0);
             break;
         case TPM_EO_UNSIGNED_LT:
             // compare A < B unsigned
-            return (UnsignedCompareB(size, opA, size, opB) < 0);
+            return (CryptoCommon_UnsignedCompareB(size, opA, size, opB) < 0);
             break;
         case TPM_EO_SIGNED_GE:
             // compare A >= B signed
-            return (SignedCompareB(size, opA, size, opB) >= 0);
+            return (CryptoCommon_SignedCompareB(size, opA, size, opB) >= 0);
             break;
         case TPM_EO_UNSIGNED_GE:
             // compare A >= B unsigned
-            return (UnsignedCompareB(size, opA, size, opB) >= 0);
+            return (CryptoCommon_UnsignedCompareB(size, opA, size, opB) >= 0);
             break;
         case TPM_EO_SIGNED_LE:
             // compare A <= B signed
-            return (SignedCompareB(size, opA, size, opB) <= 0);
+            return (CryptoCommon_SignedCompareB(size, opA, size, opB) <= 0);
             break;
         case TPM_EO_UNSIGNED_LE:
             // compare A <= B unsigned
-            return (UnsignedCompareB(size, opA, size, opB) <= 0);
+            return (CryptoCommon_UnsignedCompareB(size, opA, size, opB) <= 0);
             break;
         case TPM_EO_BITSET:
             // All bits SET in B are SET in A. ((A&B)=B)

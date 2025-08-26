@@ -44,7 +44,7 @@ TPM2_PolicyAuthorize(PolicyAuthorize_In* in  // IN: input parameter list
 
     // 'keySign' parameter needs to use a supported hash algorithm, otherwise
     // can't tell how large the digest should be
-    if(!CryptHashIsValidAlg(hashAlg, FALSE))
+    if(!CryptoHash_IsValidAlg(hashAlg, FALSE))
         return TPM_RCS_HASH + RC_PolicyAuthorize_keySign;
 
     digestSize = CryptoCommon_HashGetDigestSize(hashAlg);

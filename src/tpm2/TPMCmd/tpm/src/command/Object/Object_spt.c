@@ -31,7 +31,7 @@ static UINT16 GetIV2BSize(OBJECT* protector  // IN: the protector handle
 
     // The IV size is a UINT16 size field plus the block size of the symmetric
     // algorithm
-    return sizeof(UINT16) + CryptGetSymmetricBlockSize(symAlg, keyBits);
+    return sizeof(UINT16) + CryptoSym_GetBlockSize(symAlg, keyBits);
 }
 
 //*** ComputeProtectionKeyParms()
@@ -95,15 +95,15 @@ static void ComputeProtectionKeyParms(
     if(seed == NULL)
         seed = GetSeedForKDF(protector);
     // KDFa to generate symmetric key and IV value
-    CryptKDFa(hashAlg,
-              seed,
-              STORAGE_KEY,
-              name,
-              NULL,
-              symKey->t.size * 8,
-              symKey->t.buffer,
-              NULL,
-              FALSE);
+    CryptoKdf_KDFa(hashAlg,
+                   seed,
+                   STORAGE_KEY,
+                   name,
+                   NULL,
+                   symKey->t.size * 8,
+                   symKey->t.buffer,
+                   NULL,
+                   FALSE);
     return;
 }
 
@@ -162,17 +162,17 @@ static void ComputeOuterIntegrity(
     hmacKey.t.size = CryptoCommon_HashGetDigestSize(hashAlg);
 
     // KDFa to generate HMAC key
-    CryptKDFa(hashAlg,
-              seed,
-              INTEGRITY_KEY,
-              NULL,
-              NULL,
-              hmacKey.t.size * 8,
-              hmacKey.t.buffer,
-              NULL,
-              FALSE);
+    CryptoKdf_KDFa(hashAlg,
+                   seed,
+                   INTEGRITY_KEY,
+                   NULL,
+                   NULL,
+                   hmacKey.t.size * 8,
+                   hmacKey.t.buffer,
+                   NULL,
+                   FALSE);
     // Start HMAC and get the size of the digest which will become the integrity
-    integrity->t.size = CryptHmacStart2B(&hmacState, hashAlg, &hmacKey.b);
+    integrity->t.size = CryptoCommon_HmacStart2B(&hmacState, hashAlg, &hmacKey.b);
 
     // Adding the marshaled sensitive area to the integrity value
     CryptoHash_DigestUpdate(&hmacState.hashState, sensitiveSize, sensitiveData);
@@ -181,7 +181,7 @@ static void ComputeOuterIntegrity(
     CryptoCommon_DigestUpdate2B(&hmacState.hashState, name);
 
     // Compute HMAC
-    CryptHmacEnd2B(&hmacState, &integrity->b);
+    CryptoCommon_HmacEnd2B(&hmacState, &integrity->b);
 
     return;
 }
@@ -423,7 +423,7 @@ SchemeChecks(OBJECT*      parentObject,  // IN: parent (null if primary seed)
             // SMAC) are valid. TPM_ALG_NULL is OK too. If this is a 'sign' key,
             // then any mode that got through the unmarshaling is OK.
             if(IS_ATTRIBUTE(attributes, TPMA_OBJECT, decrypt)
-               && !CryptSymModeIsValid(symAlgs->mode.sym, TRUE))
+               && !CryptoCommon_SymModeIsValid(symAlgs->mode.sym, TRUE))
                 return TPM_RCS_SCHEME;
             break;
         case TPM_ALG_KEYEDHASH:
@@ -477,7 +477,7 @@ SchemeChecks(OBJECT*      parentObject,  // IN: parent (null if primary seed)
             else if(IS_ATTRIBUTE(attributes, TPMA_OBJECT, sign))
             {
                 // If this is a signing key, see if it has a signing scheme
-                if(CryptIsAsymSignScheme(publicArea->type, scheme))
+                if(CryptoCommon_IsAsymSignScheme(publicArea->type, scheme))
                 {
                     // if proper signing scheme then it needs a proper hash
                     if(parms->asymDetail.scheme.details.anySig.hashAlg
@@ -508,7 +508,7 @@ SchemeChecks(OBJECT*      parentObject,  // IN: parent (null if primary seed)
                     // For an unrestricted decryption key, the scheme has to
                     // be a valid scheme or TPM_ALG_NULL
                     if(scheme != TPM_ALG_NULL
-                       && !CryptIsAsymDecryptScheme(publicArea->type, scheme))
+                       && !CryptoCommon_IsAsymDecryptScheme(publicArea->type, scheme))
                         return TPM_RCS_SCHEME;
                 }
             }
@@ -528,7 +528,7 @@ SchemeChecks(OBJECT*      parentObject,  // IN: parent (null if primary seed)
                 const TPMT_ECC_SCHEME* curveScheme;
 
                 curveID     = publicArea->parameters.eccDetail.curveID;
-                curveScheme = CryptGetCurveSignScheme(curveID);
+                curveScheme = CryptoCommon_GetCurveSignScheme(curveID);
                 // The curveId must be valid or the unmarshaling is busted.
                 pAssert_RC(curveScheme != NULL);
 
@@ -882,7 +882,7 @@ ProduceOuterWrap(OBJECT* protector,   // IN: The handle of the object that provi
         // Generate IV from RNG.  The iv data size should be the total IV area
         // size minus the size of size field
         ivRNG.t.size = ivSize - sizeof(UINT16);
-        CryptRandomGenerate(ivRNG.t.size, ivRNG.t.buffer);
+        CryptoRand_Generate(ivRNG.t.size, ivRNG.t.buffer);
 
         // Marshal IV to buffer
         buffer = sensitiveData;
@@ -898,14 +898,14 @@ ProduceOuterWrap(OBJECT* protector,   // IN: The handle of the object that provi
     ComputeProtectionKeyParms(
         protector, hashAlg, name, seed, &symAlg, &keyBits, &symKey);
     // Encrypt inner buffer in place
-    CryptSymmetricEncrypt(sensitiveData,
-                          symAlg,
-                          keyBits,
-                          symKey.t.buffer,
-                          iv,
-                          TPM_ALG_CFB,
-                          dataSize,
-                          sensitiveData);
+    CryptoSym_Encrypt(sensitiveData,
+                      symAlg,
+                      keyBits,
+                      symKey.t.buffer,
+                      iv,
+                      TPM_ALG_CFB,
+                      dataSize,
+                      sensitiveData);
     // Compute outer integrity.  Integrity computation includes the optional IV
     // area
     ComputeOuterIntegrity(name,
@@ -991,7 +991,7 @@ UnwrapOuter(OBJECT* protector,   // IN: The object that provides
             {
                 // The input iv size for CFB must match the encryption algorithm
                 // block size
-                if(ivIn.t.size != CryptGetSymmetricBlockSize(symAlg, keyBits))
+                if(ivIn.t.size != CryptoSym_GetBlockSize(symAlg, keyBits))
                     result = TPM_RC_VALUE;
                 else
                     iv = &ivIn;
@@ -999,17 +999,17 @@ UnwrapOuter(OBJECT* protector,   // IN: The object that provides
         }
     }
     // If no errors, decrypt private in place. Since this function uses CFB,
-    // CryptSymmetricDecrypt() will not return any errors. It may fail but it will
+    // CryptoSym_Decrypt() will not return any errors. It may fail but it will
     // not return an error.
     if(result == TPM_RC_SUCCESS)
-        CryptSymmetricDecrypt(sensitiveData,
-                              symAlg,
-                              keyBits,
-                              symKey.t.buffer,
-                              iv,
-                              TPM_ALG_CFB,
-                              (UINT16)size,
-                              sensitiveData);
+        CryptoSym_Decrypt(sensitiveData,
+                          symAlg,
+                          keyBits,
+                          symKey.t.buffer,
+                          iv,
+                          TPM_ALG_CFB,
+                          (UINT16)size,
+                          sensitiveData);
     return result;
 }
 
@@ -1323,7 +1323,7 @@ TPM_RC SensitiveToDuplicate(
         if(innerSymKey->t.size == 0)
         {
             innerSymKey->t.size = (symDef->keyBits.sym + 7) / 8;
-            CryptRandomGenerate(innerSymKey->t.size, innerSymKey->t.buffer);
+            CryptoRand_Generate(innerSymKey->t.size, innerSymKey->t.buffer);
 
             // TPM generates symmetric encryption.  Set the flag to FALSE
             symKeyInput = FALSE;
@@ -1335,14 +1335,14 @@ TPM_RC SensitiveToDuplicate(
         }
 
         // Encrypt inner buffer in place
-        VERIFY_RC(CryptSymmetricEncrypt(innerBuffer,
-                                        symDef->algorithm,
-                                        symDef->keyBits.sym,
-                                        innerSymKey->t.buffer,
-                                        NULL,
-                                        TPM_ALG_CFB,
-                                        dataSize,
-                                        innerBuffer));
+        VERIFY_RC(CryptoSym_Encrypt(innerBuffer,
+                                    symDef->algorithm,
+                                    symDef->keyBits.sym,
+                                    innerSymKey->t.buffer,
+                                    NULL,
+                                    TPM_ALG_CFB,
+                                    dataSize,
+                                    innerBuffer));
 
         // If the symmetric encryption key is imported, clear the buffer for
         // output
@@ -1431,14 +1431,14 @@ DuplicateToSensitive(
         pAssert_RC(innerSymKey->size == (symDef->keyBits.sym + 7) / 8);
 
         // Decrypt inner buffer in place
-        CryptSymmetricDecrypt(sensitiveData,
-                              symDef->algorithm,
-                              symDef->keyBits.sym,
-                              innerSymKey->buffer,
-                              NULL,
-                              TPM_ALG_CFB,
-                              dataSize,
-                              sensitiveData);
+        CryptoSym_Decrypt(sensitiveData,
+                          symDef->algorithm,
+                          symDef->keyBits.sym,
+                          innerSymKey->buffer,
+                          NULL,
+                          TPM_ALG_CFB,
+                          dataSize,
+                          sensitiveData);
         // Check inner integrity
         result = CheckInnerIntegrity(name, nameAlg, dataSize, sensitiveData);
         if(result != TPM_RC_SUCCESS)

@@ -96,7 +96,7 @@ TPM2_NV_Certify(NV_Certify_In*  in,  // IN: input parameter list
     // Input Validation
     if(!IsSigningObject(signObject))
         return TPM_RCS_KEY + RC_NV_Certify_signHandle;
-    if(!CryptSelectSignScheme(signObject, &in->inScheme))
+    if(!CryptoCommon_SelectSignScheme(signObject, &in->inScheme))
         return TPM_RCS_SCHEME + RC_NV_Certify_inScheme;
 
     // Common access checks, NvWriteAccessCheck() may return TPM_RC_NV_AUTHORIZATION

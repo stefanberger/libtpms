@@ -96,8 +96,8 @@ TPM2_Duplicate(Duplicate_In*  in,  // IN: input parameter list
         // Make encrypt key and its associated secret structure.  A TPM_RC_KEY
         // error may be returned at this point
         out->outSymSeed.t.size = sizeof(out->outSymSeed.t.secret);
-        result =
-            CryptSecretEncrypt(newParent, DUPLICATE_STRING, &data, &out->outSymSeed);
+        result                 = CryptoCommon_SecretEncrypt(
+            newParent, DUPLICATE_STRING, &data, &out->outSymSeed);
         if(result != TPM_RC_SUCCESS)
             return result;
     }

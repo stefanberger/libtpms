@@ -101,11 +101,11 @@ TPM2_PCR_Event(PCR_Event_In*  in,  // IN: input parameter list
     // Iterate supported PCR bank algorithms to extend
     for(i = 0; i < HASH_COUNT; i++)
     {
-        TPM_ALG_ID hash                 = CryptHashGetAlgByIndex(i);
+        TPM_ALG_ID hash                 = CryptoHash_GetAlgByIndex(i);
         out->digests.digests[i].hashAlg = hash;
         size                            = CryptoHash_HashStart(&hashState, hash);
         CryptoCommon_DigestUpdate2B(&hashState, &in->eventData.b);
-        CryptHashEnd(&hashState, size, (BYTE*)&out->digests.digests[i].digest);
+        CryptoHash_HashEnd(&hashState, size, (BYTE*)&out->digests.digests[i].digest);
         if(in->pcrHandle != TPM_RH_NULL)
             PCRExtend(
                 in->pcrHandle, hash, size, (BYTE*)&out->digests.digests[i].digest);

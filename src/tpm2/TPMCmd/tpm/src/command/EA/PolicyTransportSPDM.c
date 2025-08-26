@@ -44,7 +44,7 @@ TPM2_PolicyTransportSPDM(PolicyTransportSPDM_In* in  // IN: input parameter list
         hashAlg = BYTE_ARRAY_TO_UINT16(in->reqKeyName.t.name);
 
         // 'reqKeyName' parameter must use a supported hash algorithm
-        if(!CryptHashIsValidAlg(hashAlg, FALSE))
+        if(!CryptoHash_IsValidAlg(hashAlg, FALSE))
             return TPM_RCS_HASH + RC_PolicyTransportSPDM_reqKeyName;
 
         // and its size must be consistent with the hash algorithm
@@ -64,7 +64,7 @@ TPM2_PolicyTransportSPDM(PolicyTransportSPDM_In* in  // IN: input parameter list
         hashAlg = BYTE_ARRAY_TO_UINT16(in->tpmKeyName.t.name);
 
         // 'tpmKeyName' parameter must use a supported hash algorithm
-        if(!CryptHashIsValidAlg(hashAlg, FALSE))
+        if(!CryptoHash_IsValidAlg(hashAlg, FALSE))
             return TPM_RCS_HASH + RC_PolicyTransportSPDM_tpmKeyName;
 
         // and its size must be consistent with the hash algorithm

@@ -37,11 +37,11 @@ static TPM_RC CryptHmacSign(TPMT_SIGNATURE* signature,  // OUT: signature
 
     if(signature->sigAlg == TPM_ALG_HMAC)
     {
-        digestSize = CryptHmacStart2B(&hmacState,
-                                      signature->signature.any.hashAlg,
-                                      &signKey->sensitive.sensitive.bits.b);
+        digestSize = CryptoCommon_HmacStart2B(&hmacState,
+                                              signature->signature.any.hashAlg,
+                                              &signKey->sensitive.sensitive.bits.b);
         CryptoCommon_DigestUpdate2B(&hmacState.hashState, &hashData->b);
-        CryptHmacEnd(
+        CryptoHash_HmacEnd(
             &hmacState, digestSize, (BYTE*)&signature->signature.hmac.digest);
         return TPM_RC_SUCCESS;
     }
@@ -220,30 +220,30 @@ TPM_RC ParmDecryptSym(TPM_ALG_ID symAlg,         // IN: the symmetric algorithm
     UINT16   keySize = (keySizeInBits + 7) / 8;
     TPM2B_IV iv;
 
-    iv.t.size = CryptGetSymmetricBlockSize(symAlg, keySizeInBits);
+    iv.t.size = CryptoSym_GetBlockSize(symAlg, keySizeInBits);
     // If there is decryption to do...
     if(iv.t.size > 0)
     {
         // Generate key and iv
-        CryptKDFa(hash,
-                  key,
-                  CFB_KEY,
-                  nonceCaller,
-                  nonceTpm,
-                  keySizeInBits + (iv.t.size * 8),
-                  symParmString,
-                  NULL,
-                  FALSE);
+        CryptoKdf_KDFa(hash,
+                       key,
+                       CFB_KEY,
+                       nonceCaller,
+                       nonceTpm,
+                       keySizeInBits + (iv.t.size * 8),
+                       symParmString,
+                       NULL,
+                       FALSE);
         MemoryCopy(iv.t.buffer, &symParmString[keySize], iv.t.size);
 
-        return CryptSymmetricDecrypt(data,
-                                     symAlg,
-                                     keySizeInBits,
-                                     symParmString,
-                                     &iv,
-                                     TPM_ALG_CFB,
-                                     dataSize,
-                                     data);
+        return CryptoSym_Decrypt(data,
+                                 symAlg,
+                                 keySizeInBits,
+                                 symParmString,
+                                 &iv,
+                                 TPM_ALG_CFB,
+                                 dataSize,
+                                 data);
     }
     return TPM_RC_SUCCESS;
 }
@@ -281,30 +281,30 @@ TPM_RC ParmEncryptSym(TPM_ALG_ID symAlg,         // IN: symmetric algorithm
 
     TPM2B_IV iv;
 
-    iv.t.size = CryptGetSymmetricBlockSize(symAlg, keySizeInBits);
+    iv.t.size = CryptoSym_GetBlockSize(symAlg, keySizeInBits);
     // See if there is any encryption to do
     if(iv.t.size > 0)
     {
         // Generate key and iv
-        CryptKDFa(hash,
-                  key,
-                  CFB_KEY,
-                  nonceTpm,
-                  nonceCaller,
-                  keySizeInBits + (iv.t.size * 8),
-                  symParmString,
-                  NULL,
-                  FALSE);
+        CryptoKdf_KDFa(hash,
+                       key,
+                       CFB_KEY,
+                       nonceTpm,
+                       nonceCaller,
+                       keySizeInBits + (iv.t.size * 8),
+                       symParmString,
+                       NULL,
+                       FALSE);
         MemoryCopy(iv.t.buffer, &symParmString[keySize], iv.t.size);
 
-        return CryptSymmetricEncrypt(data,
-                                     symAlg,
-                                     keySizeInBits,
-                                     symParmString,
-                                     &iv,
-                                     TPM_ALG_CFB,
-                                     dataSize,
-                                     data);
+        return CryptoSym_Encrypt(data,
+                                 symAlg,
+                                 keySizeInBits,
+                                 symParmString,
+                                 &iv,
+                                 TPM_ALG_CFB,
+                                 dataSize,
+                                 data);
     }
     return TPM_RC_SUCCESS;
 }
@@ -386,15 +386,15 @@ TPM_RC CryptXORObfuscation(TPM_ALG_ID hash,      // IN: hash algorithm for KDF
     for(; remainBytes > 0; remainBytes -= hLen)
     {
         // Make a call to KDFa to get next iteration
-        CryptKDFa(hash,
-                  key,
-                  XOR_KEY,
-                  contextU,
-                  contextV,
-                  requestSize,
-                  mask,
-                  &counter,
-                  TRUE);
+        CryptoKdf_KDFa(hash,
+                       key,
+                       XOR_KEY,
+                       contextU,
+                       contextV,
+                       requestSize,
+                       mask,
+                       &counter,
+                       TRUE);
 
         // XOR next piece of the data
         pm = mask;
@@ -457,7 +457,7 @@ BOOL CryptStartup(STARTUP_TYPE type  // IN: the startup type
     BOOL OK;
     NOT_REFERENCED(type);
 
-    OK = CryptSymStartup() && CryptRandStartup() && CryptHashStartup()
+    OK = CryptSymStartup() && CryptoRand_LibStartup() && CryptHashStartup()
 #if ALG_RSA
          && TpmRsa_LibStartup()
 #endif  // ALG_RSA
@@ -473,7 +473,7 @@ BOOL CryptStartup(STARTUP_TYPE type  // IN: the startup type
         // be OK to use.
         // Get a new  random commit nonce
         gr.commitNonce.t.size = sizeof(gr.commitNonce.t.buffer);
-        CryptRandomGenerate(gr.commitNonce.t.size, gr.commitNonce.t.buffer);
+        CryptoRand_Generate(gr.commitNonce.t.size, gr.commitNonce.t.buffer);
         // Reset the counter and commit array
         gr.commitCounter = 0;
         MemorySet(gr.commitArray, 0, sizeof(gr.commitArray));
@@ -490,12 +490,12 @@ BOOL CryptStartup(STARTUP_TYPE type  // IN: the startup type
 // (e.g., symmetric encryption) is required.  The functions will modify the
 // parameters as required to interface to the indicated algorithms.
 //
-//*** CryptIsAsymAlgorithm()
+//*** CryptoCommon_IsAsymAlgorithm()
 // This function indicates if an algorithm is an asymmetric algorithm.
 //  Return Type: BOOL
 //      TRUE(1)         if it is an asymmetric algorithm
 //      FALSE(0)        if it is not an asymmetric algorithm
-BOOL CryptIsAsymAlgorithm(TPM_ALG_ID algID  // IN: algorithm ID
+BOOL CryptoCommon_IsAsymAlgorithm(TPM_ALG_ID algID  // IN: algorithm ID
 )
 {
     switch(algID)
@@ -514,7 +514,7 @@ BOOL CryptIsAsymAlgorithm(TPM_ALG_ID algID  // IN: algorithm ID
     return FALSE;
 }
 
-//*** CryptSecretEncrypt()
+//*** CryptoCommon_SecretEncrypt()
 // This function creates a secret value and its associated secret structure using
 // an asymmetric algorithm.
 //
@@ -527,10 +527,10 @@ BOOL CryptIsAsymAlgorithm(TPM_ALG_ID algID  // IN: algorithm ID
 //      TPM_RC_VALUE        numeric value of the data to be decrypted is greater
 //                          than the RSA key modulus
 TPM_RC
-CryptSecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key object
-                   const TPM2B* label,       // IN: a null-terminated string as L
-                   TPM2B_DATA*  data,        // OUT: secret value
-                   TPM2B_ENCRYPTED_SECRET* secret  // OUT: secret structure
+CryptoCommon_SecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key object
+                           const TPM2B* label,  // IN: a null-terminated string as L
+                           TPM2B_DATA*  data,   // OUT: secret value
+                           TPM2B_ENCRYPTED_SECRET* secret  // OUT: secret structure
 )
 {
     TPM_RC result = TPM_RC_SUCCESS;
@@ -538,7 +538,7 @@ CryptSecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key object
     if(data == NULL || secret == NULL)
         return TPM_RC_FAILURE;
 
-    // CryptKDFe was fixed to not add a NULL byte as per NIST.SP.800-56Cr2.pdf
+    // TpmKdf_KDFe was fixed to not add a NULL byte as per NIST.SP.800-56Cr2.pdf
     // (required for ACVP tests). This check ensures backwards compatibility with
     // previous versions of the TPM reference code by verifying the label itself
     // has a NULL terminator.  Note the TPM spec specifies that the label must be NULL
@@ -564,10 +564,10 @@ CryptSecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key object
             scheme.details.anySig.hashAlg = encryptKey->publicArea.nameAlg;
 
             // Create secret data from RNG
-            CryptRandomGenerate(data->t.size, data->t.buffer);
+            CryptoRand_Generate(data->t.size, data->t.buffer);
 
             // Encrypt the data by RSA OAEP into encrypted secret
-            result = TpmRsa_Encrypt((TPM2B_PUBLIC_KEY_RSA*)secret,
+            result = CryptoRsa_Encrypt((TPM2B_PUBLIC_KEY_RSA*)secret,
                                     &data->b,
                                     encryptKey,
                                     &scheme,
@@ -587,7 +587,7 @@ CryptSecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key object
 
             // Need to make sure that the public point of the key is on the
             // curve defined by the key.
-            if(!CryptEccIsPointOnCurve(
+            if(!CryptoEcc_IsPointOnCurve(
                    encryptKey->publicArea.parameters.eccDetail.curveID,
                    &encryptKey->publicArea.unique.ecc))
                 result = TPM_RC_KEY;
@@ -610,7 +610,7 @@ CryptSecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key object
                 // TPM key. TPM_RC_KEY error return from CryptComputeECDHSecret
                 // because the auxiliary ECC key is just created according to the
                 // parameters of input ECC encrypt key.
-                if(CryptEccPointMultiply(
+                if(CryptoEcc_PointMultiply(
                        &eccSecret,
                        encryptKey->publicArea.parameters.eccDetail.curveID,
                        &encryptKey->publicArea.unique.ecc,
@@ -634,13 +634,13 @@ CryptSecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key object
                     //  PartyVInfo  the x coordinate of the public key (Qs,V )
                     //  bits    the number of bits in the digest of HashID
                     // Retrieve seed from KDFe
-                    CryptKDFe(encryptKey->publicArea.nameAlg,
-                              &eccSecret.x.b,
-                              label,
-                              &eccPublic.x.b,
-                              &encryptKey->publicArea.unique.ecc.x.b,
-                              data->t.size * 8,
-                              data->t.buffer);
+                    CryptoKdf_KDFe(encryptKey->publicArea.nameAlg,
+                                   &eccSecret.x.b,
+                                   label,
+                                   &eccPublic.x.b,
+                                   &encryptKey->publicArea.unique.ecc.x.b,
+                                   data->t.size * 8,
+                                   data->t.buffer);
                 }
             }
         }
@@ -653,7 +653,7 @@ CryptSecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key object
     return result;
 }
 
-//*** CryptSecretDecrypt()
+//*** CryptoCommon_SecretDecrypt()
 // Decrypt a secret value by asymmetric (or symmetric) algorithm
 // This function is used for ActivateCredential and Import for asymmetric
 // decryption, and StartAuthSession for both asymmetric and symmetric
@@ -675,19 +675,20 @@ CryptSecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key object
 //                               the name algorithm.
 //      TPM_RC_FAILURE           internal error
 TPM_RC
-CryptSecretDecrypt(OBJECT*      decryptKey,   // IN: decrypt key
-                   TPM2B_NONCE* nonceCaller,  // IN: nonceCaller.  It is needed for
-                                              //     symmetric decryption.  For
-                                              //     asymmetric decryption, this
-                                              //     parameter is NULL
-                   const TPM2B*            label,   // IN: a value for L
-                   TPM2B_ENCRYPTED_SECRET* secret,  // IN: input secret
-                   TPM2B_DATA*             data     // OUT: decrypted secret value
+CryptoCommon_SecretDecrypt(
+    OBJECT*      decryptKey,         // IN: decrypt key
+    TPM2B_NONCE* nonceCaller,        // IN: nonceCaller.  It is needed for
+                                     //     symmetric decryption.  For
+                                     //     asymmetric decryption, this
+                                     //     parameter is NULL
+    const TPM2B*            label,   // IN: a value for L
+    TPM2B_ENCRYPTED_SECRET* secret,  // IN: input secret
+    TPM2B_DATA*             data     // OUT: decrypted secret value
 )
 {
     TPM_RC result = TPM_RC_SUCCESS;
 
-    // CryptKDFe was fixed to not add a NULL byte as per NIST.SP.800-56Cr2.pdf
+    // TpmKdf_KDFe was fixed to not add a NULL byte as per NIST.SP.800-56Cr2.pdf
     // (required for ACVP tests). This check ensures backwards compatibility with
     // previous versions of the TPM reference code by verifying the label itself
     // has a NULL terminator.  Note the TPM spec specifies that the label must be NULL
@@ -733,7 +734,7 @@ CryptSecretDecrypt(OBJECT*      decryptKey,   // IN: decrypt key
             data->t.size = sizeof(data->t.buffer);
 
             // Decrypt seed by RSA OAEP
-            result = TpmRsa_Decrypt(&data->b, &secret->b, decryptKey, &scheme, label);
+            result = CryptoRsa_Decrypt(&data->b, &secret->b, decryptKey, &scheme, label);
             if((result == TPM_RC_SUCCESS) && (data->t.size > digestSize))
                 result = TPM_RC_VALUE;
         }
@@ -753,7 +754,7 @@ CryptSecretDecrypt(OBJECT*      decryptKey,   // IN: decrypt key
             result = TPMS_ECC_POINT_Unmarshal(&eccPublic, &buffer, &size);
             if(result == TPM_RC_SUCCESS)
             {
-                result = CryptEccPointMultiply(
+                result = CryptoEcc_PointMultiply(
                     &eccSecret,
                     decryptKey->publicArea.parameters.eccDetail.curveID,
                     &eccPublic,
@@ -780,13 +781,13 @@ CryptSecretDecrypt(OBJECT*      decryptKey,   // IN: decrypt key
                     //  PartyVInfo -- the x coordinate of the public key (Qs,V )
                     //  bits -- the number of bits in the digest of HashID
                     // Retrieve seed from KDFe
-                    CryptKDFe(decryptKey->publicArea.nameAlg,
-                              &eccSecret.x.b,
-                              label,
-                              &eccPublic.x.b,
-                              &decryptKey->publicArea.unique.ecc.x.b,
-                              data->t.size * 8,
-                              data->t.buffer);
+                    CryptoKdf_KDFe(decryptKey->publicArea.nameAlg,
+                                   &eccSecret.x.b,
+                                   label,
+                                   &eccPublic.x.b,
+                                   &decryptKey->publicArea.unique.ecc.x.b,
+                                   data->t.size * 8,
+                                   data->t.buffer);
                 }
             }
         }
@@ -837,7 +838,7 @@ CryptSecretDecrypt(OBJECT*      decryptKey,   // IN: decrypt key
             else
             {
                 symDef    = &decryptKey->publicArea.parameters.symDetail.sym;
-                iv.t.size = CryptGetSymmetricBlockSize(symDef->algorithm,
+                iv.t.size = CryptoSym_GetBlockSize(symDef->algorithm,
                                                        symDef->keyBits.sym);
                 if(iv.t.size == 0)
                     return TPM_RC_FAILURE;
@@ -857,14 +858,14 @@ CryptSecretDecrypt(OBJECT*      decryptKey,   // IN: decrypt key
                     return TPM_RC_FAILURE;
                 data->t.size = secret->t.size;
                 // CFB decrypt, using nonceCaller as iv
-                CryptSymmetricDecrypt(data->t.buffer,
-                                      symDef->algorithm,
-                                      symDef->keyBits.sym,
-                                      decryptKey->sensitive.sensitive.sym.t.buffer,
-                                      &iv,
-                                      TPM_ALG_CFB,
-                                      secret->t.size,
-                                      secret->t.secret);
+                CryptoSym_Decrypt(data->t.buffer,
+                                  symDef->algorithm,
+                                  symDef->keyBits.sym,
+                                  decryptKey->sensitive.sensitive.sym.t.buffer,
+                                  &iv,
+                                  TPM_ALG_CFB,
+                                  secret->t.size,
+                                  secret->t.secret);
             }
         }
         break;
@@ -1047,10 +1048,10 @@ void CryptComputeSymmetricUnique(
     {
         // Unique field is HMAC(sensitive->seedValue, sensitive->sensitive)
         HMAC_STATE hmacState;
-        unique->b.size = CryptHmacStart2B(
+        unique->b.size = CryptoCommon_HmacStart2B(
             &hmacState, publicArea->nameAlg, &sensitive->seedValue.b);
         CryptoCommon_DigestUpdate2B(&hmacState.hashState, &sensitive->sensitive.any.b);
-        CryptHmacEnd2B(&hmacState, &unique->b);
+        CryptoCommon_HmacEnd2B(&hmacState, &unique->b);
     }
     else
     {
@@ -1064,7 +1065,7 @@ void CryptComputeSymmetricUnique(
     return;
 }
 
-//*** CryptCreateObject()
+//*** CryptoCommon_CreateObject()
 // This function creates an object.
 // For an asymmetric key, it will create a key pair and, for a parent key, a seed
 // value for child protections.
@@ -1101,7 +1102,7 @@ void CryptComputeSymmetricUnique(
 //                          the provided parameters for an RSA key;
 //                          unsupported name algorithm for an ECC key
 TPM_RC
-CryptCreateObject(OBJECT*                object,  // IN: new object structure pointer
+CryptoCommon_CreateObject(OBJECT*                object,  // IN: new object structure pointer
                   TPMS_SENSITIVE_CREATE* sensitiveCreate,  // IN: sensitive creation
                   RAND_STATE*            rand  // IN: the random number generator
                                                //      to use
@@ -1193,12 +1194,12 @@ CryptCreateObject(OBJECT*                object,  // IN: new object structure po
     return result;
 }
 
-//*** CryptGetSignHashAlg()
+//*** CryptoCommon_GetSignHashAlg()
 // Get the hash algorithm of signature from a TPMT_SIGNATURE structure.
 // It assumes the signature is not NULL
 //  This is a function for easy access
 TPMI_ALG_HASH
-CryptGetSignHashAlg(TPMT_SIGNATURE* auth  // IN: signature
+CryptoCommon_GetSignHashAlg(TPMT_SIGNATURE* auth  // IN: signature
 )
 {
     if(auth->sigAlg == TPM_ALG_NULL)
@@ -1272,10 +1273,10 @@ BOOL CryptIsSplitSign(TPM_ALG_ID scheme  // IN: the algorithm selector
     }
 }
 
-//*** CryptIsAsymSignScheme()
+//*** CryptoCommon_IsAsymSignScheme()
 // This function indicates if a scheme algorithm is a sign algorithm valid for the
 // public key type.
-BOOL CryptIsAsymSignScheme(TPMI_ALG_PUBLIC      publicType,  // IN: Type of the object
+BOOL CryptoCommon_IsAsymSignScheme(TPMI_ALG_PUBLIC      publicType,  // IN: Type of the object
                            TPMI_ALG_ASYM_SCHEME scheme       // IN: the scheme
 )
 {
@@ -1347,13 +1348,13 @@ static BOOL CryptIsValidSignScheme(
     {
 #if ALG_RSA
         case TPM_ALG_RSA:
-            isValidSignScheme = CryptIsAsymSignScheme(publicType, scheme->scheme);
+            isValidSignScheme = CryptoCommon_IsAsymSignScheme(publicType, scheme->scheme);
             break;
 #endif  // ALG_RSA
 
 #if ALG_ECC
         case TPM_ALG_ECC:
-            isValidSignScheme = CryptIsAsymSignScheme(publicType, scheme->scheme);
+            isValidSignScheme = CryptoCommon_IsAsymSignScheme(publicType, scheme->scheme);
             break;
 #endif  // ALG_ECC
 
@@ -1378,7 +1379,7 @@ static BOOL CryptIsValidSignScheme(
     // when 'any.hashAlg' is set to a valid hash algorithm ID, the hash for any
     // signature scheme type will also be a valid hash algorithm ID. (All valid
     // hash algorithm IDs are the same for all signature scheme types.)
-    if(!CryptHashIsValidAlg(scheme->details.any.hashAlg, /* flag = */ FALSE))
+    if(!CryptoHash_IsValidAlg(scheme->details.any.hashAlg, /* flag = */ FALSE))
     {
         isValidSignScheme = FALSE;
     }
@@ -1386,9 +1387,9 @@ static BOOL CryptIsValidSignScheme(
     return isValidSignScheme;
 }
 
-//*** CryptIsAsymDecryptScheme()
+//*** CryptoCommon_IsAsymDecryptScheme()
 // This function indicate if a scheme algorithm is a decrypt algorithm.
-BOOL CryptIsAsymDecryptScheme(TPMI_ALG_PUBLIC publicType,  // IN: Type of the object
+BOOL CryptoCommon_IsAsymDecryptScheme(TPMI_ALG_PUBLIC publicType,  // IN: Type of the object
                               TPMI_ALG_ASYM_SCHEME scheme  // IN: the scheme
 )
 {
@@ -1439,7 +1440,7 @@ BOOL CryptIsAsymDecryptScheme(TPMI_ALG_PUBLIC publicType,  // IN: Type of the ob
     return isDecryptScheme;
 }
 
-//*** CryptSelectSignScheme()
+//*** CryptoCommon_SelectSignScheme()
 // This function is used by the attestation and signing commands.  It implements
 // the rules for selecting the signature scheme to use in signing and validates
 // that the selected scheme is compatible with the key type. It also ensures
@@ -1462,7 +1463,7 @@ BOOL CryptIsAsymDecryptScheme(TPMI_ALG_PUBLIC publicType,  // IN: Type of the ob
 //                      non-empty default key scheme differs from 'scheme'; or
 //                      'scheme' not valid for key type; or invalid hash
 //                      algorithm specified; or key type is ALG_SYMCIPHER
-BOOL CryptSelectSignScheme(OBJECT*          signObject,  // IN: signing key
+BOOL CryptoCommon_SelectSignScheme(OBJECT*          signObject,  // IN: signing key
                            TPMT_SIG_SCHEME* scheme       // IN/OUT: signing scheme
 )
 {
@@ -1484,7 +1485,7 @@ BOOL CryptSelectSignScheme(OBJECT*          signObject,  // IN: signing key
         publicArea = &signObject->publicArea;
 
         // Get a pointer to the scheme object.
-        if(CryptIsAsymAlgorithm(publicArea->type))
+        if(CryptoCommon_IsAsymAlgorithm(publicArea->type))
         {
             objectScheme =
                 (TPMT_SIG_SCHEME*)&publicArea->parameters.asymDetail.scheme;
@@ -1546,7 +1547,7 @@ BOOL CryptSelectSignScheme(OBJECT*          signObject,  // IN: signing key
     return OK;
 }
 
-//*** CryptSign()
+//*** CryptoCommon_Sign()
 // Sign a digest with asymmetric key or HMAC.
 // This function is called by attestation commands and the generic TPM2_Sign
 // command.
@@ -1563,7 +1564,7 @@ BOOL CryptSelectSignScheme(OBJECT*          signObject,  // IN: signing key
 //                         invalid commit status or failed to generate "r" value
 //                         (for an ECC key)
 TPM_RC
-CryptSign(OBJECT*          signKey,     // IN: signing key
+CryptoCommon_Sign(OBJECT*          signKey,     // IN: signing key
           TPMT_SIG_SCHEME* signScheme,  // IN: sign scheme.
           TPM2B_DIGEST*    digest,      // IN: The digest being signed
           TPMT_SIGNATURE*  signature    // OUT: signature
@@ -1628,7 +1629,7 @@ CryptSign(OBJECT*          signKey,     // IN: signing key
     return result;
 }
 
-//*** CryptValidateSignature()
+//*** CryptoCommon_ValidateSignature()
 // This function is used to verify a signature.  It is called by
 // TPM2_VerifySignature() and TPM2_PolicySigned.
 //
@@ -1643,7 +1644,7 @@ CryptSign(OBJECT*          signKey,     // IN: signing key
 //      TPM_RC_HANDLE               an HMAC key was selected but the
 //                                  private part of the key is not loaded
 TPM_RC
-CryptValidateSignature(TPMI_DH_OBJECT  keyHandle,  // IN: The handle of sign key
+CryptoCommon_ValidateSignature(TPMI_DH_OBJECT  keyHandle,  // IN: The handle of sign key
                        TPM2B_DIGEST*   digest,     // IN: The digest being validated
                        TPMT_SIGNATURE* signature   // IN: signature
 )
@@ -1705,7 +1706,7 @@ CryptGetTestResult(TPM2B_MAX_BUFFER* outData  // OUT: test result data
     return TPM_RC_SUCCESS;
 }
 
-//*** CryptValidateKeys()
+//*** CryptoCommon_ValidateKeys()
 // This function is used to verify that the key material of and object is valid.
 // For a 'publicOnly' object, the key is verified for size and, if it is an ECC
 // key, it is verified to be on the specified curve. For a key with a sensitive
@@ -1723,7 +1724,7 @@ CryptGetTestResult(TPM2B_MAX_BUFFER* outData  // OUT: test result data
 //      TPM_RC_KEY_SIZE     the private area key is not valid
 //      TPM_RC_TYPE         the types of the sensitive and private parts do not match
 TPM_RC
-CryptValidateKeys(TPMT_PUBLIC*    publicArea,
+CryptoCommon_ValidateKeys(TPMT_PUBLIC*    publicArea,
                   TPMT_SENSITIVE* sensitive,
                   TPM_RC          blamePublic,
                   TPM_RC          blameSensitive)
@@ -1788,7 +1789,7 @@ CryptValidateKeys(TPMT_PUBLIC*    publicArea,
                     return TPM_RCS_KEY + blamePublic;
                 if(publicArea->nameAlg != TPM_ALG_NULL)
                 {
-                    if(!CryptEccIsPointOnCurve(curveId, &unique->ecc))
+                    if(!CryptoEcc_IsPointOnCurve(curveId, &unique->ecc))
                         return TPM_RCS_ECC_POINT + blamePublic;
                 }
             }
@@ -1803,12 +1804,12 @@ CryptValidateKeys(TPMT_PUBLIC*    publicArea,
                     // Full key load, verify that the public point belongs to the
                     // private key.
                     TPMS_ECC_POINT toCompare;
-                    result = CryptEccPointMultiply(&toCompare,
-                                                   curveId,
-                                                   NULL,
-                                                   &sensitive->sensitive.ecc,
-                                                   NULL,
-                                                   NULL);
+                    result = CryptoEcc_PointMultiply(&toCompare,
+                                                     curveId,
+                                                     NULL,
+                                                     &sensitive->sensitive.ecc,
+                                                     NULL,
+                                                     NULL);
                     if(result != TPM_RC_SUCCESS)
                         return TPM_RCS_BINDING;
                     else
@@ -1907,7 +1908,7 @@ CryptValidateKeys(TPMT_PUBLIC*    publicArea,
     return TPM_RC_SUCCESS;
 }
 
-//*** CryptSelectMac()
+//*** CryptoCommon_SelectMac()
 // This function is used to set the MAC scheme based on the key parameters and
 // the input scheme.
 //  Return Type: TPM_RC
@@ -1915,7 +1916,7 @@ CryptValidateKeys(TPMT_PUBLIC*    publicArea,
 //      TPM_RC_TYPE         the input key is not a type that supports a mac
 //      TPM_RC_VALUE        the input scheme and the key scheme are not compatible
 TPM_RC
-CryptSelectMac(TPMT_PUBLIC* publicArea, TPMI_ALG_MAC_SCHEME* inMac)
+CryptoCommon_SelectMac(TPMT_PUBLIC* publicArea, TPMI_ALG_MAC_SCHEME* inMac)
 {
     TPM_ALG_ID macAlg = TPM_ALG_NULL;
     switch(publicArea->type)
@@ -1976,7 +1977,7 @@ BOOL CryptMacIsValidForKey(TPM_ALG_ID keyType, TPM_ALG_ID macAlg, BOOL flag)
     switch(keyType)
     {
         case TPM_ALG_KEYEDHASH:
-            return CryptHashIsValidAlg(macAlg, flag);
+            return CryptoHash_IsValidAlg(macAlg, flag);
             break;
         case TPM_ALG_SYMCIPHER:
             return CryptSmacIsValidAlg(macAlg, flag);
@@ -2009,11 +2010,11 @@ BOOL CryptSmacIsValidAlg(TPM_ALG_ID alg,
     }
 }
 
-//*** CryptSymModeIsValid()
+//*** CryptoCommon_SymModeIsValid()
 // Function checks to see if an algorithm ID is a valid, symmetric block cipher
 // mode for the TPM. If 'flag' is SET, them TPM_ALG_NULL is a valid mode.
 // not include the modes used for SMAC
-BOOL CryptSymModeIsValid(TPM_ALG_ID mode, BOOL flag)
+BOOL CryptoCommon_SymModeIsValid(TPM_ALG_ID mode, BOOL flag)
 {
     switch(mode)
     {
