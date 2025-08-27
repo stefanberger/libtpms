@@ -172,6 +172,64 @@ LIB_EXPORT BOOL CryptoMath_ModExp(Crypt_Int*       result,
 }
 #endif  // ALG_RSA
 
+#if ALG_RSA
+//*** ModExpB
+// This function is used to do modular exponentiation in support of RSA.
+// The most typical uses are: 'c' = 'm'^'e' mod 'n' (RSA encrypt) and
+// 'm' = 'c'^'d' mod 'n' (RSA decrypt).  When doing decryption, the 'e' parameter
+// of the function will contain the private exponent 'd' instead of the public
+// exponent 'e'.
+//
+// If the results will not fit in the provided buffer,
+// an error is returned (CRYPT_ERROR_UNDERFLOW). If the results is smaller
+// than the buffer, the results is de-normalized.
+//
+// This version is intended for use with RSA and requires that 'm' be
+// less than 'n'.
+//
+//  Return Type: TPM_RC
+//      TPM_RC_SIZE         number to exponentiate is larger than the modulus
+//      TPM_RC_NO_RESULT    result will not fit into the provided buffer
+//
+LIB_EXPORT TPM_RC CryptoMath_ModExpB(
+    UINT32 cSize,  // IN: the size of the output buffer. It will
+                   //     need to be the same size as the modulus
+    BYTE* c,       // OUT: the buffer to receive the results
+                   //     (c->size must be set to the maximum size
+                   //     for the returned value)
+    const UINT32 mSize,
+    const BYTE*  m,  // IN: number to exponentiate
+    const UINT32 eSize,
+    const BYTE*  e,  // IN: power
+    const UINT32 nSize,
+    const BYTE*  n  // IN: modulus
+)
+{
+    CRYPT_INT_MAX(bnC);
+    CRYPT_INT_MAX(bnM);
+    CRYPT_INT_MAX(bnE);
+    CRYPT_INT_MAX(bnN);
+    NUMBYTES tSize  = (NUMBYTES)nSize;
+    TPM_RC   retVal = TPM_RC_SUCCESS;
+
+    // Convert input parameters
+    CryptoMath_IntFromBytes(bnM, m, (NUMBYTES)mSize);
+    CryptoMath_IntFromBytes(bnE, e, (NUMBYTES)eSize);
+    CryptoMath_IntFromBytes(bnN, n, (NUMBYTES)nSize);
+
+    // Make sure that the output is big enough to hold the result
+    // and that 'm' is less than 'n' (the modulus)
+    if(cSize < nSize)
+        ERROR_EXIT(TPM_RC_NO_RESULT);
+    if(CryptoMath_UnsignedCmp(bnM, bnN) >= 0)
+        ERROR_EXIT(TPM_RC_SIZE);
+    CryptoMath_ModExp(bnC, bnM, bnE, bnN);
+    CryptoMath_IntToBytes(bnC, c, &tSize);
+Exit:
+    return retVal;
+}
+#endif  // ALG_RSA
+
 //** CryptoMath_ModInverse()
 // Modular multiplicative inverse. This function is only needed
 // when the TPM implements RSA.

@@ -61,14 +61,14 @@ TPM_RC RSAEP(TPM2B* dInOut,  // IN: size of the encrypted block and the size of
         e = RSA_DEFAULT_PUBLIC_EXPONENT;
     UINT32_TO_BYTE_ARRAY(e, e2B.t.buffer);
     e2B.t.size = 4;
-    return ModExpB(dInOut->size,
-                   dInOut->buffer,
-                   dInOut->size,
-                   dInOut->buffer,
-                   e2B.t.size,
-                   e2B.t.buffer,
-                   key->publicArea.unique.rsa.t.size,
-                   key->publicArea.unique.rsa.t.buffer);
+    return CryptoMath_ModExpB(dInOut->size,
+                              dInOut->buffer,
+                              dInOut->size,
+                              dInOut->buffer,
+                              e2B.t.size,
+                              e2B.t.buffer,
+                              key->publicArea.unique.rsa.t.size,
+                              key->publicArea.unique.rsa.t.buffer);
 }
 
 //*** RSADP()
