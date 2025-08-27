@@ -102,4 +102,3 @@ TPM2_PolicyPhysicalPresence(PolicyPhysicalPresence_In* in  // IN: input paramete
 }
 
 #endif  // CC_PolicyPhysicalPresence
-

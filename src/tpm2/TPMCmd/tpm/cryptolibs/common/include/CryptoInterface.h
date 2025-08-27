@@ -4,8 +4,8 @@
 //
 // This file contains prototypes that are common to all TPM crypto interfaces.
 //
-#ifndef CRYPTO_INTERFACE_H
-#define CRYPTO_INTERFACE_H
+#ifndef _CRYPTOLIBS_COMMON_CRYPTOINTERFACE_H_
+#define _CRYPTOLIBS_COMMON_CRYPTOINTERFACE_H_
 
 #include "TpmConfiguration/TpmBuildSwitches.h"
 
@@ -27,4 +27,4 @@ void _crypto_GetMathImpl(_CRYPTO_IMPL_DESCRIPTION* result);
 
 #endif  // SIMULATION && CRYPTO_LIB_REPORTING
 
-#endif  // CRYPTO_INTERFACE_H
+#endif  // _CRYPTOLIBS_COMMON_CRYPTOINTERFACE_H_
