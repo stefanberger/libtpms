@@ -14,30 +14,31 @@ AM_LDFLAGS = -no-undefined $(SANITIZERS)
 LDADD = $(top_builddir)/src/libtpms.la
 
 HEADER_CFLAGS = \
-	-I$(top_srcdir)/include/libtpms \
-	-I$(top_srcdir)/src \
-	-I$(top_srcdir)/src/tpm2 \
-	-I$(top_srcdir)/src/tpm2/crypto/openssl \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/Platform/include/ \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/Simulator/include/ \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/Simulator/include/prototypes \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/TpmConfiguration \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/include/ \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/include/private \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/include/private/prototypes/ \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/common/include/ \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/ \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/TpmBigNum/ \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/ \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/ \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/EccOssl/include/EccOssl \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/RsaOssl/include/RsaOssl \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/ \
-	-I$(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef
+	-I $(top_srcdir)/src \
+	-I $(top_srcdir)/src/tpm2 \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/Platform/include/ \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/Simulator/include/ \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/Simulator/include/prototypes \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/TpmConfiguration \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/include/ \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/include/private \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/include/private/prototypes/ \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/common/include/ \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/ \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/interfaces \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include/EccOssl \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/EccRef \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/ \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/ \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/ \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/ \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/private/
 
 check_PROGRAMS = \
 	base64decode

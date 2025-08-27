@@ -93,7 +93,7 @@
 
 // Asymmetric Support library Interface
 // TODO_RENAME_INC_FOLDER: needs a component prefix
-#include <MathLibraryInterface.h>
+#include <CryptoMath_Interface.h>
 #include <TpmRsa_Interface.h>
 
 // Linkage to platform functions
