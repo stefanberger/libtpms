@@ -144,6 +144,38 @@ LIB_EXPORT BOOL CryptoMath_ModExp(Crypt_Int*       result,
                                const Crypt_Int* exponent,
                                const Crypt_Int* modulus);
 
+//*** ModExpB
+// This function is used to do modular exponentiation in support of RSA.
+// The most typical uses are: 'c' = 'm'^'e' mod 'n' (RSA encrypt) and
+// 'm' = 'c'^'d' mod 'n' (RSA decrypt).  When doing decryption, the 'e' parameter
+// of the function will contain the private exponent 'd' instead of the public
+// exponent 'e'.
+//
+// If the results will not fit in the provided buffer,
+// an error is returned (CRYPT_ERROR_UNDERFLOW). If the results is smaller
+// than the buffer, the results is de-normalized.
+//
+// This version is intended for use with RSA and requires that 'm' be
+// less than 'n'.
+//
+//  Return Type: TPM_RC
+//      TPM_RC_SIZE         number to exponentiate is larger than the modulus
+//      TPM_RC_NO_RESULT    result will not fit into the provided buffer
+//
+LIB_EXPORT TPM_RC CryptoMath_ModExpB(
+    UINT32 cSize,  // IN: the size of the output buffer. It will
+                   //     need to be the same size as the modulus
+    BYTE* c,       // OUT: the buffer to receive the results
+                   //     (c->size must be set to the maximum size
+                   //     for the returned value)
+    const UINT32 mSize,
+    const BYTE*  m,  // IN: number to exponentiate
+    const UINT32 eSize,
+    const BYTE*  e,  // IN: power
+    const UINT32 nSize,
+    const BYTE*  n  // IN: modulus
+);
+
 //** CryptoMath_ModInverse()
 // Compute the modular multiplicative inverse.
 // result = (number ^ -1) mod modulus
