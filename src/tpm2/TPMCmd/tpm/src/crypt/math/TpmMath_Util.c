@@ -3,7 +3,6 @@
 //** Introduction
 // This file contains utility functions to help using the external Math library
 #include "Tpm.h"
-#include "TpmMath_Util_fp.h"
 
 //*** CryptoMath_IntFrom2B()
 // Convert an TPM2B to a Crypt_Int.

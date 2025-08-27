@@ -2,7 +2,6 @@
 
 #include "Tpm.h"
 #include "Commit_fp.h"
-#include "TpmMath_Util_fp.h"
 
 #if CC_Commit  // Conditional expansion of this file
 

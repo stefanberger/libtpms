@@ -9,7 +9,6 @@
 #include "private/TpmEcc_Signature_Schnorr_fp.h"
 #include "private/TpmEcc_Signature_SM2_fp.h"
 #include "private/TpmEcc_Util_fp.h"
-#include "TpmMath_Util_fp.h"
 
 #if ALG_ECC
 

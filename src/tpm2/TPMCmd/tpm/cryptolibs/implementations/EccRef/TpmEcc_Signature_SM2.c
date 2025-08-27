@@ -6,7 +6,6 @@
 #include "private/CryptEcc.h"
 #include "private/TpmEcc_Signature_SM2_fp.h"
 #include "private/TpmMath_Debug_fp.h"
-#include "TpmMath_Util_fp.h"
 
 #if ALG_ECC && ALG_SM2
 
