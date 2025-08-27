@@ -29,7 +29,6 @@
 
 //** Includes
 #include "Tpm.h"		// libtpms: for CryptRand.h
-#include "TpmMath_Util_fp.h"	// libtpms: added
 #include "TpmBigNum.h"
 
 // A constant value of zero as a stand in for NULL bigNum values

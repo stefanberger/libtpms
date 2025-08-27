@@ -6,7 +6,6 @@
 #include "private/TpmEcc_Signature_ECDSA_fp.h"  // required for pairwise test in key generation
 #include "private/CryptEccMain_fp.h"
 #include "private/CryptEcc.h"
-#include "TpmMath_Util_fp.h"
 #include "Helpers_fp.h"                // libtpms added
 
 #include <openssl/crypto.h>  // libtpms added

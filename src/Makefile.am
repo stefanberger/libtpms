@@ -662,7 +662,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Ticket_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Time_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/TpmASN1_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/TpmMath_Util_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/TpmSizeChecks_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Unseal_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/VerifySignature_fp.h \

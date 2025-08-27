@@ -7,7 +7,6 @@
 // big-endian bytes.
 //
 #include "Tpm.h"
-#include "TpmMath_Util_fp.h"
 
 //** Functions
 

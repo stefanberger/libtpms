@@ -5,7 +5,6 @@
 // key-exchange protocols
 
 #include "Tpm.h"
-#include "TpmMath_Util_fp.h"
 #include "private/TpmEcc_Util_fp.h"
 #include "private/CryptEccKeyExchange_fp.h"
 #include "private/CryptEccMain_fp.h"
