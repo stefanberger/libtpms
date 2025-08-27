@@ -117,20 +117,20 @@ TPM2_Commit(Commit_In*  in,  // IN: input parameter list
             return TPM_RCS_ECC_POINT + RC_Commit_P1;
     }
 
-    // Pass the parameters to CryptCommit.
+    // Pass the parameters to TpmEcc_Commit.
     // The work is not done in-line because it does several point multiplies
     // with the same curve.  It saves work by not having to reload the curve
     // parameters multiple times.
-    result = CryptEccCommitCompute(&out->K.point,
-				   &out->L.point,
-				   &out->E.point,
-				   parms->curveID,
-				   pP1,
-				   pP2,
-				   &eccKey->sensitive.sensitive.ecc,
-				   &r);
+    result = CryptoEcc_CommitCompute(&out->K.point,
+                                     &out->L.point,
+                                     &out->E.point,
+                                     parms->curveID,
+                                     pP1,
+                                     pP2,
+                                     &eccKey->sensitive.sensitive.ecc,
+                                     &r);
     if(result != TPM_RC_SUCCESS)
-	return result;
+        return result;
 
     // The commit computation was successful so complete the commit by setting
     // the bit

@@ -23,7 +23,7 @@ X509AddSigningAlgorithmRSA(
     OBJECT* signKey, TPMT_SIG_SCHEME* scheme, ASN1MarshalContext* ctx)
 {
     TPM_ALG_ID hashAlg = scheme->details.any.hashAlg;
-    PHASH_DEF  hashDef = CryptGetHashDef(hashAlg);
+    PHASH_DEF  hashDef = CryptoHash_GetHashDef(hashAlg);
     //
     NOT_REFERENCED(signKey);
     // return failure if hash isn't implemented
@@ -81,7 +81,7 @@ X509AddSigningAlgorithmRSA(
                         //    INTEGER 32
                         ASN1StartMarshalContext(ctx);
                         {
-                            INT16 saltSize = TpmRsa_GetPssSaltSize(
+                            INT16 saltSize = CryptoRsa_GetPssSaltSize(
                                 (INT16)hashDef->digestSize,
                                 (INT16)signKey->publicArea.unique.rsa.t.size);
                             ASN1PushUINT(ctx, saltSize);

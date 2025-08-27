@@ -285,11 +285,11 @@ TPM_RC TpmRsa_RSAES_Decode(TPM2B* message,  // OUT: the recovered message
 }
 #endif
 
-//*** TpmRsa_GetPssSaltSize()
+//*** CryptoRsa_GetPssSaltSize()
 // This function computes the salt size used in PSS. It is broken out so that
 // the X509 code can get the same value that is used by the encoding function in this
 // module.
-INT16 TpmRsa_GetPssSaltSize(INT16 hashSize, INT16 outSize)
+INT16 CryptoRsa_GetPssSaltSize(INT16 hashSize, INT16 outSize)
 {
     INT16 saltSize;
     //
@@ -332,7 +332,7 @@ TPM_RC TpmRsa_PssEncode(TPM2B*      out,      // OUT: the encoded buffer
     mLen = (UINT16)(out->size - hLen - 1);
 
     // Set the salt size
-    saltSize = TpmRsa_GetPssSaltSize((INT16)hLen, (INT16)out->size);
+    saltSize = CryptoRsa_GetPssSaltSize((INT16)hLen, (INT16)out->size);
 
     //using eOut for scratch space
     // Set the first 8 bytes to zero
@@ -502,7 +502,7 @@ static INT16 MakeDerTag(TPM_ALG_ID hashAlg, INT16 sizeOfBuffer, BYTE* buffer)
     //                0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01,
     //             0x05, 0x00,  // NULL
     //        0x04, 0x20  //  OCTET STRING
-    HASH_DEF* info = CryptGetHashDef(hashAlg);
+    HASH_DEF* info = CryptoHash_GetHashDef(hashAlg);
     INT16     oidSize;
     // If no OID, can't do encode
     GOTO_ERROR_UNLESS(info != NULL);

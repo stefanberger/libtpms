@@ -1760,12 +1760,13 @@ ParseSessionBuffer(COMMAND* command  // IN: the structure that contains
         }
         size = DecryptSize(command->index);
         // pAssert_RC(command->parameterSize <= INT32_MAX);	// libtpms deactivated (Coverity)
-        result = CryptParameterDecryption(s_sessionHandles[s_decryptSessionIndex],
-                                          &s_nonceCaller[s_decryptSessionIndex].b,
-                                          command->parameterSize,
-                                          (UINT16)size,
-                                          &extraKey,
-                                          command->parameterBuffer);
+        result =
+            CryptoCommon_ParameterDecryption(s_sessionHandles[s_decryptSessionIndex],
+                                             &s_nonceCaller[s_decryptSessionIndex].b,
+                                             command->parameterSize,
+                                             (UINT16)size,
+                                             &extraKey,
+                                             command->parameterBuffer);
         if(result != TPM_RC_SUCCESS)
             return RcSafeAddToResult(result,
                                      TPM_RC_S + g_rcIndex[s_decryptSessionIndex]);
@@ -2226,12 +2227,12 @@ BuildResponseSession(COMMAND* command  // IN: structure that has relevant comman
             // input data is not well-formed, CryptParameterEncryption will
             // put the TPM into failure mode instead of allowing the out-of-
             // band write.
-            CryptParameterEncryption(s_sessionHandles[s_encryptSessionIndex],
-                                     &s_nonceCaller[s_encryptSessionIndex].b,
-                                     command->parameterSize,
-                                     (UINT16)size,
-                                     &extraKey,
-                                     command->parameterBuffer);
+            CryptoCommon_ParameterEncryption(s_sessionHandles[s_encryptSessionIndex],
+                                             &s_nonceCaller[s_encryptSessionIndex].b,
+                                             command->parameterSize,
+                                             (UINT16)size,
+                                             &extraKey,
+                                             command->parameterBuffer);
             if(_plat__InFailureMode())
             {
                 result = TPM_RC_FAILURE;

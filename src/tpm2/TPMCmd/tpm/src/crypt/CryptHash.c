@@ -54,12 +54,12 @@ BOOL CryptHashStartup(void)
 //*** Introduction
 // These functions provide access to the hash algorithm description information.
 
-//*** CryptGetHashDef()
+//*** CryptoHash_GetHashDef()
 // This function accesses the hash descriptor associated with a hash a
 // algorithm. The function returns a pointer to a 'null' descriptor if hashAlg is
 // TPM_ALG_NULL or not a defined algorithm.
 PHASH_DEF
-CryptGetHashDef(TPM_ALG_ID hashAlg)
+CryptoHash_GetHashDef(TPM_ALG_ID hashAlg)
 {
 #define GET_DEF(HASH, Hash)  \
     case ALG_##HASH##_VALUE: \
@@ -87,7 +87,7 @@ BOOL CryptoHash_IsValidAlg(
 {
     if(hashAlg == TPM_ALG_NULL)
         return isAlgNullValid;
-    return CryptGetHashDef(hashAlg) != &NULL_Def;
+    return CryptoHash_GetHashDef(hashAlg) != &NULL_Def;
 }
 
 //*** CryptoHash_GetAlgByIndex()
@@ -122,7 +122,7 @@ LIB_EXPORT UINT16 CryptoCommon_HashGetDigestSize(
     TPM_ALG_ID hashAlg  // IN: hash algorithm to look up
 )
 {
-    return CryptGetHashDef(hashAlg)->digestSize;
+    return CryptoHash_GetHashDef(hashAlg)->digestSize;
 }
 
 //*** CryptHashGetBlockSize()
@@ -136,7 +136,7 @@ LIB_EXPORT UINT16 CryptHashGetBlockSize(
     TPM_ALG_ID hashAlg  // IN: hash algorithm to look up
 )
 {
-    return CryptGetHashDef(hashAlg)->blockSize;
+    return CryptoHash_GetHashDef(hashAlg)->blockSize;
 }
 
 #if 0		// libtpms added
@@ -145,7 +145,7 @@ LIB_EXPORT UINT16 CryptHashGetBlockSize(
 // are full OID values including the Tag (0x06) and length byte.
 LIB_EXPORT const BYTE* CryptHashGetOid(TPM_ALG_ID hashAlg)
 {
-    return CryptGetHashDef(hashAlg)->OID;
+    return CryptoHash_GetHashDef(hashAlg)->OID;
 }
 #endif		// libtpms added
 
@@ -256,7 +256,7 @@ void CryptoHash_ImportState(
             return;
         }
 #endif
-        internalFmt->def = CryptGetHashDef(internalFmt->hashAlg);
+        internalFmt->def = CryptoHash_GetHashDef(internalFmt->hashAlg);
         HASH_STATE_IMPORT(internalFmt, inBuf);
         if(internalFmt->type == HASH_STATE_HMAC)
         {
@@ -285,7 +285,7 @@ static UINT16 HashEnd(PHASH_STATE hashState,  // IN: the hash state
         dOutSize = 0;
     if(dOutSize > 0)
     {
-        hashState->def = CryptGetHashDef(hashState->hashAlg);
+        hashState->def = CryptoHash_GetHashDef(hashState->hashAlg);
         // Set the final size
         dOutSize = MIN(dOutSize, hashState->def->digestSize);
         // Complete into the temp buffer and then copy
@@ -330,7 +330,7 @@ LIB_EXPORT UINT16 CryptoHash_HashStart(
     }
     else
     {
-        hashState->def = CryptGetHashDef(hashAlg);
+        hashState->def = CryptoHash_GetHashDef(hashAlg);
         HASH_START(hashState);
         retVal = hashState->def->digestSize;
     }
@@ -483,7 +483,7 @@ LIB_EXPORT UINT16 CryptoHash_HmacStart(PHMAC_STATE state,    // IN/OUT: the stat
     BYTE*     pb;
     UINT32    i;
     //
-    hashDef = CryptGetHashDef(hashAlg);
+    hashDef = CryptoHash_GetHashDef(hashAlg);
     if(hashDef->digestSize != 0)
     {
         // If the HMAC key is larger than the hash block size, it has to be reduced
@@ -549,7 +549,7 @@ LIB_EXPORT UINT16 CryptoHash_HmacEnd(PHMAC_STATE state,     // IN: the hash stat
             &state->hashState.state.smac.state, dOutSize, dOut);
 #endif
     pAssert_ZERO(hState->type == HASH_STATE_HMAC);
-    hState->def = CryptGetHashDef(hState->hashAlg);
+    hState->def = CryptoHash_GetHashDef(hState->hashAlg);
     // Change the state type for completion processing
     hState->type = HASH_STATE_HASH;
     if(hState->hashAlg == TPM_ALG_NULL)
@@ -625,7 +625,7 @@ LIB_EXPORT UINT16 CryptMGF_KDF(UINT32 mSize,  // IN: length of the mask to be pr
 )
 {
     HASH_STATE hashState;
-    PHASH_DEF  hDef = CryptGetHashDef(hashAlg);
+    PHASH_DEF  hDef = CryptoHash_GetHashDef(hashAlg);
     UINT32     hLen;
     UINT32     bytes;
     //
@@ -780,7 +780,7 @@ LIB_EXPORT UINT16 CryptoKdf_KDFe(TPM_ALG_ID   hashAlg,  // IN: hash algorithm us
 )
 {
     HASH_STATE hashState;
-    PHASH_DEF  hashDef = CryptGetHashDef(hashAlg);
+    PHASH_DEF  hashDef = CryptoHash_GetHashDef(hashAlg);
 
     UINT32     counter = 0;  // counter value
     UINT16     hLen;

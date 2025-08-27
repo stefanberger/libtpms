@@ -115,7 +115,7 @@ CryptCmacEnd(SMAC_STATES* state, UINT32 outSize, BYTE* outBuffer)
 
     // shift left by 1 and XOR with 0x0...87 if the MSb was 0
     xorVal = ((subkey.t.buffer[0] & 0x80) == 0) ? 0 : 0x87;
-    ShiftLeft(&subkey.b);
+    CryptoCommon_ShiftLeft(&subkey.b);
     subkey.t.buffer[subkey.t.size - 1] ^= xorVal;
 
     // this is a sanity check to make sure that the algorithm is working properly.
@@ -130,7 +130,7 @@ CryptCmacEnd(SMAC_STATES* state, UINT32 outSize, BYTE* outBuffer)
         // with the iv value so nothing to do...
         // Now compute K2
         xorVal = ((subkey.t.buffer[0] & 0x80) == 0) ? 0 : 0x87;
-        ShiftLeft(&subkey.b);
+        CryptoCommon_ShiftLeft(&subkey.b);
 MUST_BE(MAX_SYM_BLOCK_SIZE == 16);				// libtpms added begin: gcc -Wstringop-overflow=
         pAssert(subkey.t.size > 0 &&
                 subkey.t.size <= sizeof(subkey.t.buffer));	// libtpms added end

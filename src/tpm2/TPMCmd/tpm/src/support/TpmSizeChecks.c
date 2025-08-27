@@ -29,7 +29,7 @@ BOOL TpmSizeChecks(void)
 #    if ALG_ECC
     {
         // This is just to allow simple access to the ecc curve data during debug
-        const TPM_ECC_CURVE_METADATA* ecc = CryptEccGetParametersByCurveId(3);
+        const TPM_ECC_CURVE_METADATA* ecc = CryptoEcc_GetParametersByCurveId(3);
         if(ecc == NULL)
             ecc = NULL;
     }
