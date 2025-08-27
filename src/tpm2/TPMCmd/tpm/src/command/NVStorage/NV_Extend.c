@@ -120,12 +120,16 @@ TPM2_NV_Extend(NV_Extend_In* in  // IN: input parameter list
     }
     // Start hash
     newDigest.t.size = CryptoHash_HashStart(&hashState, nvIndex->publicArea.nameAlg);
+
     // Adding old digest
     CryptoCommon_DigestUpdate2B(&hashState, &oldDigest.b);
+
     // Adding new data
     CryptoCommon_DigestUpdate2B(&hashState, &in->data.b);
+
     // Complete hash
     CryptoCommon_HashEnd2B(&hashState, &newDigest.b);
+
     // Write extended hash back.
     // Note, this routine will SET the TPMA_NV_WRITTEN attribute if necessary
     return NvWriteIndexData(nvIndex, 0, newDigest.t.size, newDigest.t.buffer);

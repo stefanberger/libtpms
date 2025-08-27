@@ -83,6 +83,7 @@ TPM2_Hash(Hash_In*  in,  // IN: input parameter list
     CryptoCommon_DigestUpdate2B(&hashState, &in->data.b);
     // Complete hash
     CryptoCommon_HashEnd2B(&hashState, &out->outHash.b);
+
     // Output ticket
     out->validation.tag       = TPM_ST_HASHCHECK;
     out->validation.hierarchy = in->hierarchy;

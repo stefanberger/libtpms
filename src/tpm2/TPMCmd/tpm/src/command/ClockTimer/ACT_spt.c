@@ -214,7 +214,7 @@ ActGetCapabilityData(TPM_HANDLE     actHandle,  // IN: the handle for the starti
         return FALSE;
     // The maximum count of curves we may return is MAX_ECC_CURVES
     if(maxCount > MAX_ACT_DATA)
-	maxCount = MAX_ACT_DATA;
+        maxCount = MAX_ACT_DATA;
     // Scan the ACT data from the starting ACT
     for(; actHandle <= TPM_RH_ACT_F; actHandle++)
     {
