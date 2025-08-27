@@ -28,3 +28,16 @@ BOOL CryptoCommon_EccSelectScheme(OBJECT* key,  //IN: key containing default sch
             && keyScheme->details.anyKdf.hashAlg == scheme->details.anyKdf.hashAlg));
 }
 
+//*** CryptoCommon_GetCurveSignScheme()
+// This function will return a pointer to the scheme of the curve.
+const TPMT_ECC_SCHEME* CryptoCommon_GetCurveSignScheme(
+    TPM_ECC_CURVE curveId  // IN: The curve selector
+)
+{
+    const TPM_ECC_CURVE_METADATA* curve = CryptoEcc_GetParametersByCurveId(curveId);
+
+    if(curve != NULL)
+        return &(curve->sign);
+    else
+        return NULL;
+}

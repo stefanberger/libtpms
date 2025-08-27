@@ -182,20 +182,6 @@ BOOL CryptoEcc_CapGetOneECCCurve(TPM_ECC_CURVE curveID  // IN: the  ECC curve
     return FALSE;
 }
 
-//*** CryptoCommon_GetCurveSignScheme()
-// This function will return a pointer to the scheme of the curve.
-const TPMT_ECC_SCHEME* CryptoCommon_GetCurveSignScheme(
-    TPM_ECC_CURVE curveId  // IN: The curve selector
-)
-{
-    const TPM_ECC_CURVE_METADATA* curve = CryptoEcc_GetParametersByCurveId(curveId);
-
-    if(curve != NULL)
-        return &(curve->sign);
-    else
-        return NULL;
-}
-
 //*** CryptoEcc_GenerateR()
 // This function computes the commit random value for a split signing scheme.
 //
