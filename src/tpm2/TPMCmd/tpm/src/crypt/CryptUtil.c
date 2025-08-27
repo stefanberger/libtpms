@@ -408,7 +408,7 @@ TPM_RC CryptXORObfuscation(TPM_ALG_ID hash,      // IN: hash algorithm for KDF
 //** Initialization and shut down
 //****************************************************************************
 
-//*** CryptInit()
+//*** CryptoCommon_Init()
 // This function is called when the TPM receives a _TPM_Init indication.
 //
 // NOTE: The hash algorithms do not have to be tested, they just need to be
@@ -418,7 +418,7 @@ TPM_RC CryptXORObfuscation(TPM_ALG_ID hash,      // IN: hash algorithm for KDF
 //      TRUE(1)         initializations succeeded
 //      FALSE(0)        initialization failed and caller should place the TPM into
 //                      Failure Mode
-BOOL CryptInit(void)
+BOOL CryptoCommon_Init(void)
 {
     BOOL ok;
     // Initialize the vector of implemented algorithms
@@ -442,7 +442,7 @@ BOOL CryptInit(void)
     return ok;
 }
 
-//*** CryptStartup()
+//*** CryptoCommon_Startup()
 // This function is called by TPM2_Startup() to initialize the functions in
 // this cryptographic library and in the provided CryptoLibrary. This function
 // and CryptUtilInit() are both provided so that the implementation may move the
@@ -451,7 +451,7 @@ BOOL CryptInit(void)
 //      TRUE(1)         startup succeeded
 //      FALSE(0)        startup failed and caller should place the TPM into
 //                      Failure Mode
-BOOL CryptStartup(STARTUP_TYPE type  // IN: the startup type
+BOOL CryptoCommon_Startup(STARTUP_TYPE type  // IN: the startup type
 )
 {
     BOOL OK;
@@ -597,7 +597,7 @@ CryptoCommon_SecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key objec
                 // We assume crypt engine initialization should always success.
                 // Otherwise, TPM should go to failure mode.
 
-                CryptEccNewKeyPair(
+                CryptoEcc_NewKeyPair(
                     &eccPublic,
                     &eccPrivate,
                     encryptKey->publicArea.parameters.eccDetail.curveID);
@@ -876,9 +876,9 @@ CryptoCommon_SecretDecrypt(
     return result;
 }
 
-//*** CryptParameterEncryption()
+//*** CryptoCommon_ParameterEncryption()
 // This function does in-place encryption of a response parameter.
-TPM_RC CryptParameterEncryption(
+TPM_RC CryptoCommon_ParameterEncryption(
     TPM_HANDLE handle,             // IN: encrypt session handle
     TPM2B*     nonceCaller,        // IN: nonce caller
     INT32      bufferSize,         // IN: size of parameter buffer
@@ -949,13 +949,13 @@ TPM_RC CryptParameterEncryption(
     return result;
 }
 
-//*** CryptParameterDecryption()
+//*** CryptoCommon_ParameterDecryption()
 // This function does in-place decryption of a command parameter.
 //  Return Type: TPM_RC
 //      TPM_RC_SIZE             The number of bytes in the input buffer is less than
 //                              the number of bytes to be decrypted.
 TPM_RC
-CryptParameterDecryption(
+CryptoCommon_ParameterDecryption(
     TPM_HANDLE handle,             // IN: encrypted session handle
     TPM2B*     nonceCaller,        // IN: nonce caller
     INT32      bufferSize,         // IN: size of parameter buffer
@@ -1819,8 +1819,8 @@ CryptoCommon_ValidateKeys(TPMT_PUBLIC*    publicArea,
                         // multiply may not be the same size so adjust the computed
                         // value to match the size of the input value by adding or
                         // removing zeros.
-                        AdjustNumberB(&toCompare.x.b, unique->ecc.x.t.size);
-                        AdjustNumberB(&toCompare.y.b, unique->ecc.y.t.size);
+                        CryptoCommon_AdjustNumberB(&toCompare.x.b, unique->ecc.x.t.size);
+                        CryptoCommon_AdjustNumberB(&toCompare.y.b, unique->ecc.y.t.size);
                         if(!MemoryEqual2B(&unique->ecc.x.b, &toCompare.x.b)
                            || !MemoryEqual2B(&unique->ecc.y.b, &toCompare.y.b))
                             return TPM_RCS_BINDING;

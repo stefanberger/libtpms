@@ -18,12 +18,12 @@ BOOL CryptHashInit(void);
 // HashDefArray is consistent with the HASH_COUNT.
 BOOL CryptHashStartup(void);
 
-//*** CryptGetHashDef()
+//*** CryptoHash_GetHashDef()
 // This function accesses the hash descriptor associated with a hash a
 // algorithm. The function returns a pointer to a 'null' descriptor if hashAlg is
 // TPM_ALG_NULL or not a defined algorithm.
 PHASH_DEF
-CryptGetHashDef(TPM_ALG_ID hashAlg);
+CryptoHash_GetHashDef(TPM_ALG_ID hashAlg);
 
 //*** CryptoHash_IsValidAlg()
 // This function tests to see if an algorithm ID is a valid hash algorithm. If

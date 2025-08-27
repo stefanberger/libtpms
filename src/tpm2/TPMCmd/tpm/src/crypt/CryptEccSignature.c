@@ -176,7 +176,7 @@ Exit:
     return retVal;
 }
 
-//***CryptEccCommitCompute()
+//***CryptoEcc_CommitCompute()
 // This function performs the point multiply operations required by TPM2_Commit.
 //
 // If 'B' or 'M' is provided, they must be on the curve defined by 'curveId'. This
@@ -192,7 +192,7 @@ Exit:
 //                              at infinity
 //      TPM_RC_CANCELED         a cancel indication was asserted during this
 //                              function
-LIB_EXPORT TPM_RC CryptEccCommitCompute(
+LIB_EXPORT TPM_RC CryptoEcc_CommitCompute(
     TPMS_ECC_POINT*      K,        // OUT: [d]B or [r]Q
     TPMS_ECC_POINT*      L,        // OUT: [r]B
     TPMS_ECC_POINT*      E,        // OUT: [r]M

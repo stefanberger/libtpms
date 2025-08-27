@@ -123,6 +123,6 @@ typedef void (*TpmCryptSetSymKeyCall_t)(const BYTE* in, BYTE* out, void* keySche
 typedef union tpmCryptKeySchedule_t tpmCryptKeySchedule_t;
 
 // This definition would change if there were something to report
-#define SymLibSimulationEnd()
+#define CryptoSym_LibSimulationEnd()
 
 #endif  // SYM_LIB_DEFINED

@@ -41,7 +41,7 @@ INT16
 X509AddSigningAlgorithmECC(
     OBJECT* signKey, TPMT_SIG_SCHEME* scheme, ASN1MarshalContext* ctx)
 {
-    PHASH_DEF hashDef = CryptGetHashDef(scheme->details.any.hashAlg);
+    PHASH_DEF hashDef = CryptoHash_GetHashDef(scheme->details.any.hashAlg);
     //
     NOT_REFERENCED(signKey);
     // If the desired hashAlg definition wasn't found...

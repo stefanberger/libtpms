@@ -69,12 +69,12 @@ LIB_EXPORT void _TPM_Init(void)
     {
         FAIL(FATAL_ERROR_NV_INIT);
     }
-    else if(!CryptInit())
+    else if(!CryptoCommon_Init())
     {
         FAIL(FATAL_ERROR_CRYPTO_INIT);
     }
 #else								// libtpms added begin
-    BOOL inFailureMode = (g_nvOk == FALSE) || (CryptInit() == FALSE);
+    BOOL inFailureMode = (g_nvOk == FALSE) || (CryptoCommon_Init() == FALSE);
     if (inFailureMode)
         _plat__SetInFailureMode(TRUE);
 #endif								// libtpms added end

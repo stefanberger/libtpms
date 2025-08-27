@@ -313,6 +313,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Session/StartAuthSession.c \
 	tpm2/TPMCmd/tpm/src/command/Signature/Sign.c \
 	tpm2/TPMCmd/tpm/src/command/Signature/VerifySignature.c \
+	tpm2/TPMCmd/tpm/src/command/Startup/Startup.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/EncryptDecrypt.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/EncryptDecrypt_spt.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/Hash.c \

@@ -66,7 +66,7 @@ LIB_EXPORT int TPM_Manufacture(
     }
 
     // Do power on initializations of the cryptographic libraries.
-    CryptInit();
+    CryptoCommon_Init();
 
     s_DAPendingOnNV = FALSE;
 
@@ -75,7 +75,7 @@ LIB_EXPORT int TPM_Manufacture(
 
     // Clear the magic value in the DRBG state
     go.drbgState.magic = 0;
-    if (CryptStartup(SU_RESET) == FALSE) { // libtpms added begin
+    if (CryptoCommon_Startup(SU_RESET) == FALSE) { // libtpms added begin
         TPMLIB_LogTPM2Error(
             "CryptStartup failed:\n"
             "IsEntropyBad            : %d\n"
@@ -169,14 +169,14 @@ LIB_EXPORT int TPM_TearDown(void)
 LIB_EXPORT void TpmEndSimulation(void)
 {
 #if SIMULATION
-    HashLibSimulationEnd();
-    SymLibSimulationEnd();
+    CryptoHash_LibSimulationEnd();
+    CryptoSym_LibSimulationEnd();
     MathLibSimulationEnd();
 #  if ALG_RSA
-    //RsaSimulationEnd();
+    //CryptoRsa_LibSimulationEnd();
 #  endif
 #  if ALG_ECC
-    EccSimulationEnd();
+    CryptoEcc_LibSimulationEnd();
 #  endif
 #endif  // SIMULATION
 }

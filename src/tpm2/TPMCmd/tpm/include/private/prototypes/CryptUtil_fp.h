@@ -51,7 +51,7 @@ TPM_RC CryptXORObfuscation(TPM_ALG_ID hash,      // IN: hash algorithm for KDF
                            BYTE*      data       // IN/OUT: data to be XORed in place
 );
 
-//*** CryptInit()
+//*** CryptoCommon_Init()
 // This function is called when the TPM receives a _TPM_Init indication.
 //
 // NOTE: The hash algorithms do not have to be tested, they just need to be
@@ -61,9 +61,9 @@ TPM_RC CryptXORObfuscation(TPM_ALG_ID hash,      // IN: hash algorithm for KDF
 //      TRUE(1)         initializations succeeded
 //      FALSE(0)        initialization failed and caller should place the TPM into
 //                      Failure Mode
-BOOL CryptInit(void);
+BOOL CryptoCommon_Init(void);
 
-//*** CryptStartup()
+//*** CryptoCommon_Startup()
 // This function is called by TPM2_Startup() to initialize the functions in
 // this cryptographic library and in the provided CryptoLibrary. This function
 // and CryptUtilInit() are both provided so that the implementation may move the
@@ -72,7 +72,7 @@ BOOL CryptInit(void);
 //      TRUE(1)         startup succeeded
 //      FALSE(0)        startup failed and caller should place the TPM into
 //                      Failure Mode
-BOOL CryptStartup(STARTUP_TYPE type  // IN: the startup type
+BOOL CryptoCommon_Startup(STARTUP_TYPE type  // IN: the startup type
 );
 
 //****************************************************************************
@@ -142,9 +142,9 @@ CryptoCommon_SecretDecrypt(OBJECT*      decryptKey,   // IN: decrypt key
                    TPM2B_DATA*             data     // OUT: decrypted secret value
 );
 
-//*** CryptParameterEncryption()
+//*** CryptoCommon_ParameterEncryption()
 // This function does in-place encryption of a response parameter.
-TPM_RC CryptParameterEncryption(
+TPM_RC CryptoCommon_ParameterEncryption(
     TPM_HANDLE handle,             // IN: encrypt session handle
     TPM2B*     nonceCaller,        // IN: nonce caller
     INT32      bufferSize,         // IN: size of parameter buffer
@@ -155,13 +155,13 @@ TPM_RC CryptParameterEncryption(
     BYTE* buffer                   // IN/OUT: parameter buffer to be encrypted
 );
 
-//*** CryptParameterDecryption()
+//*** CryptoCommon_ParameterDecryption()
 // This function does in-place decryption of a command parameter.
 //  Return Type: TPM_RC
 //      TPM_RC_SIZE             The number of bytes in the input buffer is less than
 //                              the number of bytes to be decrypted.
 TPM_RC
-CryptParameterDecryption(
+CryptoCommon_ParameterDecryption(
     TPM_HANDLE handle,             // IN: encrypted session handle
     TPM2B*     nonceCaller,        // IN: nonce caller
     INT32      bufferSize,         // IN: size of parameter buffer

@@ -13,7 +13,7 @@
 //** Functions
 
 #  if SIMULATION
-void EccSimulationEnd(void)
+void CryptoEcc_LibSimulationEnd(void)
 {
 #    if SIMULATION
 // put things to be printed at the end of the simulation here
@@ -47,7 +47,7 @@ void ClearPoint2B(TPMS_ECC_POINT* p  // IN: the point
     }
 }
 
-//*** CryptEccGetParametersByCurveId()
+//*** CryptoEcc_GetParametersByCurveId()
 // This function returns a pointer to the curve data that is associated with
 // the indicated curveId.
 // If there is no curve with the indicated ID, the function returns NULL. This
@@ -55,7 +55,7 @@ void ClearPoint2B(TPMS_ECC_POINT* p  // IN: the point
 //  Return Type: const TPM_ECC_CURVE_METADATA
 //      NULL            curve with the indicated TPM_ECC_CURVE is not implemented
 //      != NULL         pointer to the curve data
-LIB_EXPORT const TPM_ECC_CURVE_METADATA* CryptEccGetParametersByCurveId(
+LIB_EXPORT const TPM_ECC_CURVE_METADATA* CryptoEcc_GetParametersByCurveId(
     TPM_ECC_CURVE curveId  // IN: the curveID
 )
 {
@@ -73,7 +73,7 @@ LIB_EXPORT const TPM_ECC_CURVE_METADATA* CryptEccGetParametersByCurveId(
 LIB_EXPORT UINT16 CryptEccGetKeySizeForCurve(TPM_ECC_CURVE curveId  // IN: the curve
 )
 {
-    const TPM_ECC_CURVE_METADATA* curve = CryptEccGetParametersByCurveId(curveId);
+    const TPM_ECC_CURVE_METADATA* curve = CryptoEcc_GetParametersByCurveId(curveId);
     UINT16                        keySizeInBits;
     //
     keySizeInBits = (curve != NULL) ? curve->keySizeBits : 0;
@@ -83,7 +83,7 @@ LIB_EXPORT UINT16 CryptEccGetKeySizeForCurve(TPM_ECC_CURVE curveId  // IN: the c
 //***CryptoCommon_EccGetOID()
 const BYTE* CryptoCommon_EccGetOID(TPM_ECC_CURVE curveId)
 {
-    const TPM_ECC_CURVE_METADATA* curve = CryptEccGetParametersByCurveId(curveId);
+    const TPM_ECC_CURVE_METADATA* curve = CryptoEcc_GetParametersByCurveId(curveId);
     return (curve != NULL) ? curve->OID : NULL;
 }
 
@@ -186,7 +186,7 @@ const TPMT_ECC_SCHEME* CryptoCommon_GetCurveSignScheme(
     TPM_ECC_CURVE curveId  // IN: The curve selector
 )
 {
-    const TPM_ECC_CURVE_METADATA* curve = CryptEccGetParametersByCurveId(curveId);
+    const TPM_ECC_CURVE_METADATA* curve = CryptoEcc_GetParametersByCurveId(curveId);
 
     if(curve != NULL)
         return &(curve->sign);
@@ -322,7 +322,7 @@ BOOL CryptEccGetParameters(
     TPMS_ALGORITHM_DETAIL_ECC* parameters  // OUT: ECC parameters
 )
 {
-    const TPM_ECC_CURVE_METADATA* curve = CryptEccGetParametersByCurveId(curveId);
+    const TPM_ECC_CURVE_METADATA* curve = CryptoEcc_GetParametersByCurveId(curveId);
     BOOL                          found = curve != NULL;
 
     if(found)
@@ -596,10 +596,10 @@ BOOL TpmEcc_GenerateKeyPair(Crypt_Int*            bnD,  // OUT: private scalar
 
 #endif // libtpms added end
 
-//***CryptEccNewKeyPair(***)
+//***CryptoEcc_NewKeyPair(***)
 // This function creates an ephemeral ECC. It is ephemeral in that
 // is expected that the private part of the key will be discarded
-LIB_EXPORT TPM_RC CryptEccNewKeyPair(
+LIB_EXPORT TPM_RC CryptoEcc_NewKeyPair(
     TPMS_ECC_POINT*      Qout,    // OUT: the public point
     TPM2B_ECC_PARAMETER* dOut,    // OUT: the private scalar
     TPM_ECC_CURVE        curveId  // IN: the curve for the key

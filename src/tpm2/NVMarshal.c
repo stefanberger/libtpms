@@ -2582,7 +2582,7 @@ HASH_STATE_Unmarshal(HASH_STATE *data, BYTE **buffer, INT32 *size)
         }
     }
     if (rc == TPM_RC_SUCCESS) {
-        data->def = CryptGetHashDef(data->hashAlg);
+        data->def = CryptoHash_GetHashDef(data->hashAlg);
         if (!data->def) {
             TPMLIB_LogTPM2Error("Could not get hash function interface for "
                                 "hashAlg 0x%02x\n", data->hashAlg);

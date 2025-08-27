@@ -160,6 +160,6 @@ typedef const BYTE* PCBYTE;
 
 #define LibHashInit()
 // This definition would change if there were something to report
-#define HashLibSimulationEnd()
+#define CryptoHash_LibSimulationEnd()
 
 #endif  // HASH_LIB_DEFINED

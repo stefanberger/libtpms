@@ -25,7 +25,7 @@
 // ***************************************************************************
 
 //** ExtMath_LibInit()
-// This function is called by CryptInit() so that necessary initializations can be
+// This function is called by CryptoCommon_Init() so that necessary initializations can be
 // performed on the cryptographic library.
 LIB_EXPORT int ExtMath_LibInit(void);
 

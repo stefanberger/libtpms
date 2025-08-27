@@ -153,13 +153,13 @@ LIB_EXPORT TPM_RC CryptoEcc_DivideB(const TPM2B* n,  // IN: numerator
     return TPM_RC_SUCCESS;
 }
 
-//*** AdjustNumberB()
+//*** CryptoCommon_AdjustNumberB()
 // Remove/add leading zeros from a number in a TPM2B. Will try to make the number
 // by adding or removing leading zeros. If the number is larger than the requested
 // size, it will make the number as small as possible. Setting 'requestedSize' to
 // zero is equivalent to requesting that the number be normalized.
 UINT16
-AdjustNumberB(TPM2B* num, UINT16 requestedSize)
+CryptoCommon_AdjustNumberB(TPM2B* num, UINT16 requestedSize)
 {
     BYTE*  from;
     UINT16 i;
@@ -191,10 +191,11 @@ AdjustNumberB(TPM2B* num, UINT16 requestedSize)
     return num->size;
 }
 
-//*** ShiftLeft()
+//*** CryptoCommon_ShiftLeft()
 // This function shifts a byte buffer (a TPM2B) one byte to the left. That is,
 // the most significant bit of the most significant byte is lost.
-TPM2B* ShiftLeft(TPM2B* value  // IN/OUT: value to shift and shifted value out
+TPM2B* CryptoCommon_ShiftLeft(
+    TPM2B* value  // IN/OUT: value to shift and shifted value out
 )
 {
     UINT16 count  = value->size;

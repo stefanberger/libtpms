@@ -92,7 +92,7 @@ TPM2_ECDH_KeyGen(ECDH_KeyGen_In*  in,  // IN: input parameter list
     {
         TPMT_PUBLIC* keyPublic = &eccKey->publicArea;
         // Create ephemeral ECC key
-        result = CryptEccNewKeyPair(&out->pubPoint.point,
+        result = CryptoEcc_NewKeyPair(&out->pubPoint.point,
                                       &sensitive,
                                       keyPublic->parameters.eccDetail.curveID);
         if(result == TPM_RC_SUCCESS)
