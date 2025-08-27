@@ -20,7 +20,7 @@ static void SchnorrReduce(TPM2B*           number,    // IN/OUT: Value to reduce
                           const Crypt_Int* reference  // IN: the reference value
 )
 {
-    UINT16 maxBytes = (UINT16)BITS_TO_BYTES(ExtMath_SizeInBits(reference));
+    UINT16 maxBytes = (UINT16)BITS_TO_BYTES(CryptoMath_SizeInBits(reference));
     if(number->size > maxBytes)
         number->size = maxBytes;
 }
@@ -63,26 +63,26 @@ TPM_RC TpmEcc_SignEcSchnorr(
     if(E == NULL)
         ERROR_EXIT(TPM_RC_VALUE);
 
-    order = ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E));
-    prime = ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E));
+    order = CryptoMath_CurveGetOrder(CryptoMath_CurveGetCurveId(E));
+    prime = CryptoMath_CurveGetOrder(CryptoMath_CurveGetCurveId(E));
 
     // If the digest does not produce a hash, then null the signature and return
     // a failure.
     if(digestSize == 0)
     {
-        ExtMath_SetWord(bnR, 0);
-        ExtMath_SetWord(bnS, 0);
+        CryptoMath_SetWord(bnR, 0);
+        CryptoMath_SetWord(bnS, 0);
         ERROR_EXIT(TPM_RC_SCHEME);
     }
     do
     {
         // Generate a random key pair
-        if(!TpmEcc_GenerateKeyPair(bnK, ecR, E, rand))
+        if(!CryptoEcc_GenerateKeyPair(bnK, ecR, E, rand))
             break;
         // Convert R.x to a string
-        TpmMath_IntTo2B(ExtEcc_PointX(ecR),
-                        e,
-                        (NUMBYTES)BITS_TO_BYTES(ExtMath_SizeInBits(prime)));
+        CryptoMath_IntTo2B(CryptoMath_PointX(ecR),
+                           e,
+                           (NUMBYTES)BITS_TO_BYTES(CryptoMath_SizeInBits(prime)));
 
         // f) compute r = Hash(e || P) (mod n)
         CryptoHash_HashStart(&hashState, hashAlg);
@@ -92,10 +92,14 @@ TPM_RC TpmEcc_SignEcSchnorr(
         // Reduce the hash size if it is larger than the curve order
         SchnorrReduce(e, order);
         // Convert hash to number
-        TpmMath_IntFrom2B(bnR, e);
+        CryptoMath_IntFrom2B(bnR, e);
         // Do the Schnorr computation
         retVal = TpmEcc_SchnorrCalculateS(
-            bnS, bnK, bnR, bnD, ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E)));
+            bnS,
+            bnK,
+            bnR,
+            bnD,
+            CryptoMath_CurveGetOrder(CryptoMath_CurveGetCurveId(E)));
     } while(retVal == TPM_RC_NO_RESULT);
 Exit:
     return retVal;
@@ -118,7 +122,7 @@ TPM_RC TpmEcc_ValidateSignatureEcSchnorr(
     CRYPT_INT_MAX(bnRn);
     CRYPT_POINT_VAR(ecE);
     CRYPT_INT_MAX(bnEx);
-    const Crypt_Int* order      = ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E));
+    const Crypt_Int* order = CryptoMath_CurveGetOrder(CryptoMath_CurveGetCurveId(E));
     UINT16           digestSize = CryptoCommon_HashGetDigestSize(hashAlg);
     HASH_STATE       hashState;
     TPM2B_TYPE(BUFFER, MAX(MAX_ECC_PARAMETER_BYTES, MAX_DIGEST_SIZE));
@@ -131,20 +135,25 @@ TPM_RC TpmEcc_ValidateSignatureEcSchnorr(
 	return TPM_RC_HASH;					// libtpms added end
     //
     // E = [s]G - [r]Q
-    ExtMath_Mod(bnR, order);
+    CryptoMath_Mod(bnR, order);
     // Make -r = n - r
-    ExtMath_Subtract(bnRn, order, bnR);
+    CryptoMath_Subtract(bnRn, order, bnR);
     // E = [s]G + [-r]Q
-    OK = TpmEcc_PointMult(
-             ecE, ExtEcc_CurveGetG(ExtEcc_CurveGetCurveId(E)), bnS, ecQ, bnRn, E)
+    OK = TpmEcc_PointMult(ecE,
+                          CryptoMath_CurveGetG(CryptoMath_CurveGetCurveId(E)),
+                          bnS,
+                          ecQ,
+                          bnRn,
+                          E)
          == TPM_RC_SUCCESS;
     //   // reduce the x portion of E mod q
-    //    OK = OK && ExtMath_Mod(ecE->x, order);
+    //    OK = OK && CryptoMath_Mod(ecE->x, order);
     // Convert to byte string
     OK = OK
-         && TpmMath_IntTo2B(ExtEcc_PointX(ecE),
-                            &Ex2.b,
-                            (NUMBYTES)(BITS_TO_BYTES(ExtMath_SizeInBits(order))));
+         && CryptoMath_IntTo2B(
+             CryptoMath_PointX(ecE),
+             &Ex2.b,
+             (NUMBYTES)(BITS_TO_BYTES(CryptoMath_SizeInBits(order))));
     if(OK)
     {
         // Ex = h(pE.x || digest)
@@ -153,9 +162,9 @@ TPM_RC TpmEcc_ValidateSignatureEcSchnorr(
         CryptoHash_DigestUpdate(&hashState, digest->t.size, digest->t.buffer);
         Ex2.t.size = CryptoHash_HashEnd(&hashState, digestSize, Ex2.t.buffer);
         SchnorrReduce(&Ex2.b, order);
-        TpmMath_IntFrom2B(bnEx, &Ex2.b);
+        CryptoMath_IntFrom2B(bnEx, &Ex2.b);
         // see if Ex matches R
-        OK = ExtMath_UnsignedCmp(bnEx, bnR) == 0;
+        OK = CryptoMath_UnsignedCmp(bnEx, bnR) == 0;
     }
     return (OK) ? TPM_RC_SUCCESS : TPM_RC_SIGNATURE;
 }

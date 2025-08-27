@@ -35,18 +35,18 @@ TPM_RC TpmEcc_SchnorrCalculateS(
     CRYPT_INT_VAR(bnT1, MAX_ECC_PARAMETER_BYTES * 2 * 8);
     //
     // Reduce bnR without changing the input value
-    ExtMath_Divide(NULL, bnT1, bnR, bnN);
-    if(ExtMath_IsZero(bnT1))
+    CryptoMath_Divide(NULL, bnT1, bnR, bnN);
+    if(CryptoMath_IsZero(bnT1))
         return TPM_RC_NO_RESULT;
     // compute s = (k + r * d)(mod n)
     // r * d
-    if (!ExtMath_Multiply(bnT1, bnT1, bnD))	// libtpms changed
+    if (!CryptoMath_Multiply(bnT1, bnT1, bnD))	// libtpms changed
         return TPM_RC_MEMORY;			// libtpms added; Use RC_MEMORY so caller does not retry forever
     // k + r * d
-    ExtMath_Add(bnT1, bnT1, bnK);
+    CryptoMath_Add(bnT1, bnT1, bnK);
     // k + r * d (mod n)
-    ExtMath_Divide(NULL, bnS, bnT1, bnN);
-    return (ExtMath_IsZero(bnS)) ? TPM_RC_NO_RESULT : TPM_RC_SUCCESS;
+    CryptoMath_Divide(NULL, bnS, bnT1, bnN);
+    return (CryptoMath_IsZero(bnS)) ? TPM_RC_NO_RESULT : TPM_RC_SUCCESS;
 }
 
 #endif  // (ALG_ECC && (ALG_ECSCHNORR || ALG_ECDAA))

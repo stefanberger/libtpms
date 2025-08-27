@@ -429,7 +429,7 @@ BOOL CryptoCommon_Init(void)
 
     // Do any library initializations that are necessary. If any fails,
     // the caller should go into failure mode;
-    ok = ExtMath_LibInit();
+    ok = CryptoMath_LibInit();
     ok = ok && CryptSymInit();
     ok = ok && CryptRandInit();
     ok = ok && CryptHashInit();
@@ -462,7 +462,7 @@ BOOL CryptoCommon_Startup(STARTUP_TYPE type  // IN: the startup type
          && TpmRsa_LibStartup()
 #endif  // ALG_RSA
 #if ALG_ECC
-         && CryptEccStartup()
+         && CryptoEcc_LibStartup()
 #endif  // ALG_ECC
         ;
 #if ALG_ECC
@@ -1139,7 +1139,7 @@ CryptoCommon_CreateObject(OBJECT*                object,  // IN: new object stru
 #if ALG_ECC
         // Create ECC key
         case TPM_ALG_ECC:
-            result = CryptEccGenerateKey(publicArea, sensitive, rand);
+            result = CryptoEcc_GenerateKey(publicArea, sensitive, rand);
             break;
 #endif  // ALG_ECC
         case TPM_ALG_SYMCIPHER:
@@ -1615,7 +1615,7 @@ CryptoCommon_Sign(OBJECT*          signKey,     // IN: signing key
             // The reason that signScheme is passed to CryptEccSign but not to the
             // other signing methods is that the signing for ECC may be split and
             // need the 'r' value that is in the scheme but not in the signature.
-            result = CryptEccSign(
+            result = CryptoEcc_Sign(
                 signature, signKey, digest, (TPMT_ECC_SCHEME*)signScheme, NULL);
             break;
 #endif  // ALG_ECC
@@ -1676,7 +1676,7 @@ CryptoCommon_ValidateSignature(TPMI_DH_OBJECT  keyHandle,  // IN: The handle of 
 
 #if ALG_ECC
         case TPM_ALG_ECC:
-            result = CryptEccValidateSignature(signature, signObject, digest);
+            result = CryptoEcc_ValidateSignature(signature, signObject, digest);
             break;
 #endif  // ALG_ECC
 
@@ -1780,7 +1780,7 @@ CryptoCommon_ValidateKeys(TPMT_PUBLIC*    publicArea,
         {
             TPMI_ECC_CURVE curveId;
             curveId        = params->eccDetail.curveID;
-            keySizeInBytes = BITS_TO_BYTES(CryptEccGetKeySizeForCurve(curveId));
+            keySizeInBytes = BITS_TO_BYTES(CryptoEcc_GetKeySizeForCurve(curveId));
             if(sensitive == NULL)
             {
                 // Validate the public key size
@@ -1797,7 +1797,7 @@ CryptoCommon_ValidateKeys(TPMT_PUBLIC*    publicArea,
             {
                 // If the nameAlg is TPM_ALG_NULL, then only verify that the
                 // private part of the key is OK.
-                if(!CryptEccIsValidPrivateKey(&sensitive->sensitive.ecc, curveId))
+                if(!CryptoEcc_IsValidPrivateKey(&sensitive->sensitive.ecc, curveId))
                     return TPM_RCS_KEY_SIZE;
                 if(publicArea->nameAlg != TPM_ALG_NULL)
                 {

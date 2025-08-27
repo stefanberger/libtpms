@@ -9,15 +9,15 @@
 
 // Underlying declarations for our functions, which are expected to exactly match CryptRsa_Interface.h
 
-//*** CryptRsaInitReference()
+//*** CryptoRsa_LibInit()
 // Function called at _TPM_Init().
-BOOL CryptRsaInitReference(void);
+BOOL CryptoRsa_LibInit(void);
 
-//*** CryptRsaStartupReference()
+//*** CryptoRsa_LibStartup()
 // Function called at TPM2_Startup()
-BOOL CryptRsaStartupReference(void);
+BOOL CryptoRsa_LibStartup(void);
 
-//*** CryptRsaEncryptReference()
+//*** CryptoRsa_Encrypt()
 // This is the entry point for encryption using RSA. Encryption is
 // use of the public exponent. The padding parameter determines what
 // padding will be used.
@@ -38,7 +38,7 @@ BOOL CryptRsaStartupReference(void);
 //                        of the modulus)
 //      TPM_RC_SCHEME    'padType' is not a supported scheme
 //
-LIB_EXPORT TPM_RC CryptRsaEncryptReference(
+LIB_EXPORT TPM_RC CryptoRsa_Encrypt(
     TPM2B_PUBLIC_KEY_RSA* cOut,    // OUT: the encrypted data
     TPM2B*                dIn,     // IN: the data to encrypt
     OBJECT*               key,     // IN: the key used for encryption
@@ -49,7 +49,7 @@ LIB_EXPORT TPM_RC CryptRsaEncryptReference(
                                    //     state (mostly for testing)
 );
 
-//*** CryptRsaDecryptReference()
+//*** CryptoRsa_Decrypt()
 // This is the entry point for decryption using RSA. Decryption is
 // use of the private exponent. The 'padType' parameter determines what
 // padding was used.
@@ -61,7 +61,7 @@ LIB_EXPORT TPM_RC CryptRsaEncryptReference(
 //      TPM_RC_VALUE       'dOutSize' is not large enough for the result
 //      TPM_RC_SCHEME      'padType' is not supported
 //
-LIB_EXPORT TPM_RC CryptRsaDecryptReference(
+LIB_EXPORT TPM_RC CryptoRsa_Decrypt(
     TPM2B*            dOut,    // OUT: the decrypted data
     TPM2B*            cIn,     // IN: the data to decrypt
     OBJECT*           key,     // IN: the key to use for decryption
@@ -69,7 +69,7 @@ LIB_EXPORT TPM_RC CryptRsaDecryptReference(
     const TPM2B*      label    // IN: in case it is needed for the scheme
 );
 
-//*** CryptRsaSignReference()
+//*** CryptoRsa_Sign()
 // This function is used to generate an RSA signature of the type indicated in
 // 'scheme'.
 //
@@ -77,7 +77,7 @@ LIB_EXPORT TPM_RC CryptRsaDecryptReference(
 //      TPM_RC_SCHEME       'scheme' or 'hashAlg' are not supported
 //      TPM_RC_VALUE        'hInSize' does not match 'hashAlg' (for RSASSA)
 //
-LIB_EXPORT TPM_RC CryptRsaSignReference(
+LIB_EXPORT TPM_RC CryptoRsa_Sign(
     TPMT_SIGNATURE* sigOut,
     OBJECT*         key,  // IN: key to use
     TPM2B_DIGEST*   hIn,  // IN: the digest to sign
@@ -85,7 +85,7 @@ LIB_EXPORT TPM_RC CryptRsaSignReference(
                           //      to use (mostly for testing)
 );
 
-//*** CryptRsaValidateSignatureReference()
+//*** CryptoRsa_ValidateSignature()
 // This function is used to validate an RSA signature. If the signature is valid
 // TPM_RC_SUCCESS is returned. If the signature is not valid, TPM_RC_SIGNATURE is
 // returned. Other return codes indicate either parameter problems or fatal errors.
@@ -94,19 +94,19 @@ LIB_EXPORT TPM_RC CryptRsaSignReference(
 //      TPM_RC_SIGNATURE    the signature does not check
 //      TPM_RC_SCHEME       unsupported scheme or hash algorithm
 //
-LIB_EXPORT TPM_RC CryptRsaValidateSignatureReference(
+LIB_EXPORT TPM_RC CryptoRsa_ValidateSignature(
     TPMT_SIGNATURE* sig,    // IN: signature
     OBJECT*         key,    // IN: public modulus
     TPM2B_DIGEST*   digest  // IN: The digest being validated
 );
 
-//*** CryptRsaGenerateKeyReference()
+//*** CryptoRsa_GenerateKey()
 // Generate an RSA key from a provided seed
 //  Return Type: TPM_RC
 //      TPM_RC_CANCELED     operation was canceled
 //      TPM_RC_RANGE        public exponent is not supported
 //      TPM_RC_VALUE        could not find a prime using the provided parameters
-LIB_EXPORT TPM_RC CryptRsaGenerateKeyReference(
+LIB_EXPORT TPM_RC CryptoRsa_GenerateKey(
     TPMT_PUBLIC*    publicArea,
     TPMT_SENSITIVE* sensitive,
     OBJECT*         rsaKey,		// libtpms added: IN/OUT: The object structure in which the key is created.
@@ -123,7 +123,7 @@ CryptRsaLoadPrivateExponentReference(TPMT_PUBLIC*    publicArea,
                                      TPMT_SENSITIVE* sensitive,
                                      OBJECT*         rsaKey);
 
-//*** RSAEPReference()
+//*** RSAEP()
 // This function performs the RSAEP operation defined in PKCS#1v2.1. It is
 // an exponentiation of a value ('m') with the public exponent ('e'), modulo
 // the public ('n').
@@ -131,7 +131,7 @@ CryptRsaLoadPrivateExponentReference(TPMT_PUBLIC*    publicArea,
 //  Return Type: TPM_RC
 //      TPM_RC_VALUE     number to exponentiate is larger than the modulus
 //
-TPM_RC RSAEPReference(
+TPM_RC RSAEP(
     TPM2B* dInOut,  // IN: size of the encrypted block and the size of
                     //     the encrypted value. It must be the size of
                     //     the modulus.
@@ -152,7 +152,7 @@ TPM_RC RSAEPReference(
 //  Return Type: TPM_RC
 //      TPM_RC_SIZE         the value to decrypt is larger than the modulus
 //
-TPM_RC RSADPReference(TPM2B*  inOut,  // IN/OUT: the value to encrypt
+TPM_RC RSADP(TPM2B*  inOut,  // IN/OUT: the value to encrypt
                       OBJECT* key     // IN: the key
 );
 

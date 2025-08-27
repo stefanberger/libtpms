@@ -32,10 +32,10 @@ TPM_RC TpmEcc_SignEcSm2(Crypt_Int* bnR,  // OUT: 'r' component of the signature
     CRYPT_ECC_NUM(bnT);  // temp
     CRYPT_POINT_VAR(Q1);
     const Crypt_Int* order =
-        (E != NULL) ? ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E)) : NULL;
+        (E != NULL) ? CryptoMath_CurveGetOrder(CryptoMath_CurveGetCurveId(E)) : NULL;
 
 // libtpms added begin
-    UINT32                    orderBits = ExtMath_SizeInBits(order);
+    UINT32                    orderBits = CryptoMath_SizeInBits(order);
     BOOL                      atByteBoundary = (orderBits & 7) == 0;
     CRYPT_ECC_NUM(bnK1);
     if (!E)
@@ -68,8 +68,8 @@ loop:
     // byte boundary we require that the random number bnK comes back with
     // a requested number of bytes.
     if (!atByteBoundary) {
-         TpmMath_GetRandomInRange(bnK, order, rand);
-         ExtMath_Add(bnK1, bnK, order);
+         CryptoMath_GetRandomInRange(bnK, order, rand);
+         CryptoMath_Add(bnK1, bnK, order);
 #  ifdef _SM2_SIGN_DEBUG
     TpmEccDebug_FromHex(bnK,
                         "6CB28D99385C175C94F94E934817663F"
@@ -79,7 +79,7 @@ loop:
     // A4: Figure out the point of elliptic curve (x1, y1)=[k]G, and according
     // to details specified in 4.2.7 in Part 1 of this document, transform the
     // data type of x1 into an integer;
-        if(!ExtEcc_PointMultiply(Q1, NULL, bnK1, E))
+        if(!CryptoMath_PointMultiply(Q1, NULL, bnK1, E))
             goto loop;
     } else {
         BnGenerateRandomInRangeAllBytes((bigNum)bnK, (bigNum)order, rand);
@@ -89,45 +89,45 @@ loop:
                         "C176D925DD72B727260DBAAE1FB2F96F",
                         MAX_ECC_KEY_BYTES);
 #  endif
-        if(!ExtEcc_PointMultiply(Q1, NULL, bnK, E))
+        if(!CryptoMath_PointMultiply(Q1, NULL, bnK, E))
             goto loop;
     }						// libtpms modified end
     // A5: Figure out 'r' = ('e' + 'x1') mod 'n',
-    ExtMath_Add(bnR, bnE, ExtEcc_PointX(Q1));
-    ExtMath_Mod(bnR, order);
+    CryptoMath_Add(bnR, bnE, CryptoMath_PointX(Q1));
+    CryptoMath_Mod(bnR, order);
 #  ifdef _SM2_SIGN_DEBUG
     pAssert_RC(TpmEccDebug_HexEqual(bnR,
                                     "40F1EC59F793D9F49E09DCEF49130D41"
                                     "94F79FB1EED2CAA55BACDB49C4E755D1"));
 #  endif
     // if r=0 or r+k=n, return to A3;
-    if(ExtMath_IsZero(bnR))
+    if(CryptoMath_IsZero(bnR))
         goto loop;
-    ExtMath_Add(bnT, bnK, bnR);
-    if(ExtMath_UnsignedCmp(bnT, bnN) == 0)
+    CryptoMath_Add(bnT, bnK, bnR);
+    if(CryptoMath_UnsignedCmp(bnT, bnN) == 0)
         goto loop;
     // A6: Figure out s = ((1 + dA)^-1  (k - r  dA)) mod n,
     // if s=0, return to A3;
     // compute t = (1+dA)^-1
-    ExtMath_AddWord(bnT, bnD, 1);
-    ExtMath_ModInverse(bnT, bnT, order);
+    CryptoMath_AddWord(bnT, bnD, 1);
+    CryptoMath_ModInverse(bnT, bnT, order);
 #  ifdef _SM2_SIGN_DEBUG
     pAssert_RC(TpmEccDebug_HexEqual(bnT,
                                     "79BFCF3052C80DA7B939E0C6914A18CB"
                                     "B2D96D8555256E83122743A7D4F5F956"));
 #  endif
     // compute s = t * (k - r * dA) mod n
-    ExtMath_ModMult(bnS, bnR, bnD, order);
+    CryptoMath_ModMult(bnS, bnR, bnD, order);
     // k - r * dA mod n = k + n - ((r * dA) mod n)
-    ExtMath_Subtract(bnS, order, bnS);
-    ExtMath_Add(bnS, bnK, bnS);
-    ExtMath_ModMult(bnS, bnS, bnT, order);
+    CryptoMath_Subtract(bnS, order, bnS);
+    CryptoMath_Add(bnS, bnK, bnS);
+    CryptoMath_ModMult(bnS, bnS, bnT, order);
 #  ifdef _SM2_SIGN_DEBUG
     pAssert_RC(TpmEccDebug_HexEqual(bnS,
                                     "6FC6DAC32C5D5CF10C77DFB20F7C2EB6"
                                     "67A457872FB09EC56327A67EC7DEEBE7"));
 #  endif
-    if(ExtMath_IsZero(bnS))
+    if(CryptoMath_IsZero(bnS))
         goto loop;
 }
 // A7: According to details specified in 4.2.1 in Part 1 of this document,
@@ -163,7 +163,7 @@ TPM_RC TpmEcc_ValidateSignatureEcSm2(
     CRYPT_ECC_NUM(bnT);
     CRYPT_INT_MAX_INITIALIZED(bnE, digest);
     BOOL             OK;
-    const Crypt_Int* order = ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E));
+    const Crypt_Int* order = CryptoMath_CurveGetOrder(CryptoMath_CurveGetCurveId(E));
 
     if (digest->b.size == CryptoCommon_HashGetDigestSize(TPM_ALG_SHA1) &&	// libtpms added begin
 	RuntimeProfileRequiresAttributeFlags(&g_RuntimeProfile,
@@ -180,33 +180,33 @@ TPM_RC TpmEcc_ValidateSignatureEcSm2(
                                     "67A457872FB09EC56327A67EC7DEEBE7"));
 #  endif
     // b)   compute t  := (r + s) mod n
-    ExtMath_Add(bnT, bnR, bnS);
-    ExtMath_Mod(bnT, order);
+    CryptoMath_Add(bnT, bnR, bnS);
+    CryptoMath_Mod(bnT, order);
 #  ifdef _SM2_SIGN_DEBUG
     pAssert_RC(TpmEccDebug_HexEqual(bnT,
                                     "2B75F07ED7ECE7CCC1C8986B991F441A"
                                     "D324D6D619FE06DD63ED32E0C997C801"));
 #  endif
     // c)   verify that t > 0
-    OK = !ExtMath_IsZero(bnT);
+    OK = !CryptoMath_IsZero(bnT);
     if(!OK)
         // set T to a value that should allow rest of the computations to run
         // without trouble
-        ExtMath_Copy(bnT, bnS);
+        CryptoMath_Copy(bnT, bnS);
     // d)   compute (x, y) := [s]G + [t]Q
-    OK = ExtEcc_PointMultiplyAndAdd(P, NULL, bnS, ecQ, bnT, E);
+    OK = CryptoMath_PointMultiplyAndAdd(P, NULL, bnS, ecQ, bnT, E);
 #  ifdef _SM2_SIGN_DEBUG
     pAssert_RC(OK
-               && TpmEccDebug_HexEqual(ExtEcc_PointX(P),
+               && TpmEccDebug_HexEqual(CryptoMath_PointX(P),
                                        "110FCDA57615705D5E7B9324AC4B856D"
                                        "23E6D9188B2AE47759514657CE25D112"));
 #  endif
     // e)   compute r' := (e + x) mod n (the x coordinate is in bnT)
-    OK = OK && ExtMath_Add(bnRp, bnE, ExtEcc_PointX(P));
-    OK = OK && ExtMath_Mod(bnRp, order);
+    OK = OK && CryptoMath_Add(bnRp, bnE, CryptoMath_PointX(P));
+    OK = OK && CryptoMath_Mod(bnRp, order);
 
     // f)   verify that r' = r
-    OK = OK && (ExtMath_UnsignedCmp(bnR, bnRp) == 0);
+    OK = OK && (CryptoMath_UnsignedCmp(bnR, bnRp) == 0);
 
     if(!OK)
         return TPM_RC_SIGNATURE;

@@ -49,7 +49,7 @@ CryptIncrementalSelfTest(TPML_ALG* toTest,   // IN: list of algorithms to be tes
 // been called
 void CryptInitializeToTest(void);
 
-//*** CryptTestAlgorithm()
+//*** CryptoCommon_TestAlgorithm()
 // Only point of contact with the actual self tests. If a self-test fails, there
 // is no return and the TPM goes into failure mode.
 // The call to TestAlgorithm uses an algorithm selector and a bit vector. When the
@@ -63,6 +63,6 @@ void CryptInitializeToTest(void);
 //      TPM_RC_CANCELED     test was canceled
 LIB_EXPORT
 TPM_RC
-CryptTestAlgorithm(TPM_ALG_ID alg, ALGORITHM_VECTOR* toTest);
+CryptoCommon_TestAlgorithm(TPM_ALG_ID alg, ALGORITHM_VECTOR* toTest);
 
 #endif  // _CRYPT_SELF_TEST_FP_H_

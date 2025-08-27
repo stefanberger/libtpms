@@ -21,7 +21,7 @@
       do                                     \
       {                                      \
           if(TEST_BIT(alg, g_toTest))        \
-              CryptTestAlgorithm(alg, NULL); \
+              CryptoCommon_TestAlgorithm(alg, NULL); \
       } while(0)
 #else
 #  define TPM_DO_SELF_TEST(alg)

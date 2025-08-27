@@ -187,7 +187,6 @@ libtpms_tpm2_la_CFLAGS += -DTPM_POSIX
 
 libtpms_tpm2_la_SOURCES = \
 	tpm2/ACTCommands.c \
-	tpm2/AsymmetricCommands.c \
 	tpm2/AuditCommands.c \
 	tpm2/CapabilityCommands.c \
 	tpm2/ClockCommands.c \
@@ -225,6 +224,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/Platform/src/Unique.c \
 	tpm2/TPMCmd/Platform/src/VendorInfo.c \
 	tpm2/TPMCmd/Simulator/src/TPMCmdp.c \
+	tpm2/TPMCmd/tpm/cryptolibs/common/CryptEcc_Scheme.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/TpmEcc_Signature_ECDSA.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/CryptEccData.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/CryptEccCrypt.c \
@@ -253,6 +253,9 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/RSA_Decrypt.c \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/RSA_Encrypt.c \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/EC_Ephemeral.c \
+	tpm2/TPMCmd/tpm/src/command/Asymmetric/ECC_Decrypt.c \
+	tpm2/TPMCmd/tpm/src/command/Asymmetric/ECC_Encrypt.c \
+	tpm2/TPMCmd/tpm/src/command/Asymmetric/ECC_Parameters.c \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/ECDH_KeyGen.c \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/ECDH_ZGen.c \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/ZGen_2Phase.c \

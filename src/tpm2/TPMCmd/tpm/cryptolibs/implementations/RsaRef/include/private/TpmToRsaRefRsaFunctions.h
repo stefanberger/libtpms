@@ -19,25 +19,25 @@
 #ifndef _TPM_TO_RSA_REF_RSA_FUNCTIONS_H
 #define _TPM_TO_RSA_REF_RSA_FUNCTIONS_H
 
-#define TpmRsa_LibInit_IMPL()    CryptRsaInitReference()
-#define TpmRsa_LibStartup_IMPL() CryptRsaStartupReference()
+#define TpmRsa_LibInit_IMPL()    CryptoRsa_LibInit()
+#define TpmRsa_LibStartup_IMPL() CryptoRsa_LibStartup()
 
 // Function substitutions
 #define TpmRsa_Encrypt_IMPL(cOut, dIn, key, scheme, label, rand) \
-    CryptRsaEncryptReference(cOut, dIn, key, scheme, label, rand)
+    CryptoRsa_Encrypt(cOut, dIn, key, scheme, label, rand)
 
 #define TpmRsa_Decrypt_IMPL(dOut, cIn, key, scheme, label) \
-    CryptRsaDecryptReference(dOut, cIn, key, scheme, label)
+    CryptoRsa_Decrypt(dOut, cIn, key, scheme, label)
 
 #define TpmRsa_Sign_IMPL(sigOut, key, hIn, rand) \
-    CryptRsaSignReference(sigOut, key, hIn, rand)
+    CryptoRsa_Sign(sigOut, key, hIn, rand)
 
 #define TpmRsa_ValidateSignature_IMPL(sig, key, digest) \
-    CryptRsaValidateSignatureReference(sig, key, digest)
+    CryptoRsa_ValidateSignature(sig, key, digest)
 
 #define TpmRsa_GenerateKey_IMPL(                                       \
     TPMT_PUBLIC_publicArea, TPMT_SENSITIVE_sensitive, Object, RAND_STATE_rand) /* libtpms added OBJECT* */ \
-    CryptRsaGenerateKeyReference(                                      \
+    CryptoRsa_GenerateKey(                                      \
         TPMT_PUBLIC_publicArea, TPMT_SENSITIVE_sensitive, Object, RAND_STATE_rand)
 
 #define TpmRsa_LoadPrivateExponent_IMPL(TPMT_PUBLIC_publicArea,   \
@@ -47,9 +47,9 @@
                                          TPMT_SENSITIVE_sensitive, \
                                          OBJECT_rsaKey)
 
-#define TpmRsa_RSAEP_IMPL(dInOut, key) RSAEPReference(dInOut, key)
+#define TpmRsa_RSAEP_IMPL(dInOut, key) RSAEP(dInOut, key)
 
-#define TpmRsa_RSADP_IMPL(inOut, key) RSADPReference(inOut, key)
+#define TpmRsa_RSADP_IMPL(inOut, key) RSADP(inOut, key)
 
 #include "RsaRef_fp.h"
 

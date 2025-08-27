@@ -14,10 +14,10 @@
 #define _TPM_TO_ECC_REF_ECC_FUNCTIONS_H
 
 #define TpmEcc_SignEcdsa(bnR, bnS, E, bnD, digest, rand) \
-    TpmEcc_SignEcdsaReference(bnR, bnS, E, bnD, digest, rand)
+    TpmEcc_SignEcdsa(bnR, bnS, E, bnD, digest, rand)
 
 #define TpmEcc_ValidateSignatureEcdsa(bnR, bnS, E, ecQ, digest) \
-    TpmEcc_ValidateSignatureEcdsaReference(bnR, bnS, E, ecQ, digest)
+    TpmEcc_ValidateSignatureEcdsa(bnR, bnS, E, ecQ, digest)
 
 #include "EccRef_fp.h"	// libtpms added
 

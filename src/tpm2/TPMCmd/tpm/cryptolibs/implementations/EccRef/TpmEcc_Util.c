@@ -34,7 +34,7 @@ LIB_EXPORT Crypt_Point* TpmEcc_PointFrom2B(
 
     if(ecP != NULL)
     {
-        return ExtEcc_PointFromBytes(
+        return CryptoMath_PointFromBytes(
             ecP, p->x.t.buffer, p->x.t.size, p->y.t.buffer, p->y.t.size);
     }
     return ecP;  // will return NULL if ecP is NULL.
@@ -53,13 +53,13 @@ LIB_EXPORT BOOL TpmEcc_PointTo2B(
 )
 {
     pAssert_BOOL(p && ecP && E);
-    TPM_ECC_CURVE curveId = ExtEcc_CurveGetCurveId(E);
-    NUMBYTES      size    = CryptEccGetKeySizeForCurve(curveId);
+    TPM_ECC_CURVE curveId = CryptoMath_CurveGetCurveId(E);
+    NUMBYTES      size    = CryptoEcc_GetKeySizeForCurve(curveId);
     size                  = (UINT16)BITS_TO_BYTES(size);
     MemorySet(p, 0, sizeof(*p));
     p->x.t.size = size;
     p->y.t.size = size;
-    return ExtEcc_PointToBytes(
+    return CryptoMath_PointToBytes(
         ecP, p->x.t.buffer, &p->x.t.size, p->y.t.buffer, &p->y.t.size);
 }
 

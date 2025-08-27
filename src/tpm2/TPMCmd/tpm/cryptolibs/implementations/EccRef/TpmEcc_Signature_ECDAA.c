@@ -68,7 +68,7 @@ TPM_RC TpmEcc_SignEcdaa(
                 retVal = TPM_RC_NO_RESULT;
                 break;
             }
-            TpmMath_IntTo2B(bnT, &nonceK->b, 0);
+            CryptoMath_IntTo2B(bnT, &nonceK->b, 0);
 
             T.t.size = CryptoHash_HashStart(&state, scheme->details.ecdaa.hashAlg);
             if(T.t.size == 0)
@@ -80,14 +80,14 @@ TPM_RC TpmEcc_SignEcdaa(
                 CryptoCommon_DigestUpdate2B(&state, &nonceK->b);
                 CryptoCommon_DigestUpdate2B(&state, &digest->b);
                 CryptoCommon_HashEnd2B(&state, &T.b);
-                TpmMath_IntFrom2B(bnT, &T.b);
+                CryptoMath_IntFrom2B(bnT, &T.b);
                 // Watch out for the name collisions in this call!!
                 retVal = TpmEcc_SchnorrCalculateS(
                     bnS,
                     bnR,
                     bnT,
                     bnD,
-                    ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E)));
+                    CryptoMath_CurveGetOrder(CryptoMath_CurveGetCurveId(E)));
             }
         } while(retVal == TPM_RC_NO_RESULT);
         // Because the rule is that internal state is not modified if the command

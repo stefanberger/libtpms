@@ -665,7 +665,7 @@ static TPM_RC TestEccSignAndVerify(TPM_ALG_ID scheme, ALGORITHM_VECTOR* toTest)
     testObject.publicArea.parameters.eccDetail.curveID = c_testCurve;
 
     if(TPM_RC_SUCCESS
-       != CryptEccValidateSignature(
+       != CryptoEcc_ValidateSignature(
            &testSig, &testObject, (TPM2B_DIGEST*)&c_ecTestValue.b))
     {
         SELF_TEST_FAILURE;
@@ -674,14 +674,14 @@ static TPM_RC TestEccSignAndVerify(TPM_ALG_ID scheme, ALGORITHM_VECTOR* toTest)
 
     // Now sign and verify some data
     if(TPM_RC_SUCCESS
-       != CryptEccSign(
+       != CryptoEcc_Sign(
            &testSig, &testObject, (TPM2B_DIGEST*)&c_ecTestValue, &eccScheme, NULL))
         SELF_TEST_FAILURE;
 
     CHECK_CANCELED;
 
     if(TPM_RC_SUCCESS
-       != CryptEccValidateSignature(
+       != CryptoEcc_ValidateSignature(
            &testSig, &testObject, (TPM2B_DIGEST*)&c_ecTestValue))
         SELF_TEST_FAILURE;
 

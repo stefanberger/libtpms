@@ -32,7 +32,7 @@ static TPM_RC CryptRunSelfTests(
     {
         if(TEST_BIT(alg, *toTest))
         {
-            TPM_RC result = CryptTestAlgorithm(alg, toTest);
+            TPM_RC result = CryptoCommon_TestAlgorithm(alg, toTest);
             if(result != TPM_RC_SUCCESS)
                 return result;
         }
@@ -153,12 +153,12 @@ void CryptInitializeToTest(void)
 
     // Setting the algorithm to null causes the test function to just clear
     // out any algorithms for which there is no test.
-    CryptTestAlgorithm(TPM_ALG_ERROR, &g_toTest);
+    CryptoCommon_TestAlgorithm(TPM_ALG_ERROR, &g_toTest);
 
     return;
 }
 
-//*** CryptTestAlgorithm()
+//*** CryptoCommon_TestAlgorithm()
 // Only point of contact with the actual self tests. If a self-test fails, there
 // is no return and the TPM goes into failure mode.
 // The call to TestAlgorithm uses an algorithm selector and a bit vector. When the
@@ -172,7 +172,7 @@ void CryptInitializeToTest(void)
 //      TPM_RC_CANCELED     test was canceled
 LIB_EXPORT
 TPM_RC
-CryptTestAlgorithm(TPM_ALG_ID alg, ALGORITHM_VECTOR* toTest)
+CryptoCommon_TestAlgorithm(TPM_ALG_ID alg, ALGORITHM_VECTOR* toTest)
 {
     TPM_RC result;
 #if ENABLE_SELF_TESTS
