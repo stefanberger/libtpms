@@ -7,7 +7,6 @@
 #include "TpmASN1_fp.h"
 #include "X509_ECC_fp.h"
 #include "X509_spt_fp.h"
-#include "CryptHash_fp.h"
 
 #if ALG_ECC && CC_CertifyX509
 
@@ -50,7 +49,7 @@ X509AddSigningAlgorithmECC(
 
     switch(scheme->scheme)
     {
-#if ALG_ECDSA
+#  if ALG_ECDSA
         case TPM_ALG_ECDSA:
             // Make sure that we have an OID for this hash and ECC
             if((hashDef->ECDSA)[0] != ASN1_OBJECT_IDENTIFIER)
@@ -62,7 +61,7 @@ X509AddSigningAlgorithmECC(
             ASN1StartMarshalContext(ctx);
             ASN1PushOID(ctx, hashDef->ECDSA);
             return ASN1EndEncapsulation(ctx, ASN1_CONSTRUCTED_SEQUENCE);
-#endif  //  ALG_ECDSA
+#  endif  //  ALG_ECDSA
         default:
             break;
     }
@@ -108,4 +107,4 @@ X509AddPublicECC(OBJECT* object, ASN1MarshalContext* ctx)
     return ASN1EndEncapsulation(ctx, ASN1_CONSTRUCTED_SEQUENCE);  // Ends SEQUENCE 1st
 }
 
-#endif // #if ALG_ECC && CC_CertifyX509
+#endif  // #if ALG_ECC && CC_CertifyX509

@@ -17,10 +17,10 @@
 //** For Self-test
 // These macros are used in CryptUtil to invoke the incremental self test.
 #if ENABLE_SELF_TESTS
-#  define TPM_DO_SELF_TEST(alg)              \
-      do                                     \
-      {                                      \
-          if(TEST_BIT(alg, g_toTest))        \
+#  define TPM_DO_SELF_TEST(alg)                      \
+      do                                             \
+      {                                              \
+          if(TEST_BIT(alg, g_toTest))                \
               CryptoCommon_TestAlgorithm(alg, NULL); \
       } while(0)
 #else
@@ -277,10 +277,10 @@
 #  define pAssert_NORET(a)
 #  define pAssert_VOID_OK(a)
 #else
-#  define pAssert(a)                       \
-      do                                   \
-      {                                    \
-          if(!(a))                         \
+#  define pAssert(a)                    \
+      do                                \
+      {                                 \
+          if(!(a))                      \
               FAIL(FATAL_ERROR_ASSERT); \
       } while(0)
 
@@ -427,7 +427,7 @@
 // This macro will create an OID. All OIDs are in DER form with a first octet of
 // 0x06 indicating an OID fallowed by an octet indicating the number of octets in the
 // rest of the OID. This allows a user of this OID to know how much/little to copy.
-#define MAKE_OID(NAME) EXTERN const BYTE OID##NAME[] INITIALIZER({OID##NAME##_VALUE})
+#define MAKE_OID(NAME) EXTERN BYTE OID##NAME[] INITIALIZER({OID##NAME##_VALUE})
 
 // This definition is moved from TpmProfile.h because it is not actually vendor-
 // specific. It has to be the same size as the 'sequence' parameter of a TPMS_CONTEXT

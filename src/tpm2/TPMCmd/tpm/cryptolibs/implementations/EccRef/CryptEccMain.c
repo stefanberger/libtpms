@@ -15,7 +15,9 @@
 //** Functions
 
 #  if SIMULATION
-void CryptoEcc_LibSimulationEnd(void)
+//*** CryptoEcc_LibSimulationEnd()
+// (Simulator-only) This function is called when the simulator shuts down.
+LIB_EXPORT void CryptoEcc_LibSimulationEnd(void)
 {
 #    if SIMULATION
 // put things to be printed at the end of the simulation here
@@ -524,9 +526,9 @@ BOOL TpmEcc_GenPrivateScalar(
 // This function gets a private scalar from the source of random bits and does
 // the point multiply to get the public key.
 BOOL CryptoEcc_GenerateKeyPair(Crypt_Int*            bnD,  // OUT: private scalar
-                            Crypt_Point*          ecQ,  // OUT: public point
-                            const Crypt_EccCurve* E,    // IN: curve for the point
-                            RAND_STATE*           rand  // IN: DRBG state to use
+                               Crypt_Point*          ecQ,  // OUT: public point
+                               const Crypt_EccCurve* E,    // IN: curve for the point
+                               RAND_STATE*           rand  // IN: DRBG state to use
 )
 {
     BOOL OK = FALSE;

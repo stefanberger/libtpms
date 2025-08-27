@@ -62,8 +62,8 @@ LIB_EXPORT TPM_ECC_CURVE CryptEccGetCurveByIndex(UINT16 i);
 //      NO              if there are more ECC curves not reported
 TPMI_YES_NO
 CryptoEcc_CapGetCurve(TPM_ECC_CURVE   curveID,   // IN: the starting ECC curve
-                    UINT32          maxCount,  // IN: count of returned curves
-                    TPML_ECC_CURVE* curveList  // OUT: ECC curve list
+                      UINT32          maxCount,  // IN: count of returned curves
+                      TPML_ECC_CURVE* curveList  // OUT: ECC curve list
 );
 
 //*** CryptoEcc_CapGetOneECCCurve()

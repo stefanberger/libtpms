@@ -331,7 +331,7 @@ LIB_EXPORT BOOL CryptoMath_SetBit(Crypt_Int* bn, unsigned int bitNum)
 //      TRUE(1)         the bit is set
 //      FALSE(0)        the bit is not set or the number is out of range
 LIB_EXPORT BOOL CryptoMath_TestBit(Crypt_Int*   bn,     // IN: number to check
-                                unsigned int bitNum  // IN: bit to test
+                                   unsigned int bitNum  // IN: bit to test
 )
 {
     return BnTestBit((bigNum)bn, bitNum);

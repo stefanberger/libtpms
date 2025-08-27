@@ -5,7 +5,7 @@
 // in CryptoEngine
 
 //** Includes
-#include "TpmBigNum.h"
+#include "private/TpmBigNum.h"
 
 //** Functions
 
