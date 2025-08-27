@@ -225,17 +225,31 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/Platform/src/Unique.c \
 	tpm2/TPMCmd/Platform/src/VendorInfo.c \
 	tpm2/TPMCmd/Simulator/src/TPMCmdp.c \
-	tpm2/TPMCmd/tpm/cryptolibs/EccOssl/TpmEcc_Signature_ECDSA.c \
-	tpm2/TPMCmd/tpm/cryptolibs/EccRef/TpmEcc_Signature_ECDSA.c \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptRsa.c \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/PrimeData.c \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/RsaPadding.c \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/RsaUtil.c \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnConvert.c \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnEccConstants.c \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnMath.c \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnMemory.c \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/TpmBigNumThunks.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/TpmEcc_Signature_ECDSA.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/CryptEccData.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/CryptEccCrypt.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/CryptEccKeyExchange.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/CryptEccMain.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/CryptEccSignature.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmEcc_Signature_ECDAA.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmEcc_Signature_ECDSA.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmEcc_Signature_Schnorr.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmEcc_Signature_SM2.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmEcc_Signature_Util.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmEcc_Util.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmMath_Debug.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/CryptRsa.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/CryptPrime.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/CryptPrimeSieve.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/CryptRsa.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/PrimeData.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/RsaPadding.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/RsaUtil.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/BnConvert.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/BnEccConstants.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/BnMath.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/BnMemory.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/TpmBigNumThunks.c \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/RSA_Decrypt.c \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/RSA_Encrypt.c \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/EC_Ephemeral.c \
@@ -320,17 +334,10 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/HMAC.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/MAC.c \
 	tpm2/TPMCmd/tpm/src/crypt/AlgorithmTests.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptEccData.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptRsa_Scheme.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptRsa_Thunks.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptSelfTest.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptUtil.c \
-	tpm2/TPMCmd/tpm/src/crypt/ecc/TpmEcc_Signature_ECDAA.c \
-	tpm2/TPMCmd/tpm/src/crypt/ecc/TpmEcc_Signature_Schnorr.c \
-	tpm2/TPMCmd/tpm/src/crypt/ecc/TpmEcc_Signature_SM2.c \
-	tpm2/TPMCmd/tpm/src/crypt/ecc/TpmEcc_Signature_Util.c \
-	tpm2/TPMCmd/tpm/src/crypt/ecc/TpmEcc_Util.c \
-	tpm2/TPMCmd/tpm/src/crypt/math/TpmMath_Debug.c \
 	tpm2/TPMCmd/tpm/src/crypt/math/TpmMath_Util.c \
 	tpm2/TPMCmd/tpm/src/crypt/Ticket.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Init.c \
@@ -418,30 +425,47 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/VendorCommandList.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/CryptoInterface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/EccConstantData.inl \
-	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterfaceTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/TpmRsa_Interface.h \
-	tpm2/TPMCmd/tpm/cryptolibs/EccOssl/include/EccOssl/EccOssl_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/EccOssl/include/EccOssl/TpmToEccOsslEccFunctions.h \
-	tpm2/TPMCmd/tpm/cryptolibs/EccRef/EccLibPrivate.h \
-	tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef/EccUtil_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef/EccRef_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef/TpmToEccRefEccFunctions.h \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaOssl/include/RsaOssl/RsaOssl_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaOssl/include/RsaOssl/TpmToRsaOsslRsaFunctions.h \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrime_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrimeSieve_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptRsa.h \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptRsaLib.h \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/RsaPadding_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/RsaRef_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/RsaUtil_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef/TpmToRsaRefRsaFunctions.h \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/BnEccConstants.c \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnDebug.h \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnSupport_Interface.h \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnUtil_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/TpmBigNum.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include/EccOssl/EccOssl_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include/EccOssl/TpmToEccOsslEccFunctions.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/EccRef/EccRef_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/EccRef/TpmToEccRefEccFunctions.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/EccUtil_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/TpmEcc_Signature_ECDAA_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/TpmEcc_Signature_ECDSA_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/TpmEcc_Signature_Schnorr_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/TpmEcc_Signature_SM2_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/TpmEcc_Signature_Util_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/TpmEcc_Util_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/TpmMath_Debug_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/CryptEcc.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/CryptEccCrypt_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/CryptEccKeyExchange_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/CryptEccMain_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/CryptEccSignature_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/EccLibPrivate.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private/RsaOssl_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private/TpmToRsaOsslRsaFunctions.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/CryptRsaLib.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/CryptPrime_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/CryptPrimeSieve_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/CryptRsa.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/TpmToRsaRefRsaFunctions.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/RsaPadding_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/RsaRef_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/RsaUtil_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/BnEccConstants.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/private/TpmBigNum.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/BnDebug.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/BnSupport_Interface.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/BnConvert_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/BnMath_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/BnMemory_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/BnUtil_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/BnValues.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/TpmToTpmBigNumMath.h \
+	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoMath_Interface.h \
 	tpm2/TPMCmd/tpm/include/platform_interface/pcrstruct.h \
 	tpm2/TPMCmd/tpm/include/platform_interface/platform_to_tpm_interface.h \
 	tpm2/TPMCmd/tpm/include/platform_interface/prototypes/ExecCommand_fp.h \
@@ -458,7 +482,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/CommandAttributeData.h \
 	tpm2/TPMCmd/tpm/include/private/CommandAttributes.h \
 	tpm2/TPMCmd/tpm/include/private/CommandDispatchData.h \
-	tpm2/TPMCmd/tpm/include/private/CryptEcc.h \
 	tpm2/TPMCmd/tpm/include/private/CryptHash.h \
 	tpm2/TPMCmd/tpm/include/private/CryptRand.h \
 	tpm2/TPMCmd/tpm/include/private/CryptSym.h \
@@ -499,10 +522,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CreateLoaded_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CreatePrimary_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptDes_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptEccCrypt_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptEccKeyExchange_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptEccMain_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptEccSignature_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptHash_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptRand_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptRsa_Scheme_fp.h \
@@ -640,13 +659,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Ticket_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Time_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/TpmASN1_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/TpmEcc_Signature_ECDAA_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/TpmEcc_Signature_ECDSA_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/TpmEcc_Signature_Schnorr_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/TpmEcc_Signature_SM2_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/TpmEcc_Signature_Util_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/TpmEcc_Util_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/TpmMath_Debug_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/TpmMath_Util_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/TpmSizeChecks_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Unseal_fp.h \
@@ -702,29 +714,19 @@ libtpms_tpm2_la_SOURCES += \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/BnToOsslMath.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptCmac.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptDes.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptEccCrypt.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptEccKeyExchange.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptEccMain.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptEccSignature.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptHash.c \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrime.c \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaRef/CryptPrimeSieve.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptRand.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptSmac.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptSym.c \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/ExpDCache.c \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/Helpers.c \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/TpmToOsslDesSupport.c \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/TpmToOsslSupport.c \
-	tpm2/TPMCmd/tpm/cryptolibs/RsaOssl/CryptRsa.c
+	tpm2/TPMCmd/tpm/cryptolibs/Ossl/TpmToOsslSupport.c
 
 noinst_HEADERS += \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/tpm_radix.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/BnOssl.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/BnToOsslMath_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnConvert_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnMath_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnMemory_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/BnValues.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/BnToOsslMath.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ExpDCache_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/Helpers_fp.h \
@@ -733,14 +735,11 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/TpmToOsslSupport_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/TpmToOsslSym.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/TpmToOsslSymTDES.h \
-	tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/TpmBigNum/TpmToTpmBigNumMath.h \
 	tpm2/TPMCmd/tpm/include/private/LibSupportFunctions.h \
-	tpm2/TPMCmd/tpm/include/private/LibSupportTypes.h \
-	tpm2/TPMCmd/tpm/include/tpm_public/tpm_radix.h
+	tpm2/TPMCmd/tpm/include/private/LibSupportTypes.h
 
 libtpms_tpm2_la_CFLAGS += \
 	-I $(srcdir)/tpm2 \
-	-I $(srcdir)/tpm2/crypto/openssl \
 	-I $(srcdir)/tpm2/TPMCmd/Platform/include/ \
 	-I $(srcdir)/tpm2/TPMCmd/Simulator/include/ \
 	-I $(srcdir)/tpm2/TPMCmd/Simulator/include/prototypes \
@@ -749,20 +748,21 @@ libtpms_tpm2_la_CFLAGS += \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/include/private \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/include/private/prototypes/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/common/include/ \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/ \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include/TpmBigNum/ \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/EccOssl/include/EccOssl \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/EccRef/ \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/EccRef/include/EccRef \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaOssl/include/RsaOssl \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/ \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/ \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/RsaRef/include/RsaRef \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/TpmBigNum/include
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/interfaces \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include/EccOssl \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/EccRef \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/ \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/ \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/ \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/ \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/ \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/private/
 
 libtpms_tpm2_la_LIBADD += -lcrypto
 

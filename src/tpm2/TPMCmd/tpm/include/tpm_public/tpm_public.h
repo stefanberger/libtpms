@@ -10,6 +10,5 @@
 #include <tpm_public/BaseTypes.h>
 #include <tpm_public/TPMB.h>
 #include <tpm_public/MinMax.h>
-#include <tpm_public/tpm_radix.h>
 #include <tpm_public/TpmTypes.h>
 #include <tpm_public/tpm_debug.h>

@@ -6,7 +6,6 @@
 #ifndef _LIB_SUPPORT_FUNCTIONS_H_
 #define _LIB_SUPPORT_FUNCTIONS_H_
 // TODO_RENAME_INC_FOLDER: public refers to the TPM_CoreLib public headers
-#include <tpm_public/tpm_radix.h>
 
 #ifndef RSA_LIB
 #  error RSA_LIB required
