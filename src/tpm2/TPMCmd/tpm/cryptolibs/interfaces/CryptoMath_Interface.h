@@ -14,8 +14,8 @@
 // Arithmetic operations return a BOOL to indicate if the operation completed
 // successfully or not.
 
-#ifndef MATH_LIBRARY_INTERFACE_H
-#define MATH_LIBRARY_INTERFACE_H
+#ifndef _CRYPTOLIBS_MATH_INTERFACE_H_
+#define _CRYPTOLIBS_MATH_INTERFACE_H_
 
 // Types
 #include "MathLibraryInterfaceTypes.h"
@@ -84,9 +84,9 @@ LIB_EXPORT BOOL CryptoMath_Multiply(
 // an error in the operation. Quotient may be null, in which case this function returns
 // only the remainder.
 LIB_EXPORT BOOL CryptoMath_Divide(Crypt_Int*       quotient,
-                               Crypt_Int*       remainder,
-                               const Crypt_Int* dividend,
-                               const Crypt_Int* divisor);
+                                  Crypt_Int*       remainder,
+                                  const Crypt_Int* dividend,
+                                  const Crypt_Int* divisor);
 
 //** CryptoMath_GCD()
 // Get the greatest common divisor of two numbers. This function is only needed
@@ -131,18 +131,18 @@ LIB_EXPORT BOOL CryptoMath_Mod(Crypt_Int* valueAndResult, const Crypt_Int* modul
 //** CryptoMath_ModMult()
 // Compute result = (op1 * op2) mod modulus
 LIB_EXPORT BOOL CryptoMath_ModMult(Crypt_Int*       result,
-                                const Crypt_Int* op1,
-                                const Crypt_Int* op2,
-                                const Crypt_Int* modulus);
+                                   const Crypt_Int* op1,
+                                   const Crypt_Int* op2,
+                                   const Crypt_Int* modulus);
 
 //** CryptoMath_ModExp()
 // Compute result = (number ^ exponent) mod modulus
 // where ^ indicates exponentiation.
 // This function is only needed when the TPM implements RSA.
 LIB_EXPORT BOOL CryptoMath_ModExp(Crypt_Int*       result,
-                               const Crypt_Int* number,
-                               const Crypt_Int* exponent,
-                               const Crypt_Int* modulus);
+                                  const Crypt_Int* number,
+                                  const Crypt_Int* exponent,
+                                  const Crypt_Int* modulus);
 
 //*** ModExpB
 // This function is used to do modular exponentiation in support of RSA.
@@ -270,7 +270,7 @@ LIB_EXPORT unsigned CryptoMath_SizeInBits(const Crypt_Int* n);
 // should return FALSE, and the TPM will enter failure mode.
 // Return Type: BOOL
 LIB_EXPORT BOOL CryptoMath_SetBit(Crypt_Int*   bn,     // IN/OUT: big number to modify
-                               unsigned int bitNum  // IN: Bit number to SET
+                                  unsigned int bitNum  // IN: Bit number to SET
 );
 
 //*** CryptoMath_TestBit()
@@ -280,7 +280,7 @@ LIB_EXPORT BOOL CryptoMath_SetBit(Crypt_Int*   bn,     // IN/OUT: big number to 
 //      TRUE(1)         the bit is set
 //      FALSE(0)        the bit is not set or the number is out of range
 LIB_EXPORT BOOL CryptoMath_TestBit(Crypt_Int*   bn,     // IN: number to check
-                                unsigned int bitNum  // IN: bit to test
+                                   unsigned int bitNum  // IN: bit to test
 );
 
 //***CryptoMath_MaskBits()
@@ -311,7 +311,7 @@ LIB_EXPORT BOOL CryptoMath_ShiftRight(
 
 //** initialize point structure given memory size of each coordinate
 LIB_EXPORT Crypt_Point* CryptoMath_Initialize_Point(Crypt_Point* buffer,
-                                                NUMBYTES     bitsPerCoord);
+                                                    NUMBYTES     bitsPerCoord);
 
 //** CryptoMath_CurveInitialize()
 // This function is used to initialize a Crypt_EccCurve structure. The
@@ -319,7 +319,7 @@ LIB_EXPORT Crypt_Point* CryptoMath_Initialize_Point(Crypt_Point* buffer,
 // set by a different function. This function is only needed
 // if the TPM supports ECC.
 LIB_EXPORT const Crypt_EccCurve* CryptoMath_CurveInitialize(Crypt_EccCurve* E,
-                                                        TPM_ECC_CURVE   curveId);
+                                                            TPM_ECC_CURVE   curveId);
 
 // #################
 // DESTRUCTOR - See Warning
@@ -336,10 +336,10 @@ LIB_EXPORT void CryptoMath_CurveFree(const Crypt_EccCurve* E);
 // #################
 //** point structure to/from raw coordinate buffers.
 LIB_EXPORT Crypt_Point* CryptoMath_PointFromBytes(Crypt_Point* buffer,
-                                              const BYTE*  x,
-                                              NUMBYTES     nBytesX,
-                                              const BYTE*  y,
-                                              NUMBYTES     nBytesY);
+                                                  const BYTE*  x,
+                                                  NUMBYTES     nBytesX,
+                                                  const BYTE*  y,
+                                                  NUMBYTES     nBytesY);
 
 LIB_EXPORT BOOL         CryptoMath_PointToBytes(
             const Crypt_Point* point, BYTE* x, NUMBYTES* nBytesX, BYTE* y, NUMBYTES* nBytesY);
@@ -353,34 +353,35 @@ LIB_EXPORT BOOL         CryptoMath_PointToBytes(
 // indicates that the result was the point at infinity. This function is only needed
 // if the TPM supports ECC.
 LIB_EXPORT BOOL CryptoMath_PointMultiply(Crypt_Point*          R,
-                                     const Crypt_Point*    S,
-                                     const Crypt_Int*      d,
-                                     const Crypt_EccCurve* E);
+                                         const Crypt_Point*    S,
+                                         const Crypt_Int*      d,
+                                         const Crypt_EccCurve* E);
 
 //** CryptoMath_PointMultiplyAndAdd()
 // This function does a point multiply of the form R = [d]S + [u]Q. A return of
 // FALSE indicates that the result was the point at infinity. This function is only
 // needed if the TPM supports ECC.
 LIB_EXPORT BOOL CryptoMath_PointMultiplyAndAdd(Crypt_Point*          R,
-                                           const Crypt_Point*    S,
-                                           const Crypt_Int*      d,
-                                           const Crypt_Point*    Q,
-                                           const Crypt_Int*      u,
-                                           const Crypt_EccCurve* E);
+                                               const Crypt_Point*    S,
+                                               const Crypt_Int*      d,
+                                               const Crypt_Point*    Q,
+                                               const Crypt_Int*      u,
+                                               const Crypt_EccCurve* E);
 
 //** CryptoMath_PointAdd()
 // This function does a point add R = S + Q. A return of FALSE
 // indicates that the result was the point at infinity. This function is only needed
 // if the TPM supports ECC.
 LIB_EXPORT BOOL CryptoMath_PointAdd(Crypt_Point*          R,
-                                const Crypt_Point*    S,
-                                const Crypt_Point*    Q,
-                                const Crypt_EccCurve* E);
+                                    const Crypt_Point*    S,
+                                    const Crypt_Point*    Q,
+                                    const Crypt_EccCurve* E);
 
 // #####################
 // ECC Point Information
 // #####################
-LIB_EXPORT BOOL CryptoMath_IsPointOnCurve(const Crypt_Point* Q, const Crypt_EccCurve* E);
+LIB_EXPORT BOOL CryptoMath_IsPointOnCurve(const Crypt_Point*    Q,
+                                          const Crypt_EccCurve* E);
 LIB_EXPORT BOOL CryptoMath_IsInfinityPoint(const Crypt_Point* pt);
 // extract the X-Coordinate of a point
 LIB_EXPORT const Crypt_Int* CryptoMath_PointX(const Crypt_Point* pt);
@@ -404,4 +405,4 @@ LIB_EXPORT const Crypt_Int*   CryptoMath_CurveGetGx(TPM_ECC_CURVE curveId);
 LIB_EXPORT const Crypt_Int*   CryptoMath_CurveGetGy(TPM_ECC_CURVE curveId);
 LIB_EXPORT TPM_ECC_CURVE      CryptoMath_CurveGetCurveId(const Crypt_EccCurve* E);
 
-#endif
+#endif  // _CRYPTOLIBS_MATH_INTERFACE_H_

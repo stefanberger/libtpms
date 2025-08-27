@@ -46,9 +46,9 @@ TPM_RC TpmEcc_SignEcdaa(
     //
     NOT_REFERENCED(rand);
     if(!CryptoEcc_GenerateR(&r,
-                       &scheme->details.ecdaa.count,
-                       eccKey->publicArea.parameters.eccDetail.curveID,
-                       &eccKey->name))
+                            &scheme->details.ecdaa.count,
+                            eccKey->publicArea.parameters.eccDetail.curveID,
+                            &eccKey->name))
         retVal = TPM_RC_VALUE;
     else
     {

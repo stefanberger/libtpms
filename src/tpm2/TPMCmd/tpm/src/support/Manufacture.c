@@ -157,7 +157,7 @@ LIB_EXPORT int TPM_Manufacture(
 LIB_EXPORT int TPM_TearDown(void)
 {
     RuntimeProfileFree(&g_RuntimeProfile);	// libtpms added
-    g_manufactured = FALSE;
+    g_manufactured  = FALSE;
     g_initCompleted = FALSE;
     return TEARDOWN_OK;
 }

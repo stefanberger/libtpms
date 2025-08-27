@@ -4,7 +4,7 @@
  *  Created by TpmStructures; Version 4.4 Mar 26, 2019
  *  Date: Aug 30, 2019  Time: 02:11:52PM
  */
-#include "TpmBigNum.h"
+#include "private/TpmBigNum.h"
 //#include "Tpm.h"
 // TODO_RENAME_INC_FOLDER:private refers to the TPM_CoreLib private headers
 #include <private/OIDs.h>

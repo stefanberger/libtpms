@@ -140,10 +140,13 @@ TPM2_NV_Certify(NV_Certify_In*  in,  // IN: input parameter list
         // Set the offset
         certifyInfo.attested.nv.offset = in->offset;
 
-	    // Perform the read
-	    NvGetIndexData(nvIndex, locator, in->offset, in->size,
-			   certifyInfo.attested.nv.nvContents.t.buffer);
-	}
+        // Perform the read
+        NvGetIndexData(nvIndex,
+                       locator,
+                       in->offset,
+                       in->size,
+                       certifyInfo.attested.nv.nvContents.t.buffer);
+    }
     else
     {
         HASH_STATE hashState;
