@@ -226,7 +226,7 @@ TPM_ECC_CURVE_Unmarshal(TPM_ECC_CURVE *target, BYTE **buffer, INT32 *size)
 	    if (rc == TPM_RC_SUCCESS && *target != TPM_ECC_NONE &&
 	        !RuntimeAlgorithmEccKeySizeCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
 						        TPM_ALG_ECC,
-							CryptEccGetKeySizeForCurve(*target),
+							CryptoEcc_GetKeySizeForCurve(*target),
 							*target,
 						        g_RuntimeProfile.stateFormatLevel)) {
 		rc = TPM_RC_CURVE;

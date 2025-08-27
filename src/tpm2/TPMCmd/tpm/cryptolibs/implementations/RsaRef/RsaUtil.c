@@ -247,7 +247,7 @@ BOOL TpmRsaUtil_StorePrivateExponentInCache(
 )
 {
 #if ENABLE_RSA_KEY_LRU_LOAD_CACHE
-    if(!ExtMath_IsEqualWord(E, RSA_DEFAULT_PUBLIC_EXPONENT))
+    if(!CryptoMath_IsEqualWord(E, RSA_DEFAULT_PUBLIC_EXPONENT))
     {
         return FALSE;  // ignore it.
                        //<------ early exit
@@ -303,7 +303,7 @@ BOOL TpmRsaUtil_LoadPrivateExponentFromCache(Crypt_Int* E,  // IN: the public ex
 )
 {
 #if ENABLE_RSA_KEY_LRU_LOAD_CACHE
-    if(!ExtMath_IsEqualWord(E, RSA_DEFAULT_PUBLIC_EXPONENT))
+    if(!CryptoMath_IsEqualWord(E, RSA_DEFAULT_PUBLIC_EXPONENT))
     {
         return FALSE;  // ignore it.
                        //<------ early exit
@@ -329,17 +329,18 @@ BOOL TpmRsaUtil_LoadPrivateExponentFromCache(Crypt_Int* E,  // IN: the public ex
         //    We haven't made Z->P the larger value yet, so it could be either.
         // 2) P*Q == N
         PrivateExponentLruCacheEntry* pEntry = Lru_GetSlotPointer(currentSlot);
-        if(ExtMath_UnsignedCmp(Z->P, (Crypt_Int*)&pEntry->exponentValueEntries[0])
+        if(CryptoMath_UnsignedCmp(Z->P, (Crypt_Int*)&pEntry->exponentValueEntries[0])
                == 0
-           || ExtMath_UnsignedCmp(Z->P, (Crypt_Int*)&pEntry->exponentValueEntries[1])
+           || CryptoMath_UnsignedCmp(Z->P,
+                                     (Crypt_Int*)&pEntry->exponentValueEntries[1])
                   == 0)
         {
             CRYPT_RSA_VAR(TestN);
             VERIFY_CRYPTO_BOOL(
-                ExtMath_Multiply(TestN,
-                                 (Crypt_Int*)&pEntry->exponentValueEntries[0],
-                                 (Crypt_Int*)&pEntry->exponentValueEntries[1]));
-            if(ExtMath_UnsignedCmp(N, TestN) == 0)
+                CryptoMath_Multiply(TestN,
+                                    (Crypt_Int*)&pEntry->exponentValueEntries[0],
+                                    (Crypt_Int*)&pEntry->exponentValueEntries[1]));
+            if(CryptoMath_UnsignedCmp(N, TestN) == 0)
             {
                 // Cache hit, copy out the data.
                 MemoryCopy(Z->entries,
@@ -382,14 +383,14 @@ privateExponent* TpmRsaUtil_InitializeExponent(privateExponent* Z)
     const uint16_t sz = 5;
 #else
     Z->D = (Crypt_Int*)&Z->dEntry;
-    ExtMath_Initialize_Int(Z->D, MAX_RSA_KEY_BITS);
+    CryptoMath_Initialize_Int(Z->D, MAX_RSA_KEY_BITS);
     const uint16_t sz = 2;
 #endif
 
     for(int i = 0; i < sz; i++)
     {
         bn[i] = (Crypt_Int*)&(Z->entries[i]);	// NOLINT(clang-analyzer-security.ArrayBound) libtpms: false positive
-        ExtMath_Initialize_Int(bn[i], MAX_RSA_KEY_BITS / 2);
+        CryptoMath_Initialize_Int(bn[i], MAX_RSA_KEY_BITS / 2);
     }
     return Z;
 }
@@ -398,7 +399,7 @@ privateExponent* TpmRsaUtil_InitializeExponent(privateExponent* Z)
 // This function swaps the pointers for P and Q if Q happens to be larger than P.
 void TpmRsaUtil_MakePgreaterThanQ(privateExponent* Z)
 {
-    if(ExtMath_UnsignedCmp(Z->P, Z->Q) < 0)
+    if(CryptoMath_UnsignedCmp(Z->P, Z->Q) < 0)
     {
         Crypt_Int* bnT = Z->P;
         Z->P           = Z->Q;
@@ -427,7 +428,7 @@ void TpmRsaUtil_MakePgreaterThanQ(privateExponent* Z)
 //      FALSE(0)    failure         // The data is too big to fit
 BOOL TpmRsaUtil_PackExponent(TPM2B_PRIVATE_KEY_RSA* packed, privateExponent* Z)
 {
-    const UINT16 primeSize = (UINT16)BITS_TO_BYTES(ExtMath_MostSigBitNum(Z->P));
+    const UINT16 primeSize = (UINT16)BITS_TO_BYTES(CryptoMath_MostSigBitNum(Z->P));
     MUST_BE(RSA_PRIVATE_SIZE <= sizeof(packed->t.buffer));
     VERIFY_CRYPTO_BOOL(primeSize <= RSA_MAX_PRIME);
     UINT16 pS = primeSize;
@@ -445,7 +446,7 @@ BOOL TpmRsaUtil_PackExponent(TPM2B_PRIVATE_KEY_RSA* packed, privateExponent* Z)
 
     for(int i = 0; i < sz; i++)
     {
-        GOTO_ERROR_UNLESS(ExtMath_IntToBytes(
+        GOTO_ERROR_UNLESS(CryptoMath_IntToBytes(
             (Crypt_Int*)&Z->entries[i], &packed->t.buffer[primeSize * i], &pS));
         GOTO_ERROR_UNLESS(pS == primeSize);
     }
@@ -453,7 +454,7 @@ BOOL TpmRsaUtil_PackExponent(TPM2B_PRIVATE_KEY_RSA* packed, privateExponent* Z)
 #if !CRT_FORMAT_RSA
     pS = primeSize * 2;
     GOTO_ERROR_UNLESS(
-        ExtMath_IntToBytes(Z->D, &packed->t.buffer[primeSize * sz], &pS));
+        CryptoMath_IntToBytes(Z->D, &packed->t.buffer[primeSize * sz], &pS));
     GOTO_ERROR_UNLESS(pS == primeSize * 2);
 #endif
 
@@ -498,13 +499,13 @@ BOOL TpmRsaUtil_UnpackExponent(TPM2B_PRIVATE_KEY_RSA* b, privateExponent* Z)
     for(int i = 0; i < sz; i++)
     {
         GOTO_ERROR_UNLESS(
-            ExtMath_IntFromBytes(bn[i], &b->t.buffer[primeSize * i], primeSize)
+            CryptoMath_IntFromBytes(bn[i], &b->t.buffer[primeSize * i], primeSize)
             != NULL);
     }
 
 #if !CRT_FORMAT_RSA
     GOTO_ERROR_UNLESS(
-        ExtMath_IntFromBytes(Z->D, &b->t.buffer[primeSize * sz], primeSize * 2)
+        CryptoMath_IntFromBytes(Z->D, &b->t.buffer[primeSize * sz], primeSize * 2)
         != NULL);
 #endif
 
@@ -539,33 +540,33 @@ BOOL TpmRsaUtil_ComputePrivateExponent(
     CRYPT_PRIME_VAR(pT);
 
     //dP = (1/e) mod (p-1)
-    pOK = ExtMath_SubtractWord(pT, Z->P, 1);
-    pOK = pOK && ExtMath_ModInverse(Z->dP, pubExp, pT);
+    pOK = CryptoMath_SubtractWord(pT, Z->P, 1);
+    pOK = pOK && CryptoMath_ModInverse(Z->dP, pubExp, pT);
     //dQ = (1/e) mod (q-1)
-    qOK = ExtMath_SubtractWord(pT, Z->Q, 1);
-    qOK = qOK && ExtMath_ModInverse(Z->dQ, pubExp, pT);
+    qOK = CryptoMath_SubtractWord(pT, Z->Q, 1);
+    qOK = qOK && CryptoMath_ModInverse(Z->dQ, pubExp, pT);
     // qInv = (1/q) mod p
     if(pOK && qOK)
-        pOK = qOK = ExtMath_ModInverse(Z->qInv, Z->Q, Z->P);
+        pOK = qOK = CryptoMath_ModInverse(Z->qInv, Z->Q, Z->P);
 
     NOT_REFERENCED(pubMod);
 #else
     CRYPT_RSA_VAR(bnPhi);
 
     // Compute Phi = (p - 1)(q - 1) = pq - p - q + 1 = n - p - q + 1
-    pOK = ExtMath_Copy(bnPhi, pubMod);
-    pOK = pOK && ExtMath_Subtract(bnPhi, bnPhi, Z->P);
-    pOK = pOK && ExtMath_Subtract(bnPhi, bnPhi, Z->Q);
-    pOK = pOK && ExtMath_AddWord(bnPhi, bnPhi, 1);
+    pOK = CryptoMath_Copy(bnPhi, pubMod);
+    pOK = pOK && CryptoMath_Subtract(bnPhi, bnPhi, Z->P);
+    pOK = pOK && CryptoMath_Subtract(bnPhi, bnPhi, Z->Q);
+    pOK = pOK && CryptoMath_AddWord(bnPhi, bnPhi, 1);
     // Compute the multiplicative inverse d = 1/e mod Phi
-    pOK = pOK && ExtMath_ModInverse(Z->D, pubExp, bnPhi);
+    pOK = pOK && CryptoMath_ModInverse(Z->D, pubExp, bnPhi);
     qOK = pOK;
 #endif
 
     if(!pOK)
-        ExtMath_SetWord(Z->P, 0);
+        CryptoMath_SetWord(Z->P, 0);
     if(!qOK)
-        ExtMath_SetWord(Z->Q, 0);
+        CryptoMath_SetWord(Z->Q, 0);
     return pOK && qOK;
 }
 
@@ -592,37 +593,37 @@ BOOL TpmRsaUtil_PrivateKeyOp(Crypt_Int* inOut,   // IN/OUT: number to be exponen
     TpmRsaUtil_MakePgreaterThanQ(Z);
 
     // m1 = c^dP mod p note: m1 < p
-    GOTO_ERROR_UNLESS(ExtMath_ModExp(M1, inOut, Z->dP, Z->P));
+    GOTO_ERROR_UNLESS(CryptoMath_ModExp(M1, inOut, Z->dP, Z->P));
     // TPM_DEBUG_PRINT_BIGNUM("M1", M1);
     // m2 = c^dQ mod q note: m2 < q < p
-    GOTO_ERROR_UNLESS(ExtMath_ModExp(M2, inOut, Z->dQ, Z->Q));
+    GOTO_ERROR_UNLESS(CryptoMath_ModExp(M2, inOut, Z->dQ, Z->Q));
     // TPM_DEBUG_PRINT_BIGNUM("M2", M2);
     // we want to compute h = qInv * (m1 - m2) mod p
     // but we don't know m1-m2 is positive.
     // so compute qInv * (m1 + P - m2) mod P instead.
     // because Q < P we know m2 < P
     // so H = P-M2 >= 0
-    GOTO_ERROR_UNLESS(ExtMath_Subtract(H, Z->P, M2));
+    GOTO_ERROR_UNLESS(CryptoMath_Subtract(H, Z->P, M2));
     // TPM_DEBUG_PRINT_BIGNUM("H = P-M2", H);
     // H = P-M2
     // H = H + M1;  H = P - M2 + M1, which (mod p) = m1-m2 mod p
-    GOTO_ERROR_UNLESS(ExtMath_Add(H, H, M1));
+    GOTO_ERROR_UNLESS(CryptoMath_Add(H, H, M1));
     // TPM_DEBUG_PRINT_BIGNUM("H = P-M2+M1", H);
     // H = H * qInv mod P; H = [qInv * (M1 + P - M2)] mod P
     // TPM_DEBUG_PRINT_BIGNUM("qInv:", Z->qInv);
     // TPM_DEBUG_PRINT_BIGNUM("P:", Z->P);
-    GOTO_ERROR_UNLESS(ExtMath_ModMult(H, H, Z->qInv, Z->P));
+    GOTO_ERROR_UNLESS(CryptoMath_ModMult(H, H, Z->qInv, Z->P));
     // TPM_DEBUG_PRINT_BIGNUM("H = H * qInv mod P", H);
     // m = m2 + h * q
-    GOTO_ERROR_UNLESS(ExtMath_Multiply(M, H, Z->Q));
+    GOTO_ERROR_UNLESS(CryptoMath_Multiply(M, H, Z->Q));
     // TPM_DEBUG_PRINT_BIGNUM("M = H * q", M);
     // inOut = M2 + M
-    GOTO_ERROR_UNLESS(ExtMath_Add(inOut, M2, M));
+    GOTO_ERROR_UNLESS(CryptoMath_Add(inOut, M2, M));
     // TPM_DEBUG_PRINT_BIGNUM("result = M2 + H * q", inOut);
 
     NOT_REFERENCED(N);
 #else
-    GOTO_ERROR_UNLESS(ExtMath_ModExp(inOut, inOut, Z->D, N));
+    GOTO_ERROR_UNLESS(CryptoMath_ModExp(inOut, inOut, Z->D, N));
 #endif
 
     return TRUE;

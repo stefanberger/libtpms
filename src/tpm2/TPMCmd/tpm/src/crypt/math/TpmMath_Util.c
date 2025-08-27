@@ -5,20 +5,20 @@
 #include "Tpm.h"
 #include "TpmMath_Util_fp.h"
 
-//*** TpmMath_IntFrom2B()
+//*** CryptoMath_IntFrom2B()
 // Convert an TPM2B to a Crypt_Int.
 // If the input value does not exist, or the output does not exist, or the input
 // will not fit into the output the function returns NULL
-LIB_EXPORT Crypt_Int* TpmMath_IntFrom2B(Crypt_Int*   value,  // OUT:
+LIB_EXPORT Crypt_Int* CryptoMath_IntFrom2B(Crypt_Int*   value,  // OUT:
                                         const TPM2B* a2B     // IN: number to convert
 )
 {
     if(value != NULL && a2B != NULL)
-        return ExtMath_IntFromBytes(value, a2B->buffer, a2B->size);
+        return CryptoMath_IntFromBytes(value, a2B->buffer, a2B->size);
     return NULL;
 }
 
-//*** TpmMath_IntTo2B()
+//*** CryptoMath_IntTo2B()
 //
 // Function to convert a Crypt_Int to TPM2B. The TPM2B bytes are
 // always in big-endian ordering (most significant byte first). If 'size' is
@@ -26,7 +26,7 @@ LIB_EXPORT Crypt_Int* TpmMath_IntFrom2B(Crypt_Int*   value,  // OUT:
 // `size` is non-zero and larger than `value`, the result buffer is padded
 // with zeros. If `size` is zero, then the TPM2B is assumed to be large enough
 // for the data and a2b->size will be adjusted accordingly.
-LIB_EXPORT BOOL TpmMath_IntTo2B(
+LIB_EXPORT BOOL CryptoMath_IntTo2B(
     const Crypt_Int* value,  // IN: value to convert
     TPM2B*           a2B,    // OUT: buffer for output
     NUMBYTES         size    // IN: Size of output buffer - see comments.
@@ -36,12 +36,12 @@ LIB_EXPORT BOOL TpmMath_IntTo2B(
     if(value && a2B)
     {
         a2B->size = size;
-        return ExtMath_IntToBytes(value, a2B->buffer, &a2B->size);
+        return CryptoMath_IntToBytes(value, a2B->buffer, &a2B->size);
     }
     return FALSE;
 }
 
-//*** TpmMath_GetRandomBits()
+//*** CryptoMath_GetRandomBits()
 // This function gets random bits for use in various places.
 //
 // One consequence of the generation scheme is that, if the number of bits requested
@@ -53,7 +53,7 @@ LIB_EXPORT BOOL TpmMath_IntTo2B(
 //      TRUE(1)         success
 //      FALSE(0)        failure
 #if 0										// libtpms added
-LIB_EXPORT BOOL TpmMath_GetRandomBits(BYTE* pBuffer, size_t bits, RAND_STATE* rand)
+LIB_EXPORT BOOL CryptoMath_GetRandomBits(BYTE* pBuffer, size_t bits, RAND_STATE* rand)
 {
     // buffer is assumed to be large enough for the number of bits rounded up to
     // bytes.
@@ -114,7 +114,7 @@ LIB_EXPORT BOOL TpmMath_GetRandomBits(BYTE* pBuffer, size_t bits, RAND_STATE* ra
 }
 #endif											// libtpms added
 
-//*** TpmMath_GetRandomInteger()
+//*** CryptoMath_GetRandomInteger()
 // This function gets random bits for use in various places. To make sure that the
 // number is generated in a portable format, it is created as a TPM2B and then
 // converted to the internal format.
@@ -126,7 +126,7 @@ LIB_EXPORT BOOL TpmMath_GetRandomBits(BYTE* pBuffer, size_t bits, RAND_STATE* ra
 //  Return Type: BOOL
 //      TRUE(1)         success
 //      FALSE(0)        failure
-LIB_EXPORT BOOL TpmMath_GetRandomInteger(Crypt_Int* n, size_t bits, RAND_STATE* rand)
+LIB_EXPORT BOOL CryptoMath_GetRandomInteger(Crypt_Int* n, size_t bits, RAND_STATE* rand)
 {
     // Since this could be used for ECC key generation using the extra bits method,
     // make sure that the value is large enough
@@ -136,9 +136,9 @@ LIB_EXPORT BOOL TpmMath_GetRandomInteger(Crypt_Int* n, size_t bits, RAND_STATE* 
     large.b.size = (UINT16)BITS_TO_BYTES(bits);
     if(DRBG_Generate(rand, large.t.buffer, large.t.size) == large.t.size)
     {
-        if(TpmMath_IntFrom2B(n, &large.b) != NULL)
+        if(CryptoMath_IntFrom2B(n, &large.b) != NULL)
         {
-            if(ExtMath_MaskBits(n, (crypt_uword_t)bits))
+            if(CryptoMath_MaskBits(n, (crypt_uword_t)bits))
                 return TRUE;
         }
     }
@@ -156,20 +156,20 @@ LIB_EXPORT BOOL TpmMath_GetRandomInteger(Crypt_Int* n, size_t bits, RAND_STATE* 
 //  Return Type: BOOL
 //      TRUE(1)         success
 //      FALSE(0)        failure ('limit' is too small)
-LIB_EXPORT BOOL TpmMath_GetRandomInRange(
+LIB_EXPORT BOOL CryptoMath_GetRandomInRange(
     Crypt_Int* dest, const Crypt_Int* limit, RAND_STATE* rand)
 {
-    size_t bits = ExtMath_SizeInBits(limit);
+    size_t bits = CryptoMath_SizeInBits(limit);
     //
     if(bits < 2)
     {
-        ExtMath_SetWord(dest, 0);
+        CryptoMath_SetWord(dest, 0);
         return FALSE;
     }
     else
     {
-        while(TpmMath_GetRandomInteger(dest, bits, rand)
-              && (ExtMath_IsZero(dest) || (ExtMath_UnsignedCmp(dest, limit) >= 0)))
+        while(CryptoMath_GetRandomInteger(dest, bits, rand)
+              && (CryptoMath_IsZero(dest) || (CryptoMath_UnsignedCmp(dest, limit) >= 0)))
             ;
     }
     return !_plat__InFailureMode();

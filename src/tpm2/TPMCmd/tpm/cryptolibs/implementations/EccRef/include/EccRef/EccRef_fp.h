@@ -1,7 +1,7 @@
 #ifndef _ECC_REF_FP_H
 #define _ECC_REF_FP_H
 
-TPM_RC TpmEcc_SignEcdsaReference(
+TPM_RC TpmEcc_SignEcdsa(
     Crypt_Int*            bnR,   // OUT: 'r' component of the signature
     Crypt_Int*            bnS,   // OUT: 's' component of the signature
     const Crypt_EccCurve* E,     // IN: the curve used in the signature
@@ -11,7 +11,7 @@ TPM_RC TpmEcc_SignEcdsaReference(
     RAND_STATE*         rand     // IN: used in debug of signing
 );
 
-TPM_RC TpmEcc_ValidateSignatureEcdsaReference(
+TPM_RC TpmEcc_ValidateSignatureEcdsa(
     Crypt_Int*            bnR,  // IN: 'r' component of the signature
     Crypt_Int*            bnS,  // IN: 's' component of the signature
     const Crypt_EccCurve* E,    // IN: the curve used in the signature

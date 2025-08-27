@@ -21,23 +21,23 @@
 
 //**  Obligatory Initialization Functions
 
-//*** CryptRsaInitReference()
+//*** CryptoRsa_LibInit()
 // Function called at _TPM_Init().
-BOOL CryptRsaInitReference(void)
+LIB_EXPORT BOOL CryptoRsa_LibInit(void)
 {
     return TRUE;
 }
 
-//*** CryptRsaStartupReference()
+//*** CryptoRsa_LibStartup()
 // Function called at TPM2_Startup()
-BOOL CryptRsaStartupReference(void)
+LIB_EXPORT BOOL CryptoRsa_LibStartup(void)
 {
     return TRUE;
 }
 
 #if !USE_OPENSSL_FUNCTIONS_RSA         // libtpms added
 
-//*** RSAEPReference()
+//*** RSAEP()
 // This function performs the RSAEP operation defined in PKCS#1v2.1. It is
 // an exponentiation of a value ('m') with the public exponent ('e'), modulo
 // the public ('n').
@@ -45,13 +45,12 @@ BOOL CryptRsaStartupReference(void)
 //  Return Type: TPM_RC
 //      TPM_RC_VALUE     number to exponentiate is larger than the modulus
 //
-TPM_RC RSAEPReference(
-    TPM2B* dInOut,  // IN: size of the encrypted block and the size of
-                    //     the encrypted value. It must be the size of
-                    //     the modulus.
-                    // OUT: the encrypted data. Will receive the
-                    //      decrypted value
-    OBJECT* key     // IN: the key to use
+TPM_RC RSAEP(TPM2B* dInOut,  // IN: size of the encrypted block and the size of
+                             //     the encrypted value. It must be the size of
+                             //     the modulus.
+                             // OUT: the encrypted data. Will receive the
+                             //      decrypted value
+             OBJECT* key     // IN: the key to use
 )
 {
     TPM2B_TYPE(4BYTES, 4);
@@ -72,7 +71,7 @@ TPM_RC RSAEPReference(
                    key->publicArea.unique.rsa.t.buffer);
 }
 
-//*** RSADPRef()
+//*** RSADP()
 // This function performs the RSADP operation defined in PKCS#1v2.1. It is
 // an exponentiation of a value ('c') with the private exponent ('d'), modulo
 // the public modulus ('n'). The decryption is in place.
@@ -84,8 +83,8 @@ TPM_RC RSAEPReference(
 //  Return Type: TPM_RC
 //      TPM_RC_SIZE         the value to decrypt is larger than the modulus
 //
-TPM_RC RSADPReference(TPM2B*  inOut,  // IN/OUT: the value to encrypt
-                      OBJECT* key     // IN: the key
+TPM_RC RSADP(TPM2B*  inOut,  // IN/OUT: the value to encrypt
+             OBJECT* key     // IN: the key
 )
 {
     CRYPT_RSA_INITIALIZED(bnM, inOut);
@@ -110,11 +109,11 @@ TPM_RC RSADPReference(TPM2B*  inOut,  // IN/OUT: the value to encrypt
            != TPM_RC_SUCCESS)
             return TPM_RC_BINDING;
     }
-    GOTO_ERROR_UNLESS(TpmMath_IntFrom2B(Z->P, &key->sensitive.sensitive.rsa.b) != NULL);
+    GOTO_ERROR_UNLESS(CryptoMath_IntFrom2B(Z->P, &key->sensitive.sensitive.rsa.b) != NULL);
     RsaSetExponentFromOld(Z, &key->privateExponent);
     // GOTO_ERROR_UNLESS(UnpackExponent(&key->sensitive.sensitive.rsa, Z));	// libtpms changed end
     GOTO_ERROR_UNLESS(TpmRsaUtil_PrivateKeyOp(bnM, bnN, Z));
-    GOTO_ERROR_UNLESS(TpmMath_IntTo2B(bnM, inOut, inOut->size));
+    GOTO_ERROR_UNLESS(CryptoMath_IntTo2B(bnM, inOut, inOut->size));
     return TPM_RC_SUCCESS;
 Error:
     return TPM_RC_FAILURE;
@@ -158,20 +157,20 @@ CryptRsaLoadPrivateExponentReference(TPMT_PUBLIC*    publicArea,
             }
 
             // Initialize the exponent
-            ExtMath_SetWord(bnE, publicArea->parameters.rsaDetail.exponent);
-            if(ExtMath_IsZero(bnE))
+            CryptoMath_SetWord(bnE, publicArea->parameters.rsaDetail.exponent);
+            if(CryptoMath_IsZero(bnE))
             {
-                ExtMath_SetWord(bnE, RSA_DEFAULT_PUBLIC_EXPONENT);
+                CryptoMath_SetWord(bnE, RSA_DEFAULT_PUBLIC_EXPONENT);
             }
 
             // Convert first prime to 2B
-            if(TpmMath_IntFrom2B(Z->P, &sensitive->sensitive.rsa.b) == NULL)
+            if(CryptoMath_IntFrom2B(Z->P, &sensitive->sensitive.rsa.b) == NULL)
             {
                 ERROR_EXIT(TPM_RC_BINDING);
             }
 
             // Make sure that the prime is not plain wrong
-            if(ExtMath_IsZero(Z->P))
+            if(CryptoMath_IsZero(Z->P))
             {
                 ERROR_EXIT(TPM_RC_BINDING);
             }
@@ -193,11 +192,11 @@ CryptRsaLoadPrivateExponentReference(TPMT_PUBLIC*    publicArea,
                 // Find the second prime by division. This uses 'bQ' rather than Z->Q
                 // because the division could make the quotient larger than a prime during
                 // some intermediate step.
-                if(!ExtMath_Divide(Z->Q, bnQr, bnN, Z->P))
+                if(!CryptoMath_Divide(Z->Q, bnQr, bnN, Z->P))
                 {
                     ERROR_EXIT(TPM_RC_BINDING);
                 }
-                if(!ExtMath_IsZero(bnQr))
+                if(!CryptoMath_IsZero(bnQr))
                 {
                     // Non-Zero Q remainder - binding error
                     ERROR_EXIT(TPM_RC_BINDING);
@@ -206,7 +205,7 @@ CryptRsaLoadPrivateExponentReference(TPMT_PUBLIC*    publicArea,
                 // Compute the private exponent and return it if found
                 if (rsaKey) {						// libtpms added begin
                     RsaInitializeExponentOld(&rsaKey->privateExponent);
-                    ExtMath_Copy((Crypt_Int *)&rsaKey->privateExponent.Q, Z->Q);	// preserve Q
+                    CryptoMath_Copy((Crypt_Int *)&rsaKey->privateExponent.Q, Z->Q);	// preserve Q
                 }							// libtpms added end
                 if(!TpmRsaUtil_ComputePrivateExponent(bnE, bnN, Z))
                 {
@@ -258,7 +257,7 @@ Exit:
 //                        of the modulus)
 //      TPM_RC_SCHEME    'padType' is not a supported scheme
 //
-LIB_EXPORT TPM_RC CryptRsaEncryptReference(
+LIB_EXPORT TPM_RC CryptoRsa_Encrypt(
     TPM2B_PUBLIC_KEY_RSA* cOut,    // OUT: the encrypted data
     TPM2B*                dIn,     // IN: the data to encrypt
     OBJECT*               key,     // IN: the key used for encryption
@@ -324,12 +323,12 @@ LIB_EXPORT TPM_RC CryptRsaEncryptReference(
     // Check that the Encoding worked
     if(retVal == TPM_RC_SUCCESS)
         // Padding OK so do the encryption
-        retVal = TpmRsa_RSAEP(&cOut->b, key);
+        retVal = RSAEP(&cOut->b, key);
 Exit:
     return retVal;
 }
 
-//*** CryptRsaDecryptReference()
+//*** CryptoRsa_Decrypt()
 // This is the entry point for decryption using RSA. Decryption is
 // use of the private exponent. The 'padType' parameter determines what
 // padding was used.
@@ -341,7 +340,7 @@ Exit:
 //      TPM_RC_VALUE       'dOutSize' is not large enough for the result
 //      TPM_RC_SCHEME      'padType' is not supported
 //
-LIB_EXPORT TPM_RC CryptRsaDecryptReference(
+LIB_EXPORT TPM_RC CryptoRsa_Decrypt(
     TPM2B*            dOut,    // OUT: the decrypted data
     TPM2B*            cIn,     // IN: the data to decrypt
     OBJECT*           key,     // IN: the key to use for decryption
@@ -362,7 +361,7 @@ LIB_EXPORT TPM_RC CryptRsaDecryptReference(
 
     // For others that do padding, do the decryption in place and then
     // go handle the decoding.
-    retVal = TpmRsa_RSADP(cIn, key);
+    retVal = RSADP(cIn, key);
     if(retVal == TPM_RC_SUCCESS)
     {
         // Remove padding
@@ -392,7 +391,7 @@ Exit:
     return retVal;
 }
 
-//*** CryptRsaSignReference()
+//*** CryptoRsa_Sign()
 // This function is used to generate an RSA signature of the type indicated in
 // 'scheme'.
 //
@@ -400,7 +399,7 @@ Exit:
 //      TPM_RC_SCHEME       'scheme' or 'hashAlg' are not supported
 //      TPM_RC_VALUE        'hInSize' does not match 'hashAlg' (for RSASSA)
 //
-LIB_EXPORT TPM_RC CryptRsaSignReference(
+LIB_EXPORT TPM_RC CryptoRsa_Sign(
     TPMT_SIGNATURE* sigOut,
     OBJECT*         key,  // IN: key to use
     TPM2B_DIGEST*   hIn,  // IN: the digest to sign
@@ -443,12 +442,12 @@ LIB_EXPORT TPM_RC CryptRsaSignReference(
     if(retVal == TPM_RC_SUCCESS)
     {
         // Do the encryption using the private key
-        retVal = TpmRsa_RSADP(&sigOut->signature.rsapss.sig.b, key);
+        retVal = RSADP(&sigOut->signature.rsapss.sig.b, key);
     }
     return retVal;
 }
 
-//*** CryptRsaValidateSignatureReference()
+//*** CryptoRsa_ValidateSignature()
 // This function is used to validate an RSA signature. If the signature is valid
 // TPM_RC_SUCCESS is returned. If the signature is not valid, TPM_RC_SIGNATURE is
 // returned. Other return codes indicate either parameter problems or fatal errors.
@@ -457,7 +456,7 @@ LIB_EXPORT TPM_RC CryptRsaSignReference(
 //      TPM_RC_SIGNATURE    the signature does not check
 //      TPM_RC_SCHEME       unsupported scheme or hash algorithm
 //
-LIB_EXPORT TPM_RC CryptRsaValidateSignatureReference(
+LIB_EXPORT TPM_RC CryptoRsa_ValidateSignature(
     TPMT_SIGNATURE* sig,    // IN: signature
     OBJECT*         key,    // IN: public modulus
     TPM2B_DIGEST*   digest  // IN: The digest being validated
@@ -483,7 +482,7 @@ LIB_EXPORT TPM_RC CryptRsaValidateSignatureReference(
     TPM_DO_SELF_TEST(sig->sigAlg);
 
     // Decrypt the block
-    retVal = TpmRsa_RSAEP(&sig->signature.rsassa.sig.b, key);
+    retVal = RSAEP(&sig->signature.rsassa.sig.b, key);
     if(retVal == TPM_RC_SUCCESS)
     {
         switch(sig->sigAlg)
@@ -569,7 +568,7 @@ CryptRSAPairwiseConsistencyTest(OBJECT *key)
 }									// libtpms added end
 
 
-//*** CryptRsaGenerateKeyReference()
+//*** CryptoRsa_GenerateKey()
 // Generate an RSA key from a provided seed
 /*(See part 1 specification)
 //  The formulation is:
@@ -602,7 +601,7 @@ CryptRSAPairwiseConsistencyTest(OBJECT *key)
 //      TPM_RC_CANCELED     operation was canceled
 //      TPM_RC_RANGE        public exponent is not supported
 //      TPM_RC_VALUE        could not find a prime using the provided parameters
-LIB_EXPORT TPM_RC CryptRsaGenerateKeyReference(
+LIB_EXPORT TPM_RC CryptoRsa_GenerateKey(
     TPMT_PUBLIC*    publicArea,
     TPMT_SENSITIVE* sensitive,
     OBJECT*         rsaKey,      // libtpms added IN/OUT: The object structure in which the key is created.
@@ -619,7 +618,7 @@ LIB_EXPORT TPM_RC CryptRsaGenerateKeyReference(
     TPM_RC retVal = TPM_RC_NO_RESULT;
     NEW_PRIVATE_EXPONENT(Z);
     //
-    pAssert(ExtMath_IsZero(Z->Q)); // libtpms added: Z->Q must be Zero
+    pAssert(CryptoMath_IsZero(Z->Q)); // libtpms added: Z->Q must be Zero
     pAssert(publicArea == &rsaKey->publicArea && sensitive == &rsaKey->sensitive); // libtpms added: consistency check
 
     // Need to make sure that the caller did not specify an exponent that is
@@ -635,7 +634,7 @@ LIB_EXPORT TPM_RC CryptRsaGenerateKeyReference(
         if(!IsPrimeInt(e))
             ERROR_EXIT(TPM_RC_RANGE);
     }
-    ExtMath_SetWord(bnPubExp, e);
+    CryptoMath_SetWord(bnPubExp, e);
 
     // check for supported key size.
     keySizeInBits = publicArea->parameters.rsaDetail.keyBits;
@@ -688,22 +687,22 @@ LIB_EXPORT TPM_RC CryptRsaGenerateKeyReference(
         INSTRUMENT_INC(PrimeCounts[PrimeIndex]);
 
         // If only one prime is generated so far, get a second one.
-        if(ExtMath_IsZero(Z->Q))
+        if(CryptoMath_IsZero(Z->Q))
         {
             // copy p to q and compute another prime in p
-            VERIFY_CRYPTO_OR_EXIT_FALSE(ExtMath_Copy(Z->Q, Z->P));
+            VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_Copy(Z->Q, Z->P));
             continue;
         }
 
         // Compute difference, need to do it this way because the big numbers
         // are only positive values
-        if(ExtMath_UnsignedCmp(Z->P, Z->Q) < 0)
+        if(CryptoMath_UnsignedCmp(Z->P, Z->Q) < 0)
         {
-            VERIFY_CRYPTO_OR_EXIT_FALSE(ExtMath_Subtract(bnD, Z->Q, Z->P));
+            VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_Subtract(bnD, Z->Q, Z->P));
         }
         else
         {
-            VERIFY_CRYPTO_OR_EXIT_FALSE(ExtMath_Subtract(bnD, Z->P, Z->Q));
+            VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_Subtract(bnD, Z->P, Z->Q));
         }
 
         // FIPS 186-5; Appendix A.1.1 has a prime criteria list.
@@ -714,14 +713,14 @@ LIB_EXPORT TPM_RC CryptRsaGenerateKeyReference(
         // E.g. if nLen = 2048, then the difference between the primes
         // must be greater than 2^924, which means the most-significant-bit of
         // the delta must be >= 924. If it is less, try more primes.
-        if(ExtMath_MostSigBitNum(bnD) < 100)		// libtpms: keep older version (FIXME?)
+        if(CryptoMath_MostSigBitNum(bnD) < 100)		// libtpms: keep older version (FIXME?)
         {
             continue;
         }
 
         // Try to form the public modulus and set the unique value
-        VERIFY_CRYPTO_OR_EXIT_FALSE(ExtMath_Multiply(bnN, Z->P, Z->Q));
-        VERIFY_CRYPTO_OR_EXIT_FALSE(TpmMath_IntTo2B(
+        VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_Multiply(bnN, Z->P, Z->Q));
+        VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_IntTo2B(
             bnN, &publicArea->unique.rsa.b, (NUMBYTES)BITS_TO_BYTES(keySizeInBits)));
         // Make sure everything came out right. The MSb of the values must be one
         if(((publicArea->unique.rsa.t.buffer[0] & 0x80) == 0)
@@ -734,9 +733,9 @@ LIB_EXPORT TPM_RC CryptRsaGenerateKeyReference(
         }
 
         // Add the prime to the sensitive area				// libtpms added begin
-        TpmMath_IntTo2B(Z->P, &sensitive->sensitive.rsa.b,
+        CryptoMath_IntTo2B(Z->P, &sensitive->sensitive.rsa.b,
                        (NUMBYTES)BITS_TO_BYTES(keySizeInBits) / 2);	// libtpms added end
-        ExtMath_Copy((Crypt_Int*)&rsaKey->privateExponent.Q, Z->Q);	// libtpms added: preserve Q
+        CryptoMath_Copy((Crypt_Int*)&rsaKey->privateExponent.Q, Z->Q);	// libtpms added: preserve Q
 
         // Make sure that we can form the private exponent values.
         // This is not fatal because MillerRabin is probibalistic and this
@@ -747,8 +746,8 @@ LIB_EXPORT TPM_RC CryptRsaGenerateKeyReference(
             // Q, then copy P to Q and recompute P. If P is also zero,
             // then this will copy zero to zero, but both need to be
             // regenerated so this has a negligible perf impact.
-            if(ExtMath_IsZero(Z->Q))
-                VERIFY_CRYPTO_OR_EXIT_FALSE(ExtMath_Copy(Z->Q, Z->P));
+            if(CryptoMath_IsZero(Z->Q))
+                VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_Copy(Z->Q, Z->P));
 
             TPM_DEBUG_TRACEX("CreatePrivateExponent Failed");
             continue;
@@ -773,20 +772,20 @@ LIB_EXPORT TPM_RC CryptRsaGenerateKeyReference(
             CRYPT_RSA_VAR(temp1);
             CRYPT_RSA_VAR(temp2);
             CRYPT_RSA_VAR(temp3);
-            VERIFY_CRYPTO_OR_EXIT_FALSE(TpmMath_GetRandomInRange(temp1, bnN, rand));
+            VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_GetRandomInRange(temp1, bnN, rand));
 
             // Encrypt with public exponent...
-            VERIFY_CRYPTO_OR_EXIT_FALSE(ExtMath_ModExp(temp2, temp1, bnPubExp, bnN));
+            VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_ModExp(temp2, temp1, bnPubExp, bnN));
 
-            VERIFY_CRYPTO_OR_EXIT_FALSE(ExtMath_Copy(temp3, temp2));
+            VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_Copy(temp3, temp2));
             // ...  then decrypt with private exponent
             VERIFY_CRYPTO_OR_EXIT_FALSE(TpmRsaUtil_PrivateKeyOp(temp2, bnN, Z));
 
             // If the starting and ending values are not the same,
             // start over )-;
-            if(ExtMath_UnsignedCmp(temp2, temp1) != 0)
+            if(CryptoMath_UnsignedCmp(temp2, temp1) != 0)
             {
-                ExtMath_SetWord(Z->Q, 0);
+                CryptoMath_SetWord(Z->Q, 0);
                 retVal = TPM_RC_NO_RESULT;
             }
         }

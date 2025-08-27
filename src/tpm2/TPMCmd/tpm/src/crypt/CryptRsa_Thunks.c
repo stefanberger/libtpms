@@ -40,6 +40,7 @@ BOOL TpmRsa_LibStartup(void)
 //                        of the modulus)
 //      TPM_RC_SCHEME    'padType' is not a supported scheme
 //
+#if USE_OPENSSL_FUNCTIONS_RSA
 LIB_EXPORT TPM_RC CryptoRsa_Encrypt(
     TPM2B_PUBLIC_KEY_RSA* cOut,    // OUT: the encrypted data
     TPM2B*                dIn,     // IN: the data to encrypt
@@ -53,6 +54,7 @@ LIB_EXPORT TPM_RC CryptoRsa_Encrypt(
 {
     return TpmRsa_Encrypt_IMPL(cOut, dIn, key, scheme, label, rand);
 }
+#endif
 
 //*** CryptoRsa_Decrypt()
 // This is the entry point for decryption using RSA. Decryption is
@@ -66,6 +68,7 @@ LIB_EXPORT TPM_RC CryptoRsa_Encrypt(
 //      TPM_RC_VALUE       'dOutSize' is not large enough for the result
 //      TPM_RC_SCHEME      'padType' is not supported
 //
+#if USE_OPENSSL_FUNCTIONS_RSA
 LIB_EXPORT TPM_RC CryptoRsa_Decrypt(
     TPM2B*            dOut,    // OUT: the decrypted data
     TPM2B*            cIn,     // IN: the data to decrypt
@@ -76,6 +79,7 @@ LIB_EXPORT TPM_RC CryptoRsa_Decrypt(
 {
     return TpmRsa_Decrypt_IMPL(dOut, cIn, key, scheme, label);
 }
+#endif
 
 //*** TpmRsa_Sign()
 // This function is used to generate an RSA signature of the type indicated in
@@ -142,7 +146,8 @@ CryptoRsa_LoadPrivateExponent(TPMT_PUBLIC* publicArea, TPMT_SENSITIVE* sensitive
 }
 
 #if !USE_OPENSSL_FUNCTIONS_RSA	// libtpms added
-//*** TpmRsa_RSAEP()
+#if 0				// avoid infinite loop
+//*** RSAEP()
 // This function performs the RSAEP operation defined in PKCS#1v2.1. It is
 // an exponentiation of a value ('m') with the public exponent ('e'), modulo
 // the public ('n').
@@ -150,7 +155,7 @@ CryptoRsa_LoadPrivateExponent(TPMT_PUBLIC* publicArea, TPMT_SENSITIVE* sensitive
 //  Return Type: TPM_RC
 //      TPM_RC_VALUE     number to exponentiate is larger than the modulus
 //
-TPM_RC TpmRsa_RSAEP(TPM2B* dInOut,  // IN: size of the encrypted block and the size of
+TPM_RC RSAEP(TPM2B* dInOut,  // IN: size of the encrypted block and the size of
                                     //     the encrypted value. It must be the size of
                                     //     the modulus.
                                     // OUT: the encrypted data. Will receive the
@@ -173,12 +178,13 @@ TPM_RC TpmRsa_RSAEP(TPM2B* dInOut,  // IN: size of the encrypted block and the s
 //  Return Type: TPM_RC
 //      TPM_RC_SIZE         the value to decrypt is larger than the modulus
 //
-TPM_RC TpmRsa_RSADP(TPM2B*  inOut,  // IN/OUT: the value to encrypt
+TPM_RC RSADP(TPM2B*  inOut,  // IN/OUT: the value to encrypt
                     OBJECT* key     // IN: the key
 )
 {
     return TpmRsa_RSADP_IMPL(inOut, key);
 }
+#endif
 #endif /* !USE_OPENSSL_FUNCTIONS_RSA */	// libtpms added
 
 #endif  // ALG_RSA

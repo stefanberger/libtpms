@@ -20,9 +20,9 @@ void CryptoEcc_LibSimulationEnd(void);
 // This function is called at _TPM_Init
 BOOL CryptEccInit(void);
 
-//*** CryptEccStartup()
+//*** CryptoEcc_LibStartup()
 // This function is called at TPM2_Startup().
-BOOL CryptEccStartup(void);
+BOOL CryptoEcc_LibStartup(void);
 
 //*** ClearPoint2B(generic)
 // Initialize the size values of a TPMS_ECC_POINT structure.
@@ -41,9 +41,9 @@ LIB_EXPORT const TPM_ECC_CURVE_METADATA* CryptoEcc_GetParametersByCurveId(
     TPM_ECC_CURVE curveId  // IN: the curveID
 );
 
-//*** CryptEccGetKeySizeForCurve()
+//*** CryptoEcc_GetKeySizeForCurve()
 // This function returns the key size in bits of the indicated curve.
-LIB_EXPORT UINT16 CryptEccGetKeySizeForCurve(TPM_ECC_CURVE curveId  // IN: the curve
+LIB_EXPORT UINT16 CryptoEcc_GetKeySizeForCurve(TPM_ECC_CURVE curveId  // IN: the curve
 );
 
 //***CryptoCommon_EccGetOID()
@@ -88,11 +88,11 @@ const TPMT_ECC_SCHEME* CryptoCommon_GetCurveSignScheme(
 //  Return Type: BOOL
 //      TRUE(1)         r value computed
 //      FALSE(0)        no r value computed
-BOOL CryptoEcc_GenerateR(TPM2B_ECC_PARAMETER* r,        // OUT: the generated random value
-                    UINT16*              c,        // IN/OUT: count value.
-                    TPMI_ECC_CURVE       curveID,  // IN: the curve for the value
-                    TPM2B_NAME*          name      // IN: optional name of a key to
-                                                   //     associate with 'r'
+BOOL CryptoEcc_GenerateR(TPM2B_ECC_PARAMETER* r,  // OUT: the generated random value
+                         UINT16*              c,  // IN/OUT: count value.
+                         TPMI_ECC_CURVE       curveID,  // IN: the curve for the value
+                         TPM2B_NAME*          name  // IN: optional name of a key to
+                                                    //     associate with 'r'
 );
 
 //*** CryptoEcc_Commit()
@@ -109,12 +109,12 @@ CryptoEcc_Commit(void);
 void CryptoEcc_EndCommit(UINT16 c  // IN: the counter value of the commitment
 );
 
-//*** CryptEccGetParameters()
+//*** CryptoEcc_GetParameters()
 // This function returns the ECC parameter details of the given curve.
 //  Return Type: BOOL
 //      TRUE(1)         success
 //      FALSE(0)        unsupported ECC curve ID
-BOOL CryptEccGetParameters(
+BOOL CryptoEcc_GetParameters(
     TPM_ECC_CURVE              curveId,    // IN: ECC curve ID
     TPMS_ALGORITHM_DETAIL_ECC* parameters  // OUT: ECC parameters
 );
@@ -125,8 +125,8 @@ BOOL TpmEcc_IsValidPrivateEcc(const Crypt_Int*      x,  // IN: private key to ch
                               const Crypt_EccCurve* E   // IN: the curve to check
 );
 
-LIB_EXPORT BOOL CryptEccIsValidPrivateKey(TPM2B_ECC_PARAMETER* d,
-                                          TPM_ECC_CURVE        curveId);
+LIB_EXPORT BOOL CryptoEcc_IsValidPrivateKey(TPM2B_ECC_PARAMETER* d,
+                                            TPM_ECC_CURVE        curveId);
 
 //*** TpmEcc_PointMult()
 // This function does a point multiply of the form 'R' = ['d']'S' + ['u']'Q' where the
@@ -176,13 +176,13 @@ BOOL TpmEcc_GenPrivateScalar(
 );
 #endif					// libtpms: added end
 
-//*** TpmEcc_GenerateKeyPair()
+//*** CryptoEcc_GenerateKeyPair()
 // This function gets a private scalar from the source of random bits and does
 // the point multiply to get the public key.
-BOOL TpmEcc_GenerateKeyPair(Crypt_Int*            bnD,  // OUT: private scalar
-                            Crypt_Point*          ecQ,  // OUT: public point
-                            const Crypt_EccCurve* E,    // IN: curve for the point
-                            RAND_STATE*           rand  // IN: DRBG state to use
+BOOL CryptoEcc_GenerateKeyPair(Crypt_Int*            bnD,  // OUT: private scalar
+                               Crypt_Point*          ecQ,  // OUT: public point
+                               const Crypt_EccCurve* E,    // IN: curve for the point
+                               RAND_STATE*           rand  // IN: DRBG state to use
 );
 
 //***CryptoEcc_NewKeyPair(***)
@@ -244,7 +244,7 @@ LIB_EXPORT BOOL CryptoEcc_IsPointOnCurve(
     TPMS_ECC_POINT* Qin       // IN: the point.
 );
 
-//*** CryptEccGenerateKey()
+//*** CryptoEcc_GenerateKey()
 // This function generates an ECC key pair based on the input parameters.
 // This routine uses KDFa to produce candidate numbers. The method is according
 // to FIPS 186-3, section B.1.2 "Key Pair Generation by Testing Candidates."
@@ -258,7 +258,7 @@ LIB_EXPORT BOOL CryptoEcc_IsPointOnCurve(
 //  Return Type: TPM_RC
 //      TPM_RC_CURVE            curve is not supported
 //      TPM_RC_NO_RESULT        could not verify key with signature (FIPS only)
-LIB_EXPORT TPM_RC CryptEccGenerateKey(
+LIB_EXPORT TPM_RC CryptoEcc_GenerateKey(
     TPMT_PUBLIC* publicArea,    // IN/OUT: The public area template for
                                 //      the new key. The public key
                                 //      area will be replaced computed

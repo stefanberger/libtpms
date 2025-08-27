@@ -30,9 +30,9 @@ BOOL CryptEccInit(void)
     return TRUE;
 }
 
-//*** CryptEccStartup()
+//*** CryptoEcc_LibStartup()
 // This function is called at TPM2_Startup().
-BOOL CryptEccStartup(void)
+LIB_EXPORT BOOL CryptoEcc_LibStartup(void)
 {
     return TRUE;
 }
@@ -70,9 +70,9 @@ LIB_EXPORT const TPM_ECC_CURVE_METADATA* CryptoEcc_GetParametersByCurveId(
     return NULL;
 }
 
-//*** CryptEccGetKeySizeForCurve()
+//*** CryptoEcc_GetKeySizeForCurve()
 // This function returns the key size in bits of the indicated curve.
-LIB_EXPORT UINT16 CryptEccGetKeySizeForCurve(TPM_ECC_CURVE curveId  // IN: the curve
+LIB_EXPORT UINT16 CryptoEcc_GetKeySizeForCurve(TPM_ECC_CURVE curveId  // IN: the curve
 )
 {
     const TPM_ECC_CURVE_METADATA* curve = CryptoEcc_GetParametersByCurveId(curveId);
@@ -107,8 +107,8 @@ LIB_EXPORT TPM_ECC_CURVE CryptEccGetCurveByIndex(UINT16 i)
 //      NO              if there are more ECC curves not reported
 TPMI_YES_NO
 CryptoEcc_CapGetCurve(TPM_ECC_CURVE   curveID,   // IN: the starting ECC curve
-                    UINT32          maxCount,  // IN: count of returned curves
-                    TPML_ECC_CURVE* curveList  // OUT: ECC curve list
+                      UINT32          maxCount,  // IN: count of returned curves
+                      TPML_ECC_CURVE* curveList  // OUT: ECC curve list
 )
 {
     TPMI_YES_NO   more = NO;
@@ -134,7 +134,7 @@ CryptoEcc_CapGetCurve(TPM_ECC_CURVE   curveID,   // IN: the starting ECC curve
            continue;
         if (!RuntimeAlgorithmEccKeySizeCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
                                                     TPM_ALG_ECC,
-                                                    CryptEccGetKeySizeForCurve(curve),
+                                                    CryptoEcc_GetKeySizeForCurve(curve),
                                                     curve,
                                                     g_RuntimeProfile.stateFormatLevel))
             continue;					// libtpms added end
@@ -166,7 +166,7 @@ BOOL CryptoEcc_CapGetOneECCCurve(TPM_ECC_CURVE curveID  // IN: the  ECC curve
     if (!CryptEccIsCurveRuntimeUsable(curveID) ||	// libtpms added begin
 	!RuntimeAlgorithmEccKeySizeCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
                                                 TPM_ALG_ECC,
-                                                CryptEccGetKeySizeForCurve(curveID),
+                                                CryptoEcc_GetKeySizeForCurve(curveID),
                                                 curveID,
                                                 g_RuntimeProfile.stateFormatLevel))
 	return FALSE;					// libtpms added end
@@ -207,11 +207,11 @@ const TPMT_ECC_SCHEME* CryptoCommon_GetCurveSignScheme(
 //  Return Type: BOOL
 //      TRUE(1)         r value computed
 //      FALSE(0)        no r value computed
-BOOL CryptoEcc_GenerateR(TPM2B_ECC_PARAMETER* r,        // OUT: the generated random value
-                    UINT16*              c,        // IN/OUT: count value.
-                    TPMI_ECC_CURVE       curveID,  // IN: the curve for the value
-                    TPM2B_NAME*          name      // IN: optional name of a key to
-                                                   //     associate with 'r'
+BOOL CryptoEcc_GenerateR(TPM2B_ECC_PARAMETER* r,  // OUT: the generated random value
+                         UINT16*              c,  // IN/OUT: count value.
+                         TPMI_ECC_CURVE       curveID,  // IN: the curve for the value
+                         TPM2B_NAME*          name  // IN: optional name of a key to
+                                                    //     associate with 'r'
 )
 {
     // This holds the marshaled g_commitCounter.
@@ -222,7 +222,7 @@ BOOL CryptoEcc_GenerateR(TPM2B_ECC_PARAMETER* r,        // OUT: the generated ra
     UINT64              currentCount = gr.commitCounter;
     UINT16              t1;
     //
-    if(!TpmMath_IntTo2B(ExtEcc_CurveGetOrder(curveID), (TPM2B*)&n, 0))
+    if(!CryptoMath_IntTo2B(CryptoMath_CurveGetOrder(curveID), (TPM2B*)&n, 0))
         return FALSE;
 
     // If this is the commit phase, use the current value of the commit counter
@@ -314,12 +314,12 @@ void CryptoEcc_EndCommit(UINT16 c  // IN: the counter value of the commitment
     ClearBit((c & COMMIT_INDEX_MASK), gr.commitArray, sizeof(gr.commitArray));
 }
 
-//*** CryptEccGetParameters()
+//*** CryptoEcc_GetParameters()
 // This function returns the ECC parameter details of the given curve.
 //  Return Type: BOOL
 //      TRUE(1)         success
 //      FALSE(0)        unsupported ECC curve ID
-BOOL CryptEccGetParameters(
+BOOL CryptoEcc_GetParameters(
     TPM_ECC_CURVE              curveId,    // IN: ECC curve ID
     TPMS_ALGORITHM_DETAIL_ECC* parameters  // OUT: ECC parameters
 )
@@ -335,31 +335,31 @@ BOOL CryptEccGetParameters(
         parameters->sign    = curve->sign;
         //        BnTo2B(data->prime, &parameters->p.b, 0);
         found = found
-                && TpmMath_IntTo2B(ExtEcc_CurveGetPrime(curveId),
-                                   &parameters->p.b,
-                                   parameters->p.t.size);
+                && CryptoMath_IntTo2B(CryptoMath_CurveGetPrime(curveId),
+                                      &parameters->p.b,
+                                      parameters->p.t.size);
         found = found
-                && TpmMath_IntTo2B(ExtEcc_CurveGet_a(curveId), &parameters->a.b,
-                                   parameters->p.t.size /* libtpms changed for HLK */);
+                && CryptoMath_IntTo2B(CryptoMath_CurveGet_a(curveId), &parameters->a.b,
+                                      parameters->p.t.size /* libtpms changed for HLK */);
         found = found
-                && TpmMath_IntTo2B(ExtEcc_CurveGet_b(curveId), &parameters->b.b,
-                                   parameters->p.t.size /* libtpms changed for HLK */);
+                && CryptoMath_IntTo2B(CryptoMath_CurveGet_b(curveId), &parameters->b.b,
+                                      parameters->p.t.size /* libtpms changed for HLK */);
         found = found
-                && TpmMath_IntTo2B(ExtEcc_CurveGetGx(curveId),
-                                   &parameters->gX.b,
-                                   parameters->p.t.size);
+                && CryptoMath_IntTo2B(CryptoMath_CurveGetGx(curveId),
+                                      &parameters->gX.b,
+                                      parameters->p.t.size);
         found = found
-                && TpmMath_IntTo2B(ExtEcc_CurveGetGy(curveId),
-                                   &parameters->gY.b,
-                                   parameters->p.t.size);
+                && CryptoMath_IntTo2B(CryptoMath_CurveGetGy(curveId),
+                                      &parameters->gY.b,
+                                      parameters->p.t.size);
         //        BnTo2B(data->base.x, &parameters->gX.b, 0);
         //        BnTo2B(data->base.y, &parameters->gY.b, 0);
-        found =
-            found
-            && TpmMath_IntTo2B(ExtEcc_CurveGetOrder(curveId), &parameters->n.b, 0);
-        found =
-            found
-            && TpmMath_IntTo2B(ExtEcc_CurveGetCofactor(curveId), &parameters->h.b, 0);
+        found = found
+                && CryptoMath_IntTo2B(
+                    CryptoMath_CurveGetOrder(curveId), &parameters->n.b, 0);
+        found = found
+                && CryptoMath_IntTo2B(
+                    CryptoMath_CurveGetCofactor(curveId), &parameters->h.b, 0);
         // if we got into this IF but failed to get a parameter from the external
         // library, our crypto systems are broken; enter failure mode.
         if(!found)
@@ -377,19 +377,19 @@ BOOL TpmEcc_IsValidPrivateEcc(const Crypt_Int*      x,  // IN: private key to ch
 )
 {
     BOOL retVal;
-    retVal =
-        (!ExtMath_IsZero(x)
-         && (ExtMath_UnsignedCmp(x, ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E)))
-             < 0));
+    retVal = (!CryptoMath_IsZero(x)
+              && (CryptoMath_UnsignedCmp(
+                      x, CryptoMath_CurveGetOrder(CryptoMath_CurveGetCurveId(E)))
+                  < 0));
     return retVal;
 }
 
-LIB_EXPORT BOOL CryptEccIsValidPrivateKey(TPM2B_ECC_PARAMETER* d,
-                                          TPM_ECC_CURVE        curveId)
+LIB_EXPORT BOOL CryptoEcc_IsValidPrivateKey(TPM2B_ECC_PARAMETER* d,
+                                            TPM_ECC_CURVE        curveId)
 {
     CRYPT_INT_INITIALIZED(bnD, MAX_ECC_PARAMETER_BYTES * 8, d);
-    return !ExtMath_IsZero(bnD)
-           && (ExtMath_UnsignedCmp(bnD, ExtEcc_CurveGetOrder(curveId)) < 0);
+    return !CryptoMath_IsZero(bnD)
+           && (CryptoMath_UnsignedCmp(bnD, CryptoMath_CurveGetOrder(curveId)) < 0);
 }
 
 //*** TpmEcc_PointMult()
@@ -432,24 +432,24 @@ TpmEcc_PointMult(Crypt_Point*          R,  // OUT: computed point
     if(!OK)
         return TPM_RC_VALUE;
 
-    OK = (S == NULL) || ExtEcc_IsPointOnCurve(S, E);
-    OK = OK && ((Q == NULL) || ExtEcc_IsPointOnCurve(Q, E));
+    OK = (S == NULL) || CryptoMath_IsPointOnCurve(S, E);
+    OK = OK && ((Q == NULL) || CryptoMath_IsPointOnCurve(Q, E));
     if(!OK)
         return TPM_RC_ECC_POINT;
 
     if((d != NULL) && (S == NULL))
-        S = ExtEcc_CurveGetG(ExtEcc_CurveGetCurveId(E));
+        S = CryptoMath_CurveGetG(CryptoMath_CurveGetCurveId(E));
     // If only one scalar, don't need Shamir's trick
     if((d == NULL) || (u == NULL))
     {
         if(d == NULL)
-            OK = ExtEcc_PointMultiply(R, Q, u, E);
+            OK = CryptoMath_PointMultiply(R, Q, u, E);
         else
-            OK = ExtEcc_PointMultiply(R, S, d, E);
+            OK = CryptoMath_PointMultiply(R, S, d, E);
     }
     else
     {
-        OK = ExtEcc_PointMultiplyAndAdd(R, S, d, Q, u, E);
+        OK = CryptoMath_PointMultiplyAndAdd(R, S, d, Q, u, E);
     }
     return (OK ? TPM_RC_SUCCESS : TPM_RC_NO_RESULT);
 }
@@ -470,18 +470,18 @@ BOOL TpmEcc_GenPrivateScalar(
     RAND_STATE* rand             // IN: state for DRBG
 )
 {
-    TPM_ECC_CURVE    curveId = ExtEcc_CurveGetCurveId(E);
-    const Crypt_Int* order   = ExtEcc_CurveGetOrder(curveId);
+    TPM_ECC_CURVE    curveId = CryptoMath_CurveGetCurveId(E);
+    const Crypt_Int* order   = CryptoMath_CurveGetOrder(curveId);
     BOOL             OK;
-    UINT32           orderBits  = ExtMath_SizeInBits(order);
+    UINT32           orderBits  = CryptoMath_SizeInBits(order);
     UINT32           orderBytes = BITS_TO_BYTES(orderBits);
     CRYPT_INT_VAR(bnExtraBits, MAX_ECC_KEY_BITS + 64);
     CRYPT_INT_VAR(nMinus1, MAX_ECC_KEY_BITS);
     //
-    OK = TpmMath_GetRandomInteger(bnExtraBits, (orderBytes * 8) + 64, rand);
-    OK = OK && ExtMath_SubtractWord(nMinus1, order, 1);
-    OK = OK && ExtMath_Mod(bnExtraBits, nMinus1);
-    OK = OK && ExtMath_AddWord(dOut, bnExtraBits, 1);
+    OK = CryptoMath_GetRandomInteger(bnExtraBits, (orderBytes * 8) + 64, rand);
+    OK = OK && CryptoMath_SubtractWord(nMinus1, order, 1);
+    OK = OK && CryptoMath_Mod(bnExtraBits, nMinus1);
+    OK = OK && CryptoMath_AddWord(dOut, bnExtraBits, 1);
 
     // libtpms added begin: bnExtraBits_buf holds the raw random value that
     // dOut (the private scalar) is directly derived from; clear it here
@@ -502,10 +502,10 @@ BOOL TpmEcc_GenPrivateScalar(
 			     RAND_STATE*            rand       // IN: state for DRBG
 			     )
 {
-    TPM_ECC_CURVE    curveId = ExtEcc_CurveGetCurveId(E);
-    const Crypt_Int* order   = ExtEcc_CurveGetOrder(curveId);
+    TPM_ECC_CURVE    curveId = CryptoMath_CurveGetCurveId(E);
+    const Crypt_Int* order   = CryptoMath_CurveGetOrder(curveId);
     BOOL             OK;
-    UINT32           orderBits = ExtMath_SizeInBits(order);
+    UINT32           orderBits = CryptoMath_SizeInBits(order);
     UINT32           orderBytes = BITS_TO_BYTES(orderBits);
     UINT32           requestedBits = 0;
     CRYPT_INT_VAR(bnExtraBits, MAX_ECC_KEY_BITS + 64);
@@ -519,10 +519,10 @@ BOOL TpmEcc_GenPrivateScalar(
     }
 
     //
-    OK = TpmMath_GetRandomInteger(bnExtraBits, (orderBytes * 8) + 64, rand);
-    OK = OK && ExtMath_SubtractWord(nMinus1, order, 1);
-    OK = OK && ExtMath_Mod(bnExtraBits, nMinus1);
-    OK = OK && ExtMath_AddWord(dOut, bnExtraBits, 1);
+    OK = CryptoMath_GetRandomInteger(bnExtraBits, (orderBytes * 8) + 64, rand);
+    OK = OK && CryptoMath_SubtractWord(nMinus1, order, 1);
+    OK = OK && CryptoMath_Mod(bnExtraBits, nMinus1);
+    OK = OK && CryptoMath_AddWord(dOut, bnExtraBits, 1);
 
     // bnExtraBits_buf holds the raw random value that dOut (the private
     // scalar) is directly derived from; clear it here rather than
@@ -534,10 +534,10 @@ BOOL TpmEcc_GenPrivateScalar(
 #endif // USE_OPENSSL_FUNCTIONS_EC        libtpms added end
 
 #if !USE_OPENSSL_FUNCTIONS_EC // libtpms added
-//*** TpmEcc_GenerateKeyPair()
+//*** CryptoEcc_GenerateKeyPair()
 // This function gets a private scalar from the source of random bits and does
 // the point multiply to get the public key.
-BOOL TpmEcc_GenerateKeyPair(Crypt_Int*            bnD,  // OUT: private scalar
+BOOL CryptoEcc_GenerateKeyPair(Crypt_Int*            bnD,  // OUT: private scalar
                             Crypt_Point*          ecQ,  // OUT: public point
                             const Crypt_EccCurve* E,    // IN: curve for the point
                             RAND_STATE*           rand  // IN: DRBG state to use
@@ -548,7 +548,7 @@ BOOL TpmEcc_GenerateKeyPair(Crypt_Int*            bnD,  // OUT: private scalar
     OK = TpmEcc_GenPrivateScalar(bnD, E, rand);
 
     // Do a point multiply
-    OK = OK && ExtEcc_PointMultiply(ecQ, NULL, bnD, E);
+    OK = OK && CryptoMath_PointMultiply(ecQ, NULL, bnD, E);
 
     return OK;
 }
@@ -563,16 +563,16 @@ BOOL TpmEcc_GenerateKeyPair(Crypt_Int*            bnD,  // OUT: private scalar
    curves whose order is not at the byte boundary, e.g. NIST P521, we simply
    always add the order of the curve to bnD and call BnEccModMult() with the
    result bnD1, which leads to the same result. */
-BOOL TpmEcc_GenerateKeyPair(Crypt_Int*            bnD,  // OUT: private scalar
+BOOL CryptoEcc_GenerateKeyPair(Crypt_Int*            bnD,  // OUT: private scalar
 			    Crypt_Point*          ecQ,  // OUT: public point
 			    const Crypt_EccCurve* E,    // IN: curve for the point
 			    RAND_STATE*           rand  // IN: DRBG state to use
 		     )
 {
     BOOL             OK = FALSE;
-    TPM_ECC_CURVE    curveId = ExtEcc_CurveGetCurveId(E);
-    const Crypt_Int* order = ExtEcc_CurveGetOrder(curveId);
-    UINT32           orderBits = ExtMath_SizeInBits(order);
+    TPM_ECC_CURVE    curveId = CryptoMath_CurveGetCurveId(E);
+    const Crypt_Int* order = CryptoMath_CurveGetOrder(curveId);
+    UINT32           orderBits = CryptoMath_SizeInBits(order);
     BOOL             atByteBoundary = (orderBits & 7) == 0;
     BOOL             noLeadingZeros = atByteBoundary;
     CRYPT_ECC_NUM(bnD1);
@@ -584,10 +584,10 @@ BOOL TpmEcc_GenerateKeyPair(Crypt_Int*            bnD,  // OUT: private scalar
         // for NIST P521 we can add the order to bnD to ensure we have
         // a constant amount of bytes; the result is the same as if we
         // were doing the BnEccModMult() calculation with bnD.
-        OK = OK && ExtMath_Add(bnD1, bnD, order);
-        OK = OK && ExtEcc_PointMultiply(ecQ, NULL, bnD1, E);
+        OK = OK && CryptoMath_Add(bnD1, bnD, order);
+        OK = OK && CryptoMath_PointMultiply(ecQ, NULL, bnD1, E);
     } else {
-        OK = OK && ExtEcc_PointMultiply(ecQ, NULL, bnD, E);
+        OK = OK && CryptoMath_PointMultiply(ecQ, NULL, bnD, E);
     }
     // bnD1_buf is bnD + order (order is public), so it trivially reveals
     // the private scalar bnD; clear it here rather than leaving it in
@@ -616,11 +616,11 @@ LIB_EXPORT TPM_RC CryptoEcc_NewKeyPair(
         return TPM_RC_CURVE;
 
     TPM_DO_SELF_TEST(TPM_ALG_ECDH);
-    OK = TpmEcc_GenerateKeyPair(bnD, ecQ, E, NULL);
+    OK = CryptoEcc_GenerateKeyPair(bnD, ecQ, E, NULL);
     if(OK)
     {
         TpmEcc_PointTo2B(Qout, ecQ, E);
-        TpmMath_IntTo2B(bnD, &dOut->b, Qout->x.t.size);
+        CryptoMath_IntTo2B(bnD, &dOut->b, Qout->x.t.size);
     }
     else
     {
@@ -704,12 +704,12 @@ LIB_EXPORT BOOL CryptoEcc_IsPointOnCurve(
     BOOL OK;
     //
     pAssert_BOOL(Qin != NULL);
-    OK = (E != NULL && (ExtEcc_IsPointOnCurve(ecQ, E)));
+    OK = (E != NULL && (CryptoMath_IsPointOnCurve(ecQ, E)));
     CRYPT_CURVE_FREE(E); // libtpms added
     return OK;
 }
 
-//*** CryptEccGenerateKey()
+//*** CryptoEcc_GenerateKey()
 // This function generates an ECC key pair based on the input parameters.
 // This routine uses KDFa to produce candidate numbers. The method is according
 // to FIPS 186-3, section B.1.2 "Key Pair Generation by Testing Candidates."
@@ -723,7 +723,7 @@ LIB_EXPORT BOOL CryptoEcc_IsPointOnCurve(
 //  Return Type: TPM_RC
 //      TPM_RC_CURVE            curve is not supported
 //      TPM_RC_NO_RESULT        could not verify key with signature (FIPS only)
-LIB_EXPORT TPM_RC CryptEccGenerateKey(
+LIB_EXPORT TPM_RC CryptoEcc_GenerateKey(
     TPMT_PUBLIC* publicArea,    // IN/OUT: The public area template for
                                 //      the new key. The public key
                                 //      area will be replaced computed
@@ -752,11 +752,11 @@ LIB_EXPORT TPM_RC CryptEccGenerateKey(
     publicArea->unique.ecc.y.t.size = 0;
     sensitive->sensitive.ecc.t.size = 0;
 
-    OK                              = TpmEcc_GenerateKeyPair(bnD, ecQ, E, rand);
+    OK                              = CryptoEcc_GenerateKeyPair(bnD, ecQ, E, rand);
     if(OK)
     {
         TpmEcc_PointTo2B(&publicArea->unique.ecc, ecQ, E);
-        TpmMath_IntTo2B(
+        CryptoMath_IntTo2B(
             bnD, &sensitive->sensitive.ecc.b, publicArea->unique.ecc.x.t.size);
     }
 //#  if FIPS_COMPLIANT										// libtpms changed

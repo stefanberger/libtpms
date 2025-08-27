@@ -17,7 +17,7 @@
 
 //** Signing Functions
 
-//*** CryptEccSign()
+//*** CryptoEcc_Sign()
 // This function is the dispatch function for the various ECC-based
 // signing schemes.
 // There is a bit of ugliness to the parameter passing. In order to test this,
@@ -30,11 +30,11 @@
 // different for the caller than what was in previous versions of the code.
 //  Return Type: TPM_RC
 //      TPM_RC_SCHEME            'scheme' is not supported
-LIB_EXPORT TPM_RC CryptEccSign(TPMT_SIGNATURE* signature,  // OUT: signature
-                               OBJECT* signKey,  // IN: ECC key to sign the hash
-                               const TPM2B_DIGEST* digest,  // IN: digest to sign
-                               TPMT_ECC_SCHEME*    scheme,  // IN: signing scheme
-                               RAND_STATE*         rand)
+LIB_EXPORT TPM_RC CryptoEcc_Sign(TPMT_SIGNATURE* signature,  // OUT: signature
+                                 OBJECT* signKey,  // IN: ECC key to sign the hash
+                                 const TPM2B_DIGEST* digest,  // IN: digest to sign
+                                 TPMT_ECC_SCHEME*    scheme,  // IN: signing scheme
+                                 RAND_STATE*         rand)
 {
     CRYPT_CURVE_INITIALIZED(E, signKey->publicArea.parameters.eccDetail.curveID);
     CRYPT_ECC_INITIALIZED(bnD, &signKey->sensitive.sensitive.ecc.b);
@@ -85,13 +85,13 @@ LIB_EXPORT TPM_RC CryptEccSign(TPMT_SIGNATURE* signature,  // OUT: signature
     // If signature generation worked, convert the results.
     if(retVal == TPM_RC_SUCCESS)
     {
-        NUMBYTES orderBytes = (NUMBYTES)BITS_TO_BYTES(
-            ExtMath_SizeInBits(ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E))));
+        NUMBYTES orderBytes = (NUMBYTES)BITS_TO_BYTES(CryptoMath_SizeInBits(
+            CryptoMath_CurveGetOrder(CryptoMath_CurveGetCurveId(E))));
         if(bnR != NULL)
-            TpmMath_IntTo2B(
+            CryptoMath_IntTo2B(
                 bnR, &signature->signature.ecdaa.signatureR.b, orderBytes);
         if(bnS != NULL)
-            TpmMath_IntTo2B(
+            CryptoMath_IntTo2B(
                 bnS, &signature->signature.ecdaa.signatureS.b, orderBytes);
     }
 Exit:
@@ -101,12 +101,12 @@ Exit:
 
 //********************* Signature Validation   ********************
 
-//*** CryptEccValidateSignature()
+//*** CryptoEcc_ValidateSignature()
 // This function validates an EcDsa or EcSchnorr signature.
 // The point 'Qin' needs to have been validated to be on the curve of 'curveId'.
 //  Return Type: TPM_RC
 //      TPM_RC_SIGNATURE            not a valid signature
-LIB_EXPORT TPM_RC CryptEccValidateSignature(
+LIB_EXPORT TPM_RC CryptoEcc_ValidateSignature(
     TPMT_SIGNATURE*     signature,  // IN: signature to be verified
     OBJECT*             signKey,    // IN: ECC key signed the hash
     const TPM2B_DIGEST* digest      // IN: digest that was signed
@@ -122,7 +122,7 @@ LIB_EXPORT TPM_RC CryptEccValidateSignature(
     if(E == NULL)
         ERROR_EXIT(TPM_RC_VALUE);
 
-    order = ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E));
+    order = CryptoMath_CurveGetOrder(CryptoMath_CurveGetCurveId(E));
 
     //    // Make sure that the scheme is valid
     switch(signature->sigAlg)
@@ -142,14 +142,14 @@ LIB_EXPORT TPM_RC CryptEccValidateSignature(
     // Can convert r and s after determining that the scheme is an ECC scheme. If
     // this conversion doesn't work, it means that the unmarshaling code for
     // an ECC signature is broken.
-    TpmMath_IntFrom2B(bnR, &signature->signature.ecdsa.signatureR.b);
-    TpmMath_IntFrom2B(bnS, &signature->signature.ecdsa.signatureS.b);
+    CryptoMath_IntFrom2B(bnR, &signature->signature.ecdsa.signatureR.b);
+    CryptoMath_IntFrom2B(bnS, &signature->signature.ecdsa.signatureS.b);
 
     // r and s have to be greater than 0 but less than the curve order
-    if(ExtMath_IsZero(bnR) || ExtMath_IsZero(bnS))
+    if(CryptoMath_IsZero(bnR) || CryptoMath_IsZero(bnS))
         ERROR_EXIT(TPM_RC_SIGNATURE);
-    if((ExtMath_UnsignedCmp(bnS, order) >= 0)
-       || (ExtMath_UnsignedCmp(bnR, order) >= 0))
+    if((CryptoMath_UnsignedCmp(bnS, order) >= 0)
+       || (CryptoMath_UnsignedCmp(bnR, order) >= 0))
         ERROR_EXIT(TPM_RC_SIGNATURE);
 
     switch(signature->sigAlg)
@@ -235,7 +235,7 @@ LIB_EXPORT TPM_RC CryptoEcc_CommitCompute(
         if (!curve)				// libtpms added
             ERROR_EXIT(TPM_RC_NO_RESULT);	// libtpms added
 
-        if(!ExtEcc_IsPointOnCurve(pB, curve))
+        if(!CryptoMath_IsPointOnCurve(pB, curve))
             ERROR_EXIT(TPM_RC_VALUE);
         // do the math for K = [d]B
         if((retVal = TpmEcc_PointMult(pK, pB, bnD, NULL, NULL, curve))

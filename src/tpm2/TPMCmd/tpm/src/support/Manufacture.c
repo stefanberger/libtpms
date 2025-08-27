@@ -49,7 +49,7 @@ LIB_EXPORT int TPM_Manufacture(
 #endif
 #if LIBRARY_COMPATIBILITY_CHECK
     // Make sure that the attached library performs as expected.
-    if(!ExtMath_Debug_CompatibilityCheck())
+    if(!CryptoMath_Debug_CompatibilityCheck())
         return MANUF_INVALID_CONFIG;
 #endif
 

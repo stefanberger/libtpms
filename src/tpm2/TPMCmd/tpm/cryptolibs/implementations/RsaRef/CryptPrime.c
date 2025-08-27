@@ -5,13 +5,12 @@
 
 #include "Tpm.h"
 #include "CryptRsaLib.h"
-#include "CryptPrime_fp.h"
-#include "TpmMath_Util_fp.h"
+#include "private/CryptPrime_fp.h"
 
 //#define CPRI_PRIME
 //#include "PrimeTable.h"
 
-#include "CryptPrimeSieve_fp.h"
+#include "private/CryptPrimeSieve_fp.h"
 
 extern const uint32_t      s_LastPrimeInTable;
 extern const uint32_t      s_PrimeTableSize;
@@ -92,18 +91,18 @@ BOOL TpmMath_IsProbablyPrime(Crypt_Int*  prime,  // IN:
                              //     in case Miller-Rabin is required
 )
 {
-    uint32_t leastSignificant32 = ExtMath_GetLeastSignificant32bits(prime);
+    uint32_t leastSignificant32 = CryptoMath_GetLeastSignificant32bits(prime);
     // is even?
     if((leastSignificant32 & 0x1) == 0)
         return FALSE;
 
-    if(ExtMath_SizeInBits(prime) <= 32)
+    if(CryptoMath_SizeInBits(prime) <= 32)
         return IsPrimeInt(leastSignificant32);
 
     // this s_LastPrimeInTable check guarantees that the full prime table check
     // is incorporated in IsPrimeInt.  If this fails then something like this
     // old code needs to be added back.
-    // if(ExtMath_UnsignedCmpWord(prime, s_LastPrimeInTable) <= 0)
+    // if(CryptoMath_UnsignedCmpWord(prime, s_LastPrimeInTable) <= 0)
     // {
     //     // check fast prime table before doing slower checks
     //     crypt_uword_t temp = prime->d[0] >> 1;
@@ -114,8 +113,8 @@ BOOL TpmMath_IsProbablyPrime(Crypt_Int*  prime,  // IN:
     // check using GCD before doing a full Miller Rabin.
     {
         CRYPT_INT_VAR(gcd, LARGEST_NUMBER_BITS);
-        ExtMath_GCD(gcd, prime, s_CompositeOfSmallPrimes);
-        BOOL possiblyPrime = ExtMath_IsEqualWord(gcd, 1);
+        CryptoMath_GCD(gcd, prime, s_CompositeOfSmallPrimes);
+        BOOL possiblyPrime = CryptoMath_IsEqualWord(gcd, 1);
         if(!possiblyPrime)
         {
             return FALSE;
@@ -158,13 +157,13 @@ BOOL MillerRabin(Crypt_Int* bnW, RAND_STATE* rand)
     unsigned int j;
     int          wLen;
     int          i;
-    int          iterations = MillerRabinRounds(ExtMath_SizeInBits(bnW));
+    int          iterations = MillerRabinRounds(CryptoMath_SizeInBits(bnW));
     //
     INSTRUMENT_INC(MillerRabinTrials[PrimeIndex]);
 
     pAssert_BOOL(bnW->size > 1);
     // Let a be the largest integer such that 2^a divides w1.
-    VERIFY_CRYPTO_OR_EXIT_FALSE(ExtMath_SubtractWord(bnWm1, bnW, 1));
+    VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_SubtractWord(bnWm1, bnW, 1));
     pAssert_BOOL(bnWm1->size != 0);
 
     // Since w is odd (w-1) is even so start at bit number 1 rather than 0
@@ -172,26 +171,27 @@ BOOL MillerRabin(Crypt_Int* bnW, RAND_STATE* rand)
     // on each iteration.
     // i = (int)(bnWm1->size * RADIX_BITS);	// libtpms: deactivate due to no reader
     // Now find the largest power of 2 that divides w1
-    for(a = 1; (a < (bnWm1->size * RADIX_BITS)) && (ExtMath_TestBit(bnWm1, a) == 0);
+    for(a = 1;
+        (a < (bnWm1->size * RADIX_BITS)) && (CryptoMath_TestBit(bnWm1, a) == 0);
         a++)
     {
     }
     // 2. m = (w1) / 2^a
-    ExtMath_ShiftRight(bnM, bnWm1, a);
+    CryptoMath_ShiftRight(bnM, bnWm1, a);
     // 3. wlen = len (w).
-    wLen = ExtMath_SizeInBits(bnW);
+    wLen = CryptoMath_SizeInBits(bnW);
     // 4. For i = 1 to iterations do
     for(i = 0; i < iterations; i++)
     {
         // 4.1 Obtain a string b of wlen bits from an RBG.
         // Ensure that 1 < b < w1.
         // 4.2 If ((b <= 1) or (b >= w1)), then go to step 4.1.
-        while(TpmMath_GetRandomInteger(bnB, wLen, rand)
-              && ((ExtMath_UnsignedCmpWord(bnB, 1) <= 0)
-                  || (ExtMath_UnsignedCmp(bnB, bnWm1) >= 0)))
+        while(CryptoMath_GetRandomInteger(bnB, wLen, rand)
+              && ((CryptoMath_UnsignedCmpWord(bnB, 1) <= 0)
+                  || (CryptoMath_UnsignedCmp(bnB, bnWm1) >= 0)))
             ;
 
-        if( _plat__InFailureMode())
+        if(_plat__InFailureMode())
         {
             return FALSE;
         }
@@ -200,24 +200,24 @@ BOOL MillerRabin(Crypt_Int* bnW, RAND_STATE* rand)
         // if ModExp fails, then say this is not
         // prime and bail out.
         INSTRUMENT_INC(count_ModExp[PrimeIndex]);
-        VERIFY_CRYPTO_OR_EXIT_FALSE(ExtMath_ModExp(bnZ, bnB, bnM, bnW));
+        VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_ModExp(bnZ, bnB, bnM, bnW));
 
         // 4.4 If ((z == 1) or (z = w == 1)), then go to step 4.7.
-        if((ExtMath_UnsignedCmpWord(bnZ, 1) == 0)
-           || (ExtMath_UnsignedCmp(bnZ, bnWm1) == 0))
+        if((CryptoMath_UnsignedCmpWord(bnZ, 1) == 0)
+           || (CryptoMath_UnsignedCmp(bnZ, bnWm1) == 0))
             goto step4point7;
         // 4.5 For j = 1 to a  1 do.
         for(j = 1; j < a; j++)
         {
             // 4.5.1 z = z^2 mod w.
             INSTRUMENT_INC(count_ModMul[PrimeIndex]);
-            VERIFY_CRYPTO_OR_EXIT_FALSE(ExtMath_ModMult(bnZ, bnZ, bnZ, bnW));
+            VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_ModMult(bnZ, bnZ, bnZ, bnW));
 
             // 4.5.2 If (z = w1), then go to step 4.7.
-            if(ExtMath_UnsignedCmp(bnZ, bnWm1) == 0)
+            if(CryptoMath_UnsignedCmp(bnZ, bnWm1) == 0)
                 goto step4point7;
             // 4.5.3 If (z = 1), then go to step 4.6.
-            if(ExtMath_IsEqualWord(bnZ, 1))
+            if(CryptoMath_IsEqualWord(bnZ, 1))
                 goto step4point6;
         }
         // 4.6 Return COMPOSITE.
@@ -255,22 +255,22 @@ RsaCheckPrime(Crypt_Int* prime, UINT32 exponent, RAND_STATE* rand)
 #  if !RSA_KEY_SIEVE
     TPM_RC       retVal = TPM_RC_SUCCESS;
     crypt_word_t modE;
-    VERIFY_CRYPTO(ExtMath_ModWord(&modE, prime, exponent));
+    VERIFY_CRYPTO(CryptoMath_ModWord(&modE, prime, exponent));
 
     NOT_REFERENCED(rand);
 
     if(modE == 0)
         // evenly divisible so add two keeping the number odd
-        ExtMath_AddWord(prime, prime, 2);
+        CryptoMath_AddWord(prime, prime, 2);
     // want 0 != (p - 1) mod e
     // which is 1 != p mod e
     else if(modE == 1)
         // subtract 2 keeping number odd and insuring that
         // 0 != (p - 1) mod e
-        ExtMath_SubtractWord(prime, prime, 2);
+        CryptoMath_SubtractWord(prime, prime, 2);
 
     if(TpmMath_IsProbablyPrime(prime, rand) == 0)
-        ERROR_EXIT( _plat__InFailureMode() ? TPM_RC_FAILURE : TPM_RC_VALUE);
+        ERROR_EXIT(_plat__InFailureMode() ? TPM_RC_FAILURE : TPM_RC_VALUE);
 Exit:
     return retVal;
 #  else
@@ -407,14 +407,14 @@ static TPM_RC TpmRsa_GeneratePrimeForRSA_Rev169(			// libtpms: renamed
 
     while(OK && !found && tries < max_tries)
     {
-        OK = TpmMath_GetRandomBits(large.t.buffer, bits, rand);  // new
+        OK = CryptoMath_GetRandomBits(large.t.buffer, bits, rand);  // new
         //TPM_DEBUG_PRINTF("TpmRsa_GeneratePrimeForRSA:TpmMath_GetRandomBits: OK:%d", OK);
         large.t.size = bytes;
         RsaAdjustPrimeCandidate_Rev169(large.t.buffer, bytes);	// libtpms renamed
         // convert from 2B to Integer for prime checks
         OK = OK
-             && (ExtMath_IntFromBytes(prime, large.t.buffer, large.t.size) != NULL);
-        //TPM_DEBUG_PRINTF("TpmRsa_GeneratePrimeForRSA:ExtMath_IntFromBytes: OK:%d", OK);
+             && (CryptoMath_IntFromBytes(prime, large.t.buffer, large.t.size) != NULL);
+        //TPM_DEBUG_PRINTF("TpmRsa_GeneratePrimeForRSA:CryptoMath_IntFromBytes: OK:%d", OK);
         found = OK && (RsaCheckPrime(prime, exponent, rand) == TPM_RC_SUCCESS);
         tries++;
         //TPM_DEBUG_PRINTF("TpmRsa_GeneratePrimeForRSA: found:%d, OK:%d tries:%d", found, OK, tries);
@@ -467,7 +467,7 @@ TPM_RC TpmRsa_GeneratePrimeForRSA(
 		break;
 	    case SEED_COMPAT_LEVEL_LAST:
 	    /* case SEED_COMPAT_LEVEL_RSA_PRIME_ADJUST_FIX: */
-		if(!TpmMath_GetRandomInteger(prime, bits, rand))                              // new
+		if(!CryptoMath_GetRandomInteger(prime, bits, rand))                              // new
 		    return TPM_RC_FAILURE;
 		RsaAdjustPrimeCandidate_New(prime);
 		break;

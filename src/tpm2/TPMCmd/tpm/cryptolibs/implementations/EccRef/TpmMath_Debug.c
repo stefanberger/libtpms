@@ -60,7 +60,7 @@ LIB_EXPORT Crypt_Int* TpmEccDebug_FromHex(
     // if value is larger than this, then fail
     BYTE tempBuf[MAX_ECC_KEY_BYTES];
     MemorySet(tempBuf, 0, sizeof(tempBuf));
-    ExtMath_SetWord(bn, 0);
+    CryptoMath_SetWord(bn, 0);
 
     size_t len = SafeGetStringLength(hex, maxsizeHex);
     BOOL   OK  = FALSE;
@@ -84,7 +84,7 @@ LIB_EXPORT Crypt_Int* TpmEccDebug_FromHex(
         }
         if(OK)
         {
-            ExtMath_IntFromBytes(bn, tempBuf, (NUMBYTES)(len / 2));
+            CryptoMath_IntFromBytes(bn, tempBuf, (NUMBYTES)(len / 2));
         }
     }
 
@@ -110,7 +110,7 @@ BOOL TpmEccDebug_HexEqual(const Crypt_Int* bn,  //IN: big number value
 {
     CRYPT_ECC_NUM(bnC);
     TpmEccDebug_FromHex(bnC, c, MAX_ECC_KEY_BYTES * 2 + 1);
-    return (ExtMath_UnsignedCmp(bn, bnC) == 0);
+    return (CryptoMath_UnsignedCmp(bn, bnC) == 0);
 }
 #  endif  // _SM2_SIGN_DEBUG
 #endif    // ALG_SM2

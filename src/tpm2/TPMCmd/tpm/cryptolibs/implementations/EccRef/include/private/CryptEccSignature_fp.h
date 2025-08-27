@@ -10,7 +10,7 @@
 
 #if ALG_ECC
 
-//*** CryptEccSign()
+//*** CryptoEcc_Sign()
 // This function is the dispatch function for the various ECC-based
 // signing schemes.
 // There is a bit of ugliness to the parameter passing. In order to test this,
@@ -23,18 +23,18 @@
 // different for the caller than what was in previous versions of the code.
 //  Return Type: TPM_RC
 //      TPM_RC_SCHEME            'scheme' is not supported
-LIB_EXPORT TPM_RC CryptEccSign(TPMT_SIGNATURE* signature,  // OUT: signature
-                               OBJECT* signKey,  // IN: ECC key to sign the hash
-                               const TPM2B_DIGEST* digest,  // IN: digest to sign
-                               TPMT_ECC_SCHEME*    scheme,  // IN: signing scheme
-                               RAND_STATE*         rand);
+LIB_EXPORT TPM_RC CryptoEcc_Sign(TPMT_SIGNATURE* signature,  // OUT: signature
+                                 OBJECT* signKey,  // IN: ECC key to sign the hash
+                                 const TPM2B_DIGEST* digest,  // IN: digest to sign
+                                 TPMT_ECC_SCHEME*    scheme,  // IN: signing scheme
+                                 RAND_STATE*         rand);
 
-//*** CryptEccValidateSignature()
+//*** CryptoEcc_ValidateSignature()
 // This function validates an EcDsa or EcSchnorr signature.
 // The point 'Qin' needs to have been validated to be on the curve of 'curveId'.
 //  Return Type: TPM_RC
 //      TPM_RC_SIGNATURE            not a valid signature
-LIB_EXPORT TPM_RC CryptEccValidateSignature(
+LIB_EXPORT TPM_RC CryptoEcc_ValidateSignature(
     TPMT_SIGNATURE*     signature,  // IN: signature to be verified
     OBJECT*             signKey,    // IN: ECC key signed the hash
     const TPM2B_DIGEST* digest      // IN: digest that was signed

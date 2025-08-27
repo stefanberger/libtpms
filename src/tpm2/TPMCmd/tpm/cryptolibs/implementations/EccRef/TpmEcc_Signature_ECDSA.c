@@ -20,19 +20,20 @@ Crypt_Int* TpmEcc_AdjustEcdsaDigest(
                                  //     number of bits in the results
 )
 {
-    int bitsInMax = ExtMath_SizeInBits(max);
+    int bitsInMax = CryptoMath_SizeInBits(max);
     int shift;
     //
     if(digest == NULL)
-        ExtMath_SetWord(bnD, 0);
+        CryptoMath_SetWord(bnD, 0);
     else
     {
-        ExtMath_IntFromBytes(bnD,
-                             digest->t.buffer,
-                             (NUMBYTES)MIN(digest->t.size, BITS_TO_BYTES(bitsInMax)));
-        shift = ExtMath_SizeInBits(bnD) - bitsInMax;
+        CryptoMath_IntFromBytes(
+            bnD,
+            digest->t.buffer,
+            (NUMBYTES)MIN(digest->t.size, BITS_TO_BYTES(bitsInMax)));
+        shift = CryptoMath_SizeInBits(bnD) - bitsInMax;
         if(shift > 0)
-            ExtMath_ShiftRight(bnD, bnD, shift);
+            CryptoMath_ShiftRight(bnD, bnD, shift);
     }
     return bnD;
 }
@@ -41,14 +42,13 @@ Crypt_Int* TpmEcc_AdjustEcdsaDigest(
 // This function implements the ECDSA signing algorithm. The method is described
 // in the comments below.
 TPM_RC
-TpmEcc_SignEcdsaReference(
-    Crypt_Int*            bnR,   // OUT: 'r' component of the signature
-    Crypt_Int*            bnS,   // OUT: 's' component of the signature
-    const Crypt_EccCurve* E,     // IN: the curve used in the signature
-                                 //     process
-    Crypt_Int*          bnD,     // IN: private signing key
-    const TPM2B_DIGEST* digest,  // IN: the digest to sign
-    RAND_STATE*         rand     // IN: used in debug of signing
+TpmEcc_SignEcdsa(Crypt_Int*            bnR,   // OUT: 'r' component of the signature
+                 Crypt_Int*            bnS,   // OUT: 's' component of the signature
+                 const Crypt_EccCurve* E,     // IN: the curve used in the signature
+                                              //     process
+                 Crypt_Int*          bnD,     // IN: private signing key
+                 const TPM2B_DIGEST* digest,  // IN: the digest to sign
+                 RAND_STATE*         rand     // IN: used in debug of signing
 )
 {
     CRYPT_ECC_NUM(bnK);
@@ -56,7 +56,7 @@ TpmEcc_SignEcdsaReference(
     CRYPT_INT_VAR(bnE, MAX(MAX_ECC_KEY_BYTES, MAX_DIGEST_SIZE) * 8);
     CRYPT_POINT_VAR(ecR);
     CRYPT_ECC_NUM(bnX);
-    const Crypt_Int* order  = ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E));
+    const Crypt_Int* order  = CryptoMath_CurveGetOrder(CryptoMath_CurveGetCurveId(E));
     TPM_RC           retVal = TPM_RC_SUCCESS;
     INT32            tries  = 10;
     BOOL             OK     = FALSE;
@@ -83,19 +83,19 @@ TpmEcc_SignEcdsaReference(
         {
             // Step 1 and 2 -- generate an ephemeral key and the modular inverse
             // of the private key.
-            if(!TpmEcc_GenerateKeyPair(bnK, ecR, E, rand))
+            if(!CryptoEcc_GenerateKeyPair(bnK, ecR, E, rand))
                 continue;
             // get mutable copy of X coordinate
-            ExtMath_Copy(bnX, ExtEcc_PointX(ecR));
+            CryptoMath_Copy(bnX, CryptoMath_PointX(ecR));
             // x coordinate is mod p.  Make it mod q
-            ExtMath_Mod(bnX, order);
+            CryptoMath_Mod(bnX, order);
             // Make sure that it is not zero;
-            if(ExtMath_IsZero(bnX))
+            if(CryptoMath_IsZero(bnX))
                 continue;
             // write the modular reduced version of r as part of the signature
-            ExtMath_Copy(bnR, bnX);
+            CryptoMath_Copy(bnR, bnX);
             // Make sure that a modular inverse exists and try again if not
-            OK = (ExtMath_ModInverse(bnIk, bnK, order));
+            OK = (CryptoMath_ModInverse(bnIk, bnK, order));
             if(OK)
                 break;
         }
@@ -105,17 +105,17 @@ TpmEcc_SignEcdsaReference(
         TpmEcc_AdjustEcdsaDigest(bnE, digest, order);
 
         // now have inverse of K (bnIk), e (bnE), r (bnR),  d (bnD) and
-        // ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E))
+        // CryptoMath_CurveGetOrder(CryptoMath_CurveGetCurveId(E))
         // Compute s = k^-1 (e + r*d)(mod q)
         //  first do s = r*d mod q
-        ExtMath_ModMult(bnS, bnR, bnD, order);
+        CryptoMath_ModMult(bnS, bnR, bnD, order);
         // s = e + s = e + r * d
-        ExtMath_Add(bnS, bnE, bnS);
+        CryptoMath_Add(bnS, bnE, bnS);
         // s = k^(-1)s (mod n) = k^(-1)(e + r * d)(mod n)
-        ExtMath_ModMult(bnS, bnIk, bnS, order);
+        CryptoMath_ModMult(bnS, bnIk, bnS, order);
 
         // If S is zero, try again
-    } while(ExtMath_IsZero(bnS));
+    } while(CryptoMath_IsZero(bnS));
 Exit:
     return retVal;
 }
@@ -126,7 +126,7 @@ Exit:
 //  Return Type: TPM_RC
 //      TPM_RC_SIGNATURE           signature not valid
 TPM_RC
-TpmEcc_ValidateSignatureEcdsaReference(
+TpmEcc_ValidateSignatureEcdsa(
     Crypt_Int*            bnR,  // IN: 'r' component of the signature
     Crypt_Int*            bnS,  // IN: 's' component of the signature
     const Crypt_EccCurve* E,    // IN: the curve used in the signature
@@ -143,7 +143,7 @@ TpmEcc_ValidateSignatureEcdsaReference(
     CRYPT_ECC_NUM(bnU2);
     CRYPT_ECC_NUM(bnW);
     CRYPT_ECC_NUM(bnV);
-    const Crypt_Int* order  = ExtEcc_CurveGetOrder(ExtEcc_CurveGetCurveId(E));
+    const Crypt_Int* order  = CryptoMath_CurveGetOrder(CryptoMath_CurveGetCurveId(E));
     TPM_RC           retVal = TPM_RC_SIGNATURE;
 
     if (digest->b.size == CryptoCommon_HashGetDigestSize(TPM_ALG_SHA1) &&	// libtpms added begin
@@ -161,23 +161,27 @@ TpmEcc_ValidateSignatureEcdsaReference(
     // 3. Convert the bit string H0 to an integer e as described in Appendix B.2.
     // Done at entry
     // 4. Compute w = (s')^-1 mod n, using the routine in Appendix B.1.
-    if(!ExtMath_ModInverse(bnW, bnS, order))
+    if(!CryptoMath_ModInverse(bnW, bnS, order))
         goto Exit;
     // 5. Compute u1 = (e' *   w) mod n, and compute u2 = (r' *  w) mod n.
-    ExtMath_ModMult(bnU1, bnE, bnW, order);
-    ExtMath_ModMult(bnU2, bnR, bnW, order);
+    CryptoMath_ModMult(bnU1, bnE, bnW, order);
+    CryptoMath_ModMult(bnU2, bnR, bnW, order);
     // 6. Compute the elliptic curve point R = (xR, yR) = u1G+u2Q, using EC
     //    scalar multiplication and EC addition (see [Routines]). If R is equal to
     //    the point at infinity O, output INVALID.
-    if(TpmEcc_PointMult(
-           ecR, ExtEcc_CurveGetG(ExtEcc_CurveGetCurveId(E)), bnU1, ecQ, bnU2, E)
+    if(TpmEcc_PointMult(ecR,
+                        CryptoMath_CurveGetG(CryptoMath_CurveGetCurveId(E)),
+                        bnU1,
+                        ecQ,
+                        bnU2,
+                        E)
        != TPM_RC_SUCCESS)
         goto Exit;
     // 7. Compute v = Rx mod n.
-    ExtMath_Copy(bnV, ExtEcc_PointX(ecR));
-    ExtMath_Mod(bnV, order);
+    CryptoMath_Copy(bnV, CryptoMath_PointX(ecR));
+    CryptoMath_Mod(bnV, order);
     // 8. Compare v and r0. If v = r0, output VALID; otherwise, output INVALID
-    if(ExtMath_UnsignedCmp(bnV, bnR) != 0)
+    if(CryptoMath_UnsignedCmp(bnV, bnR) != 0)
         goto Exit;
 
     retVal = TPM_RC_SUCCESS;

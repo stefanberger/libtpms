@@ -926,13 +926,13 @@ OpenSSLCryptRsaGenerateKey(
         ERROR_EXIT(TPM_RC_FAILURE);
 
     OsslToTpmBn((bigNum)tmp, bnN);
-    TpmMath_IntTo2B(tmp, &publicArea->unique.rsa.b, 0);
+    CryptoMath_IntTo2B(tmp, &publicArea->unique.rsa.b, 0);
 
     if (EVP_PKEY_get_bn_param(pkey,  OSSL_PKEY_PARAM_RSA_FACTOR1, &bnP) != 1)
         ERROR_EXIT(TPM_RC_FAILURE);
 
     OsslToTpmBn((bigNum)tmp, bnP);
-    TpmMath_IntTo2B(tmp, &sensitive->sensitive.rsa.b, 0);
+    CryptoMath_IntTo2B(tmp, &sensitive->sensitive.rsa.b, 0);
 
     // CryptRsaGenerateKey calls ComputePrivateExponent; we have to call
     // it via CryptRsaLoadPrivateExponent
@@ -988,10 +988,10 @@ OpenSSLCryptRsaGenerateKey(
     RSA_get0_factors(rsa, &bnP, NULL);
 
     OsslToTpmBn((bigNum)tmp, bnN);
-    TpmMath_IntTo2B(tmp, &publicArea->unique.rsa.b, 0);
+    CryptoMath_IntTo2B(tmp, &publicArea->unique.rsa.b, 0);
 
     OsslToTpmBn((bigNum)tmp, bnP);
-    TpmMath_IntTo2B(tmp, &sensitive->sensitive.rsa.b, 0);
+    CryptoMath_IntTo2B(tmp, &sensitive->sensitive.rsa.b, 0);
 
     // CryptRsaGenerateKey calls ComputePrivateExponent; we have to call
     // it via CryptRsaLoadPrivateExponent

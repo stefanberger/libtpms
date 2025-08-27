@@ -159,7 +159,7 @@ TPM_INLINE BOOL BnIsEven(bigConst n)
 // initializes it from a TPM2B input parameter.
 #define BN_INITIALIZED(name, bits, initializer) \
     BN_STRUCT(name, bits) name##_;              \
-    bigNum name = TpmMath_IntFrom2B(BN_INIT(name##_), (const TPM2B*)initializer)
+    bigNum name = CryptoMath_IntFrom2B(BN_INIT(name##_), (const TPM2B*)initializer)
 
 // Create a local variable that can hold a number with 'bits'
 #define BN_VAR(name, bits)         \

@@ -476,7 +476,7 @@ BOOL BnIsPointOnCurve(pointConst Q, const TPMBN_ECC_CURVE_CONSTANTS* C)
     // x^2 + a
     BnAdd(right, right, BnCurveGet_a(C));
 
-    //    ExtMath_Mod(right, CurveGetPrime(C));
+    //    CryptoMath_Mod(right, CurveGetPrime(C));
     // x(x^2 + a)
     BnMult(right, right, Q->x);
 
@@ -536,7 +536,7 @@ LIB_EXPORT BOOL BnGenerateRandomInRangeAllBytes(bigNum      dest,
     unsigned numBytes;
 
     if (rand)
-	return TpmMath_GetRandomInRange((Crypt_Int*)dest, (const Crypt_Int*)limit, rand);
+	return CryptoMath_GetRandomInRange((Crypt_Int*)dest, (const Crypt_Int*)limit, rand);
 
     // a 'limit' like 'BN_P638_n' has leading zeros and we only need 73 bytes not 80
     requestedBits = BnSizeInBitsSkipLeadingZeros(limit);
@@ -546,7 +546,7 @@ LIB_EXPORT BOOL BnGenerateRandomInRangeAllBytes(bigNum      dest,
 	maxRepeats += (9 - (requestedBits & 7));
 
     while (true) {
-	OK = TpmMath_GetRandomInRange((Crypt_Int*)dest, (const Crypt_Int*)limit, rand);
+	OK = CryptoMath_GetRandomInRange((Crypt_Int*)dest, (const Crypt_Int*)limit, rand);
 	if (!OK)
 	    break;
 	if (repeats < maxRepeats) {

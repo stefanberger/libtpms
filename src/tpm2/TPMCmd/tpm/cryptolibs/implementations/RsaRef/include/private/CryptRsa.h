@@ -75,19 +75,19 @@ static inline void RsaSetExponentOld(privateExponent_t* pExp,  // OUT
 				     )
 {
     // pExp->Q must be set elsewhere
-    ExtMath_Copy((Crypt_Int*)&pExp->dP, Z->dP);
-    ExtMath_Copy((Crypt_Int*)&pExp->dQ, Z->dQ);
-    ExtMath_Copy((Crypt_Int*)&pExp->qInv, Z->qInv);
+    CryptoMath_Copy((Crypt_Int*)&pExp->dP, Z->dP);
+    CryptoMath_Copy((Crypt_Int*)&pExp->dQ, Z->dQ);
+    CryptoMath_Copy((Crypt_Int*)&pExp->qInv, Z->qInv);
 }
 
 static inline void RsaSetExponentFromOld(privateExponent*   Z,     // OUT
 					 privateExponent_t* pExp   // IN
 					 )
 {
-    ExtMath_Copy(Z->Q, (Crypt_Int*)&pExp->Q);
-    ExtMath_Copy(Z->dP, (Crypt_Int*)&pExp->dP);
-    ExtMath_Copy(Z->dQ, (Crypt_Int*)&pExp->dQ);
-    ExtMath_Copy(Z->qInv, (Crypt_Int*)&pExp->qInv);
+    CryptoMath_Copy(Z->Q, (Crypt_Int*)&pExp->Q);
+    CryptoMath_Copy(Z->dP, (Crypt_Int*)&pExp->dP);
+    CryptoMath_Copy(Z->dQ, (Crypt_Int*)&pExp->dQ);
+    CryptoMath_Copy(Z->qInv, (Crypt_Int*)&pExp->qInv);
 }
 					// libtpms added end
 #endif  // _CRYPT_RSA_H

@@ -32,11 +32,11 @@ static BOOL avf1(Crypt_Int* bnX,  // IN/OUT: the reduced value
 )
 {
     // compute f = 2^(ceil(ceil(log2(n)) / 2))
-    int f = (ExtMath_SizeInBits(bnN) + 1) / 2;
+    int f = (CryptoMath_SizeInBits(bnN) + 1) / 2;
     // x' = 2^f + (x mod 2^f)
-    ExtMath_MaskBits(bnX, f);  // This is mod 2*2^f but it doesn't matter because
+    CryptoMath_MaskBits(bnX, f);  // This is mod 2*2^f but it doesn't matter because
     // the next operation will SET the extra bit anyway
-    if(!ExtMath_SetBit(bnX, f))
+    if(!CryptoMath_SetBit(bnX, f))
     {
         FAIL(FATAL_ERROR_CRYPTO);
     }
@@ -86,8 +86,8 @@ static TPM_RC C_2_2_MQV(TPMS_ECC_POINT* outZ,   // OUT: the computed point
     //  4. Z=xP, where xP is the x-coordinate of P.
 
     // Compute the public ephemeral key pQeA = [de,A]G
-    if((retVal =
-            TpmEcc_PointMult(pQeA, ExtEcc_CurveGetG(curveId), bnDeA, NULL, NULL, E))
+    if((retVal = TpmEcc_PointMult(
+            pQeA, CryptoMath_CurveGetG(curveId), bnDeA, NULL, NULL, E))
        != TPM_RC_SUCCESS)
         goto Exit;
 
@@ -95,23 +95,23 @@ static TPM_RC C_2_2_MQV(TPMS_ECC_POINT* outZ,   // OUT: the computed point
     //  tA := (ds,A + de,A  avf(Xe,A)) mod n    (3)
     //  Compute 'tA' = ('deA' +  'dsA'  avf('XeA')) mod n
     // Ta = avf(XeA);
-    ExtMath_Copy(bnTa, ExtEcc_PointX(pQeA));
+    CryptoMath_Copy(bnTa, CryptoMath_PointX(pQeA));
     avf1(bnTa, bnN);
     // do Ta = ds,A * Ta mod n = dsA * avf(XeA) mod n
-    ExtMath_ModMult(bnTa, bnDsA, bnTa, bnN);
+    CryptoMath_ModMult(bnTa, bnDsA, bnTa, bnN);
     // now Ta = deA + Ta mod n =  deA + dsA * avf(XeA) mod n
-    ExtMath_Add(bnTa, bnTa, bnDeA);
-    ExtMath_Mod(bnTa, bnN);
+    CryptoMath_Add(bnTa, bnTa, bnDeA);
+    CryptoMath_Mod(bnTa, bnN);
 
     //  2. P = h(implicitsigA)(Qe,B + avf(Qe,B)Qs,B).
     // Put this in because almost every case of h is == 1 so skip the call when
     // not necessary.
-    if(!ExtMath_IsEqualWord(ExtEcc_CurveGetCofactor(curveId), 1))
+    if(!CryptoMath_IsEqualWord(CryptoMath_CurveGetCofactor(curveId), 1))
         // Cofactor is not 1 so compute Ta := Ta * h mod n
-        ExtMath_ModMult(bnTa,
-                        bnTa,
-                        ExtEcc_CurveGetCofactor(curveId),
-                        ExtEcc_CurveGetOrder(curveId));
+        CryptoMath_ModMult(bnTa,
+                           bnTa,
+                           CryptoMath_CurveGetCofactor(curveId),
+                           CryptoMath_CurveGetOrder(curveId));
 
     // Now that 'tA' is (h * 'tA' mod n)
     // 'outZ' = (tA)(Qe,B + avf(Qe,B)Qs,B).
@@ -121,13 +121,13 @@ static TPM_RC C_2_2_MQV(TPMS_ECC_POINT* outZ,   // OUT: the computed point
 
     // QsB := [XeB]QsB
     TpmEcc_PointMult(pQsB, pQsB, bnXeB, NULL, NULL, E);
-    if (!ExtEcc_PointAdd(pQeB, pQeB, pQsB, E))	// libtpms changed
-        ERROR_EXIT(TPM_RC_NO_RESULT);		// libtpms added
+    if (!CryptoMath_PointAdd(pQeB, pQeB, pQsB, E)) 	// libtpms changed
+        ERROR_EXIT(TPM_RC_NO_RESULT);			// libtpms added
 
     // QeB := [tA]QeB = [tA](QsB + [Xe,B]QeB) and check for at infinity
     // If the result is not the point at infinity, return QeB
     TpmEcc_PointMult(pQeB, pQeB, bnTa, NULL, NULL, E);
-    if(ExtEcc_IsInfinityPoint(pQeB))
+    if(CryptoMath_IsInfinityPoint(pQeB))
         ERROR_EXIT(TPM_RC_NO_RESULT);
     // Convert Crypt_Int* E to TPM2B E
     TpmEcc_PointTo2B(outZ, pQeB, E);
@@ -237,7 +237,7 @@ LIB_EXPORT TPM_RC CryptoEcc_2PhaseKeyExchange(
 static UINT32 ComputeWForSM2(TPM_ECC_CURVE curveId)
 {
     //  w := ceil(ceil(log2(n)) / 2) - 1
-    return (ExtMath_MostSigBitNum(ExtEcc_CurveGetOrder(curveId)) / 2 - 1);
+    return (CryptoMath_MostSigBitNum(CryptoMath_CurveGetOrder(curveId)) / 2 - 1);
 }
 
 //*** avfSm2()
@@ -255,10 +255,10 @@ static Crypt_Int* avfSm2(Crypt_Int* bn,  // IN/OUT: the reduced value
     // b)   set x' := 2^w + ( x & (2^w - 1))
     // This is just like the avf for MQV where x' = 2^w + (x mod 2^w)
 
-    ExtMath_MaskBits(bn, w);  // as with avf1, this is too big by a factor of 2 but
-                              // it doesn't matter because we SET the extra bit
-                              // anyway
-    if(!ExtMath_SetBit(bn, w))
+    CryptoMath_MaskBits(bn, w);  // as with avf1, this is too big by a factor of 2 but
+                                 // it doesn't matter because we SET the extra bit
+                                 // anyway
+    if(!CryptoMath_SetBit(bn, w))
     {
         FAIL(FATAL_ERROR_CRYPTO);
     }
@@ -311,34 +311,36 @@ LIB_EXPORT TPM_RC SM2KeyExchange(
     w = ComputeWForSM2(curveId);
 
     // Compute the public ephemeral key pQeA = [de,A]G
-    if(!ExtEcc_PointMultiply(QeA, ExtEcc_CurveGetG(curveId), deA, E))
+    if(!CryptoMath_PointMultiply(QeA, CryptoMath_CurveGetG(curveId), deA, E))
         goto Exit;
 
     //  tA := (ds,A + de,A  avf(Xe,A)) mod n    (3)
     //  Compute 'tA' = ('dsA' +  'deA'  avf('XeA')) mod n
     // Ta = avf(XeA);
     // do Ta = de,A * Ta = deA * avf(XeA)
-    ExtMath_Copy(QeA_X, ExtEcc_PointX(QeA));  // create mutable copy
-    if (!ExtMath_Multiply(Ta, deA, avfSm2(QeA_X, w)))	// libtpms changed
-        goto Exit;					// libtpms added
+    CryptoMath_Copy(QeA_X, CryptoMath_PointX(QeA));  // create mutable copy
+    if (!CryptoMath_Multiply(Ta, deA, avfSm2(QeA_X, w)))	// libtpms changed
+        goto Exit;						// libtpms added
     // now Ta = dsA + Ta =  dsA + deA * avf(XeA)
-    ExtMath_Add(Ta, dsA, Ta);
-    ExtMath_Mod(Ta, ExtEcc_CurveGetOrder(curveId));
+    CryptoMath_Add(Ta, dsA, Ta);
+    CryptoMath_Mod(Ta, CryptoMath_CurveGetOrder(curveId));
 
     //  outZ = [h  tA mod n] (Qs,B + [avf(Xe,B)](Qe,B)) (4)
     // Put this in because almost every case of h is == 1 so skip the call when
     // not necessary.
-    if(!ExtMath_IsEqualWord(ExtEcc_CurveGetCofactor(curveId), 1))
+    if(!CryptoMath_IsEqualWord(CryptoMath_CurveGetCofactor(curveId), 1))
         // Cofactor is not 1 so compute Ta := Ta * h mod n
-        ExtMath_ModMult(
-            Ta, Ta, ExtEcc_CurveGetCofactor(curveId), ExtEcc_CurveGetOrder(curveId));
+        CryptoMath_ModMult(Ta,
+                           Ta,
+                           CryptoMath_CurveGetCofactor(curveId),
+                           CryptoMath_CurveGetOrder(curveId));
     // Now that 'tA' is (h * 'tA' mod n)
     // 'outZ' = ['tA'](QsB + [avf(QeB.x)](QeB)).
-    ExtMath_Copy(XeB, ExtEcc_PointX(QeB));
-    if(!ExtEcc_PointMultiplyAndAdd(Z, QsB, One, QeB, avfSm2(XeB, w), E))
+    CryptoMath_Copy(XeB, CryptoMath_PointX(QeB));
+    if(!CryptoMath_PointMultiplyAndAdd(Z, QsB, One, QeB, avfSm2(XeB, w), E))
         goto Exit;
     // QeB := [tA]QeB = [tA](QsB + [Xe,B]QeB) and check for at infinity
-    if(!ExtEcc_PointMultiply(Z, Z, Ta, E))
+    if(!CryptoMath_PointMultiply(Z, Z, Ta, E))
         goto Exit;
     // Convert Crypt_Int* E to TPM2B E
     TpmEcc_PointTo2B(outZ, Z, E);

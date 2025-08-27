@@ -103,18 +103,18 @@ ModExpB(UINT32 cSize,  // IN: the size of the output buffer. It will
     TPM_RC   retVal = TPM_RC_SUCCESS;
 
     // Convert input parameters
-    ExtMath_IntFromBytes(bnM, m, (NUMBYTES)mSize);
-    ExtMath_IntFromBytes(bnE, e, (NUMBYTES)eSize);
-    ExtMath_IntFromBytes(bnN, n, (NUMBYTES)nSize);
+    CryptoMath_IntFromBytes(bnM, m, (NUMBYTES)mSize);
+    CryptoMath_IntFromBytes(bnE, e, (NUMBYTES)eSize);
+    CryptoMath_IntFromBytes(bnN, n, (NUMBYTES)nSize);
 
     // Make sure that the output is big enough to hold the result
     // and that 'm' is less than 'n' (the modulus)
     if(cSize < nSize)
         ERROR_EXIT(TPM_RC_NO_RESULT);
-    if(ExtMath_UnsignedCmp(bnM, bnN) >= 0)
+    if(CryptoMath_UnsignedCmp(bnM, bnN) >= 0)
         ERROR_EXIT(TPM_RC_SIZE);
-    ExtMath_ModExp(bnC, bnM, bnE, bnN);
-    ExtMath_IntToBytes(bnC, c, &tSize);
+    CryptoMath_ModExp(bnC, bnM, bnE, bnN);
+    CryptoMath_IntToBytes(bnC, c, &tSize);
 Exit:
     return retVal;
 }
@@ -140,15 +140,15 @@ LIB_EXPORT TPM_RC CryptoEcc_DivideB(const TPM2B* n,  // IN: numerator
     CRYPT_INT_MAX(bnR);
     //
     // Do divide with converted values
-    ExtMath_Divide(bnQ, bnR, bnN, bnD);
+    CryptoMath_Divide(bnQ, bnR, bnN, bnD);
 
     // Convert the Crypt_Int* result back to 2B format using the size of the original
     // number
     if(q != NULL)
-        if(!TpmMath_IntTo2B(bnQ, q, q->size))
+        if(!CryptoMath_IntTo2B(bnQ, q, q->size))
             return TPM_RC_NO_RESULT;
     if(r != NULL)
-        if(!TpmMath_IntTo2B(bnR, r, r->size))
+        if(!CryptoMath_IntTo2B(bnR, r, r->size))
             return TPM_RC_NO_RESULT;
     return TPM_RC_SUCCESS;
 }

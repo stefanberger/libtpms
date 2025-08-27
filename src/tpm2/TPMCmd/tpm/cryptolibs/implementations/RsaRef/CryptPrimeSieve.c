@@ -243,7 +243,7 @@ LIB_EXPORT UINT32 PrimeSieve(Crypt_Int* bnN,    // IN/OUT: number to sieve
     // but we want an odd number, so subtract the 105+rem. Otherwise, just subtract
     // the even remainder.
     crypt_word_t modTemp;
-    VERIFY(ExtMath_ModWord(&modTemp, bnN, 105), FATAL_ERROR_CRYPTO, 0);
+    VERIFY(CryptoMath_ModWord(&modTemp, bnN, 105), FATAL_ERROR_CRYPTO, 0);
     INSTRUMENT_INC(count_ModWord105[PrimeIndex]);
 
     // this is a truncating cast on 64-bit machines but since the 0 < mod < 105 this
@@ -255,10 +255,10 @@ LIB_EXPORT UINT32 PrimeSieve(Crypt_Int* bnN,    // IN/OUT: number to sieve
 
     // Adjust the input number so that it points to the first number in a
     // aligned field.
-    ExtMath_SubtractWord(bnN, bnN, adjust);
+    CryptoMath_SubtractWord(bnN, bnN, adjust);
     // way too slow to test every time, but
     // something to consider during development
-    // pAssert_ZERO(ExtMath_ModWord(bnN, 105) == 0);
+    // pAssert_ZERO(CryptoMath_ModWord(bnN, 105) == 0);
 
     pField = field;
     for(i = fieldSize; i >= sizeof(seedValues);
@@ -291,7 +291,7 @@ LIB_EXPORT UINT32 PrimeSieve(Crypt_Int* bnN,    // IN/OUT: number to sieve
         }
         // Get the remainder when dividing the base field address
         // by the composite
-        VERIFY(ExtMath_ModWord(&modTemp, bnN, composite), FATAL_ERROR_CRYPTO, 0);
+        VERIFY(CryptoMath_ModWord(&modTemp, bnN, composite), FATAL_ERROR_CRYPTO, 0);
         composite = (UINT32)modTemp;
         INSTRUMENT_INC(count_ModWordSieveBuild[PrimeIndex]);
         // composite is now composite = bnN % composite
@@ -423,7 +423,7 @@ LIB_EXPORT TPM_RC PrimeSelectWithSieve(
     // of the prime is large, the cost of Miller-Rabin is fairly high, as is the
     // cost of the sieving. However, the time for Miller-Rabin goes up considerably
     // faster than the cost of dividing by a number of primes.
-    primeSize = ExtMath_SizeInBits(candidate);
+    primeSize = CryptoMath_SizeInBits(candidate);
 
     if(primeSize <= 512)
     {
@@ -440,7 +440,7 @@ LIB_EXPORT TPM_RC PrimeSelectWithSieve(
 
     // Save the low-order word to use as a search generator and make sure that
     // it has some interesting range to it
-    uint32_t first = ExtMath_GetLeastSignificant32bits(candidate);
+    uint32_t first = CryptoMath_GetLeastSignificant32bits(candidate);
     first |= 0x80000000;
 
     // Sieve the field
@@ -459,19 +459,19 @@ LIB_EXPORT TPM_RC PrimeSelectWithSieve(
                 FAIL(FATAL_ERROR_INTERNAL);
 
             // Set this as the trial prime
-            ExtMath_AddWord(test, candidate, (crypt_uword_t)(chosen * 2));
+            CryptoMath_AddWord(test, candidate, (crypt_uword_t)(chosen * 2));
 
             // The exponent might not have been one of the tested primes so
             // make sure that it isn't divisible and make sure that 0 != (p-1) mod e
             // Note: This is the same as 1 != p mod e
             crypt_word_t modTemp;
-            VERIFY_CRYPTO(ExtMath_ModWord(&modTemp, test, e));
+            VERIFY_CRYPTO(CryptoMath_ModWord(&modTemp, test, e));
             modE = (UINT32)modTemp;
             INSTRUMENT_INC(count_ModWordSieveTest[PrimeIndex]);
 
             if((modE != 0) && (modE != 1) && MillerRabin(test, rand))
             {
-                ExtMath_Copy(candidate, test);
+                CryptoMath_Copy(candidate, test);
                 //TPM_DEBUG_TRACEX("Miller Rabin complete, found a prime");
                 return TPM_RC_SUCCESS;
             }
