@@ -466,7 +466,7 @@ BOOL CryptoCommon_Startup(STARTUP_TYPE type  // IN: the startup type
 
     ok = CryptSymStartup();
     ok = ok && CryptoRand_LibStartup();
-    ok = ok && CryptHashStartup();
+    ok = ok && CryptoHash_LibStartup();
     ok = ok && CryptoKdf_LibStartup();
 #if ALG_RSA
     ok = ok && TpmRsa_LibStartup();

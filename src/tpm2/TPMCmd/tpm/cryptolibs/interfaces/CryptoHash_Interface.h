@@ -24,10 +24,10 @@
 // the library.
 BOOL CryptHashInit(void);
 
-//*** CryptHashStartup()
+//*** CryptoHash_LibStartup()
 // This function is called by TPM2_Startup(). It checks that the size of the
 // HashDefArray is consistent with the HASH_COUNT.
-BOOL CryptHashStartup(void);
+LIB_EXPORT BOOL CryptoHash_LibStartup(void);
 
 //*** CryptoHash_LibSimulationEnd()
 // (Simulator-only) This function is called when the simulator shuts down.

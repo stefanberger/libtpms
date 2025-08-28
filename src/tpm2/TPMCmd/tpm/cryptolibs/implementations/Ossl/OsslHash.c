@@ -85,10 +85,10 @@ BOOL CryptHashInit(void)
     return TRUE;
 }
 
-//*** CryptHashStartup()
+//*** CryptoHash_LibStartup()
 // This function is called by TPM2_Startup(). It checks that the size of the
 // HashDefArray is consistent with the HASH_COUNT.
-BOOL CryptHashStartup(void)
+LIB_EXPORT BOOL CryptoHash_LibStartup(void)
 {
     int i = sizeof(HashDefArray) / sizeof(PHASH_DEF) - 1;
     return (i == HASH_COUNT);
