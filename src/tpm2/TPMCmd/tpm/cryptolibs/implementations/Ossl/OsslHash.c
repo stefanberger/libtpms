@@ -82,7 +82,6 @@ LIB_EXPORT TPM_ALG_ID CryptoHash_GetAlgByIndex(UINT32 index  // IN: the index
 // the library.
 BOOL CryptHashInit(void)
 {
-    LibHashInit();
     return TRUE;
 }
 

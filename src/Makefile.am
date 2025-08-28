@@ -437,10 +437,10 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/EccConstantData.inl \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterfaceTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/CryptCmac_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/CryptSmac_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/SelfTest.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/TpmRsa_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoEcc_Interface.h \
+	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoHash_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoKdf_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoMath_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoRsa_Interface.h \
@@ -461,6 +461,7 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/CryptEccKeyExchange_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/CryptEccMain_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/EccLibPrivate.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/HashTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private/RsaOssl_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private/TpmToRsaOsslRsaFunctions.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/CryptRsaLib.h \
@@ -497,7 +498,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/CommandAttributeData.h \
 	tpm2/TPMCmd/tpm/include/private/CommandAttributes.h \
 	tpm2/TPMCmd/tpm/include/private/CommandDispatchData.h \
-	tpm2/TPMCmd/tpm/include/private/CryptHash.h \
 	tpm2/TPMCmd/tpm/include/private/CryptRand.h \
 	tpm2/TPMCmd/tpm/include/private/CryptSym.h \
 	tpm2/TPMCmd/tpm/include/private/CryptTest.h \
@@ -759,6 +759,7 @@ libtpms_tpm2_la_CFLAGS += \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/EccRef \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/ \
