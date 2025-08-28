@@ -28,7 +28,15 @@
 //** CryptoMath_LibInit()
 // This function is called by CryptoCommon_Init() so that necessary initializations can be
 // performed on the cryptographic library.
-LIB_EXPORT int CryptoMath_LibInit(void);
+LIB_EXPORT BOOL CryptoMath_LibInit(void);
+
+//*** CryptoMath_LibStartup()
+// This function is called to do TPM2_Startup() processing
+LIB_EXPORT BOOL CryptoMath_LibStartup(void);
+
+//*** CryptoMath_LibSimulationEnd()
+// (Simulator-only) This function is called when the simulator shuts down.
+LIB_EXPORT void CryptoMath_LibSimulationEnd(void);
 
 //** MathLibraryCompatibililtyCheck()
 // This function is only used during development to make sure that the library
@@ -183,17 +191,6 @@ LIB_EXPORT TPM_RC CryptoMath_ModExpB(
 // This function is only needed when the TPM implements RSA.
 LIB_EXPORT BOOL CryptoMath_ModInverse(
     Crypt_Int* result, const Crypt_Int* number, const Crypt_Int* modulus);
-
-//** CryptoMath_ModInversePrime()
-// Compute the modular multiplicative inverse. This is an optimized function for
-// the case where the modulus is known to be prime.
-//
-// CAUTION: Depending on the library implementation this may be much faster than
-// the normal ModInverse, and therefore is subject to exposing the fact the
-// modulus is prime via a timing side-channel. In many cases (e.g. ECC primes),
-// the prime is not sensitive and this optimized route can be used.
-LIB_EXPORT BOOL CryptoMath_ModInversePrime(
-    Crypt_Int* result, const Crypt_Int* number, const Crypt_Int* primeModulus);
 
 //*** CryptoMath_ModWord()
 // compute numerator
@@ -389,7 +386,7 @@ LIB_EXPORT const Crypt_Int* CryptoMath_PointX(const Crypt_Point* pt);
 
 // extract the Y-Coordinate of a point
 // (no current use case for the Y coordinate alone, signatures use X)
-// LIB_EXPORT const Crypt_Int* CryptoMath_PointY(const Crypt_Point* pt);
+// LIB_EXPORT const Crypt_Int* ExtEcc_PointY(const Crypt_Point* pt);
 
 // #####################
 // ECC Curve Information

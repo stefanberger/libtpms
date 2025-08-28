@@ -18,9 +18,7 @@
 // (Simulator-only) This function is called when the simulator shuts down.
 LIB_EXPORT void CryptoEcc_LibSimulationEnd(void)
 {
-#    if SIMULATION
-// put things to be printed at the end of the simulation here
-#    endif
+    CryptoMath_LibSimulationEnd();
 }
 #  endif  // SIMULATION
 
