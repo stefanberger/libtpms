@@ -32,10 +32,6 @@ CryptoHash_MacStart(HMAC_STATE*        state,
 UINT16
 CryptoHash_MacEnd(HMAC_STATE* state, UINT32 size, BYTE* buffer);
 
-//*** CryptMacEnd2B()
-// Dispatch to the MAC end function using a 2B.
-UINT16
-CryptMacEnd2B(HMAC_STATE* state, TPM2B* data);
 #endif  // SMAC_IMPLEMENTED
 
 #endif  // _CRYPT_SMAC_FP_H_

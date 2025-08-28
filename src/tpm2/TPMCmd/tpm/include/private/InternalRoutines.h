@@ -63,7 +63,13 @@
 #include "CryptoEcc_Interface.h"
 #include "CryptoKdf_Interface.h"
 #include "CryptoRsa_Interface.h"
+#include "SelfTest.h"
 #include "CryptoUtil.h"
+
+#if CC_MAC || CC_MAC_Start
+#  include <private/CryptSmac_fp.h>
+#  include <private/CryptCmac_fp.h>
+#endif
 
 #include "CryptUtil_fp.h"
 #include "CryptHash_fp.h"
@@ -71,7 +77,6 @@
 #include "CryptDes_fp.h"	// libtpms added
 #include "CryptPrime_fp.h"
 #include "CryptRand_fp.h"
-#include "CryptSelfTest_fp.h"
 #include "CryptSym_fp.h"
 #include "AlgorithmTests_fp.h"
 
@@ -79,13 +84,6 @@
 #  include "CryptEccMain_fp.h"
 #  include "CryptEccKeyExchange_fp.h"
 #  include "CryptEccCrypt_fp.h"
-#endif
-
-#if CC_MAC || CC_MAC_Start
-#  include "CryptSmac_fp.h"
-#  if ALG_CMAC
-#    include "CryptCmac_fp.h"
-#  endif
 #endif
 
 // Asymmetric Support library Interface
