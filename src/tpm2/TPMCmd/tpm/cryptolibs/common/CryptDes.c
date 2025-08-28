@@ -180,7 +180,7 @@ CryptGenerateKeyDes(
 	    BYTE                    *pK = sensitive->sensitive.sym.t.buffer;
 	    int                      i = (sensitive->sensitive.sym.t.size + 7) / 8;
 	    // Use the random number generator to generate the required number of bits
-	    if(DRBG_Generate(rand, pK, sensitive->sensitive.sym.t.size) == 0)
+	    if(CryptoRand_DRBG_Generate(rand, pK, sensitive->sensitive.sym.t.size) == 0)
 		return TPM_RC_NO_RESULT;
 	    for(; i > 0; pK += 8, i--)
 		{

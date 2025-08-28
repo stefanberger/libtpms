@@ -57,7 +57,7 @@ LIB_EXPORT BOOL CryptoMath_GetRandomBits(BYTE* pBuffer, size_t bits, RAND_STATE*
     // buffer is assumed to be large enough for the number of bits rounded up to
     // bytes.
     NUMBYTES byteCount = (NUMBYTES)BITS_TO_BYTES(bits);
-    if(DRBG_Generate(rand, pBuffer, byteCount) == byteCount)
+    if(CryptoRand_DRBG_Generate(rand, pBuffer, byteCount) == byteCount)
     {
         // now flip the buffer order - this exists only to maintain
         // compatibility with existing Known-value tests that expect the
@@ -133,7 +133,7 @@ LIB_EXPORT BOOL CryptoMath_GetRandomInteger(Crypt_Int* n, size_t bits, RAND_STAT
     TPM2B_LARGEST large;
     //
     large.b.size = (UINT16)BITS_TO_BYTES(bits);
-    if(DRBG_Generate(rand, large.t.buffer, large.t.size) == large.t.size)
+    if(CryptoRand_DRBG_Generate(rand, large.t.buffer, large.t.size) == large.t.size)
     {
         if(CryptoMath_IntFrom2B(n, &large.b) != NULL)
         {

@@ -544,7 +544,7 @@ CryptRSAPairwiseConsistencyTest(OBJECT *key)
     TPM_RC               retVal;
 
     /* encrypt + decrypt */
-    DRBG_Generate(NULL, plain.t.buffer, plain.t.size);
+    CryptoRand_DRBG_Generate(NULL, plain.t.buffer, plain.t.size);
     retVal = CryptoRsa_Encrypt(&enc, &plain.b, key, &scheme, &label.b, NULL);
     if (retVal)
 	return retVal;
@@ -560,7 +560,7 @@ CryptRSAPairwiseConsistencyTest(OBJECT *key)
 	return TPM_RC_FAILURE;
 
     /* sign + verify */
-    DRBG_Generate(NULL, digest.t.buffer, digest.t.size);
+    CryptoRand_DRBG_Generate(NULL, digest.t.buffer, digest.t.size);
     retVal = TpmRsa_Sign(&sigOut, key, &digest, NULL);
     if (retVal)
 	return retVal;

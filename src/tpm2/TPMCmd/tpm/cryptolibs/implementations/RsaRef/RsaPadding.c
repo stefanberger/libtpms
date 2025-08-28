@@ -65,8 +65,8 @@ TPM_RC TpmRsa_OaepEncode(
     // The total size of db = hLen + pad + mSize;
     dbSize = hLen + padLen + message->size;
 
-    DRBG_Generate(rand, mySeed, (UINT16)hLen);
-    if( _plat__InFailureMode())
+    CryptoRand_DRBG_Generate(rand, mySeed, (UINT16)hLen);
+    if(_plat__InFailureMode())
         ERROR_EXIT(TPM_RC_FAILURE);
     // mask = MGF1 (seed, nSize  hLen  1)
     CryptMGF_KDF(dbSize, mask, hashAlg, hLen, seed, 0);
@@ -231,7 +231,7 @@ TPM_RC TpmRsa_RSAES_PKCS1v1_5Encode(TPM2B* padded,   // OUT: the pad data
     padded->buffer[1] = 2;
 
     // Fill with random bytes
-    DRBG_Generate(rand, &padded->buffer[2], (UINT16)ps);
+    CryptoRand_DRBG_Generate(rand, &padded->buffer[2], (UINT16)ps);
     if(_plat__InFailureMode())
         return TPM_RC_FAILURE;
 
@@ -341,7 +341,7 @@ TPM_RC TpmRsa_PssEncode(TPM2B*      out,      // OUT: the encoded buffer
     memset(pOut, 0, 8);
 
     // Get set the salt
-    DRBG_Generate(rand, salt, saltSize);
+    CryptoRand_DRBG_Generate(rand, salt, saltSize);
     if(_plat__InFailureMode())
         return TPM_RC_FAILURE;
 

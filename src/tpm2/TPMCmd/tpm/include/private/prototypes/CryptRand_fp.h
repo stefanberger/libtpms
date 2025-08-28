@@ -110,7 +110,7 @@ LIB_EXPORT BOOL CryptoRand_LibStartup(void);
 //      FALSE(0)        failure
 LIB_EXPORT BOOL CryptRandInit(void);
 
-//*** DRBG_Generate()
+//*** CryptoRand_DRBG_Generate()
 // This function generates a random sequence according SP800-90A.
 // If 'random' is not NULL, then 'randomSize' bytes of random values are generated.
 // If 'random' is NULL or 'randomSize' is zero, then the function returns
@@ -118,7 +118,7 @@ LIB_EXPORT BOOL CryptRandInit(void);
 // This function returns the number of bytes produced which could be less than the
 // number requested if the request is too large ("too large" is implementation
 // dependent.)
-LIB_EXPORT UINT16 DRBG_Generate(
+LIB_EXPORT UINT16 CryptoRand_DRBG_Generate(
     RAND_STATE* state,
     BYTE*       random,     // OUT: buffer to receive the random values
     UINT16      randomSize  // IN: the number of bytes to generate

@@ -480,7 +480,7 @@ BOOL DRBG_SelfTest(void)
     dbgDumpMemBlock(
         pDRBG_IV(&testState), DRBG_IV_SIZE_BYTES, "Value after Instantiate");
 #endif
-    if(DRBG_Generate((RAND_STATE*)&testState, buf, sizeof(buf)) == 0)
+    if(CryptoRand_DRBG_Generate((RAND_STATE*)&testState, buf, sizeof(buf)) == 0)
         return FALSE;
 #if DRBG_DEBUG_PRINT
     dbgDumpMemBlock(
@@ -501,7 +501,7 @@ BOOL DRBG_SelfTest(void)
                     "Value after 2nd Generate");
     dbgDumpMemBlock(buf, sizeof(buf), "2nd Generated");
 #endif
-    if(DRBG_Generate((RAND_STATE*)&testState, buf, sizeof(buf)) == 0)
+    if(CryptoRand_DRBG_Generate((RAND_STATE*)&testState, buf, sizeof(buf)) == 0)
         return FALSE;
     if(memcmp(buf, DRBG_NistTestVector_Generated, sizeof(buf)) != 0)
         return FALSE;
@@ -578,7 +578,7 @@ LIB_EXPORT TPM_RC CryptRandomStir(UINT16 additionalDataSize, BYTE* additionalDat
 // Generate a 'randomSize' number or random bytes.
 LIB_EXPORT UINT16 CryptoRand_Generate(UINT16 randomSize, BYTE* buffer)
 {
-    return DRBG_Generate((RAND_STATE*)&drbgDefault, buffer, randomSize);
+    return CryptoRand_DRBG_Generate((RAND_STATE*)&drbgDefault, buffer, randomSize);
 }
 
 //*** CryptoRand_DRBG_InstantiateSeededKdf()
@@ -731,7 +731,7 @@ DRBG_GetSeedCompatLevel(
 }
 // libtpms added end
 
-//*** DRBG_Generate()
+//*** CryptoRand_DRBG_Generate()
 // This function generates a random sequence according SP800-90A.
 // If 'random' is not NULL, then 'randomSize' bytes of random values are generated.
 // If 'random' is NULL or 'randomSize' is zero, then the function returns
@@ -739,7 +739,7 @@ DRBG_GetSeedCompatLevel(
 // This function returns the number of bytes produced which could be less than the
 // number requested if the request is too large ("too large" is implementation
 // dependent.)
-LIB_EXPORT UINT16 DRBG_Generate(
+LIB_EXPORT UINT16 CryptoRand_DRBG_Generate(
     RAND_STATE* state,
     BYTE*       random,     // OUT: buffer to receive the random values
     UINT16      randomSize  // IN: the number of bytes to generate

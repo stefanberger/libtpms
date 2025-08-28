@@ -454,13 +454,13 @@ TPM_RC TpmRsa_GeneratePrimeForRSA(
     while(!found)
 	{
 	    // The change below is to make sure that all keys that are generated from the same
-	    // seed value will be the same regardless of the endianess or word size of the CPU.
-	    //       DRBG_Generate(rand, (BYTE *)prime->d, (UINT16)BITS_TO_BYTES(bits));// old
+	    // seed value will be the same regardless of the endianness or word size of the CPU.
+	    //       CryptoRand_DRBG_Generate(rand, (BYTE *)prime->d, (UINT16)BITS_TO_BYTES(bits));// old
 	    //       if(_plat_InFailureMode())                                          // old
 	// libtpms changed begin
 	    switch (DRBG_GetSeedCompatLevel(rand)) {
 	    case SEED_COMPAT_LEVEL_ORIGINAL:
-		DRBG_Generate(rand, (BYTE *)prime->d, (UINT16)BITS_TO_BYTES(bits));
+		CryptoRand_DRBG_Generate(rand, (BYTE *)prime->d, (UINT16)BITS_TO_BYTES(bits));
 		if (_plat__InFailureMode())
 		    return TPM_RC_FAILURE;
 		RsaAdjustPrimeCandidate_PreRev155(prime);

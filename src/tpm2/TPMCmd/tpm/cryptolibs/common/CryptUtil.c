@@ -165,8 +165,8 @@ static TPM_RC CryptGenerateKeyedHash(
     {
         // The TPM is going to generate the data so set the size to be the
         // size of the digest of the algorithm
-        sensitive->sensitive.bits.t.size =
-            DRBG_Generate(rand, sensitive->sensitive.bits.t.buffer, digestSize);
+        sensitive->sensitive.bits.t.size = CryptoRand_DRBG_Generate(
+            rand, sensitive->sensitive.bits.t.buffer, digestSize);
         if(sensitive->sensitive.bits.t.size == 0)
             return (_plat__InFailureMode()) ? TPM_RC_FAILURE : TPM_RC_NO_RESULT;
     }
@@ -350,7 +350,7 @@ static TPM_RC CryptGenerateKeySymmetric(
 #endif
     else
     {
-        sensitive->sensitive.sym.t.size = DRBG_Generate(
+        sensitive->sensitive.sym.t.size = CryptoRand_DRBG_Generate(
             rand, sensitive->sensitive.sym.t.buffer, BITS_TO_BYTES(keyBits));
         if(_plat__InFailureMode())
             result = TPM_RC_FAILURE;
@@ -1173,7 +1173,7 @@ CryptoCommon_CreateObject(
 
     // Generate a seedValue that is the size of the digest produced by nameAlg
     sensitive->seedValue.t.size =
-        DRBG_Generate(rand,
+        CryptoRand_DRBG_Generate(rand,
                       sensitive->seedValue.t.buffer,
                       CryptoCommon_HashGetDigestSize(publicArea->nameAlg));
     if(_plat__InFailureMode())
