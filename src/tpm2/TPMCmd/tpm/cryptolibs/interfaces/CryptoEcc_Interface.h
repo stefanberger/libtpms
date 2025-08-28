@@ -9,14 +9,17 @@
 // Library initialization
 //
 
-//*** CryptEccInit()
-// This function is called at _TPM_Init
-LIB_EXPORT BOOL CryptEccInit(void);
+//*** CryptoEcc_LibInit()
+// This function is called at _TPM_Init.
+LIB_EXPORT BOOL CryptoEcc_LibInit(void);
 
 //*** CryptoEcc_LibStartup()
 // This function is called at TPM2_Startup().
 LIB_EXPORT BOOL CryptoEcc_LibStartup(void);
 
+//*** CryptoEcc_LibSimulationEnd()
+// (Simulator-only) This function is called when the simulator shuts down.
+LIB_EXPORT void CryptoEcc_LibSimulationEnd(void);
 
 //
 // Key generation

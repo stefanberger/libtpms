@@ -177,7 +177,8 @@ static TPM_RC CryptGenerateKeyedHash(
 // This function is used to test a scheme to see if it is an anonymous scheme
 // The only anonymous scheme is ECDAA. ECDAA can be used to do things
 // like U-Prove.
-BOOL CryptoCommon_IsSchemeAnonymous(TPM_ALG_ID scheme  // IN: the scheme algorithm to test
+BOOL CryptoCommon_IsSchemeAnonymous(
+    TPM_ALG_ID scheme  // IN: the scheme algorithm to test
 )
 {
     return scheme == TPM_ALG_ECDAA;
@@ -437,7 +438,7 @@ BOOL CryptoCommon_Init(void)
     ok = ok && TpmRsa_LibInit();
 #endif  // ALG_RSA
 #if ALG_ECC
-    ok = ok && CryptEccInit();
+    ok = ok && CryptoEcc_LibInit();
 #endif  // ALG_ECC
     return ok;
 }
@@ -568,11 +569,11 @@ CryptoCommon_SecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key objec
 
             // Encrypt the data by RSA OAEP into encrypted secret
             result = CryptoRsa_Encrypt((TPM2B_PUBLIC_KEY_RSA*)secret,
-                                    &data->b,
-                                    encryptKey,
-                                    &scheme,
-                                    label,
-                                    NULL);
+                                       &data->b,
+                                       encryptKey,
+                                       &scheme,
+                                       label,
+                                       NULL);
         }
         break;
 #endif  // ALG_RSA
@@ -734,7 +735,8 @@ CryptoCommon_SecretDecrypt(
             data->t.size = sizeof(data->t.buffer);
 
             // Decrypt seed by RSA OAEP
-            result = CryptoRsa_Decrypt(&data->b, &secret->b, decryptKey, &scheme, label);
+            result =
+                CryptoRsa_Decrypt(&data->b, &secret->b, decryptKey, &scheme, label);
             if((result == TPM_RC_SUCCESS) && (data->t.size > digestSize))
                 result = TPM_RC_VALUE;
         }
@@ -837,9 +839,9 @@ CryptoCommon_SecretDecrypt(
                 result = TPM_RC_VALUE;
             else
             {
-                symDef    = &decryptKey->publicArea.parameters.symDetail.sym;
-                iv.t.size = CryptoSym_GetBlockSize(symDef->algorithm,
-                                                       symDef->keyBits.sym);
+                symDef = &decryptKey->publicArea.parameters.symDetail.sym;
+                iv.t.size =
+                    CryptoSym_GetBlockSize(symDef->algorithm, symDef->keyBits.sym);
                 if(iv.t.size == 0)
                     return TPM_RC_FAILURE;
                 if(nonceCaller->t.size >= iv.t.size)
@@ -1050,7 +1052,8 @@ void CryptComputeSymmetricUnique(
         HMAC_STATE hmacState;
         unique->b.size = CryptoCommon_HmacStart2B(
             &hmacState, publicArea->nameAlg, &sensitive->seedValue.b);
-        CryptoCommon_DigestUpdate2B(&hmacState.hashState, &sensitive->sensitive.any.b);
+        CryptoCommon_DigestUpdate2B(&hmacState.hashState,
+                                    &sensitive->sensitive.any.b);
         CryptoCommon_HmacEnd2B(&hmacState, &unique->b);
     }
     else
@@ -1102,10 +1105,11 @@ void CryptComputeSymmetricUnique(
 //                          the provided parameters for an RSA key;
 //                          unsupported name algorithm for an ECC key
 TPM_RC
-CryptoCommon_CreateObject(OBJECT*                object,  // IN: new object structure pointer
-                  TPMS_SENSITIVE_CREATE* sensitiveCreate,  // IN: sensitive creation
-                  RAND_STATE*            rand  // IN: the random number generator
-                                               //      to use
+CryptoCommon_CreateObject(
+    OBJECT*                object,           // IN: new object structure pointer
+    TPMS_SENSITIVE_CREATE* sensitiveCreate,  // IN: sensitive creation
+    RAND_STATE*            rand              // IN: the random number generator
+                                             //      to use
 )
 {
     TPMT_PUBLIC*    publicArea = &object->publicArea;
@@ -1276,8 +1280,9 @@ BOOL CryptIsSplitSign(TPM_ALG_ID scheme  // IN: the algorithm selector
 //*** CryptoCommon_IsAsymSignScheme()
 // This function indicates if a scheme algorithm is a sign algorithm valid for the
 // public key type.
-BOOL CryptoCommon_IsAsymSignScheme(TPMI_ALG_PUBLIC      publicType,  // IN: Type of the object
-                           TPMI_ALG_ASYM_SCHEME scheme       // IN: the scheme
+BOOL CryptoCommon_IsAsymSignScheme(
+    TPMI_ALG_PUBLIC      publicType,  // IN: Type of the object
+    TPMI_ALG_ASYM_SCHEME scheme       // IN: the scheme
 )
 {
     BOOL isSignScheme = TRUE;
@@ -1348,13 +1353,15 @@ static BOOL CryptIsValidSignScheme(
     {
 #if ALG_RSA
         case TPM_ALG_RSA:
-            isValidSignScheme = CryptoCommon_IsAsymSignScheme(publicType, scheme->scheme);
+            isValidSignScheme =
+                CryptoCommon_IsAsymSignScheme(publicType, scheme->scheme);
             break;
 #endif  // ALG_RSA
 
 #if ALG_ECC
         case TPM_ALG_ECC:
-            isValidSignScheme = CryptoCommon_IsAsymSignScheme(publicType, scheme->scheme);
+            isValidSignScheme =
+                CryptoCommon_IsAsymSignScheme(publicType, scheme->scheme);
             break;
 #endif  // ALG_ECC
 
@@ -1389,8 +1396,9 @@ static BOOL CryptIsValidSignScheme(
 
 //*** CryptoCommon_IsAsymDecryptScheme()
 // This function indicate if a scheme algorithm is a decrypt algorithm.
-BOOL CryptoCommon_IsAsymDecryptScheme(TPMI_ALG_PUBLIC publicType,  // IN: Type of the object
-                              TPMI_ALG_ASYM_SCHEME scheme  // IN: the scheme
+BOOL CryptoCommon_IsAsymDecryptScheme(
+    TPMI_ALG_PUBLIC      publicType,  // IN: Type of the object
+    TPMI_ALG_ASYM_SCHEME scheme       // IN: the scheme
 )
 {
     BOOL isDecryptScheme = TRUE;
@@ -1464,7 +1472,7 @@ BOOL CryptoCommon_IsAsymDecryptScheme(TPMI_ALG_PUBLIC publicType,  // IN: Type o
 //                      'scheme' not valid for key type; or invalid hash
 //                      algorithm specified; or key type is ALG_SYMCIPHER
 BOOL CryptoCommon_SelectSignScheme(OBJECT*          signObject,  // IN: signing key
-                           TPMT_SIG_SCHEME* scheme       // IN/OUT: signing scheme
+                                   TPMT_SIG_SCHEME* scheme  // IN/OUT: signing scheme
 )
 {
     TPMT_SIG_SCHEME* objectScheme;
@@ -1565,9 +1573,9 @@ BOOL CryptoCommon_SelectSignScheme(OBJECT*          signObject,  // IN: signing 
 //                         (for an ECC key)
 TPM_RC
 CryptoCommon_Sign(OBJECT*          signKey,     // IN: signing key
-          TPMT_SIG_SCHEME* signScheme,  // IN: sign scheme.
-          TPM2B_DIGEST*    digest,      // IN: The digest being signed
-          TPMT_SIGNATURE*  signature    // OUT: signature
+                  TPMT_SIG_SCHEME* signScheme,  // IN: sign scheme.
+                  TPM2B_DIGEST*    digest,      // IN: The digest being signed
+                  TPMT_SIGNATURE*  signature    // OUT: signature
 )
 {
     TPM_RC result = TPM_RC_SCHEME;
@@ -1612,7 +1620,7 @@ CryptoCommon_Sign(OBJECT*          signKey,     // IN: signing key
 #endif  // ALG_RSA
 #if ALG_ECC
         case TPM_ALG_ECC:
-            // The reason that signScheme is passed to CryptEccSign but not to the
+            // The reason that signScheme is passed to TpmEcc_Sign but not to the
             // other signing methods is that the signing for ECC may be split and
             // need the 'r' value that is in the scheme but not in the signature.
             result = CryptoEcc_Sign(
@@ -1644,9 +1652,10 @@ CryptoCommon_Sign(OBJECT*          signKey,     // IN: signing key
 //      TPM_RC_HANDLE               an HMAC key was selected but the
 //                                  private part of the key is not loaded
 TPM_RC
-CryptoCommon_ValidateSignature(TPMI_DH_OBJECT  keyHandle,  // IN: The handle of sign key
-                       TPM2B_DIGEST*   digest,     // IN: The digest being validated
-                       TPMT_SIGNATURE* signature   // IN: signature
+CryptoCommon_ValidateSignature(
+    TPMI_DH_OBJECT  keyHandle,  // IN: The handle of sign key
+    TPM2B_DIGEST*   digest,     // IN: The digest being validated
+    TPMT_SIGNATURE* signature   // IN: signature
 )
 {
     // NOTE: HandleToObject will either return a pointer to a loaded object or
@@ -1725,9 +1734,9 @@ CryptGetTestResult(TPM2B_MAX_BUFFER* outData  // OUT: test result data
 //      TPM_RC_TYPE         the types of the sensitive and private parts do not match
 TPM_RC
 CryptoCommon_ValidateKeys(TPMT_PUBLIC*    publicArea,
-                  TPMT_SENSITIVE* sensitive,
-                  TPM_RC          blamePublic,
-                  TPM_RC          blameSensitive)
+                          TPMT_SENSITIVE* sensitive,
+                          TPM_RC          blamePublic,
+                          TPM_RC          blameSensitive)
 {
     TPM_RC result;
     UINT16 keySizeInBytes;
@@ -1819,8 +1828,10 @@ CryptoCommon_ValidateKeys(TPMT_PUBLIC*    publicArea,
                         // multiply may not be the same size so adjust the computed
                         // value to match the size of the input value by adding or
                         // removing zeros.
-                        CryptoCommon_AdjustNumberB(&toCompare.x.b, unique->ecc.x.t.size);
-                        CryptoCommon_AdjustNumberB(&toCompare.y.b, unique->ecc.y.t.size);
+                        CryptoCommon_AdjustNumberB(&toCompare.x.b,
+                                                   unique->ecc.x.t.size);
+                        CryptoCommon_AdjustNumberB(&toCompare.y.b,
+                                                   unique->ecc.y.t.size);
                         if(!MemoryEqual2B(&unique->ecc.x.b, &toCompare.x.b)
                            || !MemoryEqual2B(&unique->ecc.y.b, &toCompare.y.b))
                             return TPM_RCS_BINDING;
