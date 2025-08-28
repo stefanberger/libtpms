@@ -77,10 +77,10 @@ LIB_EXPORT TPM_ALG_ID CryptoHash_GetAlgByIndex(UINT32 index  // IN: the index
     return hashAlg;
 }
 
-//*** CryptHashInit()
+//*** CryptoHash_LibInit()
 // This function is called by _TPM_Init do perform the initialization operations for
 // the library.
-BOOL CryptHashInit(void)
+LIB_EXPORT BOOL CryptoHash_LibInit(void)
 {
     return TRUE;
 }
@@ -93,6 +93,14 @@ LIB_EXPORT BOOL CryptoHash_LibStartup(void)
     int i = sizeof(HashDefArray) / sizeof(PHASH_DEF) - 1;
     return (i == HASH_COUNT);
 }
+
+#if SIMULATION
+//*** CryptoHash_LibSimulationEnd()
+// (Simulator-only) This function is called when the simulator shuts down.
+LIB_EXPORT void CryptoHash_LibSimulationEnd(void)
+{
+}
+#endif  // SIMULATOR
 
 #if 0  // libtpms added
 //*** CryptoHash_ExportState()

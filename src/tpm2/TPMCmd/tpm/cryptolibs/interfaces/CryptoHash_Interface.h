@@ -19,10 +19,10 @@
 // Library initialization
 //
 
-//*** CryptHashInit()
+//*** CryptoHash_LibInit()
 // This function is called by _TPM_Init do perform the initialization operations for
 // the library.
-BOOL CryptHashInit(void);
+LIB_EXPORT BOOL CryptoHash_LibInit(void);
 
 //*** CryptoHash_LibStartup()
 // This function is called by TPM2_Startup(). It checks that the size of the
