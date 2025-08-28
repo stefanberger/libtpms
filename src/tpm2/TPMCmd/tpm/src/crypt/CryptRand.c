@@ -607,11 +607,11 @@ LIB_EXPORT BOOL CryptoRand_DRBG_InstantiateSeededKdf(
     return TRUE;
 }
 
-//*** DRBG_AdditionalData()
+//***  CryptoRand_DRBG_AdditionalData()
 // Function to reseed the DRBG with additional entropy. This is normally called
 // before computing the protection value of a primary key in the Endorsement
 // hierarchy.
-LIB_EXPORT void DRBG_AdditionalData(DRBG_STATE* drbgState,  // IN:OUT state to update
+LIB_EXPORT void  CryptoRand_DRBG_AdditionalData(DRBG_STATE* drbgState,  // IN:OUT state to update
                                     TPM2B* additionalData  // IN: value to incorporate
 )
 {

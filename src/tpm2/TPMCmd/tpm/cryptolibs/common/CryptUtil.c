@@ -1166,16 +1166,16 @@ CryptoCommon_CreateObject(
     // is no leakage of either.
     if(object->attributes.primary && object->attributes.epsHierarchy)
     {
-        DRBG_AdditionalData((DRBG_STATE*)rand, &gp.shProof.b);
-        DRBG_AdditionalData((DRBG_STATE*)rand, &gp.ehProof.b);
+        CryptoRand_DRBG_AdditionalData((DRBG_STATE*)rand, &gp.shProof.b);
+        CryptoRand_DRBG_AdditionalData((DRBG_STATE*)rand, &gp.ehProof.b);
     }
     VERIFY_NOT_FAILED();
 
     // Generate a seedValue that is the size of the digest produced by nameAlg
     sensitive->seedValue.t.size =
         CryptoRand_DRBG_Generate(rand,
-                      sensitive->seedValue.t.buffer,
-                      CryptoCommon_HashGetDigestSize(publicArea->nameAlg));
+                                 sensitive->seedValue.t.buffer,
+                                 CryptoCommon_HashGetDigestSize(publicArea->nameAlg));
     if(_plat__InFailureMode())
         return TPM_RC_FAILURE;
     else if(sensitive->seedValue.t.size == 0)
