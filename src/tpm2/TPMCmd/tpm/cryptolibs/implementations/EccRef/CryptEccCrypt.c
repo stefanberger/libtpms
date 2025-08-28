@@ -161,3 +161,36 @@ Exit:
 }
 
 #endif  // CC_ECC_Encrypt || CC_ECC_Encrypt
+
+//*** CryptoEcc_DivideB()
+// Divide an integer ('n') by an integer ('d') producing a quotient ('q') and
+// a remainder ('r'). If 'q' or 'r' is not needed, then the pointer to them
+// may be set to NULL.
+//
+//  Return Type: TPM_RC
+//      TPM_RC_NO_RESULT         'q' or 'r' is too small to receive the result
+//
+LIB_EXPORT TPM_RC CryptoEcc_DivideB(const TPM2B* n,  // IN: numerator
+                                    const TPM2B* d,  // IN: denominator
+                                    TPM2B*       q,  // OUT: quotient
+                                    TPM2B*       r   // OUT: remainder
+)
+{
+    CRYPT_INT_MAX_INITIALIZED(bnN, n);
+    CRYPT_INT_MAX_INITIALIZED(bnD, d);
+    CRYPT_INT_MAX(bnQ);
+    CRYPT_INT_MAX(bnR);
+    //
+    // Do divide with converted values
+    CryptoMath_Divide(bnQ, bnR, bnN, bnD);
+
+    // Convert the Crypt_Int* result back to 2B format using the size of the original
+    // number
+    if(q != NULL)
+        if(!CryptoMath_IntTo2B(bnQ, q, q->size))
+            return TPM_RC_NO_RESULT;
+    if(r != NULL)
+        if(!CryptoMath_IntTo2B(bnR, r, r->size))
+            return TPM_RC_NO_RESULT;
+    return TPM_RC_SUCCESS;
+}
