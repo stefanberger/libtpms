@@ -38,14 +38,14 @@ LIB_EXPORT UINT16 CryptoCommon_HashGetDigestSize(
     return CryptoHash_GetHashDef(hashAlg)->digestSize;
 }
 
-//*** CryptHashGetBlockSize()
+//*** CryptoCommon_HashGetBlockSize()
 // Returns the size of the block used by the hash. If 'hashAlg' is not a hash
 // algorithm, the TPM will FAIL.
 //  Return Type: UINT16
 //   0       TPM_ALG_NULL
 //   > 0     the digest size
 //
-LIB_EXPORT UINT16 CryptHashGetBlockSize(
+LIB_EXPORT UINT16 CryptoCommon_HashGetBlockSize(
     TPM_ALG_ID hashAlg  // IN: hash algorithm to look up
 )
 {

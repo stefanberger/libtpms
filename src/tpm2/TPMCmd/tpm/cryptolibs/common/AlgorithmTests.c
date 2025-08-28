@@ -89,8 +89,8 @@ static TPM_RC TestHash(TPM_ALG_ID hashAlg, ALGORITHM_VECTOR* toTest)
     CryptoHash_HmacStart(
         &state, hashAlg, digestSize * 2, (BYTE*)c_hashTestKey.t.buffer);
     CryptoHash_DigestUpdate(&state.hashState,
-                      2 * CryptHashGetBlockSize(hashAlg),
-                      (BYTE*)c_hashTestData.t.buffer);
+                            2 * CryptoCommon_HashGetBlockSize(hashAlg),
+                            (BYTE*)c_hashTestData.t.buffer);
     computed.t.size = digestSize;
     CryptoHash_HmacEnd(&state, digestSize, computed.t.buffer);
     if((testDigest->size != computed.t.size)
