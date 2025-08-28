@@ -16,10 +16,29 @@
 
 // Called when system is initializing to allow math libraries to perform
 // startup actions.
-LIB_EXPORT int CryptoMath_LibInit(void)
+
+//** CryptoMath_LibInit()
+// This function is called by CryptoCommon_Init() so that necessary initializations can be
+// performed on the cryptographic library.
+LIB_EXPORT BOOL CryptoMath_LibInit(void)
 {
     return BnSupportLibInit();
 }
+
+//*** CryptoMath_LibStartup()
+// This function is called to do TPM2_Startup() processing
+LIB_EXPORT BOOL CryptoMath_LibStartup(void)
+{
+    return TRUE;
+}
+
+#if SIMULATION
+//*** CryptoMath_LibSimulationEnd()
+// (Simulator-only) This function is called when the simulator shuts down.
+LIB_EXPORT void CryptoMath_LibSimulationEnd(void)
+{
+}
+#endif  // SIMULATION
 
 //** MathLibraryCompatibililtyCheck()
 // This function is only used during development to make sure that the library
