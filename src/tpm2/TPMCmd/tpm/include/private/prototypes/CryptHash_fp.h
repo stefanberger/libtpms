@@ -50,28 +50,6 @@ BOOL CryptoHash_IsValidAlg(
 LIB_EXPORT TPM_ALG_ID CryptoHash_GetAlgByIndex(UINT32 index  // IN: the index
 );
 
-//*** CryptoCommon_HashGetDigestSize()
-// Returns the size of the digest produced by the hash. If 'hashAlg' is not a hash
-// algorithm, the TPM will FAIL.
-//  Return Type: UINT16
-//   0       TPM_ALG_NULL
-//   > 0     the digest size
-//
-LIB_EXPORT UINT16 CryptoCommon_HashGetDigestSize(
-    TPM_ALG_ID hashAlg  // IN: hash algorithm to look up
-);
-
-//*** CryptoCommon_HashGetBlockSize()
-// Returns the size of the block used by the hash. If 'hashAlg' is not a hash
-// algorithm, the TPM will FAIL.
-//  Return Type: UINT16
-//   0       TPM_ALG_NULL
-//   > 0     the digest size
-//
-LIB_EXPORT UINT16 CryptoCommon_HashGetBlockSize(
-    TPM_ALG_ID hashAlg  // IN: hash algorithm to look up
-);
-
 //*** CryptoCommon_HashGetOid()
 // This function returns a pointer to DER=encoded OID for a hash algorithm. All OIDs
 // are full OID values including the Tag (0x06) and length byte.
@@ -136,65 +114,6 @@ void CryptoHash_DigestUpdate(PHASH_STATE hashState,  // IN: the hash context inf
                        const BYTE* data        // IN: data to be hashed
 );
 
-//*** CryptoHash_HashEnd()
-// Complete a hash or HMAC computation. This function will place the smaller of
-// 'digestSize' or the size of the digest in 'dOut'. The number of bytes in the
-// placed in the buffer is returned. If there is a failure, the returned value
-// is <= 0.
-//  Return Type: UINT16
-//       0      no data returned
-//      > 0     the number of bytes in the digest or dOutSize, whichever is smaller
-LIB_EXPORT UINT16 CryptoHash_HashEnd(PHASH_STATE hashState,  // IN: the state of hash stack
-                               UINT32      dOutSize,   // IN: size of digest buffer
-                               BYTE*       dOut        // OUT: hash digest
-);
-
-//*** CryptoCommon_HashBlock()
-// Start a hash, hash a single block, update 'digest' and return the size of
-// the results.
-//
-// The 'digestSize' parameter can be smaller than the digest. If so, only the more
-// significant bytes are returned.
-//  Return Type: UINT16
-//  >= 0        number of bytes placed in 'dOut'
-LIB_EXPORT UINT16 CryptoCommon_HashBlock(TPM_ALG_ID  hashAlg,   // IN: The hash algorithm
-                                 UINT32      dataSize,  // IN: size of buffer to hash
-                                 const BYTE* data,      // IN: the buffer to hash
-                                 UINT32 dOutSize,  // IN: size of the digest buffer
-                                 BYTE*  dOut       // OUT: digest buffer
-);
-
-//*** CryptoCommon_DigestUpdate2B()
-// This function updates a digest (hash or HMAC) with a TPM2B.
-//
-// This function can be used for both HMAC and hash functions so the
-// 'digestState' is void so that either state type can be passed.
-LIB_EXPORT void CryptoCommon_DigestUpdate2B(PHASH_STATE  state,  // IN: the digest state
-                                    const TPM2B* bIn     // IN: 2B containing the data
-);
-
-//*** CryptoCommon_HashEnd2B()
-// This function is the same as CryptCompleteHash() but the digest is
-// placed in a TPM2B. This is the most common use and this is provided
-// for specification clarity. 'digest.size' should be set to indicate the number of
-// bytes to place in the buffer
-//  Return Type: UINT16
-//      >=0     the number of bytes placed in 'digest.buffer'
-LIB_EXPORT UINT16 CryptoCommon_HashEnd2B(
-    PHASH_STATE state,  // IN: the hash state
-    P2B         digest  // IN: the size of the buffer Out: requested
-                        //     number of bytes
-);
-
-//*** CryptoCommon_DigestUpdateInt()
-// This function is used to include an integer value to a hash stack. The function
-// marshals the integer into its canonical form before calling CryptoHash_DigestUpdate().
-LIB_EXPORT void CryptoCommon_DigestUpdateInt(
-    void*  state,    // IN: the state of hash stack
-    UINT32 intSize,  // IN: the size of 'intValue' in bytes
-    UINT64 intValue  // IN: integer value to be hashed
-);
-
 //*** CryptoHash_HmacStart()
 // This function is used to start an HMAC using a temp
 // hash context. The function does the initialization
@@ -211,6 +130,19 @@ LIB_EXPORT UINT16 CryptoHash_HmacStart(PHMAC_STATE state,    // IN/OUT: the stat
                                  const BYTE* key       // IN: the HMAC key
 );
 
+//*** CryptoHash_HashEnd()
+// Complete a hash or HMAC computation. This function will place the smaller of
+// 'digestSize' or the size of the digest in 'dOut'. The number of bytes in the
+// placed in the buffer is returned. If there is a failure, the returned value
+// is <= 0.
+//  Return Type: UINT16
+//       0      no data returned
+//      > 0     the number of bytes in the digest or dOutSize, whichever is smaller
+LIB_EXPORT UINT16 CryptoHash_HashEnd(PHASH_STATE hashState,  // IN: the state of hash stack
+                               UINT32      dOutSize,   // IN: size of digest buffer
+                               BYTE*       dOut        // OUT: hash digest
+);
+
 //*** CryptoHash_HmacEnd()
 // This function is called to complete an HMAC. It will finish the current
 // digest, and start a new digest. It will then add the oPadKey and the
@@ -221,37 +153,6 @@ LIB_EXPORT UINT16 CryptoHash_HmacStart(PHMAC_STATE state,    // IN/OUT: the stat
 LIB_EXPORT UINT16 CryptoHash_HmacEnd(PHMAC_STATE state,     // IN: the hash state buffer
                                UINT32      dOutSize,  // IN: size of digest buffer
                                BYTE*       dOut       // OUT: hash digest
-);
-
-//*** CryptoCommon_HmacStart2B()
-// This function starts an HMAC and returns the size of the digest
-// that will be produced.
-//
-// This function is provided to support the most common use of starting an HMAC
-// with a TPM2B key.
-//
-// The caller must provide a block of memory in which the hash sequence state
-// is kept.  The caller should not alter the contents of this buffer until the
-// hash sequence is completed or abandoned.
-//
-//  Return Type: UINT16
-//      > 0     the digest size of the algorithm
-//      = 0     the hashAlg was TPM_ALG_NULL
-LIB_EXPORT UINT16 CryptoCommon_HmacStart2B(
-    PHMAC_STATE hmacState,  // OUT: the state of HMAC stack. It will be used
-                            //     in HMAC update and completion
-    TPMI_ALG_HASH hashAlg,  // IN: hash algorithm
-    P2B           key       // IN: HMAC key
-);
-
-//*** CryptoCommon_HmacEnd2B()
-//   This function is the same as CryptoHash_HmacEnd() but the HMAC result
-//   is returned in a TPM2B which is the most common use.
-//  Return Type: UINT16
-//      >=0     the number of bytes placed in 'digest'
-LIB_EXPORT UINT16 CryptoCommon_HmacEnd2B(
-    PHMAC_STATE hmacState,  // IN: the state of HMAC stack
-    P2B         digest      // OUT: HMAC
 );
 
 //** Mask and Key Generation Functions

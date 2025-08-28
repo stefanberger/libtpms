@@ -63,8 +63,8 @@
 #include "CryptoEcc_Interface.h"
 #include "CryptoKdf_Interface.h"
 #include "CryptoRsa_Interface.h"
+#include "CryptoUtil.h"
 
-#include "Ticket_fp.h"
 #include "CryptUtil_fp.h"
 #include "CryptHash_fp.h"
 #include "CryptSym_fp.h"
@@ -72,13 +72,8 @@
 #include "CryptPrime_fp.h"
 #include "CryptRand_fp.h"
 #include "CryptSelfTest_fp.h"
-#include "MathOnByteBuffers_fp.h"
 #include "CryptSym_fp.h"
 #include "AlgorithmTests_fp.h"
-
-#if ALG_RSA
-#  include "CryptRsa_Scheme_fp.h"
-#endif
 
 #if ALG_ECC
 #  include "CryptEccMain_fp.h"

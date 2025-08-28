@@ -434,6 +434,7 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/prototypes/Vendor_TCG_Test_fp.h \
 	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/VendorCommandList.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/CryptoInterface.h \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/CryptoUtil.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/EccConstantData.inl \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterfaceTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/TpmRsa_Interface.h \
@@ -536,7 +537,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptDes_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptHash_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptRand_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptRsa_Scheme_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSelfTest_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSmac_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSym_fp.h \
@@ -582,7 +582,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/MAC_Start_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/MakeCredential_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Marshal_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/MathOnByteBuffers_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Memory_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/NV_Certify_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/NV_ChangeAuth_fp.h \
@@ -668,7 +667,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Startup_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/StirRandom_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/TestParms_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/Ticket_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Time_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/TpmASN1_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/TpmSizeChecks_fp.h \
