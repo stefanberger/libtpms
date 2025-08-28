@@ -148,7 +148,7 @@ static TPM_RC CryptGenerateKeyedHash(
         if(IS_ATTRIBUTE(publicArea->objectAttributes, TPMA_OBJECT, decrypt)
            || IS_ATTRIBUTE(publicArea->objectAttributes, TPMA_OBJECT, sign))
         {
-            if(sensitiveCreate->data.t.size > CryptHashGetBlockSize(hashAlg))
+            if(sensitiveCreate->data.t.size > CryptoCommon_HashGetBlockSize(hashAlg))
                 return TPM_RC_SIZE;
 #if 0  // May make this a FIPS-mode requirement
             if(sensitiveCreate->data.t.size < (digestSize / 2))
@@ -1876,11 +1876,13 @@ CryptoCommon_ValidateKeys(TPMT_PUBLIC*    publicArea,
                     scheme = &params->keyedHashDetail.scheme;
                     if(scheme->scheme == TPM_ALG_XOR)
                     {
-                        maxSize = CryptHashGetBlockSize(scheme->details.xor_.hashAlg);
+                        maxSize = CryptoCommon_HashGetBlockSize(
+                            scheme->details.xor_.hashAlg);
                     }
                     else if(scheme->scheme == TPM_ALG_HMAC)
                     {
-                        maxSize = CryptHashGetBlockSize(scheme->details.hmac.hashAlg);
+                        maxSize = CryptoCommon_HashGetBlockSize(
+                            scheme->details.hmac.hashAlg);
                     }
                     else if(scheme->scheme == TPM_ALG_NULL)
                     {
