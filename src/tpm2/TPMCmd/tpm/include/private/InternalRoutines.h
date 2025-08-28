@@ -61,6 +61,7 @@
 
 // Internal cryptographic functions
 #include "CryptoEcc_Interface.h"
+#include "CryptoRsa_Interface.h"
 
 #include "Ticket_fp.h"
 #include "CryptUtil_fp.h"
@@ -75,7 +76,6 @@
 #include "AlgorithmTests_fp.h"
 
 #if ALG_RSA
-#  include "RsaRef_fp.h"
 #  include "CryptRsa_Scheme_fp.h"
 #endif
 

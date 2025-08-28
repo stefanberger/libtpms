@@ -1,21 +1,32 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
-// RsaRef function prototypes.  This is separate from the
-// redirector file (TpmToRsaRefRsaFunctions.h) so these
-// functions can be used with other crypto libraries.
+// This is the interface expected of the RSA Crypto Library. The RSA functions
+// are called through these functions which are implemented as one-line thunks
+// to the implemented RSA Cryptolib in CryptRsa_Thunks.c that call the
+// respective IMPL functions that are defined by the actual RSA CryptoLib being
+// used
 
-#ifndef _RSA_REF_FP_H
-#define _RSA_REF_FP_H
+#ifndef _CRYPTOLIBS_RSA_INTERFACE_H_
+#define _CRYPTOLIBS_RSA_INTERFACE_H_
 
-// Underlying declarations for our functions, which are expected to exactly match CryptRsa_Interface.h
+#if ALG_RSA
+// Underlying declarations that all implementations must support
 
 //*** CryptoRsa_LibInit()
 // Function called at _TPM_Init().
-BOOL CryptoRsa_LibInit(void);
+LIB_EXPORT BOOL CryptoRsa_LibInit(void);
 
 //*** CryptoRsa_LibStartup()
 // Function called at TPM2_Startup()
-BOOL CryptoRsa_LibStartup(void);
+LIB_EXPORT BOOL CryptoRsa_LibStartup(void);
+
+//*** CryptoRsa_LibSimulationEnd()
+// (Simulator-only) This function is called when the simulator shuts down.
+LIB_EXPORT void CryptoRsa_LibSimulationEnd(void);
+
+//*** CryptoRsa_GetPssSaltSize()
+// This function computes the salt size used in PSS.
+INT16 CryptoRsa_GetPssSaltSize(INT16 hashSize, INT16 outSize);
 
 //*** CryptoRsa_Encrypt()
 // This is the entry point for encryption using RSA. Encryption is
@@ -77,12 +88,11 @@ LIB_EXPORT TPM_RC CryptoRsa_Decrypt(
 //      TPM_RC_SCHEME       'scheme' or 'hashAlg' are not supported
 //      TPM_RC_VALUE        'hInSize' does not match 'hashAlg' (for RSASSA)
 //
-LIB_EXPORT TPM_RC CryptoRsa_Sign(
-    TPMT_SIGNATURE* sigOut,
-    OBJECT*         key,  // IN: key to use
-    TPM2B_DIGEST*   hIn,  // IN: the digest to sign
-    RAND_STATE*     rand  // IN: the random number generator
-                          //      to use (mostly for testing)
+LIB_EXPORT TPM_RC CryptoRsa_Sign(TPMT_SIGNATURE* sigOut,
+                                 OBJECT*         key,  // IN: key to use
+                                 TPM2B_DIGEST*   hIn,  // IN: the digest to sign
+                                 RAND_STATE* rand  // IN: the random number generator
+                                                   //      to use (mostly for testing)
 );
 
 //*** CryptoRsa_ValidateSignature()
@@ -123,37 +133,6 @@ CryptRsaLoadPrivateExponentReference(TPMT_PUBLIC*    publicArea,
                                      TPMT_SENSITIVE* sensitive,
                                      OBJECT*         rsaKey);
 
-//*** RSAEP()
-// This function performs the RSAEP operation defined in PKCS#1v2.1. It is
-// an exponentiation of a value ('m') with the public exponent ('e'), modulo
-// the public ('n').
-//
-//  Return Type: TPM_RC
-//      TPM_RC_VALUE     number to exponentiate is larger than the modulus
-//
-TPM_RC RSAEP(
-    TPM2B* dInOut,  // IN: size of the encrypted block and the size of
-                    //     the encrypted value. It must be the size of
-                    //     the modulus.
-                    // OUT: the encrypted data. Will receive the
-                    //      decrypted value
-    OBJECT* key     // IN: the key to use
-);
+#endif  // ALG_RSA
 
-//*** RSADPRef()
-// This function performs the RSADP operation defined in PKCS#1v2.1. It is
-// an exponentiation of a value ('c') with the private exponent ('d'), modulo
-// the public modulus ('n'). The decryption is in place.
-//
-// This function also checks the size of the private key. If the size indicates
-// that only a prime value is present, the key is converted to being a private
-// exponent.
-//
-//  Return Type: TPM_RC
-//      TPM_RC_SIZE         the value to decrypt is larger than the modulus
-//
-TPM_RC RSADP(TPM2B*  inOut,  // IN/OUT: the value to encrypt
-                      OBJECT* key     // IN: the key
-);
-
-#endif  //_TPM_TO_RSA_REF_RSA_FUNCTIONS_H
+#endif  // _CRYPTOLIBS_RSA_INTERFACE_H_
