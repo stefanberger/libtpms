@@ -171,6 +171,7 @@ LIB_EXPORT void TpmEndSimulation(void)
 #if SIMULATION
     CryptoHash_LibSimulationEnd();
     CryptoSym_LibSimulationEnd();
+    CryptoKdf_LibSimulationEnd();
     MathLibSimulationEnd();
 #  if ALG_RSA
     //CryptoRsa_LibSimulationEnd();

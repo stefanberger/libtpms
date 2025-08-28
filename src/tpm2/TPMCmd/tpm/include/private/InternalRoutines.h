@@ -61,6 +61,7 @@
 
 // Internal cryptographic functions
 #include "CryptoEcc_Interface.h"
+#include "CryptoKdf_Interface.h"
 #include "CryptoRsa_Interface.h"
 
 #include "Ticket_fp.h"
