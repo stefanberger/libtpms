@@ -146,7 +146,8 @@ TPM_RC CryptoCommon_TicketComputeAuth(
     if(timeout != 0)
     {
         //  epoch
-        CryptoCommon_DigestUpdateInt(&hmacState.hashState, sizeof(CLOCK_NONCE), g_timeEpoch);
+        CryptoCommon_DigestUpdateInt(
+            &hmacState.hashState, sizeof(CLOCK_NONCE), g_timeEpoch);
         // reset count
         if(expiresOnReset)
             CryptoCommon_DigestUpdateInt(
