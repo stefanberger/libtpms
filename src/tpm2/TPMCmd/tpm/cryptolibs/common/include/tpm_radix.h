@@ -4,6 +4,9 @@
 // Common defines for supporting large numbers and cryptographic buffer sizing.
 //*********************
 
+#ifndef _CRYPTOLIBS_COMMON_TPM_RADIX_H_
+#define _CRYPTOLIBS_COMMON_TPM_RADIX_H_
+
 #ifdef TPM_POSIX                       // libtpms added begin
 # include <openssl/bn.h>
 # ifdef THIRTY_TWO_BIT
@@ -97,17 +100,4 @@ typedef int32_t  crypt_word_t;
 
 #define MAX_ECC_PARAMETER_BYTES (MAX_ECC_KEY_BYTES * ALG_ECC)
 
-// round up to a multiple of stride; by 0 if already a multiple
-#define ALIGN_UP(size, stride) ((((size) + (stride) - 1) / (stride)) * (stride))
-// rounds down to multiple of stride
-#define ALIGN_DOWN(size, stride) ((size) - ((size) % (stride)))
-#define IS_ALIGNED(ptr, stride)  ((((size_t)ptr) % (stride)) == 0)
-#define IS_ALIGNED4(ptr)         IS_ALIGNED(ptr, 4)
-
-// These macros use the selected libraries to get the proper include files.
-// clang-format off
-#define LIB_QUOTE(_STRING_)                    #_STRING_
-/* kgold removed subdirectory */
-#define LIB_INCLUDE2(_PREFIX_, _LIB_, _TYPE_)  LIB_QUOTE(_PREFIX_##_LIB_##_TYPE_.h)
-#define LIB_INCLUDE(_PREFIX_, _LIB_, _TYPE_)   LIB_INCLUDE2(_PREFIX_,_LIB_, _TYPE_)
-// clang-format on
+#endif  // _CRYPTOLIBS_COMMON_TPM_RADIX_H_
