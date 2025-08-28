@@ -92,17 +92,3 @@ TPM2_IncrementalSelfTest(
     return result;
 }
 #endif // CC_IncrementalSelfTest
-#include "Tpm.h"
-#include "GetTestResult_fp.h"
-#if CC_GetTestResult  // Conditional expansion of this file
-TPM_RC
-TPM2_GetTestResult(
-		   GetTestResult_Out   *out            // OUT: output parameter list
-		   )
-{
-    // Command Output
-    // Call incremental self test function in crypt module
-    out->testResult = CryptGetTestResult(&out->outData);
-    return TPM_RC_SUCCESS;
-}
-#endif // CC_GetTestResult

@@ -347,6 +347,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/Hash.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/HMAC.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/MAC.c \
+	tpm2/TPMCmd/tpm/src/command/Testing/GetTestResult.c \
 	tpm2/TPMCmd/tpm/src/crypt/math/TpmMath_Util.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Init.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Hash_Data.c \

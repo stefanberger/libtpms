@@ -1701,14 +1701,14 @@ CryptoCommon_ValidateSignature(
     return result;
 }
 
-//*** CryptGetTestResult
+//*** CryptoCommon_GetTestResult()
 // This function returns the results of a self-test function.
 // Note: the behavior in this function is NOT the correct behavior for a real
 // TPM implementation.  An artificial behavior is placed here due to the
 // limitation of a software simulation environment.  For the correct behavior,
 // consult the part 3 specification for TPM2_GetTestResult().
 TPM_RC
-CryptGetTestResult(TPM2B_MAX_BUFFER* outData  // OUT: test result data
+CryptoCommon_GetTestResult(TPM2B_MAX_BUFFER* outData  // OUT: test result data
 )
 {
     outData->t.size = 0;
