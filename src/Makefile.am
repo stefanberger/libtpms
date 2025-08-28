@@ -225,6 +225,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/Platform/src/VendorInfo.c \
 	tpm2/TPMCmd/Simulator/src/TPMCmdp.c \
 	tpm2/TPMCmd/tpm/cryptolibs/common/CryptEcc_Scheme.c \
+	tpm2/TPMCmd/tpm/cryptolibs/common/CryptUtil.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/TpmEcc_Signature_ECDSA.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/CryptEccData.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/CryptEccCrypt.c \
@@ -340,7 +341,6 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/crypt/CryptRsa_Scheme.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptRsa_Thunks.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptSelfTest.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptUtil.c \
 	tpm2/TPMCmd/tpm/src/crypt/math/TpmMath_Util.c \
 	tpm2/TPMCmd/tpm/src/crypt/Ticket.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Init.c \

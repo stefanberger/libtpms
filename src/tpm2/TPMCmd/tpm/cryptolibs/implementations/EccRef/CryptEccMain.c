@@ -24,11 +24,11 @@ LIB_EXPORT void CryptoEcc_LibSimulationEnd(void)
 }
 #  endif  // SIMULATION
 
-//*** CryptEccInit()
-// This function is called at _TPM_Init
-BOOL CryptEccInit(void)
+//*** CryptoEcc_LibInit()
+// This function is called at _TPM_Init.
+LIB_EXPORT BOOL CryptoEcc_LibInit(void)
 {
-    return TRUE;
+    return CryptoMath_LibInit();
 }
 
 //*** CryptoEcc_LibStartup()

@@ -11,12 +11,6 @@
 #if ALG_ECC
 #  include <private/CryptRand.h>
 
-//** Functions
-#  if SIMULATION
-void CryptoEcc_LibSimulationEnd(void);
-#  endif  // SIMULATION
-
-
 //*** ClearPoint2B(generic)
 // Initialize the size values of a TPMS_ECC_POINT structure.
 void ClearPoint2B(TPMS_ECC_POINT* p  // IN: the point
