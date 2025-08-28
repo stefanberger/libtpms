@@ -43,11 +43,11 @@ CryptIncrementalSelfTest(TPML_ALG* toTest,   // IN: list of algorithms to be tes
                          TPML_ALG* toDoList  // OUT: list of algorithms needing test
 );
 
-//*** CryptInitializeToTest()
+//*** CryptoCommon_InitializeToTest()
 // This function will initialize the data structures for testing all the
 // algorithms. This should not be called unless CryptAlgsSetImplemented() has
 // been called
-void CryptInitializeToTest(void);
+void CryptoCommon_InitializeToTest(void);
 
 //*** CryptoCommon_TestAlgorithm()
 // Only point of contact with the actual self tests. If a self-test fails, there

@@ -426,7 +426,7 @@ BOOL CryptoCommon_Init(void)
     AlgorithmGetImplementedVector(&g_implementedAlgorithms);
 
     // Indicate that all test are necessary
-    CryptInitializeToTest();
+    CryptoCommon_InitializeToTest();
 
     // Do any library initializations that are necessary. If any fails,
     // the caller should go into failure mode;
