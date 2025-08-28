@@ -702,13 +702,13 @@ CryptoSym_Decrypt(
 
 #endif // libtpms added end
 
-//*** CryptSymKeyValidate()
+//*** CryptoSym_KeyValidate()
 // Validate that a provided symmetric key meets the requirements of the TPM
 //  Return Type: TPM_RC
 //      TPM_RC_KEY_SIZE         Key size specifiers do not match
 //      TPM_RC_KEY              Key is not allowed
 TPM_RC
-CryptSymKeyValidate(TPMT_SYM_DEF_OBJECT* symDef, TPM2B_SYM_KEY* key)
+CryptoSym_KeyValidate(TPMT_SYM_DEF_OBJECT* symDef, TPM2B_SYM_KEY* key)
 {
     if(key->t.size != BITS_TO_BYTES(symDef->keyBits.sym))
         return TPM_RCS_KEY_SIZE;
