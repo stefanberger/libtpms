@@ -430,6 +430,8 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/EccConstantData.inl \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterfaceTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/TpmRsa_Interface.h \
+	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoEcc_Interface.h \
+	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoMath_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include/EccOssl/EccOssl_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include/EccOssl/TpmToEccOsslEccFunctions.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/EccRef/EccRef_fp.h \
@@ -446,7 +448,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/CryptEccCrypt_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/CryptEccKeyExchange_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/CryptEccMain_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/CryptEccSignature_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/EccLibPrivate.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private/RsaOssl_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private/TpmToRsaOsslRsaFunctions.h \

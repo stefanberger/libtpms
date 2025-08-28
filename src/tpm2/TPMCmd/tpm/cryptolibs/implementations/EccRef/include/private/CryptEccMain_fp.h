@@ -16,13 +16,6 @@
 void CryptoEcc_LibSimulationEnd(void);
 #  endif  // SIMULATION
 
-//*** CryptEccInit()
-// This function is called at _TPM_Init
-BOOL CryptEccInit(void);
-
-//*** CryptoEcc_LibStartup()
-// This function is called at TPM2_Startup().
-BOOL CryptoEcc_LibStartup(void);
 
 //*** ClearPoint2B(generic)
 // Initialize the size values of a TPMS_ECC_POINT structure.
@@ -39,11 +32,6 @@ void ClearPoint2B(TPMS_ECC_POINT* p  // IN: the point
 //      != NULL         pointer to the curve data
 LIB_EXPORT const TPM_ECC_CURVE_METADATA* CryptoEcc_GetParametersByCurveId(
     TPM_ECC_CURVE curveId  // IN: the curveID
-);
-
-//*** CryptoEcc_GetKeySizeForCurve()
-// This function returns the key size in bits of the indicated curve.
-LIB_EXPORT UINT16 CryptoEcc_GetKeySizeForCurve(TPM_ECC_CURVE curveId  // IN: the curve
 );
 
 //***CryptoCommon_EccGetOID()

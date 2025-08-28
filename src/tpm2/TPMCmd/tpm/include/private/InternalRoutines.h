@@ -60,6 +60,8 @@
 #include "ResponseCodeProcessing_fp.h"
 
 // Internal cryptographic functions
+#include "CryptoEcc_Interface.h"
+
 #include "Ticket_fp.h"
 #include "CryptUtil_fp.h"
 #include "CryptHash_fp.h"
@@ -79,7 +81,6 @@
 
 #if ALG_ECC
 #  include "CryptEccMain_fp.h"
-#  include "CryptEccSignature_fp.h"
 #  include "CryptEccKeyExchange_fp.h"
 #  include "CryptEccCrypt_fp.h"
 #endif
