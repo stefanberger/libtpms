@@ -18,102 +18,15 @@
 # include <openssl/core_names.h>
 #endif
 
-// Instance each of the hash descriptors based on the implemented algorithms
-FOR_EACH_HASH(HASH_DEF_TEMPLATE)
-// Instance a 'null' def.
-HASH_DEF NULL_Def = {{0}};
-
-// Create a table of pointers to the defined hash definitions
-#define HASH_DEF_ENTRY(HASH, Hash) &Hash##_Def,
-PHASH_DEF HashDefArray[] = {
-    // for each implemented HASH, expands to: &HASH_Def,
-    FOR_EACH_HASH(HASH_DEF_ENTRY) & NULL_Def};
-#undef HASH_DEF_ENTRY
-
 //** Obligatory Initialization Functions
-
-//*** CryptHashInit()
-// This function is called by _TPM_Init do perform the initialization operations for
-// the library.
-BOOL CryptHashInit(void)
-{
-    LibHashInit();
-    return TRUE;
-}
-
-//*** CryptHashStartup()
-// This function is called by TPM2_Startup(). It checks that the size of the
-// HashDefArray is consistent with the HASH_COUNT.
-BOOL CryptHashStartup(void)
-{
-    int i = sizeof(HashDefArray) / sizeof(PHASH_DEF) - 1;
-    return (i == HASH_COUNT);
-}
 
 //** Hash Information Access Functions
 //*** Introduction
 // These functions provide access to the hash algorithm description information.
 
-//*** CryptoHash_GetHashDef()
-// This function accesses the hash descriptor associated with a hash a
-// algorithm. The function returns a pointer to a 'null' descriptor if hashAlg is
-// TPM_ALG_NULL or not a defined algorithm.
-PHASH_DEF
-CryptoHash_GetHashDef(TPM_ALG_ID hashAlg)
-{
-#define GET_DEF(HASH, Hash)  \
-    case ALG_##HASH##_VALUE: \
-        return &Hash##_Def;
-    switch(hashAlg)
-    {
-        FOR_EACH_HASH(GET_DEF)
-        default:
-            return &NULL_Def;
-    }
-#undef GET_DEF
-}
-
-//*** CryptoHash_IsValidAlg()
-// This function tests to see if an algorithm ID is a valid hash algorithm. If
-// flag is true, then TPM_ALG_NULL is a valid hash.
-//  Return Type: BOOL
-//      TRUE(1)         hashAlg is a valid, implemented hash on this TPM
-//      FALSE(0)        hashAlg is not valid for this TPM
-BOOL CryptoHash_IsValidAlg(
-    TPM_ALG_ID hashAlg,        // IN: the algorithm to check
-    BOOL       isAlgNullValid  // IN: TRUE if TPM_ALG_NULL is to be treated
-                               //     as a valid hash
-)
-{
-    if(hashAlg == TPM_ALG_NULL)
-        return isAlgNullValid;
-    return CryptoHash_GetHashDef(hashAlg) != &NULL_Def;
-}
-
-//*** CryptoHash_GetAlgByIndex()
-// This function is used to iterate through the hashes. TPM_ALG_NULL
-// is returned for all indexes that are not valid hashes.
-// If the TPM implements 3 hashes, then an 'index' value of 0 will
-// return the first implemented hash and an 'index' of 2 will return the
-// last. All other index values will return TPM_ALG_NULL.
-//
-//  Return Type: TPM_ALG_ID
-// TPM_ALG_xxx         a hash algorithm
-// TPM_ALG_NULL        this can be used as a stop value
-LIB_EXPORT TPM_ALG_ID CryptoHash_GetAlgByIndex(UINT32 index  // IN: the index
-)
-{
-    TPM_ALG_ID hashAlg;
-    if(index >= HASH_COUNT)
-        hashAlg = TPM_ALG_NULL;
-    else
-        hashAlg = HashDefArray[index]->hashAlg;
-    return hashAlg;
-}
-
-//*** CryptoCommon_HashGetDigestSize()
-// Returns the size of the digest produced by the hash. If 'hashAlg' is not a hash
-// algorithm, the TPM will FAIL.
+//*** CryptoCommon_HashGetDigestSize() Returns the size of the digest
+// produced by the hash.  If 'hashAlg' is not a hash algorithm, the TPM will
+// FAIL.
 //  Return Type: UINT16
 //   0       TPM_ALG_NULL
 //   > 0     the digest size
@@ -160,232 +73,7 @@ CryptHashGetContextAlg(PHASH_STATE state  // IN: the context to check
 }
 #endif		// libtpms added
 
-#if 0 // libtpms added
-//** State Import and Export
-
-//*** CryptHashCopyState
-// This function is used to clone a HASH_STATE.
-LIB_EXPORT void CryptHashCopyState(HASH_STATE* out,  // OUT: destination of the state
-                                   const HASH_STATE* in  // IN: source of the state
-)
-{
-    pAssert(out->type == in->type);
-    out->hashAlg = in->hashAlg;
-    out->def     = in->def;
-    if(in->hashAlg != TPM_ALG_NULL)
-    {
-        HASH_STATE_COPY(out, in);
-    }
-    if(in->type == HASH_STATE_HMAC)
-    {
-        const HMAC_STATE* hIn  = (HMAC_STATE*)in;
-        HMAC_STATE*       hOut = (HMAC_STATE*)out;
-        hOut->hmacKey          = hIn->hmacKey;
-    }
-    return;
-}
-#endif // libtpms added
-
-#if 0  // libtpms added
-//*** CryptoHash_ExportState()
-// This function is used to export a hash or HMAC hash state. This function
-// would be called when preparing to context save a sequence object.
-void CryptoHash_ExportState(
-    PCHASH_STATE internalFmt,       // IN: the hash state formatted for use by
-                                    //     library
-    PEXPORT_HASH_STATE externalFmt  // OUT: the exported hash state
-)
-{
-    BYTE* outBuf = (BYTE*)externalFmt;
-    //
-    MUST_BE(sizeof(HASH_STATE) <= sizeof(EXPORT_HASH_STATE));
-    // the following #define is used to move data from an aligned internal data
-    // structure to a byte buffer (external format data.
-#define CopyToOffset(value)                      \
-    memcpy(&outBuf[offsetof(HASH_STATE, value)], \
-           &internalFmt->value,                  \
-           sizeof(internalFmt->value))
-    // Copy the hashAlg
-    CopyToOffset(hashAlg);
-    CopyToOffset(type);
-#ifdef HASH_STATE_SMAC
-    if(internalFmt->type == HASH_STATE_SMAC)
-    {
-        memcpy(outBuf, internalFmt, sizeof(HASH_STATE));
-        return;
-    }
-#endif
-    if(internalFmt->type == HASH_STATE_HMAC)
-    {
-        HMAC_STATE* from = (HMAC_STATE*)internalFmt;
-        memcpy(&outBuf[offsetof(HMAC_STATE, hmacKey)],
-               &from->hmacKey,
-               sizeof(from->hmacKey));
-    }
-    if(internalFmt->hashAlg != TPM_ALG_NULL)
-        HASH_STATE_EXPORT(externalFmt, internalFmt);
-}
-
-//*** CryptoHash_ImportState()
-// This function is used to import the hash state. This function
-// would be called to import a hash state when the context of a sequence object
-// was being loaded.
-void CryptoHash_ImportState(
-    PHASH_STATE internalFmt,         // OUT: the hash state formatted for use by
-                                     //     the library
-    PCEXPORT_HASH_STATE externalFmt  // IN: the exported hash state
-)
-{
-    BYTE* inBuf = (BYTE*)externalFmt;
-//
-#define CopyFromOffset(value)                   \
-    memcpy(&internalFmt->value,                 \
-           &inBuf[offsetof(HASH_STATE, value)], \
-           sizeof(internalFmt->value))
-
-    // Copy the hashAlg of the byte-aligned input structure to the structure-aligned
-    // internal structure.
-    CopyFromOffset(hashAlg);
-    CopyFromOffset(type);
-    if(internalFmt->hashAlg != TPM_ALG_NULL)
-    {
-#ifdef HASH_STATE_SMAC
-        if(internalFmt->type == HASH_STATE_SMAC)
-        {
-            memcpy(internalFmt, inBuf, sizeof(HASH_STATE));
-            return;
-        }
-#endif
-        internalFmt->def = CryptoHash_GetHashDef(internalFmt->hashAlg);
-        HASH_STATE_IMPORT(internalFmt, inBuf);
-        if(internalFmt->type == HASH_STATE_HMAC)
-        {
-            HMAC_STATE* to = (HMAC_STATE*)internalFmt;
-            memcpy(&to->hmacKey,
-                   &inBuf[offsetof(HMAC_STATE, hmacKey)],
-                   sizeof(to->hmacKey));
-        }
-    }
-}
-#endif  // libtpms added
-
 //** State Modification Functions
-
-//***HashEnd()
-// Local function to complete a hash that uses the hashDef instead of an algorithm
-// ID. This function is used to complete the hash and only return a partial digest.
-// The return value is the size of the data copied.
-static UINT16 HashEnd(PHASH_STATE hashState,  // IN: the hash state
-                      UINT32      dOutSize,   // IN: the size of receive buffer
-                      PBYTE       dOut        // OUT: the receive buffer
-)
-{
-    BYTE temp[MAX_DIGEST_SIZE];
-    if((hashState->hashAlg == TPM_ALG_NULL) || (hashState->type != HASH_STATE_HASH))
-        dOutSize = 0;
-    if(dOutSize > 0)
-    {
-        hashState->def = CryptoHash_GetHashDef(hashState->hashAlg);
-        // Set the final size
-        dOutSize = MIN(dOutSize, hashState->def->digestSize);
-        // Complete into the temp buffer and then copy
-        HASH_END(hashState, temp);
-        // Don't want any other functions calling the HASH_END method
-        // directly.
-#undef HASH_END
-        memcpy(dOut, &temp, dOutSize);
-    }
-    hashState->type = HASH_STATE_EMPTY;
-    return (UINT16)dOutSize;
-}
-
-//*** CryptoHash_HashStart()
-// Functions starts a hash stack
-// Start a hash stack and returns the digest size. As a side effect, the
-// value of 'stateSize' in hashState is updated to indicate the number of bytes
-// of state that were saved. This function calls GetHashServer() and that function
-// will put the TPM into failure mode if the hash algorithm is not supported.
-//
-// This function does not use the sequence parameter. If it is necessary to import
-// or export context, this will start the sequence in a local state
-// and export the state to the input buffer. Will need to add a flag to the state
-// structure to indicate that it needs to be imported before it can be used.
-// (BLEH).
-//  Return Type: UINT16
-//  0           hash is TPM_ALG_NULL
-// >0           digest size
-LIB_EXPORT UINT16 CryptoHash_HashStart(
-    PHASH_STATE hashState,  // OUT: the running hash state
-    TPM_ALG_ID  hashAlg     // IN: hash algorithm
-)
-{
-    UINT16 retVal;
-
-    TPM_DO_SELF_TEST(hashAlg);
-
-    hashState->hashAlg = hashAlg;
-    if(hashAlg == TPM_ALG_NULL)
-    {
-        retVal = 0;
-    }
-    else
-    {
-        hashState->def = CryptoHash_GetHashDef(hashAlg);
-        HASH_START(hashState);
-        retVal = hashState->def->digestSize;
-    }
-#undef HASH_START
-    hashState->type = HASH_STATE_HASH;
-    return retVal;
-}
-
-//*** CryptoHash_DigestUpdate()
-// Add data to a hash or HMAC, SMAC stack.
-//
-void CryptoHash_DigestUpdate(PHASH_STATE hashState,  // IN: the hash context information
-                       UINT32      dataSize,   // IN: the size of data to be added
-                       const BYTE* data        // IN: data to be hashed
-)
-{
-    if(hashState->hashAlg != TPM_ALG_NULL)
-    {
-        if((hashState->type == HASH_STATE_HASH)
-           || (hashState->type == HASH_STATE_HMAC))
-            HASH_DATA(hashState, dataSize, (BYTE*)data);
-#if SMAC_IMPLEMENTED
-        else if(hashState->type == HASH_STATE_SMAC)
-            (hashState->state.smac.smacMethods.data)(
-                &hashState->state.smac.state, dataSize, data);
-#endif  // SMAC_IMPLEMENTED
-        else
-        {
-            // this void assert is OK because these values only indicate the
-            // intention of the hash, but don't actually affect the hash
-            // calculation or buffer size calculations.  IOW, the failure
-            // set here can safely percolate out and be checked at a higher
-            // level.
-            FAIL_VOID(FATAL_ERROR_INTERNAL);
-        }
-    }
-    return;
-}
-
-//*** CryptoHash_HashEnd()
-// Complete a hash or HMAC computation. This function will place the smaller of
-// 'digestSize' or the size of the digest in 'dOut'. The number of bytes in the
-// placed in the buffer is returned. If there is a failure, the returned value
-// is <= 0.
-//  Return Type: UINT16
-//       0      no data returned
-//      > 0     the number of bytes in the digest or dOutSize, whichever is smaller
-LIB_EXPORT UINT16 CryptoHash_HashEnd(PHASH_STATE hashState,  // IN: the state of hash stack
-                               UINT32      dOutSize,   // IN: size of digest buffer
-                               BYTE*       dOut        // OUT: hash digest
-)
-{
-    pAssert_ZERO(hashState->type == HASH_STATE_HASH);
-    return HashEnd(hashState, dOutSize, dOut);
-}
 
 //*** CryptoCommon_HashBlock()
 // Start a hash, hash a single block, update 'digest' and return the size of
@@ -414,15 +102,16 @@ LIB_EXPORT UINT16 CryptoCommon_HashBlock(
 //
 // This function can be used for both HMAC and hash functions so the
 // 'digestState' is void so that either state type can be passed.
-LIB_EXPORT void CryptoCommon_DigestUpdate2B(PHASH_STATE  state,  // IN: the digest state
-                                    const TPM2B* bIn     // IN: 2B containing the data
+LIB_EXPORT void CryptoCommon_DigestUpdate2B(
+    PHASH_STATE  state,  // IN: the digest state
+    const TPM2B* bIn     // IN: 2B containing the data
 )
 {
     // Only compute the digest if a pointer to the 2B is provided.
     // In CryptoHash_DigestUpdate(), if size is zero or buffer is NULL, then no change
     // to the digest occurs. This function should not provide a buffer if bIn is
     // not provided.
-    // as indicated by the comment above CryptDigestUpdate is tolerant of null, but
+    // as indicated by the comment above TpmHash_DigestUpdate is tolerant of null, but
     // we don't expect a null pointer here, so simply return but trigger failure
     // mode because this is an unexpected internal programming error.
     pAssert_VOID_OK(bIn != NULL);
@@ -462,109 +151,6 @@ LIB_EXPORT void CryptoCommon_DigestUpdateInt(
 }
 
 //** HMAC Functions
-
-//*** CryptoHash_HmacStart()
-// This function is used to start an HMAC using a temp
-// hash context. The function does the initialization
-// of the hash with the HMAC key XOR iPad and updates the
-// HMAC key XOR oPad.
-//
-// The function returns the number of bytes in a digest produced by 'hashAlg'.
-//  Return Type: UINT16
-//  >= 0        number of bytes in digest produced by 'hashAlg' (may be zero)
-//
-LIB_EXPORT UINT16 CryptoHash_HmacStart(PHMAC_STATE state,    // IN/OUT: the state buffer
-                                 TPM_ALG_ID  hashAlg,  // IN: the algorithm to use
-                                 UINT16      keySize,  // IN: the size of the HMAC key
-                                 const BYTE* key       // IN: the HMAC key
-)
-{
-    PHASH_DEF hashDef;
-    BYTE*     pb;
-    UINT32    i;
-    //
-    hashDef = CryptoHash_GetHashDef(hashAlg);
-    if(hashDef->digestSize != 0)
-    {
-        // If the HMAC key is larger than the hash block size, it has to be reduced
-        // to fit. The reduction is a digest of the hashKey.
-        if(keySize > hashDef->blockSize)
-        {
-            // if the key is too big, reduce it to a digest of itself
-            state->hmacKey.t.size = CryptoCommon_HashBlock(
-                hashAlg, keySize, key, hashDef->digestSize, state->hmacKey.t.buffer);
-        }
-        else
-        {
-            memcpy(state->hmacKey.t.buffer, key, keySize);
-            state->hmacKey.t.size = keySize;
-        }
-        // XOR the key with iPad (0x36)
-        pb = state->hmacKey.t.buffer;
-        for(i = state->hmacKey.t.size; i > 0; i--)
-            *pb++ ^= 0x36;
-
-        // if the keySize is smaller than a block, fill the rest with 0x36
-        for(i = hashDef->blockSize - state->hmacKey.t.size; i > 0; i--)
-            *pb++ = 0x36;
-
-        // Increase the oPadSize to a full block
-        state->hmacKey.t.size = hashDef->blockSize;
-
-        // Start a new hash with the HMAC key
-        // This will go in the caller's state structure and may be a sequence or not
-        CryptoHash_HashStart((PHASH_STATE)state, hashAlg);
-        CryptoHash_DigestUpdate(
-            (PHASH_STATE)state, state->hmacKey.t.size, state->hmacKey.t.buffer);
-        // XOR the key block with 0x5c ^ 0x36
-        for(pb = state->hmacKey.t.buffer, i = hashDef->blockSize; i > 0; i--)
-            *pb++ ^= (0x5c ^ 0x36);
-    }
-    // Set the hash algorithm
-    state->hashState.hashAlg = hashAlg;
-    // Set the hash state type
-    state->hashState.type = HASH_STATE_HMAC;
-
-    return hashDef->digestSize;
-}
-
-//*** CryptoHash_HmacEnd()
-// This function is called to complete an HMAC. It will finish the current
-// digest, and start a new digest. It will then add the oPadKey and the
-// completed digest and return the results in dOut. It will not return more
-// than dOutSize bytes.
-//  Return Type: UINT16
-//  >= 0        number of bytes in 'dOut' (may be zero)
-LIB_EXPORT UINT16 CryptoHash_HmacEnd(PHMAC_STATE state,     // IN: the hash state buffer
-                               UINT32      dOutSize,  // IN: size of digest buffer
-                               BYTE*       dOut       // OUT: hash digest
-)
-{
-    BYTE        temp[MAX_DIGEST_SIZE];
-    PHASH_STATE hState = (PHASH_STATE)&state->hashState;
-
-#if SMAC_IMPLEMENTED
-    if(hState->type == HASH_STATE_SMAC)
-        return (state->hashState.state.smac.smacMethods.end)(
-            &state->hashState.state.smac.state, dOutSize, dOut);
-#endif
-    pAssert_ZERO(hState->type == HASH_STATE_HMAC);
-    hState->def = CryptoHash_GetHashDef(hState->hashAlg);
-    // Change the state type for completion processing
-    hState->type = HASH_STATE_HASH;
-    if(hState->hashAlg == TPM_ALG_NULL)
-        dOutSize = 0;
-    else
-    {
-        // Complete the current hash
-        HashEnd(hState, hState->def->digestSize, temp);
-        // Do another hash starting with the oPad
-        CryptoHash_HashStart(hState, hState->hashAlg);
-        CryptoHash_DigestUpdate(hState, state->hmacKey.t.size, state->hmacKey.t.buffer);
-        CryptoHash_DigestUpdate(hState, hState->def->digestSize, temp);
-    }
-    return HashEnd(hState, dOutSize, dOut);
-}
 
 //*** CryptoCommon_HmacStart2B()
 // This function starts an HMAC and returns the size of the digest

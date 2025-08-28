@@ -224,8 +224,17 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/Platform/src/Unique.c \
 	tpm2/TPMCmd/Platform/src/VendorInfo.c \
 	tpm2/TPMCmd/Simulator/src/TPMCmdp.c \
+	tpm2/TPMCmd/tpm/cryptolibs/common/AlgorithmTests.c \
+	tpm2/TPMCmd/tpm/cryptolibs/common/CryptCmac.c \
+	tpm2/TPMCmd/tpm/cryptolibs/common/CryptDes.c \
 	tpm2/TPMCmd/tpm/cryptolibs/common/CryptEcc_Scheme.c \
+	tpm2/TPMCmd/tpm/cryptolibs/common/CryptHash.c \
+	tpm2/TPMCmd/tpm/cryptolibs/common/CryptRsa_Scheme.c \
+	tpm2/TPMCmd/tpm/cryptolibs/common/CryptRsa_Thunks.c \
+	tpm2/TPMCmd/tpm/cryptolibs/common/CryptSelfTest.c \
+	tpm2/TPMCmd/tpm/cryptolibs/common/CryptSmac.c \
 	tpm2/TPMCmd/tpm/cryptolibs/common/CryptUtil.c \
+	tpm2/TPMCmd/tpm/cryptolibs/common/Ticket.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/TpmEcc_Signature_ECDSA.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/CryptEccData.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/CryptEccCrypt.c \
@@ -239,6 +248,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmEcc_Signature_Util.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmEcc_Util.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmMath_Debug.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/OsslHash.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/CryptRsa.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/CryptPrime.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/CryptPrimeSieve.c \
@@ -337,12 +347,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/Hash.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/HMAC.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/MAC.c \
-	tpm2/TPMCmd/tpm/src/crypt/AlgorithmTests.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptRsa_Scheme.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptRsa_Thunks.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptSelfTest.c \
 	tpm2/TPMCmd/tpm/src/crypt/math/TpmMath_Util.c \
-	tpm2/TPMCmd/tpm/src/crypt/Ticket.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Init.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Hash_Data.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Hash_End.c \
@@ -715,11 +720,7 @@ if LIBTPMS_USE_OPENSSL
 
 libtpms_tpm2_la_SOURCES += \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/BnToOsslMath.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptCmac.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptDes.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptHash.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptRand.c \
-	tpm2/TPMCmd/tpm/src/crypt/CryptSmac.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptSym.c \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/ExpDCache.c \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/Helpers.c \

@@ -86,7 +86,8 @@ static TPM_RC TestHash(TPM_ALG_ID hashAlg, ALGORITHM_VECTOR* toTest)
 
     // Set the HMAC key to twice the digest size
     digestSize = CryptoCommon_HashGetDigestSize(hashAlg);
-    CryptoHash_HmacStart(&state, hashAlg, digestSize * 2, (BYTE*)c_hashTestKey.t.buffer);
+    CryptoHash_HmacStart(
+        &state, hashAlg, digestSize * 2, (BYTE*)c_hashTestKey.t.buffer);
     CryptoHash_DigestUpdate(&state.hashState,
                       2 * CryptHashGetBlockSize(hashAlg),
                       (BYTE*)c_hashTestData.t.buffer);
@@ -318,7 +319,7 @@ static TPM_RC TestSymmetric(TPM_ALG_ID alg, ALGORITHM_VECTOR* toTest)
 // The tests are for public key only operations and for private key operations.
 // Signature verification and encryption are public key operations. They are tested
 // by using a KVT. For signature verification, this means that a known good
-// signature is checked by TpmRsa_ValidateSignature(). If it fails, then the
+// signature is checked by CryptoRsa_ValidateSignature(). If it fails, then the
 // TPM enters failure mode. For encryption, the TPM encrypts known values using
 // the selected scheme and checks that the returned value matches the expected
 // value.
@@ -608,7 +609,8 @@ static TPM_RC TestECDH(TPM_ALG_ID        scheme,  // IN: for consistency
     CLEAR_BOTH(TPM_ALG_ECDH);
     LoadEccParameter(&ds, &c_ecTestKey_ds);
     LoadEccPoint(&Qe, &c_ecTestKey_QeX, &c_ecTestKey_QeY);
-    if(TPM_RC_SUCCESS != CryptoEcc_PointMultiply(&Z, c_testCurve, &Qe, &ds, NULL, NULL))
+    if(TPM_RC_SUCCESS
+       != CryptoEcc_PointMultiply(&Z, c_testCurve, &Qe, &ds, NULL, NULL))
         SELF_TEST_FAILURE;
     if(!MemoryEqual2B(&c_ecTestEcdh_X.b, &Z.x.b)
        || !MemoryEqual2B(&c_ecTestEcdh_Y.b, &Z.y.b))
