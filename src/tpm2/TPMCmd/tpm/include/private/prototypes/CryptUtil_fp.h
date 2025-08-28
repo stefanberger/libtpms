@@ -363,10 +363,10 @@ CryptoCommon_SelectMac(TPMT_PUBLIC* publicArea, TPMI_ALG_MAC_SCHEME* inMac);
 // Check to see if the key type is compatible with the mac type
 BOOL CryptoCommon_MacIsValidForKey(TPM_ALG_ID keyType, TPM_ALG_ID macAlg, BOOL flag);
 
-//*** CryptSmacIsValidAlg()
+//*** CryptoCommon_SmacIsValidAlg()
 // This function is used to test if an algorithm is a supported SMAC algorithm. It
 // needs to be updated as new algorithms are added.
-BOOL CryptSmacIsValidAlg(TPM_ALG_ID alg,
+BOOL CryptoCommon_SmacIsValidAlg(TPM_ALG_ID alg,
                          BOOL       FLAG  // IN: Indicates if TPM_ALG_NULL is valid
 );
 

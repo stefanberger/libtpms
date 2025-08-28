@@ -578,7 +578,7 @@ CryptoHash_MacStart(HMAC_STATE*        state,
     {
         return CryptoHash_HmacStart(state, macAlg, key->size, key->buffer);
     }
-    else if(CryptSmacIsValidAlg(macAlg, FALSE))
+    else if(CryptoCommon_SmacIsValidAlg(macAlg, FALSE))
     {
         return CryptSmacStart(&state->hashState, keyParameters, macAlg, key);
     }
