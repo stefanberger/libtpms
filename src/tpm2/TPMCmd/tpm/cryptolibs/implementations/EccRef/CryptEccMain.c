@@ -757,7 +757,7 @@ LIB_EXPORT TPM_RC CryptoEcc_GenerateKey(
         TPM_DO_SELF_TEST(TPM_ALG_ECDSA);
         digest.t.size = MIN(sensitive->sensitive.ecc.t.size, sizeof(digest.t.buffer));
         // Get a random value to sign using the built in DRBG state
-        DRBG_Generate(NULL, digest.t.buffer, digest.t.size);
+        CryptoRand_DRBG_Generate(NULL, digest.t.buffer, digest.t.size);
         if(_plat__InFailureMode())
             ERROR_EXIT(TPM_RC_FAILURE); // libtpms changed: fall through to
                                         // Exit so bnD_buf is cleared below
