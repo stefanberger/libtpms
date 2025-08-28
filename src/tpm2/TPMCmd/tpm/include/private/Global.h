@@ -43,7 +43,8 @@ _NORMAL_WARNING_LEVEL_
 #  endif
 #  include LIB_INCLUDE(TpmTo, MATH_LIB, Math)
 
-#  include "CryptHash.h"
+#  include "CryptoHash_Interface.h"
+
 #  include "CryptSym.h"
 #  include "CryptRand.h"
 #  include "CryptEcc.h"

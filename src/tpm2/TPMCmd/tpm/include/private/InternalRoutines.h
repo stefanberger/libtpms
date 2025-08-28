@@ -61,13 +61,13 @@
 
 // Internal cryptographic functions
 #include "CryptoEcc_Interface.h"
+#include "CryptoHash_Interface.h"
 #include "CryptoKdf_Interface.h"
 #include "CryptoRsa_Interface.h"
 #include "SelfTest.h"
 #include "CryptoUtil.h"
 
 #if CC_MAC || CC_MAC_Start
-#  include <private/CryptSmac_fp.h>
 #  include <private/CryptCmac_fp.h>
 #endif
 
