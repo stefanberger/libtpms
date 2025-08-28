@@ -1972,7 +1972,7 @@ CryptoCommon_SelectMac(TPMT_PUBLIC* publicArea, TPMI_ALG_MAC_SCHEME* inMac)
             return TPM_RCS_VALUE;
         *inMac = macAlg;
     }
-    if(!CryptMacIsValidForKey(publicArea->type, *inMac, FALSE))
+    if(!CryptoCommon_MacIsValidForKey(publicArea->type, *inMac, FALSE))
         return TPM_RCS_SCHEME;
 
     if(macAlg == TPM_ALG_SHA1 &&						// libtpms added begin
@@ -1983,9 +1983,9 @@ CryptoCommon_SelectMac(TPMT_PUBLIC* publicArea, TPMI_ALG_MAC_SCHEME* inMac)
     return TPM_RC_SUCCESS;
 }
 
-//*** CryptMacIsValidForKey()
+//*** CryptoCommon_MacIsValidForKey()
 // Check to see if the key type is compatible with the mac type
-BOOL CryptMacIsValidForKey(TPM_ALG_ID keyType, TPM_ALG_ID macAlg, BOOL flag)
+BOOL CryptoCommon_MacIsValidForKey(TPM_ALG_ID keyType, TPM_ALG_ID macAlg, BOOL flag)
 {
     switch(keyType)
     {
