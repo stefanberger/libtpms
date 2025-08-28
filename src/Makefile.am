@@ -432,6 +432,7 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/TpmRsa_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoEcc_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoMath_Interface.h \
+	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoRsa_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include/EccOssl/EccOssl_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include/EccOssl/TpmToEccOsslEccFunctions.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/EccRef/EccRef_fp.h \
@@ -457,7 +458,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/CryptRsa.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/TpmToRsaRefRsaFunctions.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/RsaPadding_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/RsaRef_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/RsaUtil_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/BnEccConstants.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/private/TpmBigNum.h \

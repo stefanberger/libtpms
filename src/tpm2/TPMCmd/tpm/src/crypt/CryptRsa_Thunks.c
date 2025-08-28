@@ -145,46 +145,4 @@ CryptoRsa_LoadPrivateExponent(TPMT_PUBLIC* publicArea, TPMT_SENSITIVE* sensitive
     return TpmRsa_LoadPrivateExponent_IMPL(publicArea, sensitive, rsaKey);
 }
 
-#if !USE_OPENSSL_FUNCTIONS_RSA	// libtpms added
-#if 0				// avoid infinite loop
-//*** RSAEP()
-// This function performs the RSAEP operation defined in PKCS#1v2.1. It is
-// an exponentiation of a value ('m') with the public exponent ('e'), modulo
-// the public ('n').
-//
-//  Return Type: TPM_RC
-//      TPM_RC_VALUE     number to exponentiate is larger than the modulus
-//
-TPM_RC RSAEP(TPM2B* dInOut,  // IN: size of the encrypted block and the size of
-                                    //     the encrypted value. It must be the size of
-                                    //     the modulus.
-                                    // OUT: the encrypted data. Will receive the
-                                    //      decrypted value
-                    OBJECT* key     // IN: the key to use
-)
-{
-    return TpmRsa_RSAEP_IMPL(dInOut, key);
-}
-
-//*** TpmRsa_RSADP
-// This function performs the RSADP operation defined in PKCS#1v2.1. It is
-// an exponentiation of a value ('c') with the private exponent ('d'), modulo
-// the public modulus ('n'). The decryption is in place.
-//
-// This function also checks the size of the private key. If the size indicates
-// that only a prime value is present, the key is converted to being a private
-// exponent.
-//
-//  Return Type: TPM_RC
-//      TPM_RC_SIZE         the value to decrypt is larger than the modulus
-//
-TPM_RC RSADP(TPM2B*  inOut,  // IN/OUT: the value to encrypt
-                    OBJECT* key     // IN: the key
-)
-{
-    return TpmRsa_RSADP_IMPL(inOut, key);
-}
-#endif
-#endif /* !USE_OPENSSL_FUNCTIONS_RSA */	// libtpms added
-
 #endif  // ALG_RSA

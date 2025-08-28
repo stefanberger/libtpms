@@ -51,6 +51,4 @@
 
 #define TpmRsa_RSADP_IMPL(inOut, key) RSADP(inOut, key)
 
-#include "RsaRef_fp.h"
-
 #endif  //_TPM_TO_RSA_REF_RSA_FUNCTIONS_H
