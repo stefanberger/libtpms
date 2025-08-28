@@ -76,12 +76,12 @@ LIB_EXPORT TPM_RC CryptoEcc_Encrypt(
     MemoryCopy2B(&z.b, &p2.x.b, sizeof(z.t.buffer));
     MemoryConcat2B(&z.b, &p2.y.b, sizeof(z.t.buffer));
     // Generate the mask value from MGF1 and put it in the return buffer
-    c2->t.size = CryptMGF_KDF(plainText->t.size,
-                              c2->t.buffer,
-                              scheme->details.mgf1.hashAlg,
-                              z.t.size,
-                              z.t.buffer,
-                              1);
+    c2->t.size = CryptoKdf_MGF_KDF(plainText->t.size,
+                                   c2->t.buffer,
+                                   scheme->details.mgf1.hashAlg,
+                                   z.t.size,
+                                   z.t.buffer,
+                                   1);
     // XOR the plainText into the generated mask to create the obfuscated data
     for(i = 0; i < plainText->t.size; i++)
         c2->t.buffer[i] ^= plainText->t.buffer[i];
@@ -138,12 +138,12 @@ LIB_EXPORT TPM_RC CryptoEcc_Decrypt(
     MemoryConcat2B(&z.b, &p2.y.b, sizeof(z.t.buffer));
 
     // Generate the mask
-    plainText->t.size = CryptMGF_KDF(c2->t.size,
-                                     plainText->t.buffer,
-                                     scheme->details.mgf1.hashAlg,
-                                     z.t.size,
-                                     z.t.buffer,
-                                     1);
+    plainText->t.size = CryptoKdf_MGF_KDF(c2->t.size,
+                                          plainText->t.buffer,
+                                          scheme->details.mgf1.hashAlg,
+                                          z.t.size,
+                                          z.t.buffer,
+                                          1);
     // XOR the obfuscated data into the generated mask to create the plainText data
     for(i = 0; i < plainText->t.size; i++)
         plainText->t.buffer[i] ^= c2->t.buffer[i];
