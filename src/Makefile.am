@@ -540,7 +540,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptHash_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptRand_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSym_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptUtil_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/DA_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/DictionaryAttackLockReset_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/DictionaryAttackParameters_fp.h \

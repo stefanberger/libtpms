@@ -203,6 +203,7 @@ BOOL CryptoCommon_IsSchemeAnonymous(
 //      bits            the number of bits required for the symmetric key
 //                      plus an IV
 */
+static 	// libtpms added
 TPM_RC ParmDecryptSym(TPM_ALG_ID symAlg,         // IN: the symmetric algorithm
                       TPM_ALG_ID hash,           // IN: hash algorithm for KDFa
                       UINT16     keySizeInBits,  // IN: the key size in bits
@@ -263,6 +264,7 @@ TPM_RC ParmDecryptSym(TPM_ALG_ID symAlg,         // IN: the symmetric algorithm
 //      bits            the number of bits required for the symmetric key
 //                      plus an IV
 */
+static	// libtpms added
 TPM_RC ParmEncryptSym(TPM_ALG_ID symAlg,         // IN: symmetric algorithm
                       TPM_ALG_ID hash,           // IN: hash algorithm for KDFa
                       UINT16     keySizeInBits,  // IN: symmetric key size in bits
@@ -365,6 +367,7 @@ static TPM_RC CryptGenerateKeySymmetric(
 //*** CryptXORObfuscation()
 // This function implements XOR obfuscation. It should not be called if the
 // hash algorithm is not implemented.
+static	// libtpms added
 TPM_RC CryptXORObfuscation(TPM_ALG_ID hash,      // IN: hash algorithm for KDF
                            TPM2B*     key,       // IN: KDF key
                            TPM2B*     contextU,  // IN: contextU
@@ -1040,6 +1043,7 @@ CryptoCommon_ParameterDecryption(
 
 //*** CryptComputeSymmetricUnique()
 // This function computes the unique field in public area for symmetric objects.
+static	// libtpms added
 void CryptComputeSymmetricUnique(
     TPMT_PUBLIC*    publicArea,  // IN: the object's public area
     TPMT_SENSITIVE* sensitive,   // IN: the associated sensitive area
@@ -1264,6 +1268,7 @@ CryptoCommon_GetSignHashAlg(TPMT_SIGNATURE* auth  // IN: signature
 // This function us used to determine if the signing operation is a split
 // signing operation that required a TPM2_Commit().
 //
+static	// libtpms added
 BOOL CryptIsSplitSign(TPM_ALG_ID scheme  // IN: the algorithm selector
 )
 {
