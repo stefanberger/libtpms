@@ -335,8 +335,8 @@ static TPM_RC CryptGenerateKeySymmetric(
     // If this is not a new key, then the provided key data must be the right size
     if(sensitiveCreate->data.t.size != 0)
     {
-        result = CryptSymKeyValidate(&publicArea->parameters.symDetail.sym,
-                                     (TPM2B_SYM_KEY*)&sensitiveCreate->data);
+        result = CryptoSym_KeyValidate(&publicArea->parameters.symDetail.sym,
+                                       (TPM2B_SYM_KEY*)&sensitiveCreate->data);
         if(result == TPM_RC_SUCCESS)
             MemoryCopy2B(&sensitive->sensitive.sym.b,
                          &sensitiveCreate->data.b,
@@ -1858,8 +1858,8 @@ CryptoCommon_ValidateKeys(TPMT_PUBLIC*    publicArea,
                 // Make sure that the key size in the sensitive area is consistent.
                 if(publicArea->type == TPM_ALG_SYMCIPHER)
                 {
-                    result = CryptSymKeyValidate(&params->symDetail.sym,
-                                                 &sensitive->sensitive.sym);
+                    result = CryptoSym_KeyValidate(&params->symDetail.sym,
+                                                   &sensitive->sensitive.sym);
                     if(result != TPM_RC_SUCCESS)
                         return result + blameSensitive;
                 }
