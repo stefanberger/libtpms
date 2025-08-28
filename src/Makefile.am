@@ -410,7 +410,6 @@ libtpms_tpm2_la_SOURCES = \
 
 noinst_HEADERS += \
 	compiler.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptCmac_fp.h \
 	tpm2/TPMCmd/Platform/include/PlatformACT.h \
 	tpm2/TPMCmd/Platform/include/PlatformClock.h \
 	tpm2/TPMCmd/Platform/include/PlatformData.h \
@@ -437,6 +436,9 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/CryptoUtil.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/EccConstantData.inl \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterfaceTypes.h \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/CryptCmac_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/CryptSmac_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/SelfTest.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/TpmRsa_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoEcc_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoKdf_Interface.h \
@@ -537,8 +539,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptDes_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptHash_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptRand_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSelfTest_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSmac_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSym_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptUtil_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/DA_fp.h \
@@ -677,7 +677,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/X509_spt_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/ZGen_2Phase_fp.h \
 	tpm2/TPMCmd/tpm/include/private/RsaTestData.h \
-	tpm2/TPMCmd/tpm/include/private/SelfTest.h \
 	tpm2/TPMCmd/tpm/include/private/SymmetricTestData.h \
 	tpm2/TPMCmd/tpm/include/private/SymmetricTest.h \
 	tpm2/TPMCmd/tpm/include/private/TpmASN1.h \
