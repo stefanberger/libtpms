@@ -434,6 +434,7 @@ BOOL CryptoCommon_Init(void)
     ok = ok && CryptSymInit();
     ok = ok && CryptRandInit();
     ok = ok && CryptHashInit();
+    ok = ok && CryptoKdf_LibInit();
 #if ALG_RSA
     ok = ok && TpmRsa_LibInit();
 #endif  // ALG_RSA
@@ -455,20 +456,22 @@ BOOL CryptoCommon_Init(void)
 BOOL CryptoCommon_Startup(STARTUP_TYPE type  // IN: the startup type
 )
 {
-    BOOL OK;
+    BOOL ok;
+
+    // May actually be referenced (if ALG_ECC below)
     NOT_REFERENCED(type);
 
-    OK = CryptSymStartup() && CryptoRand_LibStartup() && CryptHashStartup()
+    ok = CryptSymStartup();
+    ok = ok && CryptoRand_LibStartup();
+    ok = ok && CryptHashStartup();
+    ok = ok && CryptoKdf_LibStartup();
 #if ALG_RSA
-         && TpmRsa_LibStartup()
+    ok = ok && TpmRsa_LibStartup();
 #endif  // ALG_RSA
 #if ALG_ECC
-         && CryptoEcc_LibStartup()
-#endif  // ALG_ECC
-        ;
-#if ALG_ECC
+    ok = ok && CryptoEcc_LibStartup();
     // Don't directly check for SU_RESET because that is the default
-    if(OK && (type != SU_RESTART) && (type != SU_RESUME))
+    if(ok && (type != SU_RESTART) && (type != SU_RESUME))
     {
         // If the shutdown was orderly, then the values recovered from NV will
         // be OK to use.
@@ -480,7 +483,7 @@ BOOL CryptoCommon_Startup(STARTUP_TYPE type  // IN: the startup type
         MemorySet(gr.commitArray, 0, sizeof(gr.commitArray));
     }
 #endif  // ALG_ECC
-    return OK;
+    return ok;
 }
 
 //****************************************************************************
