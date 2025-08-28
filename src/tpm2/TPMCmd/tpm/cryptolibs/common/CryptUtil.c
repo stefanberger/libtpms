@@ -1993,7 +1993,7 @@ BOOL CryptoCommon_MacIsValidForKey(TPM_ALG_ID keyType, TPM_ALG_ID macAlg, BOOL f
             return CryptoHash_IsValidAlg(macAlg, flag);
             break;
         case TPM_ALG_SYMCIPHER:
-            return CryptSmacIsValidAlg(macAlg, flag);
+            return CryptoCommon_SmacIsValidAlg(macAlg, flag);
             break;
         default:
             break;
@@ -2001,11 +2001,11 @@ BOOL CryptoCommon_MacIsValidForKey(TPM_ALG_ID keyType, TPM_ALG_ID macAlg, BOOL f
     return FALSE;
 }
 
-//*** CryptSmacIsValidAlg()
+//*** CryptoCommon_SmacIsValidAlg()
 // This function is used to test if an algorithm is a supported SMAC algorithm. It
 // needs to be updated as new algorithms are added.
-BOOL CryptSmacIsValidAlg(TPM_ALG_ID alg,
-                         BOOL       FLAG  // IN: Indicates if TPM_ALG_NULL is valid
+BOOL CryptoCommon_SmacIsValidAlg(TPM_ALG_ID alg,
+                                 BOOL FLAG  // IN: Indicates if TPM_ALG_NULL is valid
 )
 {
     switch(alg)
