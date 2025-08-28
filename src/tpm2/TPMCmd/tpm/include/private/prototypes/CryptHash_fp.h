@@ -72,10 +72,10 @@ LIB_EXPORT UINT16 CryptoCommon_HashGetBlockSize(
     TPM_ALG_ID hashAlg  // IN: hash algorithm to look up
 );
 
-//*** CryptHashGetOid()
+//*** CryptoCommon_HashGetOid()
 // This function returns a pointer to DER=encoded OID for a hash algorithm. All OIDs
 // are full OID values including the Tag (0x06) and length byte.
-LIB_EXPORT const BYTE* CryptHashGetOid(TPM_ALG_ID hashAlg);
+LIB_EXPORT const BYTE* CryptoCommon_HashGetOid(TPM_ALG_ID hashAlg);
 
 //***  CryptHashGetContextAlg()
 // This function returns the hash algorithm associated with a hash context.
