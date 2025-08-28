@@ -32,7 +32,7 @@ LIB_EXPORT void CryptoKdf_LibSimulationEnd(void)
 #endif  // SIMULATION
 
 //** Mask and Key Generation Functions
-//*** CryptMGF_KDF()
+//*** CryptoKdf_MGF_KDF()
 // This function performs MGF1/KDF1 or KDF2 using the selected hash. KDF1 and KDF2 are
 // T('n') = T('n'-1) || H('seed' || 'counter') with the difference being that, with
 // KDF1, 'counter' starts at 0 but with KDF2, 'counter' starts at 1. The caller
@@ -44,12 +44,13 @@ LIB_EXPORT void CryptoKdf_LibSimulationEnd(void)
 //  Return Type: UINT16
 //      0       hash algorithm was TPM_ALG_NULL
 //    > 0       should be the same as 'mSize'
-LIB_EXPORT UINT16 CryptMGF_KDF(UINT32 mSize,  // IN: length of the mask to be produced
-                               BYTE*  mask,   // OUT: buffer to receive the mask
-                               TPM_ALG_ID hashAlg,   // IN: hash to use
-                               UINT32     seedSize,  // IN: size of the seed
-                               BYTE*      seed,      // IN: seed size
-                               UINT32     counter    // IN: counter initial value
+LIB_EXPORT UINT16 CryptoKdf_MGF_KDF(
+    UINT32     mSize,     // IN: length of the mask to be produced
+    BYTE*      mask,      // OUT: buffer to receive the mask
+    TPM_ALG_ID hashAlg,   // IN: hash to use
+    UINT32     seedSize,  // IN: size of the seed
+    BYTE*      seed,      // IN: seed size
+    UINT32     counter    // IN: counter initial value
 )
 {
     HASH_STATE hashState;

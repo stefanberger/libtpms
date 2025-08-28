@@ -69,7 +69,7 @@ TPM_RC TpmRsa_OaepEncode(
     if(_plat__InFailureMode())
         ERROR_EXIT(TPM_RC_FAILURE);
     // mask = MGF1 (seed, nSize  hLen  1)
-    CryptMGF_KDF(dbSize, mask, hashAlg, hLen, seed, 0);
+    CryptoKdf_MGF_KDF(dbSize, mask, hashAlg, hLen, seed, 0);
 
     // Create the masked db
     pm = mask;
@@ -78,7 +78,7 @@ TPM_RC TpmRsa_OaepEncode(
     pp = &padded->buffer[hLen + 1];
 
     // Run the masked data through MGF1
-    if(CryptMGF_KDF(hLen, &padded->buffer[1], hashAlg, dbSize, pp, 0)
+    if(CryptoKdf_MGF_KDF(hLen, &padded->buffer[1], hashAlg, dbSize, pp, 0)
        != (unsigned)hLen)
         ERROR_EXIT(TPM_RC_VALUE);
     // Now XOR the seed to create masked seed
@@ -135,12 +135,12 @@ TPM_RC TpmRsa_OaepDecode(
     bad |= (padded->buffer[0] != 0);
     // Use the hash size to determine what to put through MGF1 in order
     // to recover the seedMask
-    CryptMGF_KDF(hLen,
-                 seedMask,
-                 hashAlg,
-                 padded->size - hLen - 1,
-                 &padded->buffer[hLen + 1],
-                 0);
+    CryptoKdf_MGF_KDF(hLen,
+                      seedMask,
+                      hashAlg,
+                      padded->size - hLen - 1,
+                      &padded->buffer[hLen + 1],
+                      0);
 
     // Recover the seed into seedMask
     pAssert_RC(hLen <= sizeof(seedMask));
@@ -150,7 +150,7 @@ TPM_RC TpmRsa_OaepDecode(
         *pm++ ^= *pp++;
 
     // Use the seed to generate the data mask
-    CryptMGF_KDF(padded->size - hLen - 1, mask, hashAlg, hLen, seedMask, 0);
+    CryptoKdf_MGF_KDF(padded->size - hLen - 1, mask, hashAlg, hLen, seedMask, 0);
 
     // Use the mask generated from seed to recover the padded data
     pp = &padded->buffer[hLen + 1];
@@ -353,7 +353,7 @@ TPM_RC TpmRsa_PssEncode(TPM2B*      out,      // OUT: the encoded buffer
     CryptoHash_HashEnd(&hashState, hLen, &pOut[out->size - hLen - 1]);
 
     // Create a mask
-    if(CryptMGF_KDF(mLen, pOut, hashAlg, hLen, &pOut[mLen], 0) != mLen)
+    if(CryptoKdf_MGF_KDF(mLen, pOut, hashAlg, hLen, &pOut[mLen], 0) != mLen)
         FAIL(FATAL_ERROR_INTERNAL);
 
     // Since this implementation uses key sizes that are all even multiples of
@@ -425,7 +425,7 @@ TPM_RC TpmRsa_PssDecode(
     // Use the hLen bytes at the end of the buffer to generate a mask
     // Doesn't start at the end which is a flag byte
     mLen = eIn->size - hLen - 1;
-    CryptMGF_KDF(mLen, mask, hashAlg, hLen, &pe[mLen], 0);
+    CryptoKdf_MGF_KDF(mLen, mask, hashAlg, hLen, &pe[mLen], 0);
 
     // Clear the MSO of the mask to make it consistent with the encoding.
     mask[0] &= 0x7F;

@@ -21,7 +21,7 @@ LIB_EXPORT BOOL CryptoKdf_LibStartup(void);
 // (Simulator-only) This function is called when the simulator shuts down.
 LIB_EXPORT void CryptoKdf_LibSimulationEnd(void);
 
-//*** CryptMGF_KDF()
+//*** CryptoKdf_MGF_KDF()
 // This function performs MGF1/KDF1 or KDF2 using the selected hash. KDF1 and KDF2 are
 // T('n') = T('n'-1) || H('seed' || 'counter') with the difference being that, with
 // KDF1, 'counter' starts at 0 but with KDF2, 'counter' starts at 1. The caller
@@ -33,12 +33,13 @@ LIB_EXPORT void CryptoKdf_LibSimulationEnd(void);
 //  Return Type: UINT16
 //      0       hash algorithm was TPM_ALG_NULL
 //    > 0       should be the same as 'mSize'
-LIB_EXPORT UINT16 CryptMGF_KDF(UINT32 mSize,  // IN: length of the mask to be produced
-                               BYTE*  mask,   // OUT: buffer to receive the mask
-                               TPM_ALG_ID hashAlg,   // IN: hash to use
-                               UINT32     seedSize,  // IN: size of the seed
-                               BYTE*      seed,      // IN: seed size
-                               UINT32     counter    // IN: counter initial value
+LIB_EXPORT UINT16 CryptoKdf_MGF_KDF(
+    UINT32     mSize,     // IN: length of the mask to be produced
+    BYTE*      mask,      // OUT: buffer to receive the mask
+    TPM_ALG_ID hashAlg,   // IN: hash to use
+    UINT32     seedSize,  // IN: size of the seed
+    BYTE*      seed,      // IN: seed size
+    UINT32     counter    // IN: counter initial value
 );
 
 //*** CryptoKdf_KDFa()
@@ -92,13 +93,14 @@ LIB_EXPORT UINT16 CryptoKdf_KDFa(
 //     0            hash algorithm is not supported or is TPM_ALG_NULL
 //    > 0           the number of bytes in the 'keyStream' buffer
 //
-LIB_EXPORT UINT16 CryptoKdf_KDFe(TPM_ALG_ID   hashAlg,  // IN: hash algorithm used in HMAC
-                            TPM2B*       Z,        // IN: Z
-                            const TPM2B* label,    // IN: a label value for the KDF
-                            TPM2B*       partyUInfo,  // IN: PartyUInfo
-                            TPM2B*       partyVInfo,  // IN: PartyVInfo
-                            UINT32 sizeInBits,  // IN: size of generated key in bits
-                            BYTE*  keyStream    // OUT: key buffer
+LIB_EXPORT UINT16 CryptoKdf_KDFe(
+    TPM_ALG_ID   hashAlg,     // IN: hash algorithm used in HMAC
+    TPM2B*       Z,           // IN: Z
+    const TPM2B* label,       // IN: a label value for the KDF
+    TPM2B*       partyUInfo,  // IN: PartyUInfo
+    TPM2B*       partyVInfo,  // IN: PartyVInfo
+    UINT32       sizeInBits,  // IN: size of generated key in bits
+    BYTE*        keyStream    // OUT: key buffer
 );
 
 #endif  // __CRYPTOLIBS_KDF_INTERFACE_H_
