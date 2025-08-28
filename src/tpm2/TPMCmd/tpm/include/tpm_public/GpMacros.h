@@ -436,4 +436,19 @@
 
 #include "tpm_public/TpmCalculatedAttributes.h"
 
+// These macros use the selected libraries to get the proper include files.
+// clang-format off
+#define LIB_QUOTE(_STRING_)                    #_STRING_
+/* kgold removed subdirectory */
+#define LIB_INCLUDE2(_PREFIX_, _LIB_, _TYPE_)  LIB_QUOTE(_PREFIX_##_LIB_##_TYPE_.h)
+#define LIB_INCLUDE(_PREFIX_, _LIB_, _TYPE_)   LIB_INCLUDE2(_PREFIX_,_LIB_, _TYPE_)
+// clang-format on
+
+// round up to a multiple of stride; by 0 if already a multiple
+#define ALIGN_UP(size, stride) ((((size) + (stride) - 1) / (stride)) * (stride))
+// rounds down to multiple of stride
+#define ALIGN_DOWN(size, stride) ((size) - ((size) % (stride)))
+#define IS_ALIGNED(ptr, stride)  ((((size_t)ptr) % (stride)) == 0)
+#define IS_ALIGNED4(ptr)         IS_ALIGNED(ptr, 4)
+
 #endif  // GP_MACROS_H
