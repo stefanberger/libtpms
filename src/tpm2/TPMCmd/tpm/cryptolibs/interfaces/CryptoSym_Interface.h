@@ -20,9 +20,9 @@
 // This function is called to do _TPM_Init processing
 LIB_EXPORT BOOL CryptoSym_LibInit(void);
 
-//*** CryptSymStartup()
+//*** CryptoSym_LibStartup()
 // This function is called to do TPM2_Startup() processing
-BOOL CryptSymStartup(void);
+LIB_EXPORT BOOL CryptoSym_LibStartup(void);
 
 //*** CryptoSym_LibSimulationEnd()
 // (Simulator-only) This function is called when the simulator shuts down.
