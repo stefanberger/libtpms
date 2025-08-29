@@ -41,7 +41,7 @@ static TPM_RC CryptRunSelfTests(
     return TPM_RC_SUCCESS;
 }
 
-//*** CryptSelfTest()
+//*** CryptoCommon_SelfTest()
 // This function is called to start/complete a full self-test.
 // If 'fullTest' is NO, then only the untested algorithms will be run. If
 // 'fullTest' is YES, then 'g_untestedDecryptionAlgorithms' is reinitialized and then
@@ -56,7 +56,7 @@ static TPM_RC CryptRunSelfTests(
 //      TPM_RC_CANCELED        if the command is canceled
 LIB_EXPORT
 TPM_RC
-CryptSelfTest(TPMI_YES_NO fullTest  // IN: if full test is required
+CryptoCommon_SelfTest(TPMI_YES_NO fullTest  // IN: if full test is required
 )
 {
     ALGORITHM_VECTOR toTestVector = {0};

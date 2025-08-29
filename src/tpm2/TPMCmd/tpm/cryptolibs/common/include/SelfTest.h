@@ -104,8 +104,7 @@ CryptoCommon_IncrementalSelfTest(
     TPML_ALG* toDoList  // OUT: list of algorithms needing test
 );
 
-
-//*** CryptSelfTest()
+//*** CryptoCommon_SelfTest()
 // This function is called to start/complete a full self-test.
 // If 'fullTest' is NO, then only the untested algorithms will be run. If
 // 'fullTest' is YES, then 'g_untestedDecryptionAlgorithms' is reinitialized and then
@@ -120,7 +119,7 @@ CryptoCommon_IncrementalSelfTest(
 //      TPM_RC_CANCELED        if the command is canceled
 LIB_EXPORT
 TPM_RC
-CryptSelfTest(TPMI_YES_NO fullTest  // IN: if full test is required
+CryptoCommon_SelfTest(TPMI_YES_NO fullTest  // IN: if full test is required
 );
 
 //*** CryptoCommon_GetTestResult()
