@@ -435,7 +435,7 @@ BOOL CryptoCommon_Init(void)
     // the caller should go into failure mode;
     ok = CryptoMath_LibInit();
     ok = ok && CryptSymInit();
-    ok = ok && CryptRandInit();
+    ok = ok && CryptoRand_LibInit();
     ok = ok && CryptoHash_LibInit();
     ok = ok && CryptoKdf_LibInit();
 #if ALG_RSA

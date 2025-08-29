@@ -699,13 +699,13 @@ LIB_EXPORT BOOL CryptoRand_LibStartup(void)
 #endif
 }
 
-//*** CryptRandInit()
+//*** CryptoRand_LibInit()
 // This function is called when _TPM_Init is being processed.
 //
 //  Return Type: BOOL
 //      TRUE(1)         success
 //      FALSE(0)        failure
-LIB_EXPORT BOOL CryptRandInit(void)
+LIB_EXPORT BOOL CryptoRand_LibInit(void)
 {
 #if !USE_DEBUG_RNG
     _plat__GetEntropy(NULL, 0);
