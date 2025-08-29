@@ -16,9 +16,9 @@
 // Library initialization
 //
 
-//*** CryptSymInit()
+//*** CryptoSym_LibInit()
 // This function is called to do _TPM_Init processing
-BOOL CryptSymInit(void);
+LIB_EXPORT BOOL CryptoSym_LibInit(void);
 
 //*** CryptSymStartup()
 // This function is called to do TPM2_Startup() processing

@@ -20,9 +20,9 @@ FOR_EACH_SYM(KEY_BLOCK_SIZES)
 
 //** Initialization and Data Access Functions
 //
-//*** CryptSymInit()
+//*** CryptoSym_LibInit()
 // This function is called to do _TPM_Init processing
-BOOL CryptSymInit(void)
+LIB_EXPORT BOOL CryptoSym_LibInit(void)
 {
     return TRUE;
 }
