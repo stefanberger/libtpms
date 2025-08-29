@@ -283,6 +283,7 @@ BOOL CryptoRand_DRBG_GetEntropy(
 
 //*** IncrementIv()
 // This function increments the IV value by 1. It is used by EncryptDRBG().
+static			// libtpms added
 void IncrementIv(DRBG_IV* iv)
 {
     BYTE* ivP = ((BYTE*)iv) + DRBG_IV_SIZE_BYTES;
@@ -423,6 +424,7 @@ static BOOL DRBG_Update(
 //  Return Type: BOOL
 //      TRUE(1)         reseed succeeded
 //      FALSE(0)        reseed failed, probably due to the entropy generation
+static		// libtpms addded
 BOOL DRBG_Reseed(DRBG_STATE* drbgState,        // IN: the state to update
                  DRBG_SEED*  providedEntropy,  // IN: entropy
                  DRBG_SEED*  additionalData    // IN:
@@ -459,6 +461,7 @@ BOOL DRBG_Reseed(DRBG_STATE* drbgState,        // IN: the state to update
 //  Return Type: BOOL
 //      TRUE(1)         test OK
 //      FALSE(0)        test failed
+static		// libtpms added
 BOOL DRBG_SelfTest(void)
 {
     BYTE       buf[sizeof(DRBG_NistTestVector_Generated)];
@@ -607,12 +610,13 @@ LIB_EXPORT BOOL CryptoRand_DRBG_InstantiateSeededKdf(
     return TRUE;
 }
 
-//***  CryptoRand_DRBG_AdditionalData()
+//*** CryptoRand_DRBG_AdditionalData()
 // Function to reseed the DRBG with additional entropy. This is normally called
 // before computing the protection value of a primary key in the Endorsement
 // hierarchy.
-LIB_EXPORT void  CryptoRand_DRBG_AdditionalData(DRBG_STATE* drbgState,  // IN:OUT state to update
-                                    TPM2B* additionalData  // IN: value to incorporate
+LIB_EXPORT void CryptoRand_DRBG_AdditionalData(
+    DRBG_STATE* drbgState,      // IN:OUT state to update
+    TPM2B*      additionalData  // IN: value to incorporate
 )
 {
     DRBG_SEED dfResult;
@@ -708,6 +712,15 @@ LIB_EXPORT BOOL CryptRandInit(void)
 #endif
     return DRBG_SelfTest();
 }
+
+#if SIMULATION
+//*** CryptoRand_LibSimulationEnd()
+// (Simulator-only) This function is called when the simulator shuts down.
+void CryptoRand_LibSimulationEnd(void)
+{
+}
+#endif  // SIMULATOR
+
 // libtpms added begin
 LIB_EXPORT SEED_COMPAT_LEVEL
 DRBG_GetSeedCompatLevel(

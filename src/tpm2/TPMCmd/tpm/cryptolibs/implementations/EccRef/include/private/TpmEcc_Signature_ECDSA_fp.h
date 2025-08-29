@@ -4,7 +4,7 @@
 #define _TPMECC_SIGNATURE_ECDSA_FP_H_
 
 #if ALG_ECC && ALG_ECDSA
-#  include <private/CryptRand.h>
+#  include <CryptoRand_Interface.h>
 
 //*** TpmEcc_SignEcdsa()
 // This function implements the ECDSA signing algorithm. The method is described

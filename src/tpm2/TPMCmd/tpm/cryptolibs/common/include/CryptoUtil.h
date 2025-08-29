@@ -5,6 +5,8 @@
 #ifndef _CRYPTOLIBS_COMMON_CRYPTOUTIL_H_
 #define _CRYPTOLIBS_COMMON_CRYPTOUTIL_H_
 
+#include "CryptoRand_Interface.h"
+
 //
 // Library initialization
 //

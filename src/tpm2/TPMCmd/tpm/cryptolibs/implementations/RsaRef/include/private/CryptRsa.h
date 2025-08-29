@@ -5,7 +5,7 @@
 #ifndef _CRYPT_RSA_H
 #define _CRYPT_RSA_H
 
-#include <private/CryptRand.h>
+#include <CryptoRand_Interface.h>
 
 // These values are used in the Crypt_Int* representation of various RSA values.
 // define ci_rsa_t as buffer containing a CRYPT_INT object with space for

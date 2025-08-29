@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
 //** Introduction
-// This file contains constant definition shared by CryptUtil and the parts
-// of the Crypto Engine.
 //
+// This header file is used to 'splice' the OpenSSL hash code into the TPM code.
+//
+#ifndef _CRYPTOLIBS_RANDREF_RANDTYPES_H_
+#define _CRYPTOLIBS_RANDREF_RANDTYPES_H_
 
-#ifndef _CRYPT_RAND_H
-#define _CRYPT_RAND_H
-
+#include "tpm_radix.h"
 #include "BackwardsCompatibility.h"	// libtpms added
 
 //** DRBG Structures and Defines
@@ -163,4 +163,4 @@ extern UINT16 lastSievePrime;
 #  define INSTRUMENT_INC(a)
 #endif
 
-#endif  // _CRYPT_RAND_H
+#endif  // _CRYPTOLIBS_RANDREF_RANDTYPES_H_

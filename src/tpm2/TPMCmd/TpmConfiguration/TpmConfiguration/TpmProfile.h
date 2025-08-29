@@ -15,6 +15,9 @@
 #include <TpmConfiguration/TpmProfile_ErrorCodes.h>
 
 //					libtpms: added begin
+#ifndef RAND_LIB
+#define RAND_LIB                        RandRef
+#endif
 #ifndef HASH_LIB
 #define HASH_LIB                        Ossl
 #endif
