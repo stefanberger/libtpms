@@ -223,9 +223,9 @@ TPM_RC TpmRsa_RSAES_PKCS1v1_5Encode(TPM2B* padded,   // OUT: the pad data
     if(message->size > padded->size - 11)
         return TPM_RC_VALUE;
     // move the message to the end of the buffer
-    memcpy(&padded->buffer[padded->size - message->size],
-           message->buffer,
-           message->size);
+    MemoryCopy(&padded->buffer[padded->size - message->size],
+               message->buffer,
+               message->size);
     // Set the first byte to 0x00 and the second to 0x02
     padded->buffer[0] = 0;
     padded->buffer[1] = 2;

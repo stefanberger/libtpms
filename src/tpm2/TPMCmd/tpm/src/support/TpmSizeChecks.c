@@ -46,11 +46,8 @@ BOOL TpmSizeChecks(void)
 
         UINT32 cmacState                = sizeof(tpmCmacState_t);
         UINT32 hashState                = sizeof(HASH_STATE);
-        UINT32 keyScheduleSize          = sizeof(tpmCryptKeySchedule_t);
-        //
         NOT_REFERENCED(cmacState);
         NOT_REFERENCED(hashState);
-        NOT_REFERENCED(keyScheduleSize);
         NOT_REFERENCED(maxAsymSecurityStrength);
         NOT_REFERENCED(maxHashSecurityStrength);
         NOT_REFERENCED(maxSymSecurityStrength);
@@ -66,11 +63,11 @@ BOOL TpmSizeChecks(void)
             // This assignment keeps compiler from complaining about a conditional
             // comparison being between two constants
             size_t max_rsa_key_bytes = MAX_RSA_KEY_BYTES;
-#    if CRT_FORMAT_RSA
+#      if CRT_FORMAT_RSA
             const UINT16 divisor = 5;
-#    else
+#      else
             const UINT16 divisor = 4;
-#    endif
+#      endif
             if((max_rsa_key_bytes / 2)
                != (sizeof(p->sensitive.rsa.t.buffer) / divisor))
             {

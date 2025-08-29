@@ -446,7 +446,7 @@ LIB_EXPORT TPM_RC PrimeSelectWithSieve(
     ones = PrimeSieve(candidate, fieldSize, field);
 
     // PrimeSieve shouldn't fail, but does call functions that may.
-    if(! _plat__InFailureMode())
+    if(!_plat__InFailureMode())
     {
         pAssert_RC(ones > 0 && ones < (fieldSize * 8));
         for(; ones > 0; ones--)
@@ -480,7 +480,7 @@ LIB_EXPORT TPM_RC PrimeSelectWithSieve(
         // Ran out of bits and couldn't find a prime in this field
         INSTRUMENT_INC(noPrimeFields[PrimeIndex]);
     }
-    return ( _plat__InFailureMode() ? TPM_RC_FAILURE : TPM_RC_NO_RESULT);
+    return (_plat__InFailureMode() ? TPM_RC_FAILURE : TPM_RC_NO_RESULT);
 }
 
 #  if RSA_INSTRUMENT
@@ -512,9 +512,39 @@ char* PrintTuple64(UINT64* i)
 
 void ClearRsaInstrumentationValues()
 {
-    int    i;
-    UINT32 averages[3];
-    UINT32 nonFirst = 0;
+    PrimeIndex = 0;
+    MemorySet(failedAtIteration, 0, sizeof(failedAtIteration));
+    CLEAR_3ARRAY_VALUE(PrimeCounts);
+    CLEAR_3ARRAY_VALUE(MillerRabinTrials);
+    CLEAR_3ARRAY_VALUE(totalFieldsSieved);
+    CLEAR_3ARRAY_VALUE(bitsInFieldAfterSieve);
+    CLEAR_3ARRAY_VALUE(noPrimeFields);
+    CLEAR_3ARRAY_VALUE(primesChecked);
+    CLEAR_3ARRAY_VALUE(count_ModWord105);
+    CLEAR_3ARRAY_VALUE(count_ModWordSieveBuild);
+    CLEAR_3ARRAY_VALUE(count_ModWordSieveTest);
+    CLEAR_3ARRAY_VALUE(count_ModExp);
+    CLEAR_3ARRAY_VALUE(count_ModMul);
+    CLEAR_3ARRAY_VALUE(count_BnDivSlow);
+    CLEAR_3ARRAY_VALUE(count_BnDivMod);
+    CLEAR_3ARRAY_VALUE(count_sp_crypto_generate_rsa_key_pair);
+    CLEAR_3ARRAY_VALUE(count_sp_crypto_rsa_private_exponentiation);
+    CLEAR_3ARRAY_VALUE(count_sp_modmath_int_mul);
+    CLEAR_3ARRAY_VALUE(count_sp_modmath_modular_reduction);
+    CLEAR_3ARRAY_VALUE(count_sp_crypto_quick_mod_exp);
+    CLEAR_3ARRAY_VALUE(ticks_sp_crypto_generate_rsa_key_pair);
+    CLEAR_3ARRAY_VALUE(ticks_sp_crypto_rsa_private_exponentiation);
+    CLEAR_3ARRAY_VALUE(ticks_sp_modmath_int_mul);
+    CLEAR_3ARRAY_VALUE(ticks_sp_modmath_modular_reduction);
+    CLEAR_3ARRAY_VALUE(ticks_sp_crypto_quick_mod_exp);
+}
+
+//*** DumpRsaMeasurements()
+void DumpRsaMeasurements(void)
+{
+    unsigned i;
+    UINT32   averages[3];
+    UINT32   nonFirst = 0;
     if((PrimeCounts[0] + PrimeCounts[1] + PrimeCounts[2]) != 0)
     {
         TPM_DEBUG_PRINT("Primes generated = \n");
@@ -534,7 +564,54 @@ void ClearRsaInstrumentationValues()
         for(i = 1; i < (sizeof(failedAtIteration) / sizeof(failedAtIteration[0]));
             i++)
             nonFirst += failedAtIteration[i];
-        printf("Miller-Rabin failures not in first round = %d\n", nonFirst);
+        TPM_DEBUG_PRINT("Miller-Rabin failures not in first round = \n");
+        TPM_DEBUG_PRINT_INT32("", nonFirst);
+
+        TPM_DEBUG_PRINT("count_ModWord105");
+        PrintTuple(count_ModWord105);
+        TPM_DEBUG_PRINT("count_ModWordSieveBuild");
+        PrintTuple(count_ModWordSieveBuild);
+        TPM_DEBUG_PRINT("count_ModWordSieveTest");
+        PrintTuple(count_ModWordSieveTest);
+        TPM_DEBUG_PRINT("count_ModExp");
+        PrintTuple(count_ModExp);
+        TPM_DEBUG_PRINT("count_ModMul");
+        PrintTuple(count_ModMul);
+
+        TPM_DEBUG_PRINT("count_sp_crypto_generate_rsa_key_pair");
+        PrintTuple(count_sp_crypto_generate_rsa_key_pair);
+        TPM_DEBUG_PRINT("ticks_sp_crypto_generate_rsa_key_pair");
+        PrintTuple64(ticks_sp_crypto_generate_rsa_key_pair);
+
+        TPM_DEBUG_PRINT("count_sp_crypto_rsa_private_exponentiation");
+        PrintTuple(count_sp_crypto_rsa_private_exponentiation);
+        TPM_DEBUG_PRINT("ticks_sp_crypto_rsa_private_exponentiation");
+        PrintTuple64(ticks_sp_crypto_rsa_private_exponentiation);
+
+        TPM_DEBUG_PRINT("count_sp_modmath_int_mul");
+        PrintTuple(count_sp_modmath_int_mul);
+        TPM_DEBUG_PRINT("ticks_sp_modmath_int_mul");
+        PrintTuple64(ticks_sp_modmath_int_mul);
+
+        TPM_DEBUG_PRINT("count_sp_modmath_modular_reduction");
+        PrintTuple(count_sp_modmath_modular_reduction);
+        TPM_DEBUG_PRINT("ticks_sp_modmath_modular_reduction");
+        PrintTuple64(ticks_sp_modmath_modular_reduction);
+
+        TPM_DEBUG_PRINT("count_sp_crypto_quick_mod_exp");
+        PrintTuple(count_sp_crypto_quick_mod_exp);
+        TPM_DEBUG_PRINT("ticks_sp_crypto_quick_mod_exp");
+        PrintTuple64(ticks_sp_crypto_quick_mod_exp);
+
+        TPM_DEBUG_PRINT("count_BnDivSlow");
+        PrintTuple(count_BnDivSlow);
+        TPM_DEBUG_PRINT("ticks_BnDivSlow");
+        PrintTuple64(ticks_BnDivSlow);
+
+        TPM_DEBUG_PRINT("count_BnDivMod");
+        PrintTuple(count_BnDivMod);
+        TPM_DEBUG_PRINT("ticks_BnDivMod");
+        PrintTuple64(ticks_BnDivMod);
     }
 
     ClearRsaInstrumentationValues();

@@ -9,7 +9,7 @@
 
 #include "Ossl/BnOssl.h"
 #include <CryptoInterface.h>
-#include <Ossl/TpmToOsslSym.h>
+#include <Ossl/SymTypes.h>
 #include <Ossl/HashTypes.h>
 #include <openssl/opensslv.h>
 #include <stdio.h>

@@ -2815,4 +2815,21 @@ typedef struct
     TPMS_AC_OUTPUT acCapabilities[MAX_AC_CAPABILITIES];
 } TPML_AC_CAPABILITIES;
 
+//
+// Miscellaneous types not defined in the TPM specification but used by the
+// reference implementation.
+//
+
+typedef struct TPM_ECC_CURVE_METADATA
+{
+    TPM_ECC_CURVE   curveId;
+    UINT16          keySizeBits;
+    TPMT_KDF_SCHEME kdf;
+    TPMT_ECC_SCHEME sign;
+    BYTE*           OID;
+} TPM_ECC_CURVE_METADATA;
+
+// Forward-declaration of a type defined in Global.h
+typedef struct OBJECT OBJECT;
+
 #endif  // _TPM_INCLUDE_PRIVATE_TPMTYPES_H_

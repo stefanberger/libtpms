@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
-#define _CRYPT_HASH_C_
 #include "Tpm.h"
-#include "OIDs.h"
+#include "CryptoSym_Interface.h"
 
 // Instance each of the hash descriptors based on the implemented algorithms
 FOR_EACH_HASH(HASH_DEF_TEMPLATE)

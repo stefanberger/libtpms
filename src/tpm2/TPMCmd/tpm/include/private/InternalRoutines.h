@@ -68,24 +68,13 @@
 #include "CryptoSym_Interface.h"
 #include "SelfTest.h"
 #include "CryptoUtil.h"
-
+					// libtpms added begin
 #if CC_MAC || CC_MAC_Start
 #  include <private/CryptCmac_fp.h>
 #endif
 
-#include "CryptDes_fp.h"	// libtpms added
-#include "CryptPrime_fp.h"
-
-#if ALG_ECC
-#  include "CryptEccMain_fp.h"
-#  include "CryptEccKeyExchange_fp.h"
-#  include "CryptEccCrypt_fp.h"
-#endif
-
-// Asymmetric Support library Interface
-// TODO_RENAME_INC_FOLDER: needs a component prefix
-#include <CryptoMath_Interface.h>
-#include <TpmRsa_Interface.h>
+#include "CryptDes_fp.h"
+#include <TpmRsa_Interface.h>		// libtpms added end
 
 // Linkage to platform functions
 // TODO_RENAME_INC_FOLDER:platform_interface refers to the TPM_CoreLib platform interface

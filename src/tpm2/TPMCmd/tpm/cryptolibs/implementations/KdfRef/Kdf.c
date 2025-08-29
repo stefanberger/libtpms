@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
-#define _CRYPT_HASH_C_
 #include "Tpm.h"
 
 #if USE_OPENSSL_FUNCTIONS_SSKDF
