@@ -202,7 +202,6 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/SessionCommands.c \
 	tpm2/StartupCommands.c \
 	tpm2/SymmetricCommands.c \
-	tpm2/TestingCommands.c \
 	tpm2/TPMCmd/Platform/src/Cancel.c \
 	tpm2/TPMCmd/Platform/src/Clock.c \
 	tpm2/TPMCmd/Platform/src/DebugHelpers.c \
@@ -354,6 +353,8 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/HMAC.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/MAC.c \
 	tpm2/TPMCmd/tpm/src/command/Testing/GetTestResult.c \
+	tpm2/TPMCmd/tpm/src/command/Testing/IncrementalSelfTest.c \
+	tpm2/TPMCmd/tpm/src/command/Testing/SelfTest.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Init.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Hash_Data.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Hash_End.c \

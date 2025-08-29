@@ -86,7 +86,7 @@ LIB_EXPORT
 TPM_RC
 CryptoCommon_TestAlgorithm(TPM_ALG_ID alg, ALGORITHM_VECTOR* toTest);
 
-//*** CryptIncrementalSelfTest()
+//*** CryptoCommon_IncrementalSelfTest()
 // This function is used to perform an incremental self-test. This implementation
 // will perform the toTest values before returning. That is, it assumes that the
 // TPM cannot perform background tasks between commands.
@@ -99,8 +99,9 @@ CryptoCommon_TestAlgorithm(TPM_ALG_ID alg, ALGORITHM_VECTOR* toTest);
 //      TPM_RC_TESTING          if toTest list is not empty
 //      TPM_RC_VALUE            an algorithm in the toTest list is not implemented
 TPM_RC
-CryptIncrementalSelfTest(TPML_ALG* toTest,   // IN: list of algorithms to be tested
-                         TPML_ALG* toDoList  // OUT: list of algorithms needing test
+CryptoCommon_IncrementalSelfTest(
+    TPML_ALG* toTest,   // IN: list of algorithms to be tested
+    TPML_ALG* toDoList  // OUT: list of algorithms needing test
 );
 
 
