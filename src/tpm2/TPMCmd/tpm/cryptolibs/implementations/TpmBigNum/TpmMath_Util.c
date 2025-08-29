@@ -3,13 +3,14 @@
 //** Introduction
 // This file contains utility functions to help using the external Math library
 #include "Tpm.h"
+#include "private/TpmBigNum.h"
 
 //*** CryptoMath_IntFrom2B()
 // Convert an TPM2B to a Crypt_Int.
 // If the input value does not exist, or the output does not exist, or the input
 // will not fit into the output the function returns NULL
 LIB_EXPORT Crypt_Int* CryptoMath_IntFrom2B(Crypt_Int*   value,  // OUT:
-                                        const TPM2B* a2B     // IN: number to convert
+                                           const TPM2B* a2B  // IN: number to convert
 )
 {
     if(value != NULL && a2B != NULL)
@@ -105,8 +106,8 @@ LIB_EXPORT BOOL CryptoMath_GetRandomBits(BYTE* pBuffer, size_t bits, RAND_STATE*
         //     ... etc ...
         //     7           0x7F             1 = (8 - 7) % 8
         static const BYTE mask[8] = {0xff, 0x01, 0x03, 0x07, 0x0f, 0x1f, 0x3f, 0x7f};
-        int excessBits            = bits % 8;
-        pBuffer[0]                = pBuffer[0] & mask[excessBits];
+        int               excessBits = bits % 8;
+        pBuffer[0]                   = pBuffer[0] & mask[excessBits];
         return TRUE;
     }
     return FALSE;
@@ -125,7 +126,8 @@ LIB_EXPORT BOOL CryptoMath_GetRandomBits(BYTE* pBuffer, size_t bits, RAND_STATE*
 //  Return Type: BOOL
 //      TRUE(1)         success
 //      FALSE(0)        failure
-LIB_EXPORT BOOL CryptoMath_GetRandomInteger(Crypt_Int* n, size_t bits, RAND_STATE* rand)
+LIB_EXPORT BOOL CryptoMath_GetRandomInteger(
+    Crypt_Int* n, size_t bits, RAND_STATE* rand)
 {
     // Since this could be used for ECC key generation using the extra bits method,
     // make sure that the value is large enough
@@ -168,7 +170,8 @@ LIB_EXPORT BOOL CryptoMath_GetRandomInRange(
     else
     {
         while(CryptoMath_GetRandomInteger(dest, bits, rand)
-              && (CryptoMath_IsZero(dest) || (CryptoMath_UnsignedCmp(dest, limit) >= 0)))
+              && (CryptoMath_IsZero(dest)
+                  || (CryptoMath_UnsignedCmp(dest, limit) >= 0)))
             ;
     }
     return !_plat__InFailureMode();

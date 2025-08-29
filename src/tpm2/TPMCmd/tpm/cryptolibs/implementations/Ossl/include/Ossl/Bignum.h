@@ -4,17 +4,17 @@
 // This file contains OpenSSL specific functions called by TpmBigNum library to provide
 // the TpmBigNum + OpenSSL math support.
 
-#ifndef _BN_TO_OSSL_MATH_H_
-#define _BN_TO_OSSL_MATH_H_
+#ifndef _CRYPTOLIBS_OSSL_BIGNUM_H_
+#define _CRYPTOLIBS_OSSL_BIGNUM_H_
 
 #define MATH_LIB_OSSL
 
 // Require TPM Big Num types
-#if !defined(MATH_LIB_TPMBIGNUM) && !defined(_BNOSSL_H_)
+#if !defined(MATH_LIB_TPMBIGNUM) && !defined(OPENSSL_TPMBIGNUM)
 #  error this OpenSSL Interface expects to be used from TpmBigNum
 #endif
 
-#include <BnValues.h>
+#include <TpmBigNum/BnValues.h>
 #include <openssl/evp.h>
 #include <openssl/ec.h>
 #include <openssl/bn.h>
@@ -65,16 +65,16 @@ struct bignum_st
 // set to reference the local value.
 #if 0 					// libtpms added: unused
 #define BIG_VAR(name, bits)      \
-  BN_VAR(name##Bn, (bits));      \
-  BIGNUM* name = BigInitialized(_##name	/* libtpms */	\
+    BN_VAR(name##Bn, (bits));      \
+    BIGNUM* name = BigInitialized(_##name	/* libtpms */	\
       , BnInit(name##Bn, BYTES_TO_CRYPT_WORDS(sizeof(_##name##Bn.d))))
 #endif
 
 // Allocate a BIGNUM and initialize with the values in a bigNum initializer
 #define BIG_INITIALIZED(name, initializer) \
-  BIGNUM* _##name = BN_new();				/* libtpms */ \
-  BIGNUM* name = BigInitialized(_##name, initializer);	/* libtpms */ \
-  if (!name) { BN_free(_##name); _##name = NULL; }	/* libtpms */
+    BIGNUM* _##name = BN_new();					/* libtpms */ \
+    BIGNUM* name = BigInitialized(_##name, initializer);	/* libtpms */ \
+    if (!name) { BN_free(_##name); _##name = NULL; }		/* libtpms */
 
 typedef struct
 {
@@ -93,7 +93,7 @@ TPM_INLINE const TPMBN_ECC_CURVE_CONSTANTS* AccessCurveConstants(
     return E->C;
 }
 
-#include <Ossl/TpmToOsslSupport_fp.h>
+#include <Ossl/OsslSupport_fp.h>
 
 // Start and end a context within which the OpenSSL memory management works
 #define OSSL_ENTER() BN_CTX* CTX = OsslContextEnter()
@@ -105,7 +105,4 @@ TPM_INLINE const TPMBN_ECC_CURVE_CONSTANTS* AccessCurveConstants(
 
 #define BN_NEW() BnNewVariable(CTX)
 
-// This definition would change if there were something to report
-#define MathLibSimulationEnd()
-
-#endif  // _BN_TO_OSSL_MATH_H_
+#endif  // _CRYPTOLIBS_OSSL_BIGNUM_H_

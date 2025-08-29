@@ -5,8 +5,8 @@
  *  Date: Oct 24, 2019  Time: 11:37:07AM
  */
 
-#ifndef _BN_TO_OSSL_MATH_FP_H_
-#define _BN_TO_OSSL_MATH_FP_H_
+#ifndef _CRYPTOLIBS_OSSL_BNTOOSSLMATH_H_
+#define _CRYPTOLIBS_OSSL_BNTOOSSLMATH_H_
 
 #ifdef MATH_LIB_OSSL
 

@@ -6,8 +6,8 @@
 // Crypto library to have already defined the CRYPT_INT_BUF family of
 // macros.  See tpm_crypto_lib.md for details.
 
-#ifndef MATH_LIBRARY_INTERFACE_TYPES_H
-#define MATH_LIBRARY_INTERFACE_TYPES_H
+#ifndef _CRYPTOLIBS_TPMBIGNUM_MATHTYPES_H_
+#define _CRYPTOLIBS_TPMBIGNUM_MATHTYPES_H_
 
 #ifndef CRYPT_INT_BUF
 #  error CRYPT_INT_BUF must be defined before including this file.
@@ -35,12 +35,13 @@ typedef CRYPT_CURVE_BUF(curvebuft, MAX_ECC_KEY_BITS) Crypt_EccCurve;
 // `<varname>_buf`.  Initialization at the discretion of the ExtMath library.
 #define CRYPT_INT_VAR(varname, bits)                         \
     CRYPT_INT_BUF(ci_##varname##_buf_t, bits) varname##_buf; \
-    Crypt_Int* varname = CryptoMath_Initialize_Int((Crypt_Int*)&(varname##_buf), bits);
+    Crypt_Int* varname =                                     \
+        CryptoMath_Initialize_Int((Crypt_Int*)&(varname##_buf), bits);
 
 // produces initialized `Crypt_Int* varname = (TPM2B) initializer` backed by a
 // buffer named `<varname>_buf`
-#define CRYPT_INT_INITIALIZED(varname, bits, initializer)           \
-    CRYPT_INT_BUF(cibuf##varname, bits) varname##_buf;              \
+#define CRYPT_INT_INITIALIZED(varname, bits, initializer)              \
+    CRYPT_INT_BUF(cibuf##varname, bits) varname##_buf;                 \
     Crypt_Int* varname = CryptoMath_IntFrom2B(                         \
         CryptoMath_Initialize_Int((Crypt_Int*)&(varname##_buf), bits), \
         (TPM2B*)initializer);
@@ -55,8 +56,8 @@ typedef CRYPT_CURVE_BUF(curvebuft, MAX_ECC_KEY_BITS) Crypt_EccCurve;
 // A single RADIX_BITS value.
 #define CRYPT_INT_WORD(name) CRYPT_INT_VAR(name, RADIX_BITS)
 
-#define CRYPT_INT_WORD_INITIALIZED(varname, initializer)                  \
-    CRYPT_INT_BUF(cibuf##varname, RADIX_BITS) varname##_buf;              \
+#define CRYPT_INT_WORD_INITIALIZED(varname, initializer)                     \
+    CRYPT_INT_BUF(cibuf##varname, RADIX_BITS) varname##_buf;                 \
     Crypt_Int* varname = CryptoMath_SetWord(                                 \
         CryptoMath_Initialize_Int((Crypt_Int*)&(varname##_buf), RADIX_BITS), \
         initializer);
@@ -73,13 +74,14 @@ typedef CRYPT_CURVE_BUF(curvebuft, MAX_ECC_KEY_BITS) Crypt_EccCurve;
 // Crypt_Point underlying types
 #define CRYPT_POINT_VAR(varname)                                           \
     CRYPT_POINT_BUF(cp_##varname##_buf_t, MAX_ECC_KEY_BITS) varname##_buf; \
-    Crypt_Point* varname =                                                 \
-        CryptoMath_Initialize_Point((Crypt_Point*)&(varname##_buf), MAX_ECC_KEY_BITS);
+    Crypt_Point* varname = CryptoMath_Initialize_Point(                    \
+        (Crypt_Point*)&(varname##_buf), MAX_ECC_KEY_BITS);
 
-#define CRYPT_POINT_INITIALIZED(varname, initValue)                                \
-    CRYPT_POINT_BUF(cp_##varname##_buf_t, MAX_ECC_KEY_BITS) varname##_buf;         \
-    Crypt_Point* varname = TpmEcc_PointFrom2B(                                     \
-        CryptoMath_Initialize_Point((Crypt_Point*)&(varname##_buf), MAX_ECC_KEY_BITS), \
-        initValue);
+#define CRYPT_POINT_INITIALIZED(varname, initValue)                               \
+    CRYPT_POINT_BUF(cp_##varname##_buf_t, MAX_ECC_KEY_BITS) varname##_buf;        \
+    Crypt_Point* varname =                                                        \
+        TpmEcc_PointFrom2B(CryptoMath_Initialize_Point(                           \
+                               (Crypt_Point*)&(varname##_buf), MAX_ECC_KEY_BITS), \
+                           initValue);
 
-#endif  //MATH_LIBRARY_INTERFACE_TYPES_H
+#endif  //_CRYPTOLIBS_TPMBIGNUM_MATHTYPES_H_

@@ -23,7 +23,7 @@
 
 //** Includes and Defines
 //#include "Tpm.h"
-#include "BnOssl.h"
+#include "Ossl/BnOssl.h"
 
 #ifdef MATH_LIB_OSSL
 #  include <Ossl/BnToOsslMath_fp.h>

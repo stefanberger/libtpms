@@ -17,8 +17,13 @@
 #ifndef _CRYPTOLIBS_MATH_INTERFACE_H_
 #define _CRYPTOLIBS_MATH_INTERFACE_H_
 
-// Types
-#include "MathLibraryInterfaceTypes.h"
+// Types relied upon by this interface are expected to be defined in an
+// crypto-implementation-specific header file called "${MATH_LIB}/MathTypes.h"
+#ifndef MATH_LIB
+#  error MATH_LIB required
+#endif
+//#include LIB_INCLUDE(MATH_LIB, MathTypes.h)
+#include "TpmBigNum/MathTypes.h"
 #include <CryptRand.h>
 
 // ***************************************************************************

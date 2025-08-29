@@ -250,6 +250,8 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmMath_Debug.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/KdfRef/Kdf.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/OsslHash.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/BnToOsslMath.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/OsslSupport.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/CryptRsa.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/CryptPrime.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/CryptPrimeSieve.c \
@@ -262,6 +264,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/BnMath.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/BnMemory.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/TpmBigNumThunks.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/TpmMath_Util.c \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/RSA_Decrypt.c \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/RSA_Encrypt.c \
 	tpm2/TPMCmd/tpm/src/command/Asymmetric/EC_Ephemeral.c \
@@ -349,7 +352,6 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/HMAC.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/MAC.c \
 	tpm2/TPMCmd/tpm/src/command/Testing/GetTestResult.c \
-	tpm2/TPMCmd/tpm/src/crypt/math/TpmMath_Util.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Init.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Hash_Data.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Hash_End.c \
@@ -435,7 +437,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/CryptoInterface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/CryptoUtil.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/EccConstantData.inl \
-	tpm2/TPMCmd/tpm/cryptolibs/common/include/MathLibraryInterfaceTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/CryptCmac_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/SelfTest.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/TpmRsa_Interface.h \
@@ -461,7 +462,11 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/CryptEccKeyExchange_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/CryptEccMain_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/EccLibPrivate.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/Bignum.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/BnOssl.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/BnToOsslMath_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/HashTypes.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/OsslSupport_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private/RsaOssl_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private/TpmToRsaOsslRsaFunctions.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/CryptRsaLib.h \
@@ -478,8 +483,8 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/BnConvert_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/BnMath_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/BnMemory_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/BnUtil_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/BnValues.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/MathTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/TpmToTpmBigNumMath.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoMath_Interface.h \
 	tpm2/TPMCmd/tpm/include/platform_interface/pcrstruct.h \
@@ -718,24 +723,18 @@ noinst_HEADERS += \
 if LIBTPMS_USE_OPENSSL
 
 libtpms_tpm2_la_SOURCES += \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/BnToOsslMath.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptRand.c \
 	tpm2/TPMCmd/tpm/src/crypt/CryptSym.c \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/ExpDCache.c \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/Helpers.c \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/TpmToOsslDesSupport.c \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/TpmToOsslSupport.c
+	tpm2/TPMCmd/tpm/cryptolibs/Ossl/TpmToOsslDesSupport.c
 
 noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/tpm_radix.h \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/BnOssl.h \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/BnToOsslMath_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/BnToOsslMath.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ExpDCache_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/Helpers_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/TpmToOsslDesSupport_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/TpmToOsslHash.h \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/TpmToOsslSupport_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/TpmToOsslSym.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/TpmToOsslSymTDES.h \
 	tpm2/TPMCmd/tpm/include/private/LibSupportFunctions.h \
