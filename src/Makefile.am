@@ -199,7 +199,6 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/ManagementCommands.c \
 	tpm2/NVCommands.c \
 	tpm2/ObjectCommands.c \
-	tpm2/RandomCommands.c \
 	tpm2/SessionCommands.c \
 	tpm2/StartupCommands.c \
 	tpm2/SymmetricCommands.c \
@@ -343,6 +342,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/PCR/PCR_Read.c \
 	tpm2/TPMCmd/tpm/src/command/PCR/PCR_SetAuthPolicy.c \
 	tpm2/TPMCmd/tpm/src/command/Random/GetRandom.c \
+	tpm2/TPMCmd/tpm/src/command/Random/StirRandom.c \
 	tpm2/TPMCmd/tpm/src/command/Session/StartAuthSession.c \
 	tpm2/TPMCmd/tpm/src/command/Signature/Sign.c \
 	tpm2/TPMCmd/tpm/src/command/Signature/VerifySignature.c \
