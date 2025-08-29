@@ -24,6 +24,7 @@ HEADER_CFLAGS = \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/include/private \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/include/private/prototypes/ \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/common/include/ \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/common/include/private \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/ \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ \

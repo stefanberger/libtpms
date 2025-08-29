@@ -15,6 +15,7 @@
 // For more information, see TpmSelfTests.txt
 
 #include "Tpm.h"
+#include "private/TestAlgorithm.h"
 
 //** Functions
 
