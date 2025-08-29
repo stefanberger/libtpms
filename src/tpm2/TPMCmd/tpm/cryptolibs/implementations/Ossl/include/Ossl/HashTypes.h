@@ -56,8 +56,6 @@ int sm3_final(unsigned char* md, SM3_CTX* c);
 // is a real collision, it will likely show up when the linker tries to put things
 // together.
 
-#ifdef _CRYPT_HASH_C_
-
 typedef BYTE*       PBYTE;
 typedef const BYTE* PCBYTE;
 
@@ -153,8 +151,6 @@ typedef const BYTE* PCBYTE;
 #define tpmHashStateCopy_SM3_256   memcpy
 #define tpmHashStateExport_SM3_256 memcpy
 #define tpmHashStateImport_SM3_256 memcpy
-
-#endif  // _CRYPT_HASH_C_
 
 union SMAC_STATES;
 

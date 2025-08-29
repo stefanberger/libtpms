@@ -8,6 +8,7 @@
 
 //**  Includes
 
+#include "CryptoRsa_Interface.h"
 #include "CryptRsaLib.h"
 #include <private/Tpm.h>
 #include <tpm_public/GpMacros.h>
@@ -29,11 +30,20 @@ LIB_EXPORT BOOL CryptoRsa_LibInit(void)
 }
 
 //*** CryptoRsa_LibStartup()
-// Function called at TPM2_Startup()
+// Function called at TPM2_Startup().
 LIB_EXPORT BOOL CryptoRsa_LibStartup(void)
 {
     return TRUE;
 }
+
+#  if SIMULATION
+//*** CryptoRsa_LibSimulationEnd()
+// (Simulator-only) This function is called when the simulator shuts down.
+LIB_EXPORT void CryptoRsa_LibSimulationEnd(void)
+{
+    CryptoMath_LibSimulationEnd();
+}
+#  endif  // SIMULATION
 
 #if !USE_OPENSSL_FUNCTIONS_RSA         // libtpms added
 
@@ -399,12 +409,11 @@ Exit:
 //      TPM_RC_SCHEME       'scheme' or 'hashAlg' are not supported
 //      TPM_RC_VALUE        'hInSize' does not match 'hashAlg' (for RSASSA)
 //
-LIB_EXPORT TPM_RC CryptoRsa_Sign(
-    TPMT_SIGNATURE* sigOut,
-    OBJECT*         key,  // IN: key to use
-    TPM2B_DIGEST*   hIn,  // IN: the digest to sign
-    RAND_STATE*     rand  // IN: the random number generator
-                          //      to use (mostly for testing)
+LIB_EXPORT TPM_RC CryptoRsa_Sign(TPMT_SIGNATURE* sigOut,
+                                 OBJECT*         key,  // IN: key to use
+                                 TPM2B_DIGEST*   hIn,  // IN: the digest to sign
+                                 RAND_STATE* rand  // IN: the random number generator
+                                                   //      to use (mostly for testing)
 )
 {
     TPM_RC retVal = TPM_RC_SUCCESS;
@@ -772,10 +781,12 @@ LIB_EXPORT TPM_RC CryptoRsa_GenerateKey(
             CRYPT_RSA_VAR(temp1);
             CRYPT_RSA_VAR(temp2);
             CRYPT_RSA_VAR(temp3);
-            VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_GetRandomInRange(temp1, bnN, rand));
+            VERIFY_CRYPTO_OR_EXIT_FALSE(
+                CryptoMath_GetRandomInRange(temp1, bnN, rand));
 
             // Encrypt with public exponent...
-            VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_ModExp(temp2, temp1, bnPubExp, bnN));
+            VERIFY_CRYPTO_OR_EXIT_FALSE(
+                CryptoMath_ModExp(temp2, temp1, bnPubExp, bnN));
 
             VERIFY_CRYPTO_OR_EXIT_FALSE(CryptoMath_Copy(temp3, temp2));
             // ...  then decrypt with private exponent
@@ -788,6 +799,18 @@ LIB_EXPORT TPM_RC CryptoRsa_GenerateKey(
                 CryptoMath_SetWord(Z->Q, 0);
                 retVal = TPM_RC_NO_RESULT;
             }
+        }
+
+        if(retVal == TPM_RC_SUCCESS)
+        {
+#if 0			// libtpms added
+            // Cache the private exponent for fast reloads.
+            if(!TpmRsaUtil_StorePrivateExponentInCache(bnPubExp, bnN, Z)
+               && _plat__InFailureMode())
+            {
+                return TPM_RC_FAILURE;
+            }
+#endif			// libtpms added
         }
     }
 Exit:

@@ -47,11 +47,11 @@ LIB_EXPORT int TPM_Manufacture(
     if(!TpmSizeChecks())
         return MANUF_INVALID_CONFIG;
 #endif
-#if LIBRARY_COMPATIBILITY_CHECK
-    // Make sure that the attached library performs as expected.
-    if(!CryptoMath_Debug_CompatibilityCheck())
-        return MANUF_INVALID_CONFIG;
-#endif
+    // #if LIBRARY_COMPATIBILITY_CHECK
+    //     // Make sure that the attached library performs as expected.
+    //     if(!CryptoMath_Debug_CompatibilityCheck())
+    //         return MANUF_INVALID_CONFIG;
+    // #endif
 
     // If TPM has been manufactured, return indication.
     if(!firstTime && g_manufactured)
@@ -174,7 +174,7 @@ LIB_EXPORT void TpmEndSimulation(void)
     CryptoKdf_LibSimulationEnd();
     CryptoRand_LibSimulationEnd();
 #  if ALG_RSA
-    //CryptoRsa_LibSimulationEnd();
+    CryptoRsa_LibSimulationEnd();
 #  endif
 #  if ALG_ECC
     CryptoEcc_LibSimulationEnd();

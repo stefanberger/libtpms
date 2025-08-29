@@ -101,7 +101,7 @@ LIB_EXPORT void _TPM_Init(void)
     }
 
     g_initCompleted = TRUE;
-    if(! _plat__InFailureMode())
+    if(!_plat__InFailureMode())
     {
         _plat__EndOkTpmInit();
     }

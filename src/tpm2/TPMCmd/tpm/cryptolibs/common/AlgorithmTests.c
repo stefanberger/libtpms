@@ -836,7 +836,7 @@ TestAlgorithm(TPM_ALG_ID alg, ALGORITHM_VECTOR* toTest)
 #  if ALG_TDES
             case TPM_ALG_TDES:      // libtpms added
 #  endif
-            // Symmetric modes
+                // Symmetric modes
 #  if !ALG_CFB
 #    error CFB is required in all TPM implementations
 #  endif  // !ALG_CFB

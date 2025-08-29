@@ -9,6 +9,7 @@
 //** Includes, Defines, and Typedefs
 #define _CRYPT_HASH_C_
 #include "Tpm.h"
+#include "private/CryptCmac_fp.h"
 
 #if 0 /* libtpms added */
 #if SMAC_IMPLEMENTED
