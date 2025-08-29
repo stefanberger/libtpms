@@ -8,6 +8,7 @@
 
 //** Includes and Defines
 #include "Tpm.h"
+#include "private/TestAlgorithm.h" 	// libtpms added
 
 #define SELF_TEST_DATA
 

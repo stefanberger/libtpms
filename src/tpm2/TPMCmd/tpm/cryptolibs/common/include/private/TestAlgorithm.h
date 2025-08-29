@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: BSD-2-Clause
+
+#ifndef _CRYPTOLIBS_COMMON_TESTALGORITHM_H_
+#define _CRYPTOLIBS_COMMON_TESTALGORITHM_H_
+#include "Tpm.h"
+
+LIB_EXPORT TPM_RC TestAlgorithm(TPM_ALG_ID alg, ALGORITHM_VECTOR* toTest);
+
+#endif  // _CRYPTOLIBS_COMMON_TESTALGORITHM_H_

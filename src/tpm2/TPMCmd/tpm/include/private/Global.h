@@ -48,7 +48,6 @@ _NORMAL_WARNING_LEVEL_
 
 #  include "CryptEcc.h"
 #  include "CryptRsa.h"
-#  include "CryptTest.h"
 #  include "NV.h"
 #  include "tpm_public/ACT.h"
 #  include "Utils.h"		    // libtpms added

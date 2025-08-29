@@ -438,8 +438,17 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/VendorCommandList.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/CryptoInterface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/CryptoUtil.h \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/CryptTest.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/EccConstantData.inl \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/EccTestData.h \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/HashTestData.h \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/KdfTestData.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/CryptCmac_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/TestAlgorithm.h \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/RsaTestData.h \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/SymmetricTestData.h \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/SymmetricTest.h \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/PRNG_TestVectors.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/SelfTest.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/TpmRsa_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoEcc_Interface.h \
@@ -509,21 +518,15 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/CommandAttributeData.h \
 	tpm2/TPMCmd/tpm/include/private/CommandAttributes.h \
 	tpm2/TPMCmd/tpm/include/private/CommandDispatchData.h \
-	tpm2/TPMCmd/tpm/include/private/CryptTest.h \
-	tpm2/TPMCmd/tpm/include/private/EccTestData.h \
 	tpm2/TPMCmd/tpm/include/private/Global.h \
-	tpm2/TPMCmd/tpm/include/private/HashTestData.h \
 	tpm2/TPMCmd/tpm/include/private/InternalRoutines.h \
-	tpm2/TPMCmd/tpm/include/private/KdfTestData.h \
 	tpm2/TPMCmd/tpm/include/private/Marshal.h \
 	tpm2/TPMCmd/tpm/include/private/NV.h \
 	tpm2/TPMCmd/tpm/include/private/OIDs.h \
-	tpm2/TPMCmd/tpm/include/private/PRNG_TestVectors.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/ActivateCredential_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/ACT_SetTimeout_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/ACT_spt_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/AlgorithmCap_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/AlgorithmTests_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Attest_spt_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Bits_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CertifyCreation_fp.h \
@@ -681,9 +684,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/X509_RSA_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/X509_spt_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/ZGen_2Phase_fp.h \
-	tpm2/TPMCmd/tpm/include/private/RsaTestData.h \
-	tpm2/TPMCmd/tpm/include/private/SymmetricTestData.h \
-	tpm2/TPMCmd/tpm/include/private/SymmetricTest.h \
 	tpm2/TPMCmd/tpm/include/private/TpmASN1.h \
 	tpm2/TPMCmd/tpm/include/private/Tpm.h \
 	tpm2/TPMCmd/tpm/include/private/X509.h \
@@ -749,6 +749,7 @@ libtpms_tpm2_la_CFLAGS += \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/include/private \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/include/private/prototypes/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/common/include/ \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/common/include/private \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ \

@@ -75,7 +75,6 @@
 
 #include "CryptDes_fp.h"	// libtpms added
 #include "CryptPrime_fp.h"
-#include "AlgorithmTests_fp.h"
 
 #if ALG_ECC
 #  include "CryptEccMain_fp.h"
