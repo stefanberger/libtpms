@@ -17,8 +17,7 @@
 #ifndef RAND_LIB
 #  error RAND_LIB required
 #endif
-//#include LIB_INCLUDE(RAND_LIB, RandTypes.h)
-#include <RandRef/RandTypes.h>
+#include LIB_INCLUDE(RAND_LIB, RandTypes.h)
 
 //
 // Library initialization

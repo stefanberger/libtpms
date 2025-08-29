@@ -12,8 +12,7 @@
 #ifndef HASH_LIB
 #  error HASH_LIB required
 #endif
-//#include LIB_INCLUDE(HASH_LIB, HashTypes.h)
-#include "Ossl/HashTypes.h"
+#include LIB_INCLUDE(HASH_LIB, HashTypes.h)
 
 //
 // Library initialization

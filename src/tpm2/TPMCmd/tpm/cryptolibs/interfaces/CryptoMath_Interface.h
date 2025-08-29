@@ -24,8 +24,7 @@
 #ifndef MATH_LIB
 #  error MATH_LIB required
 #endif
-//#include LIB_INCLUDE(MATH_LIB, MathTypes.h)
-#include "TpmBigNum/MathTypes.h"
+#include LIB_INCLUDE(MATH_LIB, MathTypes.h)
 
 // ***************************************************************************
 // Library Level Functions

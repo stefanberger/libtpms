@@ -21,13 +21,4 @@
 #  error HASH_LIB required
 #endif
 
-// RSA & ECC use TPM Types, directly so, don't need Types includes
-// #include LIB_INCLUDE(TpmTo, RSA_LIB, RsaTypes)
-// #include LIB_INCLUDE(TpmTo, ECC_LIB, EccTypes)
-
-// Sym & Hash have not needed to add function thunks yet, so include them
-// here, only in LibSupportTypes, and don't include the Types suffix.
-#include LIB_INCLUDE(TpmTo, SYM_LIB, Sym)
-#include LIB_INCLUDE(TpmTo, HASH_LIB, Hash)
-
 #endif  // _LIB_SUPPORT_TYPES_H_
