@@ -27,9 +27,9 @@ LIB_EXPORT BOOL CryptoSym_LibInit(void)
     return TRUE;
 }
 
-//*** CryptSymStartup()
+//*** CryptoSym_LibStartup()
 // This function is called to do TPM2_Startup() processing
-BOOL CryptSymStartup(void)
+LIB_EXPORT BOOL CryptoSym_LibStartup(void)
 {
     return TRUE;
 }

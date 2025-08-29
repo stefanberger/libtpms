@@ -431,10 +431,7 @@ BOOL CryptoCommon_Init(void)
     // Indicate that all test are necessary
     CryptoCommon_InitializeToTest();
 
-    // Do any library initializations that are necessary. If any fails,
-    // the caller should go into failure mode;
-    ok = CryptoMath_LibInit();
-    ok = ok && CryptoSym_LibInit();
+    ok = CryptoSym_LibInit();
     ok = ok && CryptoRand_LibInit();
     ok = ok && CryptoHash_LibInit();
     ok = ok && CryptoKdf_LibInit();
@@ -464,7 +461,7 @@ BOOL CryptoCommon_Startup(STARTUP_TYPE type  // IN: the startup type
     // May actually be referenced (if ALG_ECC below)
     NOT_REFERENCED(type);
 
-    ok = CryptSymStartup();
+    ok = CryptoSym_LibStartup();
     ok = ok && CryptoRand_LibStartup();
     ok = ok && CryptoHash_LibStartup();
     ok = ok && CryptoKdf_LibStartup();
