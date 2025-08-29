@@ -46,7 +46,6 @@ _NORMAL_WARNING_LEVEL_
 #  include "CryptoHash_Interface.h"
 #  include "CryptoRand_Interface.h"
 
-#  include "CryptSym.h"
 #  include "CryptEcc.h"
 #  include "CryptRsa.h"
 #  include "CryptTest.h"

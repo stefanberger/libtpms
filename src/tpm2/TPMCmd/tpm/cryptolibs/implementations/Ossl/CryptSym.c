@@ -9,7 +9,6 @@
 //** Includes, Defines, and Typedefs
 #include "Tpm.h"
 
-#include "CryptSym.h"
 #include "Helpers_fp.h"  // libtpms changed
 
 #define KEY_BLOCK_SIZES(ALG, alg)                                    \
@@ -34,6 +33,12 @@ BOOL CryptSymStartup(void)
 {
     return TRUE;
 }
+
+#if SIMULATION
+LIB_EXPORT void CryptoSym_LibSimulationEnd(void)
+{
+}
+#endif  // SIMULATION
 
 //*** CryptoSym_GetBlockSize()
 // This function returns the block size of the algorithm. The table of bit sizes has

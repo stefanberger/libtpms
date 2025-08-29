@@ -248,6 +248,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmEcc_Util.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmMath_Debug.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/KdfRef/Kdf.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/CryptSym.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/OsslHash.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/BnToOsslMath.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/OsslSupport.c \
@@ -447,6 +448,7 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoMath_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoRsa_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoRand_Interface.h \
+	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoSym_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include/EccOssl/EccOssl_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include/EccOssl/TpmToEccOsslEccFunctions.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/EccRef/EccRef_fp.h \
@@ -469,6 +471,7 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/BnToOsslMath_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/HashTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/OsslSupport_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/SymTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RandRef/include/RandRef/RandTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private/RsaOssl_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private/TpmToRsaOsslRsaFunctions.h \
@@ -506,7 +509,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/CommandAttributeData.h \
 	tpm2/TPMCmd/tpm/include/private/CommandAttributes.h \
 	tpm2/TPMCmd/tpm/include/private/CommandDispatchData.h \
-	tpm2/TPMCmd/tpm/include/private/CryptSym.h \
 	tpm2/TPMCmd/tpm/include/private/CryptTest.h \
 	tpm2/TPMCmd/tpm/include/private/EccTestData.h \
 	tpm2/TPMCmd/tpm/include/private/Global.h \
@@ -544,7 +546,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CreateLoaded_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CreatePrimary_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptDes_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSym_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/DA_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/DictionaryAttackLockReset_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/DictionaryAttackParameters_fp.h \
@@ -723,7 +724,6 @@ noinst_HEADERS += \
 if LIBTPMS_USE_OPENSSL
 
 libtpms_tpm2_la_SOURCES += \
-	tpm2/TPMCmd/tpm/src/crypt/CryptSym.c \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/ExpDCache.c \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/Helpers.c \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/TpmToOsslDesSupport.c

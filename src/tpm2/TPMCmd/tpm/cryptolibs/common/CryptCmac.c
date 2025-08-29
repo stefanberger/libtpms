@@ -9,7 +9,7 @@
 //** Includes, Defines, and Typedefs
 #define _CRYPT_HASH_C_
 #include "Tpm.h"
-#include "CryptSym.h"
+#include "private/CryptCmac_fp.h"
 
 #if ALG_CMAC
 
