@@ -7,7 +7,7 @@
 #include <tpm_public/GpMacros.h>  // requires TpmFail_fp.h
 #include <tpm_public/Capabilities.h>
 #include <tpm_public/TpmTypes.h>  // requires capabilities & GpMacros
-#include <TpmBigNum/TpmToTpmBigNumMath.h>
+#include <TpmBigNum/TpmBigNumMath.h>
 #include "TpmBigNum/BnSupport_Interface.h"
 #include "TpmBigNum/BnConvert_fp.h"
 #include "TpmBigNum/BnMemory_fp.h"

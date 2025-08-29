@@ -29,6 +29,7 @@ HEADER_CFLAGS = \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/interfaces \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include/EccOssl \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/EccRef \
@@ -38,6 +39,7 @@ HEADER_CFLAGS = \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/private \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/RandRef/include/ \
+	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/ \
 	-I $(top_srcdir)/src/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/ \

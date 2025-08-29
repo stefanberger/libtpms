@@ -41,7 +41,8 @@ _NORMAL_WARNING_LEVEL_
 #  ifndef MATH_LIB
 #    error MATH_LIB required
 #  endif
-#  include LIB_INCLUDE(TpmTo, MATH_LIB, Math)
+#  include LIB_INCLUDE(MATH_LIB, TpmBigNumMath.h)
+#  include LIB_INCLUDE(MATH_LIB, MathTypes.h)
 
 #  include "CryptoHash_Interface.h"
 #  include "CryptoRand_Interface.h"

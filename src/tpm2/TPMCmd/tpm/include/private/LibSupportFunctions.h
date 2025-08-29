@@ -5,7 +5,6 @@
 
 #ifndef _LIB_SUPPORT_FUNCTIONS_H_
 #define _LIB_SUPPORT_FUNCTIONS_H_
-// TODO_RENAME_INC_FOLDER: public refers to the TPM_CoreLib public headers
 
 #ifndef RSA_LIB
 #  error RSA_LIB required
@@ -19,14 +18,15 @@
 #ifndef HASH_LIB
 #  error HASH_LIB required
 #endif
-
+#ifndef RAND_LIB
+#  error RAND_LIB required
+#endif
+#ifndef KDF_LIB
+#  error KDF_LIB required
+#endif
 // RSA & ECC have function customizations
-#include LIB_INCLUDE(TpmTo, RSA_LIB, RsaFunctions)
-#include LIB_INCLUDE(TpmTo, ECC_LIB, EccFunctions)
+#include LIB_INCLUDE(RSA_LIB, RsaFunctions.h)
+#include LIB_INCLUDE(ECC_LIB, EccFunctions.h)
 
-// Sym & Hash don't currently need function customizations
-// and are included through LibSupportTypes.h
-//#include LIB_INCLUDE(TpmTo, SYM_LIB, SymFunctions)
-//#include LIB_INCLUDE(TpmTo, HASH_LIB, HashFunctions)
 
 #endif  // _LIB_SUPPORT_FUNCTIONS_H_

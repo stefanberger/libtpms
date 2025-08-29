@@ -18,6 +18,9 @@
 #ifndef RAND_LIB
 #define RAND_LIB                        RandRef
 #endif
+#ifndef KDF_LIB
+#define KDF_LIB                         KdfRef
+#endif
 #ifndef HASH_LIB
 #define HASH_LIB                        Ossl
 #endif

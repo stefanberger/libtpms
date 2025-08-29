@@ -10,7 +10,7 @@
 #ifndef SYM_LIB
 #  error SYM_LIB required
 #endif
-//#include LIB_INCLUDE(SYM_LIB, SymTypes.h)
+#include LIB_INCLUDE(SYM_LIB, SymTypes.h)
 
 //
 // Library initialization
