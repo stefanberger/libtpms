@@ -172,13 +172,17 @@ LIB_EXPORT void TpmEndSimulation(void)
     CryptoHash_LibSimulationEnd();
     CryptoSym_LibSimulationEnd();
     CryptoKdf_LibSimulationEnd();
-    MathLibSimulationEnd();
+    CryptoRand_LibSimulationEnd();
 #  if ALG_RSA
     //CryptoRsa_LibSimulationEnd();
 #  endif
 #  if ALG_ECC
     CryptoEcc_LibSimulationEnd();
 #  endif
+    // CryptoMath_LibSimulationEnd is called by the RSA/ECC library's handler
+    // if the RSA/ECC implementation happens to use the MATH_LIB.
+    // It is not called here, because on some implementations there may not
+    // actually be a MATH_LIB.
 #endif  // SIMULATION
 }
 #endif /* libtpms added */
