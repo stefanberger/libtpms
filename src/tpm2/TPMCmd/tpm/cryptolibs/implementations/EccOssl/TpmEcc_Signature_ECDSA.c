@@ -6,7 +6,7 @@
 #include <private/CryptEccMain_fp.h>
 #include "TpmEcc_Signature_ECDSA_fp.h"
 #include "TpmMath_Debug_fp.h"
-#include "BnToOsslMath_fp.h"
+#include <Ossl/BnToOsslMath_fp.h>
 #include "EccUtil_fp.h"
 
 #if USE_OPENSSL_FUNCTIONS_ECDSA

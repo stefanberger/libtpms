@@ -5,7 +5,7 @@
 #include "Tpm.h"
 #include "ExpDCache_fp.h"
 #include "Helpers_fp.h"
-#include "BnToOsslMath_fp.h"
+#include <Ossl/BnToOsslMath_fp.h>
 
 #include "config.h"
 

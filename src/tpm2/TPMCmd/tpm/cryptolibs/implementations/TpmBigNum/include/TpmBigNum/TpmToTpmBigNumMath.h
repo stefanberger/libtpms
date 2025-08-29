@@ -34,7 +34,8 @@
 
 // Add support library dependent definitions.
 // For TpmBigNum, we expect bigCurveData to be a defined type.
-#include LIB_INCLUDE(BnTo, BN_MATH_LIB, Math)
+//#include LIB_INCLUDE(BnTo, BN_MATH_LIB, Math)
+#include <Ossl/Bignum.h>
 
 #include "BnConvert_fp.h"
 #include "BnMath_fp.h"

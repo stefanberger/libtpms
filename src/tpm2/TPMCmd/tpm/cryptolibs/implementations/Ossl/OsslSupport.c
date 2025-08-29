@@ -7,10 +7,10 @@
 
 //** Defines and Includes
 
-#include "BnOssl.h"
+#include "Ossl/BnOssl.h"
 #include <CryptoInterface.h>
 #include <Ossl/TpmToOsslSym.h>
-#include <Ossl/TpmToOsslHash.h>
+#include <Ossl/HashTypes.h>
 #include <openssl/opensslv.h>
 #include <stdio.h>
 
