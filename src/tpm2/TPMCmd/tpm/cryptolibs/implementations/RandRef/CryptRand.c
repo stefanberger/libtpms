@@ -531,13 +531,13 @@ BOOL DRBG_SelfTest(void)
 // The functions in this section are the interface to the RNG. These
 // are the functions that are used by TPM.lib.
 
-//*** CryptRandomStir()
+//*** CryptoRand_Stir()
 // This function is used to cause a reseed. A DRBG_SEED amount of entropy is
 // collected from the hardware and then additional data is added.
 //
 //  Return Type: TPM_RC
 //      TPM_RC_NO_RESULT        failure of the entropy generator
-LIB_EXPORT TPM_RC CryptRandomStir(UINT16 additionalDataSize, BYTE* additionalData)
+LIB_EXPORT TPM_RC CryptoRand_Stir(UINT16 additionalDataSize, BYTE* additionalData)
 {
 #if !USE_DEBUG_RNG
     DRBG_SEED tmpBuf;

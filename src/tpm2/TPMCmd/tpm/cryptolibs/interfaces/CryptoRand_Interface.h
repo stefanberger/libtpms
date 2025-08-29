@@ -37,17 +37,29 @@ LIB_EXPORT BOOL CryptoRand_LibStartup(void);
 //      FALSE(0)        failure
 LIB_EXPORT BOOL CryptoRand_LibInit(void);
 
+//*** CryptoRand_LibSimulationEnd()
+// (Simulator-only) This function is called when the simulator shuts down.
+LIB_EXPORT void CryptoRand_LibSimulationEnd(void);
+
+//
+// Random number generation
+//
+
 //*** CryptoRand_Generate()
 // Generate a 'randomSize' number or random bytes.
 LIB_EXPORT UINT16 CryptoRand_Generate(UINT16 randomSize, BYTE* buffer);
 
-//*** CryptRandomStir()
+//*** CryptoRand_Stir()
 // This function is used to cause a reseed. A DRBG_SEED amount of entropy is
 // collected from the hardware and then additional data is added.
 //
 //  Return Type: TPM_RC
 //      TPM_RC_NO_RESULT        failure of the entropy generator
-LIB_EXPORT TPM_RC CryptRandomStir(UINT16 additionalDataSize, BYTE* additionalData);
+LIB_EXPORT TPM_RC CryptoRand_Stir(UINT16 additionalDataSize, BYTE* additionalData);
+
+//
+// DRBG initialization
+//
 
 //*** CryptoRand_DRBG_Instantiate()
 // This is CTR_TpmRand_DRBG_Instantiate_algorithm() from [SP 800-90A 10.2.1.3.1].
