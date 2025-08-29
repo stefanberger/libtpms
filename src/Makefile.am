@@ -224,7 +224,6 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/Simulator/src/TPMCmdp.c \
 	tpm2/TPMCmd/tpm/cryptolibs/common/AlgorithmTests.c \
 	tpm2/TPMCmd/tpm/cryptolibs/common/CryptCmac.c \
-	tpm2/TPMCmd/tpm/cryptolibs/common/CryptDes.c \
 	tpm2/TPMCmd/tpm/cryptolibs/common/CryptEcc_Scheme.c \
 	tpm2/TPMCmd/tpm/cryptolibs/common/CryptHash.c \
 	tpm2/TPMCmd/tpm/cryptolibs/common/CryptRsa_Scheme.c \
@@ -247,10 +246,14 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmEcc_Util.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/TpmMath_Debug.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/KdfRef/Kdf.c \
-	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/CryptSym.c \
-	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/OsslHash.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/BnToOsslMath.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/CryptDes.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/CryptSym.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/ExpDCache.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/Helpers.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/OsslHash.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/OsslSupport.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/OsslDesSupport.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RandRef/CryptRand.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/CryptRsa.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/CryptPrime.c \
@@ -479,9 +482,13 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/Bignum.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/BnOssl.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/BnToOsslMath_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/CryptDes_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/HashTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/OsslSupport_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/SymTypes.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/private/ExpDCache_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/private/Helpers_fp.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/private/TpmToOsslDesSupport_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RandRef/include/RandRef/RandTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private/RsaOssl_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private/TpmToRsaOsslRsaFunctions.h \
@@ -549,7 +556,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Create_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CreateLoaded_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CreatePrimary_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptDes_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/DA_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/DictionaryAttackLockReset_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/DictionaryAttackParameters_fp.h \
@@ -724,16 +730,8 @@ noinst_HEADERS += \
 
 if LIBTPMS_USE_OPENSSL
 
-libtpms_tpm2_la_SOURCES += \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/ExpDCache.c \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/Helpers.c \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/TpmToOsslDesSupport.c
-
 noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/tpm_radix.h \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ExpDCache_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/Helpers_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/TpmToOsslDesSupport_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/TpmToOsslHash.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/TpmToOsslSym.h \
 	tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/TpmToOsslSymTDES.h \
@@ -760,6 +758,8 @@ libtpms_tpm2_la_CFLAGS += \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/EccRef \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl \
+	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/private \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RandRef/include \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/ \
