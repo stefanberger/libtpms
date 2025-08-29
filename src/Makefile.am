@@ -544,7 +544,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CreateLoaded_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CreatePrimary_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptDes_fp.h \
-	tpm2/TPMCmd/tpm/include/private/prototypes/CryptHash_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/CryptSym_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/DA_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/DictionaryAttackLockReset_fp.h \
