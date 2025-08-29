@@ -434,7 +434,7 @@ BOOL CryptoCommon_Init(void)
     // Do any library initializations that are necessary. If any fails,
     // the caller should go into failure mode;
     ok = CryptoMath_LibInit();
-    ok = ok && CryptSymInit();
+    ok = ok && CryptoSym_LibInit();
     ok = ok && CryptoRand_LibInit();
     ok = ok && CryptoHash_LibInit();
     ok = ok && CryptoKdf_LibInit();
