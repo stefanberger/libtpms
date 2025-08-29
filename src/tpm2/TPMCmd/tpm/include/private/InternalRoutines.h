@@ -72,7 +72,6 @@
 #  include <private/CryptCmac_fp.h>
 #endif
 
-#include "CryptHash_fp.h"
 #include "CryptSym_fp.h"
 #include "CryptDes_fp.h"	// libtpms added
 #include "CryptPrime_fp.h"
