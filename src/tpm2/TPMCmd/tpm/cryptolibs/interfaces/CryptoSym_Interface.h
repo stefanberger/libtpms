@@ -1,15 +1,21 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
-/*(Auto-generated)
- *  Created by TpmPrototypes; Version 3.0 July 18, 2017
- *  Date: Apr  2, 2019  Time: 03:18:00PM
- */
+// This is the interface expected of the Symmetric Crypto Library.
 
-#ifndef _CRYPT_SYM_FP_H_
-#define _CRYPT_SYM_FP_H_
+#ifndef _CRYPTOLIBS_SYM_INTERFACE_H_
+#define _CRYPTOLIBS_SYM_INTERFACE_H_
 
-//** Initialization and Data Access Functions
+// Types relied upon by this interface are expected to be defined in an
+// crypto-implementation-specific header file called "${SYM_LIB}/SymTypes.h"
+#ifndef SYM_LIB
+#  error SYM_LIB required
+#endif
+//#include LIB_INCLUDE(SYM_LIB, SymTypes.h)
+
 //
+// Library initialization
+//
+
 //*** CryptSymInit()
 // This function is called to do _TPM_Init processing
 BOOL CryptSymInit(void);
@@ -17,6 +23,14 @@ BOOL CryptSymInit(void);
 //*** CryptSymStartup()
 // This function is called to do TPM2_Startup() processing
 BOOL CryptSymStartup(void);
+
+//*** CryptoSym_LibSimulationEnd()
+// (Simulator-only) This function is called when the simulator shuts down.
+LIB_EXPORT void CryptoSym_LibSimulationEnd(void);
+
+//
+// Information about individual ciphers
+//
 
 //*** CryptoSym_GetBlockSize()
 // This function returns the block size of the algorithm. The table of bit sizes has
@@ -28,9 +42,35 @@ BOOL CryptSymStartup(void);
 //  Return Type: INT16
 //   <= 0     cipher not supported
 //   > 0      the cipher block size in bytes
+//
+// TODO: The block size of symmetric algorithms doesn't depend on the implementation.
+// This should be rewritten and moved into CryptoCommon in the future.
 LIB_EXPORT INT16 CryptoSym_GetBlockSize(
     TPM_ALG_ID symmetricAlg,  // IN: the symmetric algorithm
     UINT16     keySizeInBits  // IN: the key size
+);
+
+//
+// Key usage
+//
+
+//*** CryptoSym_Decrypt()
+// This function performs symmetric decryption based on the mode.
+//  Return Type: TPM_RC
+//      TPM_RC_FAILURE      A fatal error
+//      TPM_RCS_SIZE        'dSize' is not a multiple of the block size for an
+//                          algorithm that requires it
+LIB_EXPORT TPM_RC CryptoSym_Decrypt(
+    BYTE*       dOut,           // OUT: decrypted data
+    TPM_ALG_ID  algorithm,      // IN: the symmetric algorithm
+    UINT16      keySizeInBits,  // IN: key size in bits
+    const BYTE* key,            // IN: key buffer. The size of this buffer
+                                //     in bytes is (keySizeInBits + 7) / 8
+    TPM2B_IV*  ivInOut,         // IN/OUT: IV for decryption.
+    TPM_ALG_ID mode,            // IN: Mode to use
+    INT32      dSize,           // IN: data size (may need to be a
+                                //     multiple of the blockSize)
+    const BYTE* dIn             // IN: data buffer
 );
 
 //** Symmetric Encryption
@@ -52,25 +92,6 @@ LIB_EXPORT TPM_RC CryptoSym_Encrypt(
     const BYTE* dIn             // IN: data buffer
 );
 
-//*** CryptoSym_Decrypt()
-// This function performs symmetric decryption based on the mode.
-//  Return Type: TPM_RC
-//      TPM_RC_FAILURE      A fatal error
-//      TPM_RCS_SIZE        'dSize' is not a multiple of the block size for an
-//                          algorithm that requires it
-LIB_EXPORT TPM_RC CryptoSym_Decrypt(
-    BYTE*       dOut,           // OUT: decrypted data
-    TPM_ALG_ID  algorithm,      // IN: the symmetric algorithm
-    UINT16      keySizeInBits,  // IN: key size in bits
-    const BYTE* key,            // IN: key buffer. The size of this buffer
-                                //     in bytes is (keySizeInBits + 7) / 8
-    TPM2B_IV*  ivInOut,         // IN/OUT: IV for decryption.
-    TPM_ALG_ID mode,            // IN: Mode to use
-    INT32      dSize,           // IN: data size (may need to be a
-                                //     multiple of the blockSize)
-    const BYTE* dIn             // IN: data buffer
-);
-
 //*** CryptoSym_KeyValidate()
 // Validate that a provided symmetric key meets the requirements of the TPM
 //  Return Type: TPM_RC
@@ -79,4 +100,4 @@ LIB_EXPORT TPM_RC CryptoSym_Decrypt(
 TPM_RC
 CryptoSym_KeyValidate(TPMT_SYM_DEF_OBJECT* symDef, TPM2B_SYM_KEY* key);
 
-#endif  // _CRYPT_SYM_FP_H_
+#endif  // __CRYPTOLIBS_SYM_INTERFACE_H_

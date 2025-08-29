@@ -65,6 +65,7 @@
 #include "CryptoKdf_Interface.h"
 #include "CryptoRand_Interface.h"
 #include "CryptoRsa_Interface.h"
+#include "CryptoSym_Interface.h"
 #include "SelfTest.h"
 #include "CryptoUtil.h"
 
@@ -72,10 +73,8 @@
 #  include <private/CryptCmac_fp.h>
 #endif
 
-#include "CryptSym_fp.h"
 #include "CryptDes_fp.h"	// libtpms added
 #include "CryptPrime_fp.h"
-#include "CryptSym_fp.h"
 #include "AlgorithmTests_fp.h"
 
 #if ALG_ECC
