@@ -9,6 +9,8 @@
 #ifndef _CRYPTOLIBS_RSA_INTERFACE_H_
 #define _CRYPTOLIBS_RSA_INTERFACE_H_
 
+#include "CryptoRand_Interface.h"
+
 #if ALG_RSA
 // Underlying declarations that all implementations must support
 

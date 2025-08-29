@@ -7,7 +7,7 @@
 
 #ifndef _CRYPT_PRIME_SIEVE_FP_H_
 #define _CRYPT_PRIME_SIEVE_FP_H_
-#include <private/CryptRand.h>
+#include <CryptoRand_Interface.h>
 #if RSA_KEY_SIEVE
 
 //*** RsaAdjustPrimeLimit()

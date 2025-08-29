@@ -5,11 +5,10 @@
 #include "CryptRsaLib.h"
 #include <private/prototypes/Memory_fp.h>
 #include <private/prototypes/Bits_fp.h>
-#include <private/prototypes/CryptRand_fp.h>	// libtpms added
 
 #if RSA_KEY_SIEVE
 
-#  include "CryptPrimeSieve_fp.h"
+#  include "private/CryptPrimeSieve_fp.h"
 
 // This determines the number of bits in the largest sieve field.
 #  define MAX_FIELD_SIZE 2048

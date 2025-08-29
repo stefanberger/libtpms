@@ -5,6 +5,8 @@
 #ifndef _CRYPTOLIBS_ECC_INTERFACE_H_
 #define _CRYPTOLIBS_ECC_INTERFACE_H_
 
+#include "CryptoRand_Interface.h"
+
 //
 // Library initialization
 //

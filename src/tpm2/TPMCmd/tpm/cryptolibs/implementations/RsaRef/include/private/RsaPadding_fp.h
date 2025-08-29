@@ -8,7 +8,7 @@
 #include <tpm_public/GpMacros.h>  // requires TpmFail_fp.h
 #include <tpm_public/Capabilities.h>
 #include <tpm_public/TpmTypes.h>  // requires capabilities & GpMacros
-#include <private/CryptRand.h>
+#include <CryptoRand_Interface.h>
 
 //*** TpmRsa_OaepEncode()
 // This function performs OAEP padding. The size of the buffer to receive the

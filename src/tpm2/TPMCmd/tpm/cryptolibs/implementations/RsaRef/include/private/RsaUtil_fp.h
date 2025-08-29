@@ -8,7 +8,7 @@
 #include <tpm_public/GpMacros.h>  // requires TpmFail_fp.h
 #include <tpm_public/Capabilities.h>
 #include <tpm_public/TpmTypes.h>  // requires capabilities & GpMacros
-#include <private/CryptRand.h>
+#include <CryptoRand_Interface.h>
 #include <CryptoMath_Interface.h>
 
 // Caches the given privateExponent structure in the RSA cache
