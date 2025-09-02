@@ -379,8 +379,8 @@ ObjectLoad(OBJECT* object,           // IN: pointer to object slot
                parent->publicArea.objectAttributes, TPMA_OBJECT, fixedTPM)))
     {
         // Do the cryptographic key validation
-        result =
-            CryptoCommon_ValidateKeys(publicArea, sensitive, blamePublic, blameSensitive);
+        result = CryptoCommon_ValidateKeys(
+            publicArea, sensitive, blamePublic, blameSensitive);
         if(result != TPM_RC_SUCCESS)
             return result;
     }
@@ -475,6 +475,7 @@ ObjectCreateHMACSequence(
 )
 {
     HASH_OBJECT* hmacObject;
+    TPM2B*       sensitiveBuffer;
     //
     // Try to allocate a slot for new object
     hmacObject = AllocateSequenceSlot(newHandle, auth);
@@ -483,6 +484,23 @@ ObjectCreateHMACSequence(
         return TPM_RC_OBJECT_MEMORY;
     // Set HMAC sequence bit
     hmacObject->attributes.hmacSeq = SET;
+
+    switch(keyObject->sensitive.sensitiveType)
+    {
+#  if ALG_KEYEDHASH
+        case TPM_ALG_KEYEDHASH:
+            sensitiveBuffer = &keyObject->sensitive.sensitive.bits.b;
+            break;
+#  endif  // ALG_KEYEDHASH
+#  if ALG_SYMCIPHER
+        case TPM_ALG_SYMCIPHER:
+            sensitiveBuffer = &keyObject->sensitive.sensitive.sym.b;
+            break;
+#  endif  // ALG_SYMCIPHER
+        default:
+            // Trying to create a MAC sequence with an unsupported type of object.
+            FAIL_RC(FATAL_ERROR_INTERNAL);
+    }
 
 #  if !SMAC_IMPLEMENTED
     if(CryptoHash_HmacStart(&hmacObject->state.hmacState,
@@ -494,7 +512,7 @@ ObjectCreateHMACSequence(
     if(CryptoHash_MacStart(&hmacObject->state.hmacState,
                            &keyObject->publicArea.parameters,
                            hashAlg,
-                           &keyObject->sensitive.sensitive.any.b)
+                           sensitiveBuffer)
        == 0)
 #  endif  // SMAC_IMPLEMENTED
         return TPM_RC_FAILURE;

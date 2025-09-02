@@ -41,13 +41,31 @@ TPMT_RSA_DECRYPT* CryptoCommon_RsaSelectScheme(
         retVal = (TPMT_RSA_DECRYPT*)keyScheme;
     }
     // get here if both the object scheme and the input scheme are
-    // not TPM_ALG_NULL. Need to insure that they are the same.
-    // IMPLEMENTATION NOTE: This could cause problems if future versions have
-    // schemes that have more values than just a hash algorithm. A new function
-    // (IsSchemeSame()) might be needed then.
-    else if(keyScheme->scheme == scheme->scheme
-            && keyScheme->details.anySig.hashAlg == scheme->details.anySig.hashAlg)
+    // not TPM_ALG_NULL. Need to ensure that they are the same.
+    else if(keyScheme->scheme == scheme->scheme)
     {
+        switch(keyScheme->scheme)
+        {
+            case TPM_ALG_NULL:
+                // Nothing else to compare.
+                break;
+#if ALG_RSAES
+            case TPM_ALG_RSAES:
+                // Nothing else to compare.
+                break;
+#endif  // ALG_RSAES
+#if ALG_OAEP
+            case TPM_ALG_OAEP:
+                if(keyScheme->details.oaep.hashAlg != scheme->details.oaep.hashAlg)
+                {
+                    return NULL;
+                }
+                break;
+#endif  // ALG_OAEP
+            default:
+                // Unsupported RSA scheme.
+                return NULL;
+        }
         retVal = scheme;
     }
     // two different, incompatible schemes specified will return NULL

@@ -1303,7 +1303,6 @@ typedef TPM_HANDLE TPMI_RH_NV_EXP_INDEX;      // (Part 2: Structures)
 typedef TPM_HANDLE TPMI_RH_AC;                // (Part 2: Structures)
 typedef TPM_HANDLE TPMI_RH_ACT;               // (Part 2: Structures)
 typedef TPM_ALG_ID TPMI_ALG_HASH;             // (Part 2: Structures)
-typedef TPM_ALG_ID TPMI_ALG_ASYM;             // (Part 2: Structures)
 typedef TPM_ALG_ID TPMI_ALG_SYM;              // (Part 2: Structures)
 typedef TPM_ALG_ID TPMI_ALG_SYM_OBJECT;       // (Part 2: Structures)
 typedef TPM_ALG_ID TPMI_ALG_SYM_MODE;         // (Part 2: Structures)
@@ -2001,7 +2000,6 @@ typedef union
 #if ALG_XMSS
     TPMS_SIG_SCHEME_XMSS xmss;
 #endif  // ALG_XMSS
-    TPMS_SCHEME_HASH any;
 } TPMU_SIG_SCHEME;
 
 typedef struct
@@ -2036,7 +2034,6 @@ typedef TPMS_SCHEME_HASH TPMS_KDF_SCHEME_MGF1;
 
 typedef union
 {  // (Part 2: Structures)
-    TPMS_SCHEME_HASH anyKdf;
 #if ALG_MGF1
     TPMS_KDF_SCHEME_MGF1 mgf1;
 #endif  // ALG_MGF1
@@ -2057,10 +2054,8 @@ typedef struct
     TPMU_KDF_SCHEME details;
 } TPMT_KDF_SCHEME;
 
-typedef TPM_ALG_ID TPMI_ALG_ASYM_SCHEME;  // (Part 2: Structures)
 typedef union
 {  // (Part 2: Structures)
-    TPMS_SCHEME_HASH anySig;
 #if ALG_RSASSA
     TPMS_SIG_SCHEME_RSASSA rsassa;
 #endif  // ALG_RSASSA
@@ -2077,7 +2072,6 @@ typedef union
 
 typedef union
 {  // (Part 2: Structures)
-    TPMS_SCHEME_HASH anySig;
 #if ALG_ECDSA
     TPMS_SIG_SCHEME_ECDSA ecdsa;
 #endif  // ALG_ECDSA
@@ -2252,7 +2246,6 @@ typedef union
 #if ALG_XMSS
     TPMS_SIGNATURE_XMSS xmss;
 #endif  // ALG_XMSS
-    TPMS_SCHEME_HASH any;
 } TPMU_SIGNATURE;
 
 typedef struct

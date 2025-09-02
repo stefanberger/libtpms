@@ -483,8 +483,30 @@ SchemeChecks(OBJECT*      parentObject,  // IN: parent (null if primary seed)
                 if(CryptoCommon_IsAsymSignScheme(publicArea->type, scheme))
                 {
                     // if proper signing scheme then it needs a proper hash
-                    if(parms->rsaDetail.scheme.details.anySig.hashAlg == TPM_ALG_NULL)
-                        return TPM_RCS_SCHEME;
+                    switch(scheme)
+                    {
+#  if ALG_RSASSA
+                        case TPM_ALG_RSASSA:
+                            if(parms->rsaDetail.scheme.details.rsassa.hashAlg
+                               == TPM_ALG_NULL)
+                            {
+                                return TPM_RCS_SCHEME;
+                            }
+                            break;
+#  endif  // ALG_RSASSA
+#  if ALG_RSAPSS
+                        case TPM_ALG_RSAPSS:
+                            if(parms->rsaDetail.scheme.details.rsapss.hashAlg
+                               == TPM_ALG_NULL)
+                            {
+                                return TPM_RCS_SCHEME;
+                            }
+                            break;
+#  endif  // ALG_RSAPSS
+                        default:
+                            // Unrecognized RSA scheme
+                            return TPM_RCS_SCHEME;
+                    }
                 }
                 else
                 {
@@ -522,6 +544,7 @@ SchemeChecks(OBJECT*      parentObject,  // IN: parent (null if primary seed)
                 if(symAlgs->algorithm != TPM_ALG_NULL)
                     return TPM_RCS_SYMMETRIC;
             }
+            break;
 #endif  // ALG_RSA
 #if ALG_ECC
         case TPM_ALG_ECC:
@@ -543,8 +566,48 @@ SchemeChecks(OBJECT*      parentObject,  // IN: parent (null if primary seed)
                 if(CryptoCommon_IsAsymSignScheme(publicArea->type, scheme))
                 {
                     // if proper signing scheme then it needs a proper hash
-                    if(parms->eccDetail.scheme.details.anySig.hashAlg == TPM_ALG_NULL)
-                        return TPM_RCS_SCHEME;
+                    switch(scheme)
+                    {
+#  if ALG_ECDSA
+                        case TPM_ALG_ECDSA:
+                            if(parms->eccDetail.scheme.details.ecdsa.hashAlg
+                               == TPM_ALG_NULL)
+                            {
+                                return TPM_RCS_SCHEME;
+                            }
+                            break;
+#  endif  // ALG_ECDSA
+#  if ALG_ECDAA
+                        case TPM_ALG_ECDAA:
+                            if(parms->eccDetail.scheme.details.ecdaa.hashAlg
+                               == TPM_ALG_NULL)
+                            {
+                                return TPM_RCS_SCHEME;
+                            }
+                            break;
+#  endif  // ALG_ECDAA
+#  if ALG_SM2
+                        case TPM_ALG_SM2:
+                            if(parms->eccDetail.scheme.details.sm2.hashAlg
+                               == TPM_ALG_NULL)
+                            {
+                                return TPM_RCS_SCHEME;
+                            }
+                            break;
+#  endif  // ALG_SM2
+#  if ALG_ECSCHNORR
+                        case TPM_ALG_ECSCHNORR:
+                            if(parms->eccDetail.scheme.details.ecschnorr.hashAlg
+                               == TPM_ALG_NULL)
+                            {
+                                return TPM_RCS_SCHEME;
+                            }
+                            break;
+#  endif  // ALG_ECSCHNORR
+                        default:
+                            // Unrecognized ECC scheme
+                            return TPM_RCS_SCHEME;
+                    }
                 }
                 else
                 {
@@ -599,12 +662,63 @@ SchemeChecks(OBJECT*      parentObject,  // IN: parent (null if primary seed)
                 {
                     TPMS_ECC_PARMS* ecc = &publicArea->parameters.eccDetail;
                     if(scheme != curveScheme->scheme)
+                    {
                         return TPM_RCS_SCHEME;
-                    // The scheme can allow any hash, or not...
-                    if(curveScheme->details.anySig.hashAlg != TPM_ALG_NULL
-                       && (ecc->scheme.details.anySig.hashAlg
-                           != curveScheme->details.anySig.hashAlg))
-                        return TPM_RCS_SCHEME;
+                    }
+
+                    // If the curve's scheme takes a hash algorithm, and the
+                    // algorithm is not TPM_ALG_NULL, then key must be the same.
+                    if(curveScheme->scheme != TPM_ALG_NULL)
+                    {
+                        switch(curveScheme->scheme)
+                        {
+#  if ALG_ECDSA
+                            case TPM_ALG_ECDSA:
+                                if(curveScheme->details.ecdsa.hashAlg != TPM_ALG_NULL
+                                   && ecc->scheme.details.ecdsa.hashAlg
+                                          != curveScheme->details.ecdsa.hashAlg)
+                                {
+                                    return TPM_RCS_SCHEME;
+                                }
+                                break;
+#  endif  // ALG_ECDSA
+#  if ALG_ECDAA
+                            case TPM_ALG_ECDAA:
+                                if(curveScheme->details.ecdaa.hashAlg != TPM_ALG_NULL
+                                   && ecc->scheme.details.ecdaa.hashAlg
+                                          != curveScheme->details.ecdaa.hashAlg)
+                                {
+                                    return TPM_RCS_SCHEME;
+                                }
+                                break;
+#  endif
+#  if ALG_ECSCHNORR
+                            case TPM_ALG_ECSCHNORR:
+                                if(curveScheme->details.ecschnorr.hashAlg
+                                       != TPM_ALG_NULL
+                                   && ecc->scheme.details.ecschnorr.hashAlg
+                                          != curveScheme->details.ecschnorr.hashAlg)
+                                {
+                                    return TPM_RCS_SCHEME;
+                                }
+                                break;
+#  endif
+#  if ALG_SM2
+                            case TPM_ALG_SM2:
+                                if(curveScheme->details.sm2.hashAlg != TPM_ALG_NULL
+                                   && ecc->scheme.details.sm2.hashAlg
+                                          != curveScheme->details.sm2.hashAlg)
+                                {
+                                    return TPM_RCS_SCHEME;
+                                }
+                                break;
+#  endif
+                            default:
+                                // Unrecognized ECC scheme
+                                return TPM_RCS_SCHEME;
+                                break;
+                        }
+                    }
                 }
                 // For now, the KDF must be TPM_ALG_NULL
                 if(publicArea->parameters.eccDetail.kdf.scheme != TPM_ALG_NULL)

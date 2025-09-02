@@ -40,11 +40,25 @@ INT16
 X509AddSigningAlgorithmECC(
     OBJECT* signKey, TPMT_SIG_SCHEME* scheme, ASN1MarshalContext* ctx)
 {
-    PHASH_DEF hashDef = CryptoHash_GetHashDef(scheme->details.any.hashAlg);
+    TPM_ALG_ID hashAlg;
+    PHASH_DEF  hashDef;
+
+    switch(scheme->scheme)
+    {
+#  if ALG_ECDSA
+        case TPM_ALG_ECDSA:
+            hashAlg = scheme->details.ecdsa.hashAlg;
+            break;
+#  endif
+        default:
+            return 0;
+    }
+    hashDef = CryptoHash_GetHashDef(hashAlg);
+
     //
     NOT_REFERENCED(signKey);
     // If the desired hashAlg definition wasn't found...
-    if(hashDef->hashAlg != scheme->details.any.hashAlg)
+    if(hashDef->hashAlg != hashAlg)
         return 0;
 
     switch(scheme->scheme)

@@ -43,7 +43,7 @@ TPM2_Quote(Quote_In*  in,  // IN: input parameter list
     // Get hash algorithm in sign scheme.  This hash algorithm is used to
     // compute PCR digest. If there is no algorithm, then the PCR cannot
     // be digested and this command returns TPM_RC_SCHEME
-    hashAlg = in->inScheme.details.any.hashAlg;
+    hashAlg = CryptoCommon_GetSignSchemeHashAlg(&in->inScheme);
 
     if(hashAlg == TPM_ALG_NULL)
         return TPM_RCS_SCHEME + RC_Quote_inScheme;
