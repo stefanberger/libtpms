@@ -1240,27 +1240,6 @@ TPMI_RH_NV_EXP_INDEX_Unmarshal(TPMI_RH_NV_EXP_INDEX *target, BYTE **buffer, INT3
     return rc;
 }
 
-/* Table 64 - Definition of (TPM_HANDLE) TPMI_RH_AC Type <IN> */
-
-TPM_RC
-TPMI_RH_AC_Unmarshal(TPMI_RH_AC *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-    TPMI_RH_AC orig_target = *target; // libtpms added
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPM_HANDLE_Unmarshal(target, buffer, size);
-    }
-    if (rc == TPM_RC_SUCCESS) {
-	BOOL isNotAC = (*target < AC_FIRST) || (*target > AC_LAST);
-	if (isNotAC) {
-	    rc = TPM_RC_VALUE;
-	    *target = orig_target; // libtpms added
-	}
-    }
-    return rc;
-}
-
 /* Table 65 - Definition of (TPM_HANDLE) TPMI_RH_ACT Type <IN> */
 
 TPM_RC
@@ -4994,19 +4973,6 @@ TPMS_CONTEXT_Unmarshal(TPMS_CONTEXT *target, BYTE **buffer, INT32 *size)
 	}
     }
     // libtpms added end
-    return rc;
-}
-
-/* Table 225 - Definition of (UINT32) TPM_AT Constants */
-
-TPM_RC
-TPM_AT_Unmarshal(TPM_AT *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = UINT32_Unmarshal(target, buffer, size);
-    }
     return rc;
 }
 

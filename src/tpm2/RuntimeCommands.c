@@ -145,9 +145,6 @@ static const struct {
     COMMAND(CreateLoaded, true, 1),
     COMMAND(PolicyAuthorizeNV, true, 1),
     COMMAND(EncryptDecrypt2, true, 1),
-    COMMAND(AC_GetCapability, true, 0), // not supported
-    COMMAND(AC_Send, true, 0), // not supported
-    COMMAND(Policy_AC_SendSelect, true, 0), // not supported
     COMMAND(CertifyX509, true, 1),
     COMMAND(ACT_SetTimeout, true, 0), // not supported
     COMMAND(ECC_Encrypt, true, 3),

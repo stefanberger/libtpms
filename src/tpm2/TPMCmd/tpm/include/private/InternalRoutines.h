@@ -47,10 +47,6 @@
 #include "Response_fp.h"
 #include "CommandDispatcher_fp.h"
 
-#if CC_AC_Send & 0				// libtpms changed: from #ifdef
-#  include "AC_spt_fp.h"
-#endif  // CC_AC_Send
-
 // Miscellaneous
 #include "Bits_fp.h"
 #include "AlgorithmCap_fp.h"
