@@ -1683,7 +1683,7 @@ CryptoCommon_ValidateSignature(
         {
             //
             // Call RSA code to verify signature
-            result = TpmRsa_ValidateSignature(signature, signObject, digest);
+            result = CryptoRsa_ValidateSignature(signature, signObject, digest);
             break;
         }
 #endif  // ALG_RSA

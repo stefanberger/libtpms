@@ -573,7 +573,7 @@ CryptRSAPairwiseConsistencyTest(OBJECT *key)
     retVal = CryptoRsa_Sign(&sigOut, key, &digest, NULL);
     if (retVal)
 	return retVal;
-    return TpmRsa_ValidateSignature(&sigOut, key, &digest);
+    return CryptoRsa_ValidateSignature(&sigOut, key, &digest);
 }									// libtpms added end
 
 

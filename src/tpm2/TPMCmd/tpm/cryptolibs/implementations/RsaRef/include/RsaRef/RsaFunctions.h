@@ -29,9 +29,6 @@
 #define TpmRsa_Decrypt_IMPL(dOut, cIn, key, scheme, label) \
     CryptoRsa_Decrypt(dOut, cIn, key, scheme, label)
 
-#define TpmRsa_ValidateSignature_IMPL(sig, key, digest) \
-    CryptoRsa_ValidateSignature(sig, key, digest)
-
 #define TpmRsa_GenerateKey_IMPL(                                       \
     TPMT_PUBLIC_publicArea, TPMT_SENSITIVE_sensitive, Object, RAND_STATE_rand) /* libtpms added OBJECT* */ \
     CryptoRsa_GenerateKey(                                      \
