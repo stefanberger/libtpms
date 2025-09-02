@@ -5,13 +5,6 @@
 #if ALG_RSA
 // Underlying declarations that all implementations must support
 
-//*** TpmRsa_LibStartup()
-// Function called at TPM2_Startup()
-BOOL TpmRsa_LibStartup(void)
-{
-    return TpmRsa_LibStartup_IMPL();
-}
-
 //*** CryptoRsa_Encrypt()
 // This is the entry point for encryption using RSA. Encryption is
 // use of the public exponent. The padding parameter determines what
