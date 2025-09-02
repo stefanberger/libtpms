@@ -37,9 +37,7 @@
 const _UNMARSHAL_T_ unmarshalArray[] = {
 #define TPMI_DH_CONTEXT_H_UNMARSHAL             0
             UNMARSHAL_DISPATCH(TPMI_DH_CONTEXT),
-#define TPMI_RH_AC_H_UNMARSHAL                  (TPMI_DH_CONTEXT_H_UNMARSHAL + 1)
-            UNMARSHAL_DISPATCH(TPMI_RH_AC),
-#define TPMI_RH_ACT_H_UNMARSHAL                 (TPMI_RH_AC_H_UNMARSHAL + 1)
+#define TPMI_RH_ACT_H_UNMARSHAL                 (TPMI_DH_CONTEXT_H_UNMARSHAL + 1)
             UNMARSHAL_DISPATCH(TPMI_RH_ACT),
 #define TPMI_RH_CLEAR_H_UNMARSHAL               (TPMI_RH_ACT_H_UNMARSHAL + 1)
             UNMARSHAL_DISPATCH(TPMI_RH_CLEAR),
@@ -81,9 +79,7 @@ const _UNMARSHAL_T_ unmarshalArray[] = {
             UNMARSHAL_DISPATCH(TPMI_RH_HIERARCHY),
 // PARAMETER_FIRST_TYPE marks the end of the handle list.
 #define PARAMETER_FIRST_TYPE                    (TPMI_RH_HIERARCHY_H_UNMARSHAL + 1)
-#define TPM_AT_P_UNMARSHAL                      (TPMI_RH_HIERARCHY_H_UNMARSHAL + 1)
-            UNMARSHAL_DISPATCH(TPM_AT),
-#define TPM_CAP_P_UNMARSHAL                     (TPM_AT_P_UNMARSHAL + 1)
+#define TPM_CAP_P_UNMARSHAL                     (TPMI_RH_HIERARCHY_H_UNMARSHAL + 1)
             UNMARSHAL_DISPATCH(TPM_CAP),
 #define TPM_CLOCK_ADJUST_P_UNMARSHAL            (TPM_CAP_P_UNMARSHAL + 1)
             UNMARSHAL_DISPATCH(TPM_CLOCK_ADJUST),
@@ -251,9 +247,7 @@ const _MARSHAL_T_ marshalArray[] = {
             MARSHAL_DISPATCH(TPM2B_SENSITIVE_DATA),
 #define TPM2B_TIMEOUT_P_MARSHAL                 (TPM2B_SENSITIVE_DATA_P_MARSHAL + 1)
             MARSHAL_DISPATCH(TPM2B_TIMEOUT),
-#define TPML_AC_CAPABILITIES_P_MARSHAL          (TPM2B_TIMEOUT_P_MARSHAL + 1)
-            MARSHAL_DISPATCH(TPML_AC_CAPABILITIES),
-#define TPML_ALG_P_MARSHAL                      (TPML_AC_CAPABILITIES_P_MARSHAL + 1)
+#define TPML_ALG_P_MARSHAL                      (TPM2B_TIMEOUT_P_MARSHAL + 1)
             MARSHAL_DISPATCH(TPML_ALG),
 #define TPML_DIGEST_P_MARSHAL                   (TPML_ALG_P_MARSHAL + 1)
             MARSHAL_DISPATCH(TPML_DIGEST),
@@ -261,9 +255,7 @@ const _MARSHAL_T_ marshalArray[] = {
             MARSHAL_DISPATCH(TPML_DIGEST_VALUES),
 #define TPML_PCR_SELECTION_P_MARSHAL            (TPML_DIGEST_VALUES_P_MARSHAL + 1)
             MARSHAL_DISPATCH(TPML_PCR_SELECTION),
-#define TPMS_AC_OUTPUT_P_MARSHAL                (TPML_PCR_SELECTION_P_MARSHAL + 1)
-            MARSHAL_DISPATCH(TPMS_AC_OUTPUT),
-#define TPMS_ALGORITHM_DETAIL_ECC_P_MARSHAL     (TPMS_AC_OUTPUT_P_MARSHAL + 1)
+#define TPMS_ALGORITHM_DETAIL_ECC_P_MARSHAL     (TPML_PCR_SELECTION_P_MARSHAL + 1)
             MARSHAL_DISPATCH(TPMS_ALGORITHM_DETAIL_ECC),
 #define TPMS_CAPABILITY_DATA_P_MARSHAL     (TPMS_ALGORITHM_DETAIL_ECC_P_MARSHAL + 1)
             MARSHAL_DISPATCH(TPMS_CAPABILITY_DATA),
@@ -5073,88 +5065,6 @@ ReadOnlyControl_COMMAND_DESCRIPTOR_t _ReadOnlyControlData = {
 #define _ReadOnlyControlDataAddress 0
 #endif // CC_ReadOnlyControl
 
-#if       CC_AC_Send
-#include    "AC_Send_fp.h"
-
-typedef TPM_RC (AC_Send_Entry)(
-    AC_Send_In*                 in,
-    AC_Send_Out*                out
-);
-
-
-typedef const struct
-{
-    AC_Send_Entry               *entry;
-    UINT16                      inSize;
-    UINT16                      outSize;
-    UINT16                      offsetOfTypes;
-    UINT16                      paramOffsets[3];
-    BYTE                        types[7];
-} AC_Send_COMMAND_DESCRIPTOR_t;
-
-AC_Send_COMMAND_DESCRIPTOR_t _AC_SendData = {
-    /* entry         */         &TPM2_AC_Send,
-    /* inSize        */         (UINT16)(sizeof(AC_Send_In)),
-    /* outSize       */         (UINT16)(sizeof(AC_Send_Out)),
-    /* offsetOfTypes */         offsetof(AC_Send_COMMAND_DESCRIPTOR_t, types),
-    /* offsets       */         {(UINT16)(offsetof(AC_Send_In, authHandle)),
-                                 (UINT16)(offsetof(AC_Send_In, ac)),
-                                 (UINT16)(offsetof(AC_Send_In, acDataIn))},
-    /* types         */         {TPMI_DH_OBJECT_H_UNMARSHAL,
-                                 TPMI_RH_NV_AUTH_H_UNMARSHAL,
-                                 TPMI_RH_AC_H_UNMARSHAL,
-                                 TPM2B_MAX_BUFFER_P_UNMARSHAL,
-                                 END_OF_LIST,
-                                 TPMS_AC_OUTPUT_P_MARSHAL,
-                                 END_OF_LIST}
-};
-
-#define _AC_SendDataAddress (&_AC_SendData)
-#else
-#define _AC_SendDataAddress 0
-#endif // CC_AC_Send
-
-#if       CC_Policy_AC_SendSelect
-#include    "Policy_AC_SendSelect_fp.h"
-
-typedef TPM_RC (Policy_AC_SendSelect_Entry)(
-    Policy_AC_SendSelect_In*    in
-);
-
-
-typedef const struct
-{
-    Policy_AC_SendSelect_Entry  *entry;
-    UINT16                      inSize;
-    UINT16                      outSize;
-    UINT16                      offsetOfTypes;
-    UINT16                      paramOffsets[4];
-    BYTE                        types[7];
-} Policy_AC_SendSelect_COMMAND_DESCRIPTOR_t;
-
-Policy_AC_SendSelect_COMMAND_DESCRIPTOR_t _Policy_AC_SendSelectData = {
-    /* entry         */         &TPM2_Policy_AC_SendSelect,
-    /* inSize        */         (UINT16)(sizeof(Policy_AC_SendSelect_In)),
-    /* outSize       */         0,
-    /* offsetOfTypes */         offsetof(Policy_AC_SendSelect_COMMAND_DESCRIPTOR_t, types),
-    /* offsets       */         {(UINT16)(offsetof(Policy_AC_SendSelect_In, objectName)),
-                                 (UINT16)(offsetof(Policy_AC_SendSelect_In, authHandleName)),
-                                 (UINT16)(offsetof(Policy_AC_SendSelect_In, acName)),
-                                 (UINT16)(offsetof(Policy_AC_SendSelect_In, includeObject))},
-    /* types         */         {TPMI_SH_POLICY_H_UNMARSHAL,
-                                 TPM2B_NAME_P_UNMARSHAL,
-                                 TPM2B_NAME_P_UNMARSHAL,
-                                 TPM2B_NAME_P_UNMARSHAL,
-                                 TPMI_YES_NO_P_UNMARSHAL,
-                                 END_OF_LIST,
-                                 END_OF_LIST}
-};
-
-#define _Policy_AC_SendSelectDataAddress (&_Policy_AC_SendSelectData)
-#else
-#define _Policy_AC_SendSelectDataAddress 0
-#endif // CC_Policy_AC_SendSelect
-
 #if       CC_ACT_SetTimeout
 #include    "ACT_SetTimeout_fp.h"
 
@@ -5562,16 +5472,15 @@ COMMAND_DESCRIPTOR_t* s_CommandDataArray[] = {
 #if (PAD_LIST || CC_EncryptDecrypt2)
         (COMMAND_DESCRIPTOR_t*)_EncryptDecrypt2DataAddress,
 #endif // CC_EncryptDecrypt2
-#if (PAD_LIST || CC_AC_GetCapability)
-//#error "Not Implemented the Dispatch structure needs to be created"	// libtpms changed begin
-        (COMMAND_DESCRIPTOR_t*)_GetCapabilityDataAddress,		// libtpms changed end
-#endif // CC_AC_GetCapability
-#if (PAD_LIST || CC_AC_Send)
-        (COMMAND_DESCRIPTOR_t*)_AC_SendDataAddress,
-#endif // CC_AC_Send
-#if (PAD_LIST || CC_Policy_AC_SendSelect)
-        (COMMAND_DESCRIPTOR_t*)_Policy_AC_SendSelectDataAddress,
-#endif // CC_Policy_AC_SendSelect
+#if (PAD_LIST)								// libtpms added begin (removed commands)
+        (COMMAND_DESCRIPTOR_t*)NULL,
+#endif
+#if (PAD_LIST)
+        (COMMAND_DESCRIPTOR_t*)NULL,
+#endif
+#if (PAD_LIST)
+        (COMMAND_DESCRIPTOR_t*)NULL,
+#endif									// libtpms added end
 #if (PAD_LIST || CC_CertifyX509)
         (COMMAND_DESCRIPTOR_t*)_CertifyX509DataAddress,
 #endif // CC_CertifyX509

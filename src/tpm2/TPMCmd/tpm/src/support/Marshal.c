@@ -2412,43 +2412,6 @@ TPM2B_CREATION_DATA_Marshal(TPM2B_CREATION_DATA *source, BYTE **buffer, INT32 *s
     return written;
 }
 
-/* Table 225 - Definition of (UINT32) TPM_AT Constants */
-
-UINT16
-TPM_AT_Marshal(TPM_AT *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT32_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 227 - Definition of TPMS_AC_OUTPUT Structure <OUT> */
-
-UINT16
-TPMS_AC_OUTPUT_Marshal(TPMS_AC_OUTPUT *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM_AT_Marshal(&source->tag, buffer, size);
-    written += UINT32_Marshal(&source->data, buffer, size);
-    return written;
-}
-
-/* Table 228 - Definition of TPML_AC_CAPABILITIES Structure <OUT> */
-
-UINT16
-TPML_AC_CAPABILITIES_Marshal(TPML_AC_CAPABILITIES *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    UINT32 i;
-
-    written += UINT32_Marshal(&source->count, buffer, size);
-    for (i = 0 ; i < source->count ; i++) {
-	written += TPMS_AC_OUTPUT_Marshal(&source->acCapabilities[i], buffer, size);
-    }
-    return written;
-}
-
 #  if SEC_CHANNEL_SUPPORT
 // Array Marshal for TPM2B_PUBLIC
 UINT16

@@ -27,11 +27,6 @@
 // Commands that are defined in the spec, but not implemented for various
 // reasons:
 
-// The TPM reference implementation does not implement attached-component
-// features, and the Compliance test suite has no test cases.
-#define CC_AC_GetCapability           CC_NO
-#define CC_AC_Send                    CC_NO
-
 // The TPM reference implementation does not implement firmware upgrade.
 #define CC_FieldUpgradeData           CC_NO
 #define CC_FieldUpgradeStart          CC_NO
@@ -140,7 +135,6 @@
 #define CC_PolicySigned               CC_YES
 #define CC_PolicyTemplate             CC_YES
 #define CC_PolicyTicket               CC_YES
-#define CC_Policy_AC_SendSelect       CC_NO	/* libtpms: NO */
 #define CC_Quote                      CC_YES
 #define CC_RSA_Decrypt                (CC_YES && ALG_RSA)
 #define CC_RSA_Encrypt                (CC_YES && ALG_RSA)

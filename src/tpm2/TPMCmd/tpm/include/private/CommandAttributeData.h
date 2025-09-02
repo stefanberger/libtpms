@@ -370,14 +370,14 @@ const TPMA_CC    s_ccAttr [] = {
 #if (PAD_LIST || CC_EncryptDecrypt2)
         TPMA_CC_INITIALIZER(0x0193, 0, 0, 0, 0, 1, 0, 0, 0),
 #endif
-#if (PAD_LIST || CC_AC_GetCapability)
-        TPMA_CC_INITIALIZER(0x0194, 0, 0, 0, 0, 1, 0, 0, 0),
+#if (PAD_LIST)
+        TPMA_CC_INITIALIZER(0x0194, 0, 0, 0, 0, 0, 0, 0, 0),
 #endif
-#if (PAD_LIST || CC_AC_Send)
-        TPMA_CC_INITIALIZER(0x0195, 0, 0, 0, 0, 3, 0, 0, 0),
+#if (PAD_LIST)
+        TPMA_CC_INITIALIZER(0x0195, 0, 0, 0, 0, 0, 0, 0, 0),
 #endif
-#if (PAD_LIST || CC_Policy_AC_SendSelect)
-        TPMA_CC_INITIALIZER(0x0196, 0, 0, 0, 0, 1, 0, 0, 0),
+#if (PAD_LIST)
+        TPMA_CC_INITIALIZER(0x0196, 0, 0, 0, 0, 0, 0, 0, 0),
 #endif
 #if (PAD_LIST || CC_CertifyX509)
         TPMA_CC_INITIALIZER(0x0197, 0, 0, 0, 0, 2, 0, 0, 0),
@@ -885,17 +885,14 @@ const COMMAND_ATTRIBUTES    s_commandAttributes [] = {
         (COMMAND_ATTRIBUTES)(CC_EncryptDecrypt2 * // 0x0193
             (DECRYPT_2+HANDLE_1_USER+ENCRYPT_2)),
 #endif
-#if (PAD_LIST || CC_AC_GetCapability)
-        (COMMAND_ATTRIBUTES)(CC_AC_GetCapability * // 0x0194
-            (0)),
+#if (PAD_LIST)
+        (COMMAND_ATTRIBUTES)(0), // 0x0194
 #endif
-#if (PAD_LIST || CC_AC_Send)
-        (COMMAND_ATTRIBUTES)(CC_AC_Send * // 0x0195
-            (DECRYPT_2+HANDLE_1_DUP+HANDLE_2_USER)),
+#if (PAD_LIST)
+        (COMMAND_ATTRIBUTES)(0), // 0x0195
 #endif
-#if (PAD_LIST || CC_Policy_AC_SendSelect)
-        (COMMAND_ATTRIBUTES)(CC_Policy_AC_SendSelect * // 0x0196
-            (DECRYPT_2+ALLOW_TRIAL)),
+#if (PAD_LIST)
+        (COMMAND_ATTRIBUTES)(0), // 0x0196
 #endif
 #if (PAD_LIST || CC_CertifyX509)
         (COMMAND_ATTRIBUTES)(CC_CertifyX509 * // 0x0197

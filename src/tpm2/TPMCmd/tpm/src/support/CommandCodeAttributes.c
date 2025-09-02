@@ -411,9 +411,6 @@ BOOL IsWriteOperation(COMMAND_INDEX commandIndex  // IN: Command to check
 #  if CC_NV_Extend
             case TPM_CC_NV_Extend:
 #  endif
-#  if CC_AC_Send
-            case TPM_CC_AC_Send:
-#  endif
             // NV write lock counts as a write operation for authorization purposes.
             // We check to see if the NV is write locked before we do the
             // authorization. If it is locked, we fail the command early.

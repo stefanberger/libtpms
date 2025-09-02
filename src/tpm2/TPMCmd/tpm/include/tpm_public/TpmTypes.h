@@ -292,9 +292,6 @@ typedef UINT32 TPM_CC;
 #define TPM_CC_CreateLoaded               (TPM_CC)(0x00000191)
 #define TPM_CC_PolicyAuthorizeNV          (TPM_CC)(0x00000192)
 #define TPM_CC_EncryptDecrypt2            (TPM_CC)(0x00000193)
-#define TPM_CC_AC_GetCapability           (TPM_CC)(0x00000194)
-#define TPM_CC_AC_Send                    (TPM_CC)(0x00000195)
-#define TPM_CC_Policy_AC_SendSelect       (TPM_CC)(0x00000196)
 #define TPM_CC_CertifyX509                (TPM_CC)(0x00000197)
 #define TPM_CC_ACT_SetTimeout             (TPM_CC)(0x00000198)
 #define TPM_CC_ECC_Encrypt                (TPM_CC)(0x00000199)
@@ -442,9 +439,9 @@ typedef UINT32 TPM_CC;
      + (ADD_FILL || CC_CreateLoaded)                 /* 0x00000191 */ \
      + (ADD_FILL || CC_PolicyAuthorizeNV)            /* 0x00000192 */ \
      + (ADD_FILL || CC_EncryptDecrypt2)              /* 0x00000193 */ \
-     + (ADD_FILL || CC_AC_GetCapability)             /* 0x00000194 */ \
-     + (ADD_FILL || CC_AC_Send)                      /* 0x00000195 */ \
-     + (ADD_FILL || CC_Policy_AC_SendSelect)         /* 0x00000196 */ \
+     + ADD_FILL                                      /* 0x00000194 */ \
+     + ADD_FILL                                      /* 0x00000195 */ \
+     + ADD_FILL                                      /* 0x00000196 */ \
      + (ADD_FILL || CC_CertifyX509)                  /* 0x00000197 */ \
      + (ADD_FILL || CC_ACT_SetTimeout)               /* 0x00000198 */ \
      + (ADD_FILL || CC_ECC_Encrypt)                  /* 0x00000199 */ \
@@ -845,7 +842,6 @@ typedef UINT8 TPM_HT;
 #define TPM_HT_PERMANENT      (TPM_HT)(0x40)
 #define TPM_HT_TRANSIENT      (TPM_HT)(0x80)
 #define TPM_HT_PERSISTENT     (TPM_HT)(0x81)
-#define TPM_HT_AC             (TPM_HT)(0x90)
 
 // Table "Definition of TPM_RH Constants" (Part 2: Structures)
 typedef TPM_HANDLE TPM_RH;
@@ -929,12 +925,6 @@ typedef TPM_HANDLE TPM_HC;
 #define PERMANENT_NV_LAST     (TPM_HC)((PERMANENT_NV_FIRST + 0x00FFFFFF))
 #define PERMANENT_FIRST       (TPM_HC)(TPM_RH_FIRST)
 #define PERMANENT_LAST        (TPM_HC)(TPM_RH_LAST)
-#define HR_NV_AC              (TPM_HC)(((TPM_HT_NV_INDEX << HR_SHIFT) + 0xD00000))
-#define NV_AC_FIRST           (TPM_HC)((HR_NV_AC + 0))
-#define NV_AC_LAST            (TPM_HC)((HR_NV_AC + 0x0000FFFF))
-#define HR_AC                 (TPM_HC)(((UINT32)TPM_HT_AC << HR_SHIFT))		// libtpms changed: UBSAN
-#define AC_FIRST              (TPM_HC)((HR_AC + 0))
-#define AC_LAST               (TPM_HC)((HR_AC + 0x0000FFFF))
 
 // Table "Definition of TPM_PUB_KEY Constants" (Part 2: Structures)
 typedef UINT32 TPM_PUB_KEY;
@@ -1300,7 +1290,6 @@ typedef TPM_HANDLE TPMI_RH_NV_INDEX;          // (Part 2: Structures)
 typedef TPM_HANDLE TPMI_RH_NV_DEFINED_INDEX;  // (Part 2: Structures)
 typedef TPM_HANDLE TPMI_RH_NV_LEGACY_INDEX;   // (Part 2: Structures)
 typedef TPM_HANDLE TPMI_RH_NV_EXP_INDEX;      // (Part 2: Structures)
-typedef TPM_HANDLE TPMI_RH_AC;                // (Part 2: Structures)
 typedef TPM_HANDLE TPMI_RH_ACT;               // (Part 2: Structures)
 typedef TPM_ALG_ID TPMI_ALG_HASH;             // (Part 2: Structures)
 typedef TPM_ALG_ID TPMI_ALG_SYM;              // (Part 2: Structures)
@@ -2769,32 +2758,6 @@ typedef struct
     TPMS_CREATION_DATA creationData;
 } TPM2B_CREATION_DATA;
 
-// Table "Definition of TPM_AT Constants" (Part 2: Structures)
-typedef UINT32 TPM_AT;
-#define TYPE_OF_TPM_AT UINT32
-#define TPM_AT_ANY     (TPM_AT)(0x00000000)
-#define TPM_AT_ERROR   (TPM_AT)(0x00000001)
-#define TPM_AT_PV1     (TPM_AT)(0x00000002)
-#define TPM_AT_VEND    (TPM_AT)(0x80000000)
-
-// Table "Definition of TPM_AE Constants" (Part 2: Structures)
-typedef UINT32 TPM_AE;
-#define TYPE_OF_TPM_AE UINT32
-#define TPM_AE_NONE    (TPM_AE)(0x00000000)
-
-typedef struct
-{  // (Part 2: Structures)
-    TPM_AT tag;
-    UINT32 data;
-} TPMS_AC_OUTPUT;
-
-typedef struct
-{  // (Part 2: Structures)
-    UINT32         count;
-    TPMS_AC_OUTPUT acCapabilities[MAX_AC_CAPABILITIES];
-} TPML_AC_CAPABILITIES;
-
-//
 // Miscellaneous types not defined in the TPM specification but used by the
 // reference implementation.
 //
