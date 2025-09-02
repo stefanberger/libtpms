@@ -503,7 +503,7 @@ static TPM_RC TestRsaSignAndVerify(TPM_ALG_ID scheme, ALGORITHM_VECTOR* toTest)
     // if testing RSAPSS, do a verify of a known good signature. This ensures that
     // the validation function works.
 
-    if(TPM_RC_SUCCESS != TpmRsa_Sign(&testSig, &testObject, &testDigest, NULL))
+    if(TPM_RC_SUCCESS != CryptoRsa_Sign(&testSig, &testObject, &testDigest, NULL))
         SELF_TEST_FAILURE;
     // For RSASSA, make sure the results is what we are looking for
     if(testSig.sigAlg == TPM_ALG_RSASSA)

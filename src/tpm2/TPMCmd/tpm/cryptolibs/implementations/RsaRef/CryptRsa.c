@@ -570,7 +570,7 @@ CryptRSAPairwiseConsistencyTest(OBJECT *key)
 
     /* sign + verify */
     CryptoRand_DRBG_Generate(NULL, digest.t.buffer, digest.t.size);
-    retVal = TpmRsa_Sign(&sigOut, key, &digest, NULL);
+    retVal = CryptoRsa_Sign(&sigOut, key, &digest, NULL);
     if (retVal)
 	return retVal;
     return TpmRsa_ValidateSignature(&sigOut, key, &digest);

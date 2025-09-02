@@ -1620,7 +1620,7 @@ CryptoCommon_Sign(OBJECT*          signKey,     // IN: signing key
     {
 #if ALG_RSA
         case TPM_ALG_RSA:
-            result = TpmRsa_Sign(signature, signKey, digest, NULL);
+            result = CryptoRsa_Sign(signature, signKey, digest, NULL);
             break;
 #endif  // ALG_RSA
 #if ALG_ECC
