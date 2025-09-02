@@ -306,6 +306,13 @@ TPMI_ALG_HASH
 CryptoCommon_GetSignHashAlg(TPMT_SIGNATURE* auth  // IN: signature
 );
 
+//*** CryptoCommon_GetSignSchemeHashAlg()
+// Get the hash algorithm for digesting internal statements (e.g., attestation, tickets)
+// for the given signing scheme.
+TPMI_ALG_HASH
+CryptoCommon_GetSignSchemeHashAlg(TPMT_SIG_SCHEME* scheme  // IN: scheme
+);
+
 //*** CryptoCommon_SelectMac()
 // This function is used to set the MAC scheme based on the key parameters and
 // the input scheme.
@@ -409,6 +416,11 @@ BOOL CryptoCommon_IsAsymSignScheme(
     TPMI_ALG_PUBLIC publicType,  // IN: Type of the object
     TPM_ALG_ID      scheme       // IN: the scheme
 );
+
+//*** CryptoCommon_CompareSignSchemes()
+// This function checks that the two given signing schemes are the same.
+BOOL CryptoCommon_CompareSignSchemes(TPMT_SIG_SCHEME* schemeA,
+                                            TPMT_SIG_SCHEME* schemeB);
 
 //*** CryptoCommon_IsSchemeAnonymous()
 // This function is used to test a scheme to see if it is an anonymous scheme

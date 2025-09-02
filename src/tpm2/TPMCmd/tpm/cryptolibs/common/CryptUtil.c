@@ -38,7 +38,7 @@ static TPM_RC CryptHmacSign(TPMT_SIGNATURE* signature,  // OUT: signature
     if(signature->sigAlg == TPM_ALG_HMAC)
     {
         digestSize = CryptoCommon_HmacStart2B(&hmacState,
-                                              signature->signature.any.hashAlg,
+                                              signature->signature.hmac.hashAlg,
                                               &signKey->sensitive.sensitive.bits.b);
         CryptoCommon_DigestUpdate2B(&hmacState.hashState, &hashData->b);
         CryptoHash_HmacEnd(
@@ -83,10 +83,10 @@ static TPM_RC CryptHMACVerifySignature(
     // a matching scheme.
     if((keyScheme->scheme != TPM_ALG_NULL)
        && ((keyScheme->scheme != signature->sigAlg)
-           || (keyScheme->details.hmac.hashAlg != signature->signature.any.hashAlg)))
+           || (keyScheme->details.hmac.hashAlg != signature->signature.hmac.hashAlg)))
         return TPM_RC_SIGNATURE;
 
-    if (signature->signature.any.hashAlg == TPM_ALG_SHA1 &&			// libtpms added begin
+    if (signature->signature.hmac.hashAlg == TPM_ALG_SHA1 &&			// libtpms added begin
         RuntimeProfileRequiresAttributeFlags(&g_RuntimeProfile,
 					     RUNTIME_ATTRIBUTE_NO_SHA1_HMAC_VERIFICATION))
 	return TPM_RC_HASH;							// libtpms added end
@@ -97,9 +97,10 @@ static TPM_RC CryptHMACVerifySignature(
     CryptHmacSign(&test, signKey, hashData);
 
     // Compare digest
-    if(!MemoryEqual(&test.signature.hmac.digest,
-                    &signature->signature.hmac.digest,
-                    CryptoCommon_HashGetDigestSize(signature->signature.any.hashAlg)))
+    if(!MemoryEqual(
+           &test.signature.hmac.digest,
+           &signature->signature.hmac.digest,
+           CryptoCommon_HashGetDigestSize(signature->signature.hmac.hashAlg)))
         return TPM_RC_SIGNATURE;
 
     return TPM_RC_SUCCESS;
@@ -564,8 +565,8 @@ CryptoCommon_SecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key objec
         {
             // The encryption scheme is OAEP using the nameAlg of the encrypt key.
             TPMT_RSA_DECRYPT scheme;
-            scheme.scheme                 = TPM_ALG_OAEP;
-            scheme.details.anySig.hashAlg = encryptKey->publicArea.nameAlg;
+            scheme.scheme               = TPM_ALG_OAEP;
+            scheme.details.oaep.hashAlg = encryptKey->publicArea.nameAlg;
 
             // Create secret data from RNG
             CryptoRand_Generate(data->t.size, data->t.buffer);
@@ -1047,6 +1048,33 @@ void CryptComputeSymmetricUnique(
     TPM2B_DIGEST*   unique       // OUT: unique buffer
 )
 {
+    TPM2B* sensitiveBuffer;
+    switch(sensitive->sensitiveType)
+    {
+#if ALG_RSA
+        case TPM_ALG_RSA:
+            sensitiveBuffer = &sensitive->sensitive.rsa.b;
+            break;
+#endif  // ALG_RSA
+#if ALG_ECC
+        case TPM_ALG_ECC:
+            sensitiveBuffer = &sensitive->sensitive.ecc.b;
+            break;
+#endif  // ALG_ECC
+#if ALG_KEYEDHASH
+        case TPM_ALG_KEYEDHASH:
+            sensitiveBuffer = &sensitive->sensitive.bits.b;
+            break;
+#endif  // ALG_KEYEDHASH
+#if ALG_SYMCIPHER
+        case TPM_ALG_SYMCIPHER:
+            sensitiveBuffer = &sensitive->sensitive.sym.b;
+            break;
+#endif  // ALG_SYMCIPHER
+        default:
+            // Trying to compute the unique area for an unsupported type of object.
+            FAIL(FATAL_ERROR_INTERNAL);
+    }
     // For parents (symmetric and derivation), use an HMAC to compute
     // the 'unique' field
     if(IS_ATTRIBUTE(publicArea->objectAttributes, TPMA_OBJECT, restricted)
@@ -1056,8 +1084,7 @@ void CryptComputeSymmetricUnique(
         HMAC_STATE hmacState;
         unique->b.size = CryptoCommon_HmacStart2B(
             &hmacState, publicArea->nameAlg, &sensitive->seedValue.b);
-        CryptoCommon_DigestUpdate2B(&hmacState.hashState,
-                                    &sensitive->sensitive.any.b);
+        CryptoCommon_DigestUpdate2B(&hmacState.hashState, sensitiveBuffer);
         CryptoCommon_HmacEnd2B(&hmacState, &unique->b);
     }
     else
@@ -1066,7 +1093,7 @@ void CryptComputeSymmetricUnique(
         // Unique := Hash(sensitive->seedValue || sensitive->sensitive)
         unique->t.size = CryptoHash_HashStart(&hashState, publicArea->nameAlg);
         CryptoCommon_DigestUpdate2B(&hashState, &sensitive->seedValue.b);
-        CryptoCommon_DigestUpdate2B(&hashState, &sensitive->sensitive.any.b);
+        CryptoCommon_DigestUpdate2B(&hashState, sensitiveBuffer);
         CryptoCommon_HashEnd2B(&hashState, &unique->b);
     }
     return;
@@ -1261,6 +1288,45 @@ CryptoCommon_GetSignHashAlg(TPMT_SIGNATURE* auth  // IN: signature
     return TPM_ALG_NULL;
 }
 
+//*** CryptoCommon_GetSignSchemeHashAlg()
+// Get the hash algorithm for digesting internal attestation statements
+// for the given signing scheme.
+TPMI_ALG_HASH
+CryptoCommon_GetSignSchemeHashAlg(TPMT_SIG_SCHEME* scheme  // IN: scheme
+)
+{
+    switch(scheme->scheme)
+    {
+#if ALG_RSASSA
+        case TPM_ALG_RSASSA:
+            return scheme->details.rsassa.hashAlg;
+#endif  // ALG_RSASSA
+#if ALG_RSAPSS
+        case TPM_ALG_RSAPSS:
+            return scheme->details.rsapss.hashAlg;
+#endif  // ALG_RSAPSS
+#if ALG_ECDSA
+        case TPM_ALG_ECDSA:
+            return scheme->details.ecdsa.hashAlg;
+#endif  // ALG_ECDSA
+#if ALG_ECDAA
+        case TPM_ALG_ECDAA:
+            return scheme->details.ecdaa.hashAlg;
+#endif  // ALG_ECDAA
+#if ALG_SM2
+        case TPM_ALG_SM2:
+            return scheme->details.sm2.hashAlg;
+#endif  // ALG_SM2
+#if ALG_ECSCHNORR
+        case TPM_ALG_ECSCHNORR:
+            return scheme->details.ecschnorr.hashAlg;
+#endif  // ALG_ECSCHNORR
+        case TPM_ALG_HMAC:
+            return scheme->details.hmac.hashAlg;
+    }
+    return TPM_ALG_NULL;
+}
+
 //*** CryptIsSplitSign()
 // This function us used to determine if the signing operation is a split
 // signing operation that required a TPM2_Commit().
@@ -1385,23 +1451,75 @@ static BOOL CryptIsValidSignScheme(
     // Ensure that a valid hash algorithm is specified. Pass 'flag' = FALSE to
     // indicate that TPM_ALG_NULL should not be treated as valid.
     //
-    // NOTE: 'details' is of type TPMU_SIG_SCHEME which is a union of many
-    // different signature scheme types. In all these types (including the type
-    // of 'any'), the very first member is of type TPMI_ALG_HASH. Therefore,
-    // when 'any.hashAlg' is set to a valid hash algorithm ID, the hash for any
-    // signature scheme type will also be a valid hash algorithm ID. (All valid
-    // hash algorithm IDs are the same for all signature scheme types.)
-    if(!CryptoHash_IsValidAlg(scheme->details.any.hashAlg, /* flag = */ FALSE))
+    switch(scheme->scheme)
     {
-        isValidSignScheme = FALSE;
+#if ALG_RSASSA
+        case TPM_ALG_RSASSA:
+            isValidSignScheme =
+                isValidSignScheme
+                && CryptoHash_IsValidAlg(scheme->details.rsassa.hashAlg,
+                                         /* flag = */ FALSE);
+            break;
+#endif  // ALG_RSASSA
+#if ALG_RSAPSS
+        case TPM_ALG_RSAPSS:
+            isValidSignScheme =
+                isValidSignScheme
+                && CryptoHash_IsValidAlg(scheme->details.rsapss.hashAlg,
+                                         /* flag = */ FALSE);
+            break;
+#endif  // ALG_RSAPSS
+#if ALG_ECDSA
+        case TPM_ALG_ECDSA:
+            isValidSignScheme =
+                isValidSignScheme
+                && CryptoHash_IsValidAlg(scheme->details.ecdsa.hashAlg,
+                                         /* flag = */ FALSE);
+            break;
+#endif  // ALG_ECDSA
+#if ALG_ECDAA
+        case TPM_ALG_ECDAA:
+            // The ECDAA scheme contains a counter value, which we need to ignore for the check.
+            isValidSignScheme =
+                isValidSignScheme
+                && CryptoHash_IsValidAlg(scheme->details.ecdaa.hashAlg,
+                                         /* flag = */ FALSE);
+            break;
+#endif  // ALG_ECDAA
+#if ALG_SM2
+        case TPM_ALG_SM2:
+            isValidSignScheme = isValidSignScheme
+                                && CryptoHash_IsValidAlg(scheme->details.sm2.hashAlg,
+                                                         /* flag = */ FALSE);
+            break;
+#endif  // ALG_SM2
+#if ALG_ECSCHNORR
+        case TPM_ALG_ECSCHNORR:
+            isValidSignScheme =
+                isValidSignScheme
+                && CryptoHash_IsValidAlg(scheme->details.ecschnorr.hashAlg,
+                                         /* flag = */ FALSE);
+            break;
+#endif  // ALG_ECSCHNORR
+        case TPM_ALG_HMAC:
+            isValidSignScheme = isValidSignScheme
+                                && CryptoHash_IsValidAlg(scheme->details.hmac.hashAlg,
+                                                         /* flag = */ FALSE);
+            break;
+        case TPM_ALG_NULL:
+            // Nothing to do
+            break;
+        default:
+            // Unrecognized scheme.
+            return FALSE;
     }
-
     return isValidSignScheme;
 }
 
-//*** CompareSignSchemes()
+//*** CryptoCommon_CompareSignSchemes()
 // This function checks that the two given signing schemes are the same.
-static BOOL CompareSignSchemes(TPMT_SIG_SCHEME* schemeA, TPMT_SIG_SCHEME* schemeB)
+BOOL CryptoCommon_CompareSignSchemes(TPMT_SIG_SCHEME* schemeA,
+                                     TPMT_SIG_SCHEME* schemeB)
 {
     // Check that the scheme algs are equal.
     if(schemeA->scheme != schemeB->scheme)
@@ -1536,9 +1654,8 @@ BOOL CryptoCommon_SelectSignScheme(OBJECT*          signObject,  // IN: signing 
     // of the setting of scheme
     if(signObject == NULL)
     {
-        OK                          = TRUE;
-        scheme->scheme              = TPM_ALG_NULL;
-        scheme->details.any.hashAlg = TPM_ALG_NULL;
+        OK             = TRUE;
+        scheme->scheme = TPM_ALG_NULL;
     }
     else
     {
@@ -1646,7 +1763,7 @@ BOOL CryptoCommon_SelectSignScheme(OBJECT*          signObject,  // IN: signing 
             // NOTE: the reason that there is no copy here is that the input
             // might contain extra data for a split signing scheme and that
             // data is not in the object so, it has to be preserved.
-            OK = CompareSignSchemes(&objectScheme, scheme);
+            OK = CryptoCommon_CompareSignSchemes(&objectScheme, scheme);
         }
 
         if(OK)
@@ -1766,6 +1883,7 @@ CryptoCommon_Sign(OBJECT*          signKey,     // IN: signing key
 )
 {
     TPM_RC result = TPM_RC_SCHEME;
+    TPM_ALG_ID hashAlg;				// libtpms added
 
     // Initialize signature scheme
     signature->sigAlg = signScheme->scheme;
@@ -1775,27 +1893,102 @@ CryptoCommon_Sign(OBJECT*          signKey,     // IN: signing key
     if((signature->sigAlg == TPM_ALG_NULL) || (signKey == NULL))
         return TPM_RC_SUCCESS;
 
-    // Initialize signature hash
-    // Note: need to do the check for TPM_ALG_NULL first because the null scheme
-    // doesn't have a hashAlg member.
-    signature->signature.any.hashAlg = signScheme->details.any.hashAlg;
+    switch(signature->sigAlg)
+    {
+#if ALG_RSASSA
+        case TPM_ALG_RSASSA:
+            signature->signature.rsassa.hash = signScheme->details.rsassa.hashAlg;
+            break;
+#endif  // ALG_RSASSA
+#if ALG_RSAPSS
+        case TPM_ALG_RSAPSS:
+            signature->signature.rsapss.hash = signScheme->details.rsapss.hashAlg;
+            break;
+#endif  // ALG_RSAPSS
+#if ALG_ECDSA
+        case TPM_ALG_ECDSA:
+            signature->signature.ecdsa.hash = signScheme->details.ecdsa.hashAlg;
+            break;
+#endif  // ALG_ECDSA
+#if ALG_ECDAA
+        case TPM_ALG_ECDAA:
+            // Note: We don't copy the commit count here, because we pass it in to CryptoEcc_Sign below.
+            signature->signature.ecdaa.hash = signScheme->details.ecdaa.hashAlg;
+            break;
+#endif  // ALG_ECDAA
+#if ALG_SM2
+        case TPM_ALG_SM2:
+            signature->signature.sm2.hash = signScheme->details.sm2.hashAlg;
+            break;
+#endif  // ALG_SM2
+#if ALG_ECSCHNORR
+        case TPM_ALG_ECSCHNORR:
+            signature->signature.ecschnorr.hash =
+                signScheme->details.ecschnorr.hashAlg;
+            break;
+#endif  // ALG_ECSCHNORR
+        case TPM_ALG_HMAC:
+            signature->signature.hmac.hashAlg = signScheme->details.hmac.hashAlg;
+            break;
+        default:
+            // Unrecognized scheme
+            return TPM_RC_SCHEME;
+    }
 
-    switch(signKey->publicArea.type)				// libtpms added begin
-	{
-	  case TPM_ALG_RSA:
-	  case TPM_ALG_ECC:
-	    if (signScheme->details.any.hashAlg == TPM_ALG_SHA1 &&
-		RuntimeProfileRequiresAttributeFlags(&g_RuntimeProfile,
-						     RUNTIME_ATTRIBUTE_NO_SHA1_SIGNING))
-		return TPM_RC_HASH;
-	    break;
-	  case TPM_ALG_KEYEDHASH:
-	    if (signScheme->details.any.hashAlg == TPM_ALG_SHA1 &&
-		RuntimeProfileRequiresAttributeFlags(&g_RuntimeProfile,
-						     RUNTIME_ATTRIBUTE_NO_SHA1_HMAC_CREATION))
-		return TPM_RC_HASH;
-	    break;
-	}							// libtpms added end
+    switch(signature->sigAlg)					// libtpms added begin
+    {
+#if ALG_RSASSA
+        case TPM_ALG_RSASSA:
+            hashAlg = signScheme->details.rsassa.hashAlg;
+            break;
+#endif  // ALG_RSASSA
+#if ALG_RSAPSS
+        case TPM_ALG_RSAPSS:
+            hashAlg = signScheme->details.rsapss.hashAlg;
+            break;
+#endif  // ALG_RSAPSS
+#if ALG_ECDSA
+        case TPM_ALG_ECDSA:
+            hashAlg = signScheme->details.ecdsa.hashAlg;
+            break;
+#endif  // ALG_ECDSA
+#if ALG_ECDAA
+        case TPM_ALG_ECDAA:
+            hashAlg = signScheme->details.ecdaa.hashAlg;
+            break;
+#endif  // ALG_ECDAA
+#if ALG_SM2
+        case TPM_ALG_SM2:
+            hashAlg = signScheme->details.sm2.hashAlg;
+            break;
+#endif  // ALG_SM2
+#if ALG_ECSCHNORR
+        case TPM_ALG_ECSCHNORR:
+            hashAlg = signScheme->details.ecschnorr.hashAlg;
+            break;
+#endif  // ALG_ECSCHNORR
+        case TPM_ALG_HMAC:
+            hashAlg = signScheme->details.hmac.hashAlg;
+            break;
+        default:
+            // Unrecognized scheme
+            return TPM_RC_SCHEME;
+    }
+    switch(signature->sigAlg)
+    {
+        case TPM_ALG_HMAC:
+            if (hashAlg == TPM_ALG_SHA1 &&
+                RuntimeProfileRequiresAttributeFlags(&g_RuntimeProfile,
+                                                     RUNTIME_ATTRIBUTE_NO_SHA1_HMAC_CREATION))
+                return TPM_RC_HASH;
+            break;
+        default:
+            if (hashAlg == TPM_ALG_SHA1 &&
+                RuntimeProfileRequiresAttributeFlags(&g_RuntimeProfile,
+                                                     RUNTIME_ATTRIBUTE_NO_SHA1_SIGNING))
+                return TPM_RC_HASH;
+            break;
+    }							// libtpms added end
 
     // perform sign operation based on different key type
     switch(signKey->publicArea.type)
@@ -1807,7 +2000,7 @@ CryptoCommon_Sign(OBJECT*          signKey,     // IN: signing key
 #endif  // ALG_RSA
 #if ALG_ECC
         case TPM_ALG_ECC:
-            // The reason that signScheme is passed to TpmEcc_Sign but not to the
+            // The reason that signScheme is passed to CryptoEcc_Sign but not to the
             // other signing methods is that the signing for ECC may be split and
             // need the 'r' value that is in the scheme but not in the signature.
             result = CryptoEcc_Sign(

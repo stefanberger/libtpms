@@ -499,12 +499,12 @@ LIB_EXPORT TPM_RC CryptoRsa_ValidateSignature(
         switch(sig->sigAlg)
         {
             case TPM_ALG_RSAPSS:
-                retVal = TpmRsa_PssDecode(sig->signature.any.hashAlg,
+                retVal = TpmRsa_PssDecode(sig->signature.rsapss.hash,
                                           &digest->b,
-                                          &sig->signature.rsassa.sig.b);
+                                          &sig->signature.rsapss.sig.b);
                 break;
             case TPM_ALG_RSASSA:
-                retVal = TpmRsa_RSASSA_Decode(sig->signature.any.hashAlg,
+                retVal = TpmRsa_RSASSA_Decode(sig->signature.rsassa.hash,
                                               &digest->b,
                                               &sig->signature.rsassa.sig.b);
                 break;

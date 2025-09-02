@@ -341,6 +341,7 @@ CryptoRsa_ValidateSignature(
     EVP_PKEY_CTX   *ctx = NULL;
     const EVP_MD   *md;
     const char     *digestname;
+    TPM_ALG_ID      hashAlg;
 
     //
     // Fatal programming errors
@@ -349,9 +350,11 @@ CryptoRsa_ValidateSignature(
 	{
 	  case TPM_ALG_RSAPSS:
 	    padding = RSA_PKCS1_PSS_PADDING;
+	    hashAlg = sig->signature.rsapss.hash;
 	    break;
 	  case TPM_ALG_RSASSA:
 	    padding = RSA_PKCS1_PADDING;
+	    hashAlg = sig->signature.rsassa.hash;
 	    break;
 	  default:
 	    return TPM_RC_SCHEME;
@@ -365,12 +368,12 @@ CryptoRsa_ValidateSignature(
     if (retVal != TPM_RC_SUCCESS)
         return retVal;
 
-    if (sig->signature.any.hashAlg == TPM_ALG_SHA1 &&		// libtpms added begin
+    if (hashAlg == TPM_ALG_SHA1 &&
 	RuntimeProfileRequiresAttributeFlags(&g_RuntimeProfile,
 					     RUNTIME_ATTRIBUTE_NO_SHA1_VERIFICATION))
-	ERROR_EXIT(TPM_RC_HASH);				// libtpms added end
+	ERROR_EXIT(TPM_RC_HASH);
 
-    digestname = GetDigestNameByHashAlg(sig->signature.any.hashAlg);
+    digestname = GetDigestNameByHashAlg(hashAlg);
     if (digestname == NULL)
         ERROR_EXIT(TPM_RC_VALUE);
 

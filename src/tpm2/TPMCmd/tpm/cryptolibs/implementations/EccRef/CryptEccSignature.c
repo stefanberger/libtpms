@@ -160,7 +160,7 @@ LIB_EXPORT TPM_RC CryptoEcc_ValidateSignature(
 #  if ALG_ECSCHNORR
         case TPM_ALG_ECSCHNORR:
             retVal = TpmEcc_ValidateSignatureEcSchnorr(
-                bnR, bnS, signature->signature.any.hashAlg, E, ecQ, digest);
+                bnR, bnS, signature->signature.ecschnorr.hash, E, ecQ, digest);
             break;
 #  endif
 #  if ALG_SM2

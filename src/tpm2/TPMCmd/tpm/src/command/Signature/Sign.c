@@ -93,6 +93,7 @@ TPM2_Sign(Sign_In*  in,  // IN: input parameter list
     TPM_RC            result;
     TPMT_TK_HASHCHECK ticket;
     OBJECT*           signObject = HandleToObject(in->keyHandle);
+    TPMI_ALG_HASH     hashAlg;
     //
     // Input Validation
     if(!IsSigningObject(signObject))
@@ -113,6 +114,7 @@ TPM2_Sign(Sign_In*  in,  // IN: input parameter list
     {
         return TPM_RCS_SCHEME + RC_Sign_inScheme;
     }
+    hashAlg = CryptoCommon_GetSignSchemeHashAlg(&in->inScheme);
 
     // If validation is provided, or the key is restricted, check the ticket
     if(in->validation.digest.t.size != 0
@@ -120,10 +122,8 @@ TPM2_Sign(Sign_In*  in,  // IN: input parameter list
            signObject->publicArea.objectAttributes, TPMA_OBJECT, restricted))
     {
         // Compute and compare ticket
-        result = CryptoCommon_TicketComputeHashCheck(in->validation.hierarchy,
-                                                     in->inScheme.details.any.hashAlg,
-                                                     &in->digest,
-                                                     &ticket);
+        result = CryptoCommon_TicketComputeHashCheck(
+            in->validation.hierarchy, hashAlg, &in->digest, &ticket);
         if(result != TPM_RC_SUCCESS)
             return result;
 
@@ -136,8 +136,7 @@ TPM2_Sign(Sign_In*  in,  // IN: input parameter list
     // NOTE: this does not guarantee that the 'digest' is actually produced using
     // the indicated hash algorithm, but at least it might be.
     {
-        if(in->digest.t.size
-           != CryptoCommon_HashGetDigestSize(in->inScheme.details.any.hashAlg))
+        if(in->digest.t.size != CryptoCommon_HashGetDigestSize(hashAlg))
             return TPM_RCS_SIZE + RC_Sign_digest;
     }
 

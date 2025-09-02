@@ -371,7 +371,6 @@ static TPM_RC TestRsaEncryptDecrypt(TPM_ALG_ID        scheme,  // IN: the scheme
     testObject.attributes.privateExp = CLEAR;			// libtpms: keep
     RsaKeyInitialize(&testObject);
     rsaScheme.scheme                 = scheme;
-    rsaScheme.details.anySig.hashAlg = DEFAULT_TEST_HASH;
     CLEAR_BOTH(scheme);
     CLEAR_BOTH(TPM_ALG_NULL);
     if(scheme == TPM_ALG_NULL)
@@ -412,6 +411,7 @@ static TPM_RC TestRsaEncryptDecrypt(TPM_ALG_ID        scheme,  // IN: the scheme
         // to test that algorithm before use.
         if(scheme == TPM_ALG_OAEP)
         {
+            rsaScheme.details.oaep.hashAlg = DEFAULT_TEST_HASH;
             TEST_DEFAULT_TEST_HASH(toTest);
             kvtValue  = &c_OaepKvt;
             testLabel = OAEP_TEST_STRING;
@@ -631,7 +631,6 @@ static TPM_RC TestEccSignAndVerify(TPM_ALG_ID scheme, ALGORITHM_VECTOR* toTest)
     testSig.signature.ecdsa.hash     = DEFAULT_TEST_HASH;
 
     eccScheme.scheme                 = scheme;
-    eccScheme.details.anySig.hashAlg = DEFAULT_TEST_HASH;
 
     CLEAR_BOTH(scheme);
     CLEAR_BOTH(TPM_ALG_ECDH);
@@ -640,10 +639,12 @@ static TPM_RC TestEccSignAndVerify(TPM_ALG_ID scheme, ALGORITHM_VECTOR* toTest)
     switch(scheme)
     {
         case TPM_ALG_ECDSA:
+            eccScheme.details.ecdsa.hashAlg = DEFAULT_TEST_HASH;
             LoadEccParameter(&testSig.signature.ecdsa.signatureR, &c_TestEcDsa_r);
             LoadEccParameter(&testSig.signature.ecdsa.signatureS, &c_TestEcDsa_s);
             break;
         case TPM_ALG_ECSCHNORR:
+            eccScheme.details.ecschnorr.hashAlg = DEFAULT_TEST_HASH;
             LoadEccParameter(&testSig.signature.ecschnorr.signatureR,
                              &c_TestEcSchnorr_r);
             LoadEccParameter(&testSig.signature.ecschnorr.signatureS,

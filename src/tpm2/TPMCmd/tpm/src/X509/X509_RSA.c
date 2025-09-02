@@ -20,8 +20,24 @@ INT16
 X509AddSigningAlgorithmRSA(
     OBJECT* signKey, TPMT_SIG_SCHEME* scheme, ASN1MarshalContext* ctx)
 {
-    TPM_ALG_ID hashAlg = scheme->details.any.hashAlg;
-    PHASH_DEF  hashDef = CryptoHash_GetHashDef(hashAlg);
+    TPM_ALG_ID hashAlg;
+    PHASH_DEF  hashDef;
+ 
+    switch (scheme->scheme)
+    {
+        case TPM_ALG_RSASSA:
+            hashAlg = scheme->details.rsassa.hashAlg;
+            break;
+
+        case TPM_ALG_RSAPSS:
+            hashAlg = scheme->details.rsapss.hashAlg;
+            break;
+
+        default:
+            return 0;
+    }
+    hashDef = CryptoHash_GetHashDef(hashAlg);
+ 
     //
     NOT_REFERENCED(signKey);
     // return failure if hash isn't implemented

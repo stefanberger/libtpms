@@ -43,6 +43,7 @@ TPM2_CertifyX509(CertifyX509_In*  in,  // IN: input parameter list
     ASN1UnmarshalContext ctx;
     ASN1MarshalContext   ctxOut;
     pAssert_RC(object != NULL);
+    TPM_ALG_ID           hashAlg;
 
     // certTBS holds an array of pointers and lengths. Each entry references the
     // corresponding value in a TBSCertificate structure. For example, the 1th
@@ -217,8 +218,31 @@ TPM2_CertifyX509(CertifyX509_In*  in,  // IN: input parameter list
     if(ctxOut.offset < 0)
         return TPM_RC_FAILURE;
     // Create the tbsDigest to sign
+
+    switch(in->inScheme.scheme)
+    {
+#if ALG_RSASSA
+        case TPM_ALG_RSASSA:
+            hashAlg = in->inScheme.details.rsassa.hashAlg;
+            break;
+#endif  // ALG_RSASSA
+#if ALG_RSAPSS
+        case TPM_ALG_RSAPSS:
+            hashAlg = in->inScheme.details.rsapss.hashAlg;
+            break;
+#endif  // ALG_RSAPSS
+#if ALG_ECDSA
+        case TPM_ALG_ECDSA:
+            hashAlg = in->inScheme.details.ecdsa.hashAlg;
+            break;
+#endif  // ALG_ECDSA
+        default:
+            return TPM_RCS_SCHEME + RC_CertifyX509_inScheme;
+    }
+    
     out->tbsDigest.t.size =
-        CryptoHash_HashStart(&hash, in->inScheme.details.any.hashAlg);
+        CryptoHash_HashStart(&hash, hashAlg);
+    
     for(i = 0; i < REF_COUNT; i++)
 	CryptoHash_DigestUpdate(&hash, certTBS[i].len, certTBS[i].buf);
     CryptoCommon_HashEnd2B(&hash, &out->tbsDigest.b);

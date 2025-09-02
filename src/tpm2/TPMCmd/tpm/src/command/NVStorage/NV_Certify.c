@@ -149,13 +149,21 @@ TPM2_NV_Certify(NV_Certify_In*  in,  // IN: input parameter list
     }
     else
     {
-        HASH_STATE hashState;
+        TPMI_ALG_HASH hashAlg;
+        HASH_STATE    hashState;
+
+        hashAlg = CryptoCommon_GetSignSchemeHashAlg(&in->inScheme);
+        if(hashAlg == TPM_ALG_NULL)
+        {
+            return TPM_RCS_SCHEME + RC_NV_Certify_inScheme;
+        }
+
         // This is to sign a digest of the data
         certifyInfo.type = TPM_ST_ATTEST_NV_DIGEST;
         // Initialize the hash before calling the function to add the Index data to
         // the hash.
         certifyInfo.attested.nvDigest.nvDigest.t.size =
-            CryptoHash_HashStart(&hashState, in->inScheme.details.any.hashAlg);
+            CryptoHash_HashStart(&hashState, hashAlg);
         NvHashIndexData(
             &hashState, nvIndex, locator, 0, nvIndex->publicArea.dataSize);
         CryptoCommon_HashEnd2B(&hashState, &certifyInfo.attested.nvDigest.nvDigest.b);

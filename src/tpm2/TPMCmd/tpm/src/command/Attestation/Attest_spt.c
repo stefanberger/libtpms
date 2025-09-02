@@ -120,9 +120,16 @@ SignAttestInfo(OBJECT*          signKey,         // IN: sign object
     }
     else
     {
-        TPMI_ALG_HASH hashAlg;
-        // Compute hash
-        hashAlg = scheme->details.any.hashAlg;
+        // For now, all supported attestation signing algorithms
+        // sign digests. This won't be true for e.g., ML-DSA and EdDSA.
+        TPMI_ALG_HASH hashAlg = CryptoCommon_GetSignSchemeHashAlg(scheme);
+        if(hashAlg == TPM_ALG_NULL)
+        {
+            // This indicates an internal error - an internal routine asked the
+            // TPM to sign using an unsupported algorithm.
+            FAIL_RC(FATAL_ERROR_INTERNAL);
+        }
+
         // need to set the receive buffer to get something put in it
         digest.t.size = sizeof(digest.t.buffer);
         digest.t.size = CryptoCommon_HashBlock(hashAlg,

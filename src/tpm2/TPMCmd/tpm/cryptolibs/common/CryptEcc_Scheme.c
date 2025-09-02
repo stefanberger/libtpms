@@ -12,20 +12,56 @@
 //      TRUE        'scheme' is set
 //      FALSE       'scheme' is not valid (it may have been changed).
 BOOL CryptoCommon_EccSelectScheme(OBJECT* key,  //IN: key containing default scheme
-                                  TPMT_KDF_SCHEME* scheme  // IN: a decrypt scheme
+                                  TPMT_KDF_SCHEME* scheme  // IN/OUT: a decrypt scheme
 )
 {
     TPMT_KDF_SCHEME* keyScheme = &key->publicArea.parameters.eccDetail.kdf;
 
-    // Get sign object pointer
+    // If the input scheme is NULL, just return the key scheme.
     if(scheme->scheme == TPM_ALG_NULL)
+    {
         *scheme = *keyScheme;
+        return TRUE;
+    }
+
+    // If the key scheme is NULL, just return the provided scheme unmodified.
     if(keyScheme->scheme == TPM_ALG_NULL)
-        keyScheme = scheme;
-    return (
-        scheme->scheme != TPM_ALG_NULL
-        && (keyScheme->scheme == scheme->scheme
-            && keyScheme->details.anyKdf.hashAlg == scheme->details.anyKdf.hashAlg));
+    {
+        return TRUE;
+    }
+
+    // If both the input scheme and the key scheme are not NULL, ensure they are
+    // the same.
+    if(scheme->scheme != keyScheme->scheme)
+    {
+        return FALSE;
+    }
+    switch(scheme->scheme)
+    {
+#if ALG_MGF1
+        case TPM_ALG_MGF1:
+            return scheme->details.mgf1.hashAlg == keyScheme->details.mgf1.hashAlg;
+#endif  // ALG_MGF1
+#if ALG_KDF1_SP800_56A
+        case TPM_ALG_KDF1_SP800_56A:
+            return scheme->details.kdf1_sp800_56a.hashAlg
+                   == keyScheme->details.kdf1_sp800_56a.hashAlg;
+#endif  // ALG_KDF1_SP800_56A
+#if ALG_KDF2
+        case TPM_ALG_KDF2:
+            return scheme->details.kdf2.hashAlg == keyScheme->details.kdf2.hashAlg;
+#endif  // ALG_KDF2
+#if ALG_KDF1_SP800_108
+        case ALG_KDF1_SP800_108:
+            return scheme->details.kdf1_sp800_108.hashAlg
+                   == keyScheme->details.kdf1_sp800_108.hashAlg;
+#endif  // ALG_KDF1_SP800_108
+        default:
+            // Unsupported KDF scheme for ECC_Encrypt
+            return FALSE;
+    }
+
+    return TRUE;
 }
 
 //*** CryptoCommon_GetCurveSignScheme()
