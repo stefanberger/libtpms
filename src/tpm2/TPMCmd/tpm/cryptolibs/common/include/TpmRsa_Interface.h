@@ -86,7 +86,7 @@ LIB_EXPORT TPM_RC CryptoRsa_Sign(TPMT_SIGNATURE* sigOut,
                               //      to use (mostly for testing)
 );
 
-//*** TpmRsa_ValidateSignature()
+//*** CryptoRsa_ValidateSignature()
 // This function is used to validate an RSA signature. If the signature is valid
 // TPM_RC_SUCCESS is returned. If the signature is not valid, TPM_RC_SIGNATURE is
 // returned. Other return codes indicate either parameter problems or fatal errors.
@@ -95,7 +95,7 @@ LIB_EXPORT TPM_RC CryptoRsa_Sign(TPMT_SIGNATURE* sigOut,
 //      TPM_RC_SIGNATURE    the signature does not check
 //      TPM_RC_SCHEME       unsupported scheme or hash algorithm
 //
-LIB_EXPORT TPM_RC TpmRsa_ValidateSignature(
+LIB_EXPORT TPM_RC CryptoRsa_ValidateSignature(
     TPMT_SIGNATURE* sig,    // IN: signature
     OBJECT*         key,    // IN: public modulus
     TPM2B_DIGEST*   digest  // IN: The digest being validated

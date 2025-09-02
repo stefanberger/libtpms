@@ -515,7 +515,8 @@ static TPM_RC TestRsaSignAndVerify(TPM_ALG_ID scheme, ALGORITHM_VECTOR* toTest)
             SELF_TEST_FAILURE;
     }
     // See if the TPM will validate its own signatures
-    if(TPM_RC_SUCCESS != TpmRsa_ValidateSignature(&testSig, &testObject, &testDigest))
+    if(TPM_RC_SUCCESS
+       != CryptoRsa_ValidateSignature(&testSig, &testObject, &testDigest))
         SELF_TEST_FAILURE;
     // If this is RSAPSS, check the verification with known signature
     // Have to copy because  CrytpRsaValidateSignature() eats the signature
@@ -525,7 +526,7 @@ static TPM_RC TestRsaSignAndVerify(TPM_ALG_ID scheme, ALGORITHM_VECTOR* toTest)
                      (P2B)&c_RsapssKvt,
                      sizeof(testSig.signature.rsapss.sig.t.buffer));
         if(TPM_RC_SUCCESS
-           != TpmRsa_ValidateSignature(&testSig, &testObject, &testDigest))
+           != CryptoRsa_ValidateSignature(&testSig, &testObject, &testDigest))
             SELF_TEST_FAILURE;
     }
     return result;

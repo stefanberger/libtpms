@@ -329,7 +329,7 @@ CryptoRsa_Sign(
 }
 
 LIB_EXPORT TPM_RC
-CryptRsaValidateSignatureOssl(
+CryptoRsa_ValidateSignature(
     TPMT_SIGNATURE *sig,           // IN: signature
     OBJECT         *key,           // IN: public modulus
     TPM2B_DIGEST   *digest         // IN: The digest being validated
