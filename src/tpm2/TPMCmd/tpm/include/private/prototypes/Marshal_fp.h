@@ -293,7 +293,9 @@ extern "C" {
     UINT16
     TPMT_KDF_SCHEME_Marshal(TPMT_KDF_SCHEME *source, BYTE **buffer, INT32 *size);
     UINT16
-    TPMU_ASYM_SCHEME_Marshal(TPMU_ASYM_SCHEME  *source, BYTE **buffer, INT32 *size, UINT32 selector);
+    TPMU_RSA_SCHEME_Marshal(TPMU_RSA_SCHEME *source, BYTE **buffer, INT32 *size, UINT32 selector);
+    UINT16
+    TPMU_ECC_SCHEME_Marshal(TPMU_ECC_SCHEME *source, BYTE **buffer, INT32 *size, UINT32 selector);
     UINT16
     TPMI_ALG_RSA_SCHEME_Marshal(TPMI_ALG_RSA_SCHEME *source, BYTE **buffer, INT32 *size);
     UINT16

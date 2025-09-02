@@ -1627,7 +1627,41 @@ TPMT_KDF_SCHEME_Marshal(TPMT_KDF_SCHEME *source, BYTE **buffer, INT32 *size)
 /* Table 2:159 - Definition of TPMU_ASYM_SCHEME Union (StructuresTable()) */
 
 UINT16
-TPMU_ASYM_SCHEME_Marshal(TPMU_ASYM_SCHEME  *source, BYTE **buffer, INT32 *size, UINT32 selector)
+TPMU_RSA_SCHEME_Marshal(TPMU_RSA_SCHEME *source, BYTE **buffer, INT32 *size, UINT32 selector)
+{
+    UINT16 written = 0;
+
+    switch (selector) {
+#if ALG_RSASSA
+      case TPM_ALG_RSASSA:
+	written += TPMS_SIG_SCHEME_RSASSA_Marshal(&source->rsassa, buffer, size);
+	break;
+#endif
+#if ALG_RSAPSS
+      case TPM_ALG_RSAPSS:
+	written += TPMS_SIG_SCHEME_RSAPSS_Marshal(&source->rsapss, buffer, size);
+	break;
+#endif
+#if ALG_RSAES
+      case TPM_ALG_RSAES:
+	written += TPMS_ENC_SCHEME_RSAES_Marshal(&source->rsaes, buffer, size);
+	break;
+#endif
+#if ALG_OAEP
+      case TPM_ALG_OAEP:
+	written += TPMS_ENC_SCHEME_OAEP_Marshal(&source->oaep, buffer, size);
+	break;
+#endif
+      case TPM_ALG_NULL:
+	break;
+      default:
+	pAssert(FALSE);
+    }
+    return written;
+}
+
+UINT16
+TPMU_ECC_SCHEME_Marshal(TPMU_ECC_SCHEME *source, BYTE **buffer, INT32 *size, UINT32 selector)
 {
     UINT16 written = 0;
 
@@ -1640,16 +1674,6 @@ TPMU_ASYM_SCHEME_Marshal(TPMU_ASYM_SCHEME  *source, BYTE **buffer, INT32 *size, 
 #if ALG_ECMQV
       case TPM_ALG_ECMQV:
 	written += TPMS_KEY_SCHEME_ECMQV_Marshal(&source->ecmqv, buffer, size);
-	break;
-#endif
-#if ALG_RSASSA
-      case TPM_ALG_RSASSA:
-	written += TPMS_SIG_SCHEME_RSASSA_Marshal(&source->rsassa, buffer, size);
-	break;
-#endif
-#if ALG_RSAPSS
-      case TPM_ALG_RSAPSS:
-	written += TPMS_SIG_SCHEME_RSAPSS_Marshal(&source->rsapss, buffer, size);
 	break;
 #endif
 #if ALG_ECDSA
@@ -1670,16 +1694,6 @@ TPMU_ASYM_SCHEME_Marshal(TPMU_ASYM_SCHEME  *source, BYTE **buffer, INT32 *size, 
 #if ALG_ECSCHNORR
       case TPM_ALG_ECSCHNORR:
 	written += TPMS_SIG_SCHEME_ECSCHNORR_Marshal(&source->ecschnorr, buffer, size);
-	break;
-#endif
-#if ALG_RSAES
-      case TPM_ALG_RSAES:
-	written += TPMS_ENC_SCHEME_RSAES_Marshal(&source->rsaes, buffer, size);
-	break;
-#endif
-#if ALG_OAEP
-      case TPM_ALG_OAEP:
-	written += TPMS_ENC_SCHEME_OAEP_Marshal(&source->oaep, buffer, size);
 	break;
 #endif
       case TPM_ALG_NULL:
@@ -1708,7 +1722,7 @@ TPMT_RSA_SCHEME_Marshal(TPMT_RSA_SCHEME *source, BYTE **buffer, INT32 *size)
     UINT16 written = 0;
 
     written += TPMI_ALG_RSA_SCHEME_Marshal(&source->scheme, buffer, size);
-    written += TPMU_ASYM_SCHEME_Marshal(&source->details, buffer, size, source->scheme);
+    written += TPMU_RSA_SCHEME_Marshal(&source->details, buffer, size, source->scheme);
     return written;
 }
 
@@ -1814,7 +1828,7 @@ TPMT_ECC_SCHEME_Marshal(TPMT_ECC_SCHEME *source, BYTE **buffer, INT32 *size)
     UINT16 written = 0;
 
     written += TPMI_ALG_ECC_SCHEME_Marshal(&source->scheme, buffer, size);
-    written += TPMU_ASYM_SCHEME_Marshal(&source->details, buffer, size, source->scheme);
+    written += TPMU_ECC_SCHEME_Marshal(&source->details, buffer, size, source->scheme);
     return written;
 }
 

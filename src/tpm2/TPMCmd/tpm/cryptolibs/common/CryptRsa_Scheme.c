@@ -20,12 +20,12 @@ TPMT_RSA_DECRYPT* CryptoCommon_RsaSelectScheme(
 )
 {
     OBJECT*           rsaObject;
-    TPMT_ASYM_SCHEME* keyScheme;
+    TPMT_RSA_SCHEME*  keyScheme;
     TPMT_RSA_DECRYPT* retVal = NULL;
 
     // Get sign object pointer
     rsaObject = HandleToObject(rsaHandle);
-    keyScheme = &rsaObject->publicArea.parameters.asymDetail.scheme;
+    keyScheme = &rsaObject->publicArea.parameters.rsaDetail.scheme;
 
     // if the default scheme of the object is TPM_ALG_NULL, then select the
     // input scheme
