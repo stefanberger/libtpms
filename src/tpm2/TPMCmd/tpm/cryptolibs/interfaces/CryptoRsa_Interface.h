@@ -126,14 +126,14 @@ LIB_EXPORT TPM_RC CryptoRsa_GenerateKey(
                           //     RNG state
 );
 
-//*** CryptRsaLoadPrivateExponentReference()
+//*** CryptoRsa_LoadPrivateExponent()
 // This function is called to generate the private exponent of an RSA key.
 //  Return Type: TPM_RC
 //      TPM_RC_BINDING      public and private parts of 'rsaKey' are not matched
 TPM_RC
-CryptRsaLoadPrivateExponentReference(TPMT_PUBLIC*    publicArea,
-                                     TPMT_SENSITIVE* sensitive,
-                                     OBJECT*         rsaKey);
+CryptoRsa_LoadPrivateExponent(TPMT_PUBLIC*    publicArea,
+                              TPMT_SENSITIVE* sensitive,
+                              OBJECT*         rsaKey);
 
 #endif  // ALG_RSA
 
