@@ -227,7 +227,6 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/cryptolibs/common/CryptEcc_Scheme.c \
 	tpm2/TPMCmd/tpm/cryptolibs/common/CryptHash.c \
 	tpm2/TPMCmd/tpm/cryptolibs/common/CryptRsa_Scheme.c \
-	tpm2/TPMCmd/tpm/cryptolibs/common/CryptRsa_Thunks.c \
 	tpm2/TPMCmd/tpm/cryptolibs/common/CryptSelfTest.c \
 	tpm2/TPMCmd/tpm/cryptolibs/common/CryptSmac.c \
 	tpm2/TPMCmd/tpm/cryptolibs/common/CryptUtil.c \
@@ -454,7 +453,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/SymmetricTest.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/PRNG_TestVectors.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/SelfTest.h \
-	tpm2/TPMCmd/tpm/cryptolibs/common/include/TpmRsa_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/tpm_radix.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoEcc_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoHash_Interface.h \
@@ -489,15 +487,12 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/private/Helpers_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/private/TpmToOsslDesSupport_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RandRef/include/RandRef/RandTypes.h \
-	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private/RsaOssl_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/RsaOssl/RsaFunctions.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/CryptRsaLib.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/CryptPrime_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/CryptPrimeSieve_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/CryptRsa.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/RsaPadding_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/private/RsaUtil_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/RsaRef/RsaFunctions.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/BnEccConstants.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/private/TpmBigNum.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/TpmBigNum/include/TpmBigNum/BnDebug.h \
@@ -756,7 +751,6 @@ libtpms_tpm2_la_CFLAGS += \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/private \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RandRef/include \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaOssl/include/private \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/RsaRef/include/ \

@@ -73,8 +73,7 @@
 #  include <private/CryptCmac_fp.h>
 #endif
 
-#include "CryptDes_fp.h"
-#include <TpmRsa_Interface.h>		// libtpms added end
+#include "CryptDes_fp.h"		// libtpms added end
 
 // Linkage to platform functions
 // TODO_RENAME_INC_FOLDER:platform_interface refers to the TPM_CoreLib platform interface

@@ -55,6 +55,7 @@ LIB_EXPORT void CryptoRsa_LibSimulationEnd(void)
 //  Return Type: TPM_RC
 //      TPM_RC_VALUE     number to exponentiate is larger than the modulus
 //
+static					// libtpms added
 TPM_RC RSAEP(TPM2B* dInOut,  // IN: size of the encrypted block and the size of
                              //     the encrypted value. It must be the size of
                              //     the modulus.
@@ -93,6 +94,7 @@ TPM_RC RSAEP(TPM2B* dInOut,  // IN: size of the encrypted block and the size of
 //  Return Type: TPM_RC
 //      TPM_RC_SIZE         the value to decrypt is larger than the modulus
 //
+static					// libtpms added
 TPM_RC RSADP(TPM2B*  inOut,  // IN/OUT: the value to encrypt
              OBJECT* key     // IN: the key
 )
@@ -132,16 +134,16 @@ Error:
 
 //** Externally Accessible Functions
 
-//*** CryptRsaLoadPrivateExponentReference()
+//*** CryptoRsa_LoadPrivateExponent()
 // This function is called to generate the private exponent of an RSA key.
 //  Return Type: TPM_RC
 //      TPM_RC_BINDING      public and private parts of 'rsaKey' are not matched
 TPM_RC
-CryptRsaLoadPrivateExponentReference(TPMT_PUBLIC*    publicArea,
-                                     TPMT_SENSITIVE* sensitive,
-                                     OBJECT*         rsaKey	// libtpms added: Should only be NULL
-                            // in case this function is called for parameter 'testing', such as by
-                            // TPM2_Import() -> ObjectLoad().
+CryptoRsa_LoadPrivateExponent(TPMT_PUBLIC*    publicArea,
+                              TPMT_SENSITIVE* sensitive,
+                              OBJECT*         rsaKey	// libtpms added: Should only be NULL
+                              // in case this function is called for parameter 'testing', such as by
+                              // TPM2_Import() -> ObjectLoad().
 )
 {
     TPM_RC   retVal   = TPM_RC_SUCCESS;

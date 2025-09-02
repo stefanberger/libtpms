@@ -26,16 +26,16 @@
 
 #if USE_OPENSSL_FUNCTIONS_RSA          // libtpms added begin
 LIB_EXPORT TPM_RC
-CryptRsaEncryptOssl(
-		TPM2B_PUBLIC_KEY_RSA        *cOut,          // OUT: the encrypted data
-		TPM2B                       *dIn,           // IN: the data to encrypt
-		OBJECT                      *key,           // IN: the key used for encryption
-		TPMT_RSA_DECRYPT            *scheme,        // IN: the type of padding and hash
-		//     if needed
-		const TPM2B                 *label,         // IN: in case it is needed
-		RAND_STATE                  *rand LIBTPMS_ATTR_UNUSED // IN: random number generator
-		//     state (mostly for testing)
-		)
+CryptoRsa_Encrypt(
+    TPM2B_PUBLIC_KEY_RSA        *cOut,          // OUT: the encrypted data
+    TPM2B                       *dIn,           // IN: the data to encrypt
+    OBJECT                      *key,           // IN: the key used for encryption
+    TPMT_RSA_DECRYPT            *scheme,        // IN: the type of padding and hash
+                                                //     if needed
+    const TPM2B                 *label,         // IN: in case it is needed
+    RAND_STATE                  *rand LIBTPMS_ATTR_UNUSED // IN: random number generator
+                                                          //     state (mostly for testing)
+)
 {
     TPM_RC                       retVal;
     TPM2B_PUBLIC_KEY_RSA         dataIn;
@@ -144,13 +144,13 @@ CryptRsaEncryptOssl(
 }
 
 LIB_EXPORT TPM_RC
-CryptRsaDecryptOssl(
-		TPM2B               *dOut,          // OUT: the decrypted data
-		TPM2B               *cIn,           // IN: the data to decrypt
-		OBJECT              *key,           // IN: the key to use for decryption
-		TPMT_RSA_DECRYPT    *scheme,        // IN: the padding scheme
-		const TPM2B         *label          // IN: in case it is needed for the scheme
-		)
+CryptoRsa_Decrypt(
+    TPM2B               *dOut,          // OUT: the decrypted data
+    TPM2B               *cIn,           // IN: the data to decrypt
+    OBJECT              *key,           // IN: the key to use for decryption
+    TPMT_RSA_DECRYPT    *scheme,        // IN: the padding scheme
+    const TPM2B         *label          // IN: in case it is needed for the scheme
+)
 {
     TPM_RC                 retVal;
     EVP_PKEY              *pkey = NULL;
