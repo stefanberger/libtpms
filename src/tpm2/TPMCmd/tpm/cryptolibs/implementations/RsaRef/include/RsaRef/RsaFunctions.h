@@ -19,7 +19,6 @@
 #ifndef _TPM_TO_RSA_REF_RSA_FUNCTIONS_H
 #define _TPM_TO_RSA_REF_RSA_FUNCTIONS_H
 
-#define TpmRsa_LibInit_IMPL()    CryptoRsa_LibInit()
 #define TpmRsa_LibStartup_IMPL() CryptoRsa_LibStartup()
 
 // Function substitutions

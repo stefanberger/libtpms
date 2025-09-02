@@ -436,7 +436,7 @@ BOOL CryptoCommon_Init(void)
     ok = ok && CryptoHash_LibInit();
     ok = ok && CryptoKdf_LibInit();
 #if ALG_RSA
-    ok = ok && TpmRsa_LibInit();
+    ok = ok && CryptoRsa_LibInit();
 #endif  // ALG_RSA
 #if ALG_ECC
     ok = ok && CryptoEcc_LibInit();
