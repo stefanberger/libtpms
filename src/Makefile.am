@@ -248,6 +248,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/BnToOsslMath.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/CryptDes.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/CryptSym.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/CryptSymEVP.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/ExpDCache.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/Helpers.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/OsslHash.c \
