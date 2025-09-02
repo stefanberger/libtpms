@@ -29,9 +29,6 @@
 #define TpmRsa_Decrypt_IMPL(dOut, cIn, key, scheme, label) \
     CryptoRsa_Decrypt(dOut, cIn, key, scheme, label)
 
-#define TpmRsa_Sign_IMPL(sigOut, key, hIn, rand) \
-    CryptoRsa_Sign(sigOut, key, hIn, rand)
-
 #define TpmRsa_ValidateSignature_IMPL(sig, key, digest) \
     CryptoRsa_ValidateSignature(sig, key, digest)
 

@@ -240,7 +240,7 @@ CryptRsaDecryptOssl(
 }
 
 LIB_EXPORT TPM_RC
-CryptRsaSignOssl(
+CryptoRsa_Sign(
     TPMT_SIGNATURE *sigOut,
     OBJECT         *key,           // IN: key to use
     TPM2B_DIGEST   *hIn,           // IN: the digest to sign

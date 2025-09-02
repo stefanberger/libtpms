@@ -71,7 +71,7 @@ LIB_EXPORT TPM_RC CryptoRsa_Decrypt(
     const TPM2B*      label    // IN: in case it is needed for the scheme
 );
 
-//*** TpmRsa_Sign()
+//*** CryptoRsa_Sign()
 // This function is used to generate an RSA signature of the type indicated in
 // 'scheme'.
 //
@@ -79,7 +79,7 @@ LIB_EXPORT TPM_RC CryptoRsa_Decrypt(
 //      TPM_RC_SCHEME       'scheme' or 'hashAlg' are not supported
 //      TPM_RC_VALUE        'hInSize' does not match 'hashAlg' (for RSASSA)
 //
-LIB_EXPORT TPM_RC TpmRsa_Sign(TPMT_SIGNATURE* sigOut,
+LIB_EXPORT TPM_RC CryptoRsa_Sign(TPMT_SIGNATURE* sigOut,
                               OBJECT*         key,  // IN: key to use
                               TPM2B_DIGEST*   hIn,  // IN: the digest to sign
                               RAND_STATE*     rand  // IN: the random number generator

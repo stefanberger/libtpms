@@ -81,24 +81,6 @@ LIB_EXPORT TPM_RC CryptoRsa_Decrypt(
 }
 #endif
 
-//*** TpmRsa_Sign()
-// This function is used to generate an RSA signature of the type indicated in
-// 'scheme'.
-//
-//  Return Type: TPM_RC
-//      TPM_RC_SCHEME       'scheme' or 'hashAlg' are not supported
-//      TPM_RC_VALUE        'hInSize' does not match 'hashAlg' (for RSASSA)
-//
-LIB_EXPORT TPM_RC TpmRsa_Sign(TPMT_SIGNATURE* sigOut,
-                              OBJECT*         key,  // IN: key to use
-                              TPM2B_DIGEST*   hIn,  // IN: the digest to sign
-                              RAND_STATE*     rand  // IN: the random number generator
-                              //      to use (mostly for testing)
-)
-{
-    return TpmRsa_Sign_IMPL(sigOut, key, hIn, rand);
-}
-
 //*** TpmRsa_ValidateSignature()
 // This function is used to validate an RSA signature. If the signature is valid
 // TPM_RC_SUCCESS is returned. If the signature is not valid, TPM_RC_SIGNATURE is
