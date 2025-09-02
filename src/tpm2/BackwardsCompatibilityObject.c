@@ -15,7 +15,6 @@ MUST_BE(sizeof(TPM2B_DIGEST) == 2 + 64);
 #ifdef ARCH_NEEDS_INT_PADDING
 MUST_BE(sizeof(TPMU_PUBLIC_PARMS) == 20);
 #endif
-MUST_BE(sizeof(TPMT_RSA_SCHEME) == 6);
 
 /* The following are data structure from libtpms 0.7.x with RSA 2048 support
  * that help to resume key and hash contexts (TPM2_ContextSave/Load) from this
@@ -53,6 +52,45 @@ typedef union
 MUST_BE(sizeof(RSA2048_TPMU_PUBLIC_ID) == 2 + 2048 / 8);
 MUST_BE(sizeof(TPMS_ECC_POINT) == 2 * (2 + MAX_ECC_KEY_BYTES));
 
+
+/* The pre-split RSA scheme union included the four-byte ECDAA details.
+ * Keep that layout even though RSA schemes now use a smaller union.
+ */
+typedef union
+{
+    TPMU_RSA_SCHEME rsa;
+    BYTE dummy[4]; // to force 4 bytes
+} ORIG_TPMU_ASYM_SCHEME;
+MUST_BE(sizeof(ORIG_TPMU_ASYM_SCHEME) == 4);
+
+typedef struct
+{
+    TPMI_ALG_RSA_SCHEME   scheme;
+    ORIG_TPMU_ASYM_SCHEME details;
+} ORIG_TPMT_RSA_SCHEME;
+MUST_BE(offsetof(ORIG_TPMT_RSA_SCHEME, details) == 2);
+MUST_BE(sizeof(ORIG_TPMT_RSA_SCHEME) == 6);
+
+typedef struct
+{
+    TPMT_SYM_DEF_OBJECT  symmetric;
+    ORIG_TPMT_RSA_SCHEME scheme;
+    TPMI_RSA_KEY_BITS    keyBits;
+    ARCH_PADDING(pad1, 2);
+    UINT32               exponent;
+} ORIG_TPMS_RSA_PARMS;
+MUST_BE(offsetof(ORIG_TPMS_RSA_PARMS, scheme)   == 6);
+MUST_BE(offsetof(ORIG_TPMS_RSA_PARMS, keyBits)  == 6 + 6);
+MUST_BE(offsetof(ORIG_TPMS_RSA_PARMS, exponent) == 6 + 6 + 4);
+MUST_BE(sizeof(ORIG_TPMS_RSA_PARMS) == 20);
+
+typedef union
+{
+    TPMU_PUBLIC_PARMS   current;
+    ORIG_TPMS_RSA_PARMS rsaDetail;
+} ORIG_TPMU_PUBLIC_PARMS;
+MUST_BE(sizeof(ORIG_TPMU_PUBLIC_PARMS) == 20);
+
 typedef struct
 {
     TPMI_ALG_PUBLIC type;
@@ -60,7 +98,7 @@ typedef struct
     TPMA_OBJECT     objectAttributes;
     TPM2B_DIGEST    authPolicy;
     ARCH_PADDING(pad1, 2);
-    TPMU_PUBLIC_PARMS      parameters;
+    ORIG_TPMU_PUBLIC_PARMS parameters;
     RSA2048_TPMU_PUBLIC_ID unique;
     ARCH_PADDING(pad2, 2);
 } RSA2048_TPMT_PUBLIC;
@@ -186,6 +224,59 @@ TPMI_RH_HIERARCHY ObjectGetHierarchyFromAttributes(OBJECT* object)
     return TPM_RH_NULL;
 }
 
+static void CopyToRsaScheme(TPMT_RSA_SCHEME *dest, const ORIG_TPMT_RSA_SCHEME *src)
+{
+    dest->scheme = src->scheme;
+    MUST_BE(sizeof(TPMU_RSA_SCHEME) == 2);      // new 'details' is a TPMU_RSA_SCHEME
+    MUST_BE(sizeof(ORIG_TPMU_ASYM_SCHEME) == 4);// old 'details' was a TPMU_ASYM_SCHEME
+    memcpy(&dest->details, &src->details, sizeof(TPMU_RSA_SCHEME));
+}
+
+static void CopyToOrigRsaScheme(ORIG_TPMT_RSA_SCHEME *dest, const TPMT_RSA_SCHEME *src)
+{
+    memset(dest, 0, sizeof(*dest));
+    dest->scheme = src->scheme;
+    // see CopyToRsaScheme
+    memcpy(&dest->details, &src->details, sizeof(TPMU_RSA_SCHEME));
+}
+
+static void CopyToRsaDetail(TPMS_RSA_PARMS *dest, const ORIG_TPMS_RSA_PARMS* src)
+{
+    dest->symmetric = src->symmetric;
+    CopyToRsaScheme(&dest->scheme, &src->scheme);
+    dest->keyBits   = src->keyBits;
+    dest->exponent  = src->exponent;
+}
+
+static void CopyToOrigRsaDetail(ORIG_TPMS_RSA_PARMS *dest,
+                                const TPMS_RSA_PARMS* src)
+{
+    dest->symmetric = src->symmetric;
+    CopyToOrigRsaScheme(&dest->scheme, &src->scheme);
+    dest->keyBits   = src->keyBits;
+    dest->exponent  = src->exponent;
+}
+
+static void CopyToPublicParams(TPMU_PUBLIC_PARMS* dest,
+                               const ORIG_TPMU_PUBLIC_PARMS* src,
+                               TPMI_ALG_PUBLIC type)
+{
+    if (type != TPM_ALG_RSA)
+        *dest = src->current;
+    else
+        CopyToRsaDetail(&dest->rsaDetail, &src->rsaDetail);
+}
+
+static void CopyToOrigPublicParams(ORIG_TPMU_PUBLIC_PARMS* dest,
+                                   const TPMU_PUBLIC_PARMS* src,
+                                   TPMI_ALG_PUBLIC type)
+{
+    if (type != TPM_ALG_RSA)
+        dest->current = *src;
+    else
+        CopyToOrigRsaDetail(&dest->rsaDetail, &src->rsaDetail);
+}
+
 static void RSA2048_OBJECT_To_OBJECT(OBJECT* dest, const RSA2048_OBJECT* src)
 {
     dest->attributes                  = src->attributes;
@@ -195,7 +286,9 @@ static void RSA2048_OBJECT_To_OBJECT(OBJECT* dest, const RSA2048_OBJECT* src)
     dest->publicArea.nameAlg          = src->publicArea.nameAlg;
     dest->publicArea.objectAttributes = src->publicArea.objectAttributes;
     dest->publicArea.authPolicy       = src->publicArea.authPolicy;
-    dest->publicArea.parameters       = src->publicArea.parameters;
+    CopyToPublicParams(&dest->publicArea.parameters,
+                       &src->publicArea.parameters,
+                       src->publicArea.type);
     /* the unique part can be one or two TPM2B's */
     switch(dest->publicArea.type)
     {
@@ -306,7 +399,7 @@ typedef struct
     TPMA_OBJECT     objectAttributes;
     TPM2B_DIGEST    authPolicy;
     ARCH_PADDING(pad1, 2);
-    TPMU_PUBLIC_PARMS      parameters;
+    ORIG_TPMU_PUBLIC_PARMS parameters;
     RSA3072_TPMU_PUBLIC_ID unique;
     ARCH_PADDING(pad2, 2);
 } RSA3072_TPMT_PUBLIC;
@@ -443,7 +536,9 @@ static void RSA3072_OBJECT_To_OBJECT(OBJECT* dest, const RSA3072_OBJECT* src)
     dest->publicArea.nameAlg          = src->publicArea.nameAlg;
     dest->publicArea.objectAttributes = src->publicArea.objectAttributes;
     dest->publicArea.authPolicy       = src->publicArea.authPolicy;
-    dest->publicArea.parameters       = src->publicArea.parameters;
+    CopyToPublicParams(&dest->publicArea.parameters,
+                       &src->publicArea.parameters,
+                       src->publicArea.type);
     /* the unique part can be one or two TPM2B's */
     switch(dest->publicArea.type)
     {
@@ -506,7 +601,9 @@ static void OBJECT_To_RSA3072_OBJECT(RSA3072_OBJECT* dest, const OBJECT* src)
     dest->publicArea.nameAlg          = src->publicArea.nameAlg;
     dest->publicArea.objectAttributes = src->publicArea.objectAttributes;
     dest->publicArea.authPolicy       = src->publicArea.authPolicy;
-    dest->publicArea.parameters       = src->publicArea.parameters;
+    CopyToOrigPublicParams(&dest->publicArea.parameters,
+                           &src->publicArea.parameters,
+                           src->publicArea.type);
     /* the unique part can be one or two TPM2B's */
     switch(dest->publicArea.type)
     {
@@ -576,6 +673,7 @@ UINT32 OBJECT_To_Buffer_As_RSA3072_OBJECT(OBJECT* object, BYTE* buffer, UINT32 s
     RSA3072_OBJECT rsa3072_object;
     UINT32         written = sizeof(rsa3072_object);
 
+    memset(&rsa3072_object, 0, sizeof(rsa3072_object));
     OBJECT_To_RSA3072_OBJECT(&rsa3072_object, object);
 
     pAssert(size >= sizeof(rsa3072_object));

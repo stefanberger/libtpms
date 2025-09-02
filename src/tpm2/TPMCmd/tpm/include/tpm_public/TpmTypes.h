@@ -1802,7 +1802,7 @@ typedef union
     TPM_KEY_BITS sym;
 #if ALG_XOR
     // xor is a reserved word in C++
-    TPMI_ALG_HASH xor_ ;
+    TPMI_ALG_HASH xor_;
 #endif  // ALG_XOR
 } TPMU_SYM_KEY_BITS;
 
@@ -1936,7 +1936,7 @@ typedef union
 #endif  // ALG_HMAC
 #if ALG_XOR
     // xor is a reserved word in C++
-    TPMS_SCHEME_XOR xor_ ;
+    TPMS_SCHEME_XOR xor_;
 #endif  // ALG_XOR
 } TPMU_SCHEME_KEYEDHASH;
 
@@ -2073,6 +2073,11 @@ typedef union
 #if ALG_OAEP
     TPMS_ENC_SCHEME_OAEP oaep;
 #endif  // ALG_OAEP
+} TPMU_RSA_SCHEME;
+
+typedef union
+{  // (Part 2: Structures)
+    TPMS_SCHEME_HASH anySig;
 #if ALG_ECDSA
     TPMS_SIG_SCHEME_ECDSA ecdsa;
 #endif  // ALG_ECDSA
@@ -2097,32 +2102,20 @@ typedef union
 #if ALG_EDDSA_PH
     TPMS_SIG_SCHEME_EDDSA_PH eddsa_ph;
 #endif  // ALG_EDDSA_PH
-#if ALG_LMS
-    TPMS_SIG_SCHEME_LMS lms;
-#endif  // ALG_LMS
-#if ALG_XMSS
-    TPMS_SIG_SCHEME_XMSS xmss;
-#endif  // ALG_XMSS
-} TPMU_ASYM_SCHEME;
-
-typedef struct
-{  // (Part 2: Structures)
-    TPMI_ALG_ASYM_SCHEME scheme;
-    TPMU_ASYM_SCHEME     details;
-} TPMT_ASYM_SCHEME;
+} TPMU_ECC_SCHEME;
 
 typedef TPM_ALG_ID TPMI_ALG_RSA_SCHEME;  // (Part 2: Structures)
 typedef struct
 {  // (Part 2: Structures)
     TPMI_ALG_RSA_SCHEME scheme;
-    TPMU_ASYM_SCHEME    details;
+    TPMU_RSA_SCHEME     details;
 } TPMT_RSA_SCHEME;
 
 typedef TPM_ALG_ID TPMI_ALG_RSA_DECRYPT;  // (Part 2: Structures)
 typedef struct
 {  // (Part 2: Structures)
     TPMI_ALG_RSA_DECRYPT scheme;
-    TPMU_ASYM_SCHEME     details;
+    TPMU_RSA_SCHEME      details;
 } TPMT_RSA_DECRYPT;
 
 typedef union
@@ -2173,7 +2166,7 @@ typedef TPM_ECC_CURVE TPMI_ECC_CURVE;       // (Part 2: Structures)
 typedef struct
 {  // (Part 2: Structures)
     TPMI_ALG_ECC_SCHEME scheme;
-    TPMU_ASYM_SCHEME    details;
+    TPMU_ECC_SCHEME     details;
 } TPMT_ECC_SCHEME;
 
 typedef struct
@@ -2320,12 +2313,6 @@ typedef struct
 typedef struct
 {  // (Part 2: Structures)
     TPMT_SYM_DEF_OBJECT symmetric;
-    TPMT_ASYM_SCHEME    scheme;
-} TPMS_ASYM_PARMS;
-
-typedef struct
-{  // (Part 2: Structures)
-    TPMT_SYM_DEF_OBJECT symmetric;
     TPMT_RSA_SCHEME     scheme;
     TPMI_RSA_KEY_BITS   keyBits;
     UINT32              exponent;
@@ -2353,7 +2340,6 @@ typedef union
 #if ALG_ECC
     TPMS_ECC_PARMS eccDetail;
 #endif  // ALG_ECC
-    TPMS_ASYM_PARMS asymDetail;
     ARCH_PADDING(pad, 20);	// libtpms added: m68k
 } TPMU_PUBLIC_PARMS;
 

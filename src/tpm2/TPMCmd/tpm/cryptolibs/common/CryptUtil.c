@@ -1286,8 +1286,8 @@ BOOL CryptIsSplitSign(TPM_ALG_ID scheme  // IN: the algorithm selector
 // This function indicates if a scheme algorithm is a sign algorithm valid for the
 // public key type.
 BOOL CryptoCommon_IsAsymSignScheme(
-    TPMI_ALG_PUBLIC      publicType,  // IN: Type of the object
-    TPMI_ALG_ASYM_SCHEME scheme       // IN: the scheme
+    TPMI_ALG_PUBLIC publicType,  // IN: Type of the object
+    TPM_ALG_ID      scheme       // IN: the scheme
 )
 {
     BOOL isSignScheme = TRUE;
@@ -1399,11 +1399,59 @@ static BOOL CryptIsValidSignScheme(
     return isValidSignScheme;
 }
 
+//*** CompareSignSchemes()
+// This function checks that the two given signing schemes are the same.
+static BOOL CompareSignSchemes(TPMT_SIG_SCHEME* schemeA, TPMT_SIG_SCHEME* schemeB)
+{
+    // Check that the scheme algs are equal.
+    if(schemeA->scheme != schemeB->scheme)
+    {
+        return FALSE;
+    }
+    // Compare the scheme-specific details.
+    switch(schemeA->scheme)
+    {
+#if ALG_RSASSA
+        case TPM_ALG_RSASSA:
+            return schemeA->details.rsassa.hashAlg == schemeB->details.rsassa.hashAlg;
+#endif  // ALG_RSASSA
+#if ALG_RSAPSS
+        case TPM_ALG_RSAPSS:
+            return schemeA->details.rsapss.hashAlg == schemeB->details.rsapss.hashAlg;
+#endif  // ALG_RSAPSS
+#if ALG_ECDSA
+        case TPM_ALG_ECDSA:
+            return schemeA->details.ecdsa.hashAlg == schemeB->details.ecdsa.hashAlg;
+#endif  // ALG_ECDSA
+#if ALG_ECDAA
+        case TPM_ALG_ECDAA:
+            // The ECDAA scheme contains a counter value, which we need to ignore for the comparison.
+            return schemeA->details.ecdaa.hashAlg == schemeB->details.ecdaa.hashAlg;
+#endif  // ALG_ECDAA
+#if ALG_SM2
+        case TPM_ALG_SM2:
+            return schemeA->details.sm2.hashAlg == schemeB->details.sm2.hashAlg;
+#endif  // ALG_SM2
+#if ALG_ECSCHNORR
+        case TPM_ALG_ECSCHNORR:
+            return schemeA->details.ecschnorr.hashAlg
+                   == schemeB->details.ecschnorr.hashAlg;
+#endif  // ALG_ECSCHNORR
+        case TPM_ALG_HMAC:
+            return schemeA->details.hmac.hashAlg == schemeB->details.hmac.hashAlg;
+        case TPM_ALG_NULL:
+            // Nothing to do
+            return TRUE;
+    }
+    // If we got here, it's because some signing scheme wasn't reflected in the above list.
+    FAIL_BOOL(FATAL_ERROR_INTERNAL);
+}
+
 //*** CryptoCommon_IsAsymDecryptScheme()
 // This function indicate if a scheme algorithm is a decrypt algorithm.
 BOOL CryptoCommon_IsAsymDecryptScheme(
-    TPMI_ALG_PUBLIC      publicType,  // IN: Type of the object
-    TPMI_ALG_ASYM_SCHEME scheme       // IN: the scheme
+    TPMI_ALG_PUBLIC publicType,  // IN: Type of the object
+    TPM_ALG_ID      scheme       // IN: the scheme
 )
 {
     BOOL isDecryptScheme = TRUE;
@@ -1480,9 +1528,9 @@ BOOL CryptoCommon_SelectSignScheme(OBJECT*          signObject,  // IN: signing 
                                    TPMT_SIG_SCHEME* scheme  // IN/OUT: signing scheme
 )
 {
-    TPMT_SIG_SCHEME* objectScheme;
-    TPMT_PUBLIC*     publicArea;
-    BOOL             OK;
+    TPMT_SIG_SCHEME objectScheme;
+    TPMT_PUBLIC*    publicArea;
+    BOOL            OK;
 
     // If the signHandle is TPM_RH_NULL, then the NULL scheme is used, regardless
     // of the setting of scheme
@@ -1497,28 +1545,81 @@ BOOL CryptoCommon_SelectSignScheme(OBJECT*          signObject,  // IN: signing 
         // assignment to save typing.
         publicArea = &signObject->publicArea;
 
-        // Get a pointer to the scheme object.
-        if(CryptoCommon_IsAsymAlgorithm(publicArea->type))
+        // Select the scheme algorithm ID from the public area
+        switch(publicArea->type)
         {
-            objectScheme =
-                (TPMT_SIG_SCHEME*)&publicArea->parameters.asymDetail.scheme;
+#if ALG_RSA
+            case TPM_ALG_RSA:
+                objectScheme.scheme = publicArea->parameters.rsaDetail.scheme.scheme;
+                break;
+#endif  // ALG_RSA
+#if ALG_ECC
+            case TPM_ALG_ECC:
+                objectScheme.scheme = publicArea->parameters.eccDetail.scheme.scheme;
+                break;
+#endif  // ALG_ECC
+            case TPM_ALG_KEYEDHASH:
+                objectScheme.scheme =
+                    publicArea->parameters.keyedHashDetail.scheme.scheme;
+                break;
+            default:
+                // Only asymmetric key types (RSA, ECC) and keyed hashes can be
+                // used for signing. A symmetric cipher can be used to encrypt and
+                // decrypt but can't be used for signing.
+                return FALSE;
         }
-        else if(publicArea->type == TPM_ALG_KEYEDHASH)
+
+        // Populate the scheme details from the public area
+        switch(objectScheme.scheme)
         {
-            objectScheme =
-                (TPMT_SIG_SCHEME*)&publicArea->parameters.keyedHashDetail.scheme;
-        }
-        else
-        {
-            // Only asymmetric key types (RSA, ECC) and keyed hashes can be
-            // used for signing. A symmetric cipher can be used to encrypt and
-            // decrypt but can't be used for signing.
-            return FALSE;
+#if ALG_RSASSA
+            case TPM_ALG_RSASSA:
+                objectScheme.details.rsassa =
+                    publicArea->parameters.rsaDetail.scheme.details.rsassa;
+                break;
+#endif  // ALG_RSASSA
+#if ALG_RSAPSS
+            case TPM_ALG_RSAPSS:
+                objectScheme.details.rsapss =
+                    publicArea->parameters.rsaDetail.scheme.details.rsapss;
+                break;
+#endif  // ALG_RSAPSS
+#if ALG_ECDSA
+            case TPM_ALG_ECDSA:
+                objectScheme.details.ecdsa =
+                    publicArea->parameters.eccDetail.scheme.details.ecdsa;
+                break;
+#endif  // ALG_ECDSA
+#if ALG_ECDAA
+            case TPM_ALG_ECDAA:
+                objectScheme.details.ecdaa =
+                    publicArea->parameters.eccDetail.scheme.details.ecdaa;
+                break;
+#endif  // ALG_ECDAA
+#if ALG_SM2
+            case TPM_ALG_SM2:
+                objectScheme.details.sm2 =
+                    publicArea->parameters.eccDetail.scheme.details.sm2;
+                break;
+#endif  // ALG_SM2
+#if ALG_ECSCHNORR
+            case TPM_ALG_ECSCHNORR:
+                objectScheme.details.ecschnorr =
+                    publicArea->parameters.eccDetail.scheme.details.ecschnorr;
+                break;
+#endif  // ALG_ECSCHNORR
+            case TPM_ALG_HMAC:
+                objectScheme.details.hmac =
+                    publicArea->parameters.keyedHashDetail.scheme.details.hmac;
+                break;
+            case TPM_ALG_NULL:
+                // Nothing to do
+                break;
         }
 
         // If the object doesn't have a default scheme, then use the
         // input scheme.
-        if(objectScheme->scheme == TPM_ALG_NULL)
+        if(objectScheme.scheme == TPM_ALG_NULL)
         {
             // Input and default can't both be NULL
             OK = (scheme->scheme != TPM_ALG_NULL);
@@ -1529,13 +1630,13 @@ BOOL CryptoCommon_SelectSignScheme(OBJECT*          signObject,  // IN: signing 
 
             // First, check to see if the default requires that the caller
             // provided scheme data
-            OK = !CryptIsSplitSign(objectScheme->scheme);
+            OK = !CryptIsSplitSign(objectScheme.scheme);
             if(OK)
             {
                 // The object has a scheme and the input is TPM_ALG_NULL so copy
                 // the object scheme as the final scheme. It is better to use a
                 // structure copy than a copy of the individual fields.
-                *scheme = *objectScheme;
+                *scheme = objectScheme;
             }
         }
         else
@@ -1545,9 +1646,7 @@ BOOL CryptoCommon_SelectSignScheme(OBJECT*          signObject,  // IN: signing 
             // NOTE: the reason that there is no copy here is that the input
             // might contain extra data for a split signing scheme and that
             // data is not in the object so, it has to be preserved.
-            OK =
-                (objectScheme->scheme == scheme->scheme)
-                && (objectScheme->details.any.hashAlg == scheme->details.any.hashAlg);
+            OK = CompareSignSchemes(&objectScheme, scheme);
         }
 
         if(OK)
@@ -1558,6 +1657,89 @@ BOOL CryptoCommon_SelectSignScheme(OBJECT*          signObject,  // IN: signing 
         }
     }
     return OK;
+}
+
+//*** CryptoCommon_SelectSymDefObject()
+// This function gets the symmetric parameters from the given object.
+//
+// Object types that can be restricted-decryption objects (e.g., RSA, ECC, SYMCIPHER, MLKEM)
+// have symmetric parameters for child objects.
+//
+// This function returns FALSE for other types of objects (e.g., KEYEDHASH objects).
+//
+//  Return Type: BOOL
+//      TRUE(1)         scheme selected
+//      FALSE(0)        object is NULL, or type does not support child object symmetric parameters
+BOOL CryptoCommon_SelectSymDefObject(
+    OBJECT*              object,       // IN: signing key
+    TPMT_SYM_DEF_OBJECT* symDefObject  // OUT: symmetric parameters
+)
+{
+    TPMT_SYM_DEF_OBJECT* objectSym;
+    TPMT_PUBLIC*         publicArea;
+
+    if(object == NULL)
+    {
+        return FALSE;
+    }
+    publicArea = &object->publicArea;
+
+    // Select the scheme algorithm ID from the public area
+    switch(publicArea->type)
+    {
+#if ALG_RSA
+        case TPM_ALG_RSA:
+            objectSym = &publicArea->parameters.rsaDetail.symmetric;
+            break;
+#endif  // ALG_RSA
+#if ALG_ECC
+        case TPM_ALG_ECC:
+            objectSym = &publicArea->parameters.eccDetail.symmetric;
+            break;
+#endif  // ALG_ECC
+        case TPM_ALG_SYMCIPHER:
+            objectSym = &publicArea->parameters.symDetail.sym;
+            break;
+        default:
+            // Only asymmetric key types (RSA, ECC) and SYMCIPHER objects can be
+            // used as parent objects.
+            return FALSE;
+    }
+
+    symDefObject->algorithm = objectSym->algorithm;
+    switch(symDefObject->algorithm)
+    {
+#if ALG_AES
+        case TPM_ALG_AES:
+            symDefObject->keyBits.aes = objectSym->keyBits.aes;
+            break;
+#endif  // ALG_AES
+#if ALG_SM4
+        case TPM_ALG_SM4:	// libtpms changed from ALG_SM4
+            symDefObject->keyBits.sm4 = objectSym->keyBits.sm4;
+            break;
+#endif  // ALG_SM2
+#if ALG_CAMELLIA
+        case TPM_ALG_CAMELLIA:	// libtpms changed from ALG_CAMELLIA
+            symDefObject->keyBits.camellia = objectSym->keyBits.camellia;
+            break;
+#endif  // ALG_SM2
+#if ALG_TDES		// libtpms added begin
+        case TPM_ALG_TDES:
+            symDefObject->keyBits.tdes = objectSym->keyBits.tdes;
+            break;
+#endif			// libtpms added end
+        case TPM_ALG_XOR:
+            symDefObject->keyBits.xor_ = objectSym->keyBits.xor_;
+            break;
+        case TPM_ALG_NULL:
+            // Nothing to do
+            break;
+        default:
+            // The object's symmetric algorithm was not in the above list.
+            FAIL_BOOL(FATAL_ERROR_INTERNAL);
+    }
+    return TRUE;
 }
 
 //*** CryptoCommon_Sign()

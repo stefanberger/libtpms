@@ -13,8 +13,9 @@
 static UINT16 GetIV2BSize(OBJECT* protector  // IN: the protector handle
 )
 {
-    TPM_ALG_ID symAlg;
-    UINT16     keyBits;
+    TPMT_SYM_DEF_OBJECT symParms;
+    TPM_ALG_ID          symAlg;
+    UINT16              keyBits;
 
     // Determine the symmetric algorithm and size of key
     if(protector == NULL)
@@ -25,8 +26,9 @@ static UINT16 GetIV2BSize(OBJECT* protector  // IN: the protector handle
     }
     else
     {
-        symAlg  = protector->publicArea.parameters.asymDetail.symmetric.algorithm;
-        keyBits = protector->publicArea.parameters.asymDetail.symmetric.keyBits.sym;
+        CryptoCommon_SelectSymDefObject(protector, &symParms);
+        symAlg  = symParms.algorithm;
+        keyBits = symParms.keyBits.sym;
     }
 
     // The IV size is a UINT16 size field plus the block size of the symmetric
@@ -85,10 +87,10 @@ static void ComputeProtectionKeyParms(
     }
     else
     {
-        TPMT_SYM_DEF_OBJECT* symDef;
-        symDef         = &protector->publicArea.parameters.asymDetail.symmetric;
-        *symAlg        = symDef->algorithm;
-        *keyBits       = symDef->keyBits.sym;
+        TPMT_SYM_DEF_OBJECT symDef;
+        CryptoCommon_SelectSymDefObject(protector, &symDef);
+        *symAlg        = symDef.algorithm;
+        *keyBits       = symDef.keyBits.sym;
         symKey->t.size = (*keyBits + 7) / 8;
     }
     // Get seed for KDF
@@ -461,9 +463,10 @@ SchemeChecks(OBJECT*      parentObject,  // IN: parent (null if primary seed)
                 }
             }
             break;
-        default:  // handling for asymmetric
-            scheme  = parms->asymDetail.scheme.scheme;
-            symAlgs = &parms->asymDetail.symmetric;
+#if ALG_RSA
+        case TPM_ALG_RSA:
+            scheme  = parms->rsaDetail.scheme.scheme;
+            symAlgs = &parms->rsaDetail.symmetric;
             // if the key is both sign and decrypt, then the scheme must be
             // TPM_ALG_NULL because there is no way to specify both a sign and a
             // decrypt scheme in the key.
@@ -480,8 +483,67 @@ SchemeChecks(OBJECT*      parentObject,  // IN: parent (null if primary seed)
                 if(CryptoCommon_IsAsymSignScheme(publicArea->type, scheme))
                 {
                     // if proper signing scheme then it needs a proper hash
-                    if(parms->asymDetail.scheme.details.anySig.hashAlg
-                       == TPM_ALG_NULL)
+                    if(parms->rsaDetail.scheme.details.anySig.hashAlg == TPM_ALG_NULL)
+                        return TPM_RCS_SCHEME;
+                }
+                else
+                {
+                    // signing key that does not have a proper signing scheme.
+                    // This is OK if the key is not restricted and its scheme
+                    // is TPM_ALG_NULL
+                    if(IS_ATTRIBUTE(attributes, TPMA_OBJECT, restricted)
+                       || scheme != TPM_ALG_NULL)
+                        return TPM_RCS_SCHEME;
+                }
+            }
+            else if(IS_ATTRIBUTE(attributes, TPMA_OBJECT, decrypt))
+            {
+                if(IS_ATTRIBUTE(attributes, TPMA_OBJECT, restricted))
+                {
+                    // for a restricted decryption key (a parent), scheme
+                    // is required to be TPM_ALG_NULL
+                    if(scheme != TPM_ALG_NULL)
+                        return TPM_RCS_SCHEME;
+                }
+                else
+                {
+                    // For an unrestricted decryption key, the scheme has to
+                    // be a valid scheme or TPM_ALG_NULL
+                    if(scheme != TPM_ALG_NULL
+                       && !CryptoCommon_IsAsymDecryptScheme(publicArea->type, scheme))
+                        return TPM_RCS_SCHEME;
+                }
+            }
+            if(!IS_ATTRIBUTE(attributes, TPMA_OBJECT, restricted)
+               || !IS_ATTRIBUTE(attributes, TPMA_OBJECT, decrypt))
+            {
+                // For an asymmetric key that is not a parent, the symmetric
+                // algorithms must be TPM_ALG_NULL
+                if(symAlgs->algorithm != TPM_ALG_NULL)
+                    return TPM_RCS_SYMMETRIC;
+            }
+#endif  // ALG_RSA
+#if ALG_ECC
+        case TPM_ALG_ECC:
+            scheme  = parms->eccDetail.scheme.scheme;
+            symAlgs = &parms->eccDetail.symmetric;
+            // if the key is both sign and decrypt, then the scheme must be
+            // TPM_ALG_NULL because there is no way to specify both a sign and a
+            // decrypt scheme in the key.
+            if(IS_ATTRIBUTE(attributes, TPMA_OBJECT, sign)
+               == IS_ATTRIBUTE(attributes, TPMA_OBJECT, decrypt))
+            {
+                // scheme must be TPM_ALG_NULL
+                if(scheme != TPM_ALG_NULL)
+                    return TPM_RCS_SCHEME;
+            }
+            else if(IS_ATTRIBUTE(attributes, TPMA_OBJECT, sign))
+            {
+                // If this is a signing key, see if it has a signing scheme
+                if(CryptoCommon_IsAsymSignScheme(publicArea->type, scheme))
+                {
+                    // if proper signing scheme then it needs a proper hash
+                    if(parms->eccDetail.scheme.details.anySig.hashAlg == TPM_ALG_NULL)
                         return TPM_RCS_SCHEME;
                 }
                 else
@@ -521,7 +583,6 @@ SchemeChecks(OBJECT*      parentObject,  // IN: parent (null if primary seed)
                     return TPM_RCS_SYMMETRIC;
             }
             // Special checks for an ECC key
-#if ALG_ECC
             if(publicArea->type == TPM_ALG_ECC)
             {
                 TPM_ECC_CURVE          curveID;
@@ -549,8 +610,11 @@ SchemeChecks(OBJECT*      parentObject,  // IN: parent (null if primary seed)
                 if(publicArea->parameters.eccDetail.kdf.scheme != TPM_ALG_NULL)
                     return TPM_RCS_KDF;
             }
-#endif
             break;
+#endif  // ALG_ECC
+        default:
+            // Object type was somehow not in the above list.
+            return TPM_RCS_TYPE;
     }
     // If this is a restricted decryption key with symmetric algorithms, then it
     // is an ordinary parent (not a derivation parent). It needs to specific

@@ -339,6 +339,22 @@ BOOL CryptoCommon_SelectSignScheme(OBJECT*          signObject,  // IN: signing 
                                    TPMT_SIG_SCHEME* scheme  // IN/OUT: signing scheme
 );
 
+//*** CryptoCommon_SelectSymDefObject()
+// This function gets the symmetric parameters from the given object.
+//
+// Object types that can be restricted-decryption objects (e.g., RSA, ECC, SYMCIPHER, MLKEM)
+// have symmetric parameters for child objects.
+//
+// This function returns FALSE for other types of objects (e.g., KEYEDHASH objects).
+//
+//  Return Type: BOOL
+//      TRUE(1)         scheme selected
+//      FALSE(0)        object is NULL, or type does not support child object symmetric parameters
+BOOL CryptoCommon_SelectSymDefObject(
+    OBJECT*              object,       // IN: signing key
+    TPMT_SYM_DEF_OBJECT* symDefObject  // OUT: symmetric parameters
+);
+
 //*** CryptoCommon_EccSelectScheme()
 // This function is used by TPM2_ECC_Decrypt and TPM2_ECC_Encrypt.  It sets scheme
 // either the input scheme or the key scheme. If they key scheme is not TPM_ALG_NULL
@@ -382,16 +398,16 @@ BOOL CryptoCommon_IsAsymAlgorithm(TPM_ALG_ID algID  // IN: algorithm ID
 //*** CryptoCommon_IsAsymDecryptScheme()
 // This function indicate if a scheme algorithm is a decrypt algorithm.
 BOOL CryptoCommon_IsAsymDecryptScheme(
-    TPMI_ALG_PUBLIC      publicType,  // IN: Type of the object
-    TPMI_ALG_ASYM_SCHEME scheme       // IN: the scheme
+    TPMI_ALG_PUBLIC publicType,  // IN: Type of the object
+    TPM_ALG_ID      scheme       // IN: the scheme
 );
 
 //*** CryptoCommon_IsAsymSignScheme()
 // This function indicates if a scheme algorithm is a sign algorithm valid for the
 // public key type.
 BOOL CryptoCommon_IsAsymSignScheme(
-    TPMI_ALG_PUBLIC      publicType,  // IN: Type of the object
-    TPMI_ALG_ASYM_SCHEME scheme       // IN: the scheme
+    TPMI_ALG_PUBLIC publicType,  // IN: Type of the object
+    TPM_ALG_ID      scheme       // IN: the scheme
 );
 
 //*** CryptoCommon_IsSchemeAnonymous()

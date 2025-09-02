@@ -48,7 +48,7 @@ TPM2_ZGen_2Phase(ZGen_2Phase_In*  in,  // IN: input parameter list
 
     // if the scheme of keyA is TPM_ALG_NULL, then use the input scheme; otherwise
     // the input scheme must be the same as the scheme of keyA
-    scheme = eccKey->publicArea.parameters.asymDetail.scheme.scheme;
+    scheme = eccKey->publicArea.parameters.eccDetail.scheme.scheme;
     if(scheme != TPM_ALG_NULL)
     {
         if(scheme != in->inScheme)

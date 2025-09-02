@@ -3752,7 +3752,47 @@ TPMI_ALG_ASYM_SCHEME_Unmarshal(TPMI_ALG_ASYM_SCHEME *target, BYTE **buffer, INT3
 /* Table 152 - Definition of TPMU_ASYM_SCHEME Union */
 
 TPM_RC
-TPMU_ASYM_SCHEME_Unmarshal(TPMU_ASYM_SCHEME *target, BYTE **buffer, INT32 *size, UINT32 selector)
+TPMU_RSA_SCHEME_Unmarshal(TPMU_RSA_SCHEME *target, BYTE **buffer, INT32 *size, UINT32 selector)
+{
+    TPM_RC rc = TPM_RC_SUCCESS;
+
+    if (rc == TPM_RC_SUCCESS) {					// libtpms added begin
+	if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm, selector)) {
+	    return TPM_RC_SELECTOR;
+	}
+    }								// libtpms added end
+
+    switch (selector) {
+#if ALG_RSASSA
+      case TPM_ALG_RSASSA:
+	rc = TPMS_SIG_SCHEME_RSASSA_Unmarshal(&target->rsassa, buffer, size);
+	break;
+#endif
+#if ALG_RSAPSS
+      case TPM_ALG_RSAPSS:
+	rc = TPMS_SIG_SCHEME_RSAPSS_Unmarshal(&target->rsapss, buffer, size);
+	break;
+#endif
+#if ALG_RSAES
+      case TPM_ALG_RSAES:
+	rc = TPMS_ENC_SCHEME_RSAES_Unmarshal(&target->rsaes, buffer, size);
+	break;
+#endif
+#if ALG_OAEP
+      case TPM_ALG_OAEP:
+	rc = TPMS_ENC_SCHEME_OAEP_Unmarshal(&target->oaep, buffer, size);
+	break;
+#endif
+      case TPM_ALG_NULL:
+	break;
+      default:
+	rc = TPM_RC_SELECTOR;
+    }
+    return rc;
+}
+
+TPM_RC
+TPMU_ECC_SCHEME_Unmarshal(TPMU_ECC_SCHEME *target, BYTE **buffer, INT32 *size, UINT32 selector)
 {
     TPM_RC rc = TPM_RC_SUCCESS;
 
@@ -3773,16 +3813,6 @@ TPMU_ASYM_SCHEME_Unmarshal(TPMU_ASYM_SCHEME *target, BYTE **buffer, INT32 *size,
 	rc = TPMS_KEY_SCHEME_ECMQV_Unmarshal(&target->ecmqv, buffer, size);
 	break;
 #endif
-#if ALG_RSASSA
-      case TPM_ALG_RSASSA:
-	rc = TPMS_SIG_SCHEME_RSASSA_Unmarshal(&target->rsassa, buffer, size);
-	break;
-#endif
-#if ALG_RSAPSS
-      case TPM_ALG_RSAPSS:
-	rc = TPMS_SIG_SCHEME_RSAPSS_Unmarshal(&target->rsapss, buffer, size);
-	break;
-#endif
 #if ALG_ECDSA
       case TPM_ALG_ECDSA:
 	rc = TPMS_SIG_SCHEME_ECDSA_Unmarshal(&target->ecdsa, buffer, size);
@@ -3801,16 +3831,6 @@ TPMU_ASYM_SCHEME_Unmarshal(TPMU_ASYM_SCHEME *target, BYTE **buffer, INT32 *size,
 #if ALG_ECSCHNORR
       case TPM_ALG_ECSCHNORR:
 	rc = TPMS_SIG_SCHEME_ECSCHNORR_Unmarshal(&target->ecschnorr, buffer, size);
-	break;
-#endif
-#if ALG_RSAES
-      case TPM_ALG_RSAES:
-	rc = TPMS_ENC_SCHEME_RSAES_Unmarshal(&target->rsaes, buffer, size);
-	break;
-#endif
-#if ALG_OAEP
-      case TPM_ALG_OAEP:
-	rc = TPMS_ENC_SCHEME_OAEP_Unmarshal(&target->oaep, buffer, size);
 	break;
 #endif
       case TPM_ALG_NULL:
@@ -3877,7 +3897,7 @@ TPMT_RSA_SCHEME_Unmarshal(TPMT_RSA_SCHEME *target, BYTE **buffer, INT32 *size, B
 	rc = TPMI_ALG_RSA_SCHEME_Unmarshal(&target->scheme, buffer, size, allowNull);
     }
     if (rc == TPM_RC_SUCCESS) {
-	rc = TPMU_ASYM_SCHEME_Unmarshal(&target->details, buffer, size, target->scheme);
+	rc = TPMU_RSA_SCHEME_Unmarshal(&target->details, buffer, size, target->scheme);
     }
     return rc;
 }
@@ -3927,7 +3947,7 @@ TPMT_RSA_DECRYPT_Unmarshal(TPMT_RSA_DECRYPT *target, BYTE **buffer, INT32 *size,
 	rc = TPMI_ALG_RSA_DECRYPT_Unmarshal(&target->scheme, buffer, size, allowNull);
     }
     if (rc == TPM_RC_SUCCESS) {
-	rc = TPMU_ASYM_SCHEME_Unmarshal(&target->details, buffer, size, target->scheme);
+	rc = TPMU_RSA_SCHEME_Unmarshal(&target->details, buffer, size, target->scheme);
     }
     return rc;
 }
@@ -4138,7 +4158,7 @@ TPMT_ECC_SCHEME_Unmarshal(TPMT_ECC_SCHEME *target, BYTE **buffer, INT32 *size, B
 	rc = TPMI_ALG_ECC_SCHEME_Unmarshal(&target->scheme, buffer, size, allowNull);
     }
     if (rc == TPM_RC_SUCCESS) {
-	rc = TPMU_ASYM_SCHEME_Unmarshal(&target->details, buffer, size, target->scheme);
+	rc = TPMU_ECC_SCHEME_Unmarshal(&target->details, buffer, size, target->scheme);
     }
     if (rc != TPM_RC_SUCCESS) {				// libtpms added begin
 	*target = orig_target;
