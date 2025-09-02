@@ -12,7 +12,7 @@
 #if USE_OPENSSL_FUNCTIONS_ECDSA
 
 TPM_RC
-TpmEcc_SignEcdsaOssl(
+TpmEcc_SignEcdsa(
     Crypt_Int*            bnR,   // OUT: 'r' component of the signature
     Crypt_Int*            bnS,   // OUT: 's' component of the signature
     const Crypt_EccCurve* E,     // IN: the curve used in the signature
@@ -65,7 +65,7 @@ TpmEcc_SignEcdsaOssl(
 }
 
 TPM_RC
-TpmEcc_ValidateSignatureEcdsaOssl(
+TpmEcc_ValidateSignatureEcdsa(
     Crypt_Int*            bnR,  // IN: 'r' component of the signature
     Crypt_Int*            bnS,  // IN: 's' component of the signature
     const Crypt_EccCurve* E,    // IN: the curve used in the signature
