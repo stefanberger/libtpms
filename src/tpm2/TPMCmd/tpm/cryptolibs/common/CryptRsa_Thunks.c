@@ -67,23 +67,6 @@ LIB_EXPORT TPM_RC CryptoRsa_Decrypt(
 }
 #endif
 
-//*** TpmRsa_GenerateKey()
-// Generate an RSA key from a provided seed
-//  Return Type: TPM_RC
-//      TPM_RC_CANCELED     operation was canceled
-//      TPM_RC_RANGE        public exponent is not supported
-//      TPM_RC_VALUE        could not find a prime using the provided parameters
-LIB_EXPORT TPM_RC TpmRsa_GenerateKey(
-    TPMT_PUBLIC*    publicArea,
-    TPMT_SENSITIVE* sensitive,
-    OBJECT*         rsaKey,
-    RAND_STATE*     rand  // IN: if not NULL, the deterministic
-                          //     RNG state
-)
-{
-    return TpmRsa_GenerateKey_IMPL(publicArea, sensitive, rsaKey, rand);
-}
-
 //*** CryptoRsa_LoadPrivateExponent()
 // This function is called to generate the private exponent of an RSA key.
 //  Return Type: TPM_RC

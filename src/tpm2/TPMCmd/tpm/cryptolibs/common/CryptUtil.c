@@ -1140,7 +1140,7 @@ CryptoCommon_CreateObject(
         case TPM_ALG_RSA:
             // RSA uses full object so that it has a place to put the private
             // exponent
-            result = TpmRsa_GenerateKey(publicArea, sensitive, object, rand); // libtpms: added object
+            result = CryptoRsa_GenerateKey(publicArea, sensitive, object, rand); // libtpms: added object
             break;
 #endif  // ALG_RSA
 

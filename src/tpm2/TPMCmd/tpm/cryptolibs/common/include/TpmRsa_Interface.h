@@ -101,13 +101,13 @@ LIB_EXPORT TPM_RC CryptoRsa_ValidateSignature(
     TPM2B_DIGEST*   digest  // IN: The digest being validated
 );
 
-//*** TpmRsa_GenerateKey()
+//*** CryptoRsa_GenerateKey()
 // Generate an RSA key from a provided seed
 //  Return Type: TPM_RC
 //      TPM_RC_CANCELED     operation was canceled
 //      TPM_RC_RANGE        public exponent is not supported
 //      TPM_RC_VALUE        could not find a prime using the provided parameters
-LIB_EXPORT TPM_RC TpmRsa_GenerateKey(
+LIB_EXPORT TPM_RC CryptoRsa_GenerateKey(
     TPMT_PUBLIC*    publicArea,
     TPMT_SENSITIVE* sensitive,
     OBJECT*         rsaKey,
