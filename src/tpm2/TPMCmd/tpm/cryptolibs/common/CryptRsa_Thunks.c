@@ -5,13 +5,6 @@
 #if ALG_RSA
 // Underlying declarations that all implementations must support
 
-//*** TpmRsa_LibInit()
-// Function called at _TPM_Init().
-BOOL TpmRsa_LibInit(void)
-{
-    return TpmRsa_LibInit_IMPL();
-}
-
 //*** TpmRsa_LibStartup()
 // Function called at TPM2_Startup()
 BOOL TpmRsa_LibStartup(void)

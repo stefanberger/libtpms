@@ -11,9 +11,9 @@
 #if ALG_RSA
 // Underlying declarations that all implementations must support
 
-//*** TpmRsa_LibInit()
+//*** CryptoRsa_LibInit()
 // Function called at _TPM_Init().
-BOOL TpmRsa_LibInit(void);
+BOOL CryptoRsa_LibInit(void);
 
 //*** TpmRsa_LibStartup()
 // Function called at TPM2_Startup()
