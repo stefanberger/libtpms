@@ -19,8 +19,6 @@
 #ifndef _TPM_TO_RSA_REF_RSA_FUNCTIONS_H
 #define _TPM_TO_RSA_REF_RSA_FUNCTIONS_H
 
-#define TpmRsa_LibStartup_IMPL() CryptoRsa_LibStartup()
-
 // Function substitutions
 #define TpmRsa_Encrypt_IMPL(cOut, dIn, key, scheme, label, rand) \
     CryptoRsa_Encrypt(cOut, dIn, key, scheme, label, rand)

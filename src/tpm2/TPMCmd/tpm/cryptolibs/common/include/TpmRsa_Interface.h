@@ -15,9 +15,9 @@
 // Function called at _TPM_Init().
 BOOL CryptoRsa_LibInit(void);
 
-//*** TpmRsa_LibStartup()
+//*** CryptoRsa_LibStartup()
 // Function called at TPM2_Startup()
-BOOL TpmRsa_LibStartup(void);
+BOOL CryptoRsa_LibStartup(void);
 
 //*** CryptoRsa_Encrypt()
 // This is the entry point for encryption using RSA. Encryption is
