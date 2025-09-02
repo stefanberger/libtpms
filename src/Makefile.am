@@ -461,8 +461,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoRsa_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoRand_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoSym_Interface.h \
-	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include/EccOssl/EccFunctions.h \
-	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include/EccOssl/EccOssl_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/EccUtil_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/TpmEcc_Signature_ECDAA_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private/TpmEcc_Signature_ECDSA_fp.h \
@@ -743,9 +741,7 @@ libtpms_tpm2_la_CFLAGS += \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/Ossl/include/Ossl/ \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/interfaces \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccOssl/include/EccOssl \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include \
-	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/EccRef \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/EccRef/include/private \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include \
 	-I $(srcdir)/tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl \

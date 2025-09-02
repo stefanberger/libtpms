@@ -24,8 +24,5 @@
 #ifndef KDF_LIB
 #  error KDF_LIB required
 #endif
-// RSA & ECC have function customizations
-#include LIB_INCLUDE(ECC_LIB, EccFunctions.h)
-
 
 #endif  // _LIB_SUPPORT_FUNCTIONS_H_
