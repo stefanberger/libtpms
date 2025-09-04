@@ -461,4 +461,10 @@
 #define IS_ALIGNED(ptr, stride)  ((((size_t)ptr) % (stride)) == 0)
 #define IS_ALIGNED4(ptr)         IS_ALIGNED(ptr, 4)
 
+#define UNUSED_PARAMETER(p) (void)p;
+
+#ifndef ARRAYSIZE
+#  define ARRAYSIZE(a) (sizeof(a) / sizeof(a[0]))
+#endif
+
 #endif  // GP_MACROS_H

@@ -1503,7 +1503,9 @@ static TPM_RC CheckAuthSession(
     {
         // for non-policy session make sure that a policy session is not required
         if(IsPolicySessionRequired(command->index, sessionIndex))
+        {
             return TPM_RC_AUTH_TYPE;
+        }
         // The authValue must be available.
         // Note: The authValue is going to be "used" even if it is an EmptyAuth.
         // and the session is bound.

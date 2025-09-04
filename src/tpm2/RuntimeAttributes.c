@@ -87,7 +87,7 @@ RuntimeAttributesSetProfile(struct RuntimeAttributes *RuntimeAttributes,
 	    toklen = strlen(token);
 
 	found = false;
-	for (idx = 0; idx < ARRAY_SIZE(s_AttributeProperties); idx++) {
+	for (idx = 0; idx < ARRAYSIZE(s_AttributeProperties); idx++) {
 	    cmplen = MAX(strlen(s_AttributeProperties[idx].name), toklen);
 	    if (!strncmp(token, s_AttributeProperties[idx].name, cmplen)) {
 		if (s_AttributeProperties[idx].stateFormatLevel > maxStateFormatLevel) {
@@ -172,7 +172,7 @@ RuntimeAttributesGet(struct RuntimeAttributes   *RuntimeAttributes,
     if (!buffer)
 	return NULL;
 
-    for (idx = 0; idx < ARRAY_SIZE(s_AttributeProperties); idx++) {
+    for (idx = 0; idx < ARRAYSIZE(s_AttributeProperties); idx++) {
 	switch (rat) {
 	case RUNTIME_ATTR_IMPLEMENTED:
 	    // no filter

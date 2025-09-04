@@ -44,9 +44,13 @@ void BuildResponseHeader(COMMAND* command,  // IN: main control structure
     if(result == TPM_RC_SUCCESS)
     {
         if(command->handleNum > 0)
+        {
             TPM_HANDLE_Marshal(&command->handles[0], &buffer, &bufferSize);
+        }
         if(tag == TPM_ST_SESSIONS)
+        {
             UINT32_Marshal((UINT32*)&command->parameterSize, &buffer, &bufferSize);
+        }
     }
     command->parameterSize = size;
 }

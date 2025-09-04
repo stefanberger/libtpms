@@ -57,10 +57,6 @@ static const PCR_Attributes s_initAttributes[] = {
     {0, 1, 0, 0, 0x0F, 0x1F},  // PCR 23, reset allowed, App specific, extend all	// libtpms changed end
 };
 
-#ifndef ARRAYSIZE
-#  define ARRAYSIZE(a) (sizeof(a) / sizeof(a[0]))
-#endif
-
 MUST_BE(ARRAYSIZE(s_initAttributes) == IMPLEMENTATION_PCR);
 
 #if ALG_SHA256 != YES && ALG_SHA384 != YES
@@ -146,6 +142,7 @@ TPM_RC _platPcr__GetInitialValueForPcr(
     uint16_t pcrSize = CryptoCommon_HashGetDigestSize(pcrAlg);
     pAssert_RC(pcrNumber < _platPcr__NumberOfPcrs());
     pAssert_RC(bufferSize >= pcrSize) pAssert_RC(pcrLength != NULL);
+    UNUSED_PARAMETER(bufferSize);
 
     PCR_Attributes pcrAttributes =
         _platPcr__GetPcrInitializationAttributes(pcrNumber);

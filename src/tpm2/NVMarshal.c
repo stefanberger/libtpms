@@ -180,7 +180,7 @@ block_skip_read(BOOL needs_block, BYTE **buffer, INT32 *size,
 #define BLOCK_SKIP_INIT				\
     block_skip_t block_skip = {			\
         .idx = 0,				\
-        .sz = ARRAY_SIZE(block_skip.pos),	\
+        .sz = ARRAYSIZE(block_skip.pos),	\
     }
 
 #define BLOCK_SKIP_WRITE_PUSH(HAS_BLOCK, BUFFER, POS) \
@@ -529,7 +529,7 @@ DRBG_STATE_Marshal(DRBG_STATE *data, BYTE **buffer, INT32 *size)
     written += UINT16_Marshal(&array_size, buffer, size);
     written += Array_Marshal(&data->seed.bytes[0], array_size, buffer, size);
 
-    array_size = ARRAY_SIZE(data->lastValue);
+    array_size = ARRAYSIZE(data->lastValue);
     written += UINT16_Marshal(&array_size, buffer, size);
     for (i = 0; i < array_size; i++) {
         written += UINT32_Marshal(&data->lastValue[i], buffer, size);
@@ -569,10 +569,10 @@ DRBG_STATE_Unmarshal(DRBG_STATE *data, BYTE **buffer, INT32 *size)
         rc = UINT16_Unmarshal(&array_size, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS) {
-        if (array_size != ARRAY_SIZE(data->seed.bytes)) {
+        if (array_size != ARRAYSIZE(data->seed.bytes)) {
             TPMLIB_LogTPM2Error("Non-matching DRBG_STATE seed array size. "
                                 "Expected %zu, got %u\n",
-                                ARRAY_SIZE(data->seed.bytes), array_size);
+                                ARRAYSIZE(data->seed.bytes), array_size);
             rc = TPM_RC_SIZE;
         }
     }
@@ -584,15 +584,15 @@ DRBG_STATE_Unmarshal(DRBG_STATE *data, BYTE **buffer, INT32 *size)
         rc = UINT16_Unmarshal(&array_size, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS) {
-        if (array_size != ARRAY_SIZE(data->lastValue)) {
+        if (array_size != ARRAYSIZE(data->lastValue)) {
             TPMLIB_LogTPM2Error("Non-matching DRBG_STATE lastValue array size. "
                                 "Expected %zu, got %u\n",
-                                ARRAY_SIZE(data->lastValue), array_size);
+                                ARRAYSIZE(data->lastValue), array_size);
             rc = TPM_RC_SIZE;
         }
     }
     if (rc == TPM_RC_SUCCESS) {
-        for (i = 0; i < ARRAY_SIZE(data->lastValue) && rc == TPM_RC_SUCCESS; i++) {
+        for (i = 0; i < ARRAYSIZE(data->lastValue) && rc == TPM_RC_SUCCESS; i++) {
             rc = UINT32_Unmarshal(&data->lastValue[i], buffer, size);
         }
     }
@@ -616,7 +616,7 @@ PCR_POLICY_Marshal(PCR_POLICY *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
     unsigned i;
-    UINT16 array_size = ARRAY_SIZE(data->hashAlg);
+    UINT16 array_size = ARRAYSIZE(data->hashAlg);
     BLOCK_SKIP_INIT;
 
     written = NV_HEADER_Marshal(buffer, size,
@@ -659,17 +659,17 @@ PCR_POLICY_Unmarshal(PCR_POLICY *data, BYTE **buffer, INT32 *size)
     }
 
     if (rc == TPM_RC_SUCCESS) {
-        if (array_size != ARRAY_SIZE(data->hashAlg)) {
+        if (array_size != ARRAYSIZE(data->hashAlg)) {
             TPMLIB_LogTPM2Error("Non-matching PCR_POLICY array size. "
                                 "Expected %zu, got %u\n",
-                                ARRAY_SIZE(data->hashAlg), array_size);
+                                ARRAYSIZE(data->hashAlg), array_size);
             rc = TPM_RC_SIZE;
         }
     }
 
     for (i = 0;
          rc == TPM_RC_SUCCESS &&
-         i < ARRAY_SIZE(data->hashAlg);
+         i < ARRAYSIZE(data->hashAlg);
          i++) {
         /* TPMI_ALG_HASH_Unmarshal errors on algid 0 */
         if (rc == TPM_RC_SUCCESS) {
@@ -1207,7 +1207,7 @@ PCR_AUTHVALUE_Marshal(PCR_AUTHVALUE *data, BYTE **buffer, INT32 *size)
     written = NV_HEADER_Marshal(buffer, size,
                                 PCR_AUTHVALUE_VERSION, PCR_AUTHVALUE_MAGIC, 1);
 
-    array_size = ARRAY_SIZE(data->auth);
+    array_size = ARRAYSIZE(data->auth);
     written += UINT16_Marshal(&array_size, buffer, size);
     for (i = 0; i < array_size; i++) {
         written += TPM2B_DIGEST_Marshal(&data->auth[i], buffer, size);
@@ -1240,14 +1240,14 @@ PCR_AUTHVALUE_Unmarshal(PCR_AUTHVALUE *data, BYTE **buffer, INT32 *size)
         rc = UINT16_Unmarshal(&array_size, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS &&
-        array_size != ARRAY_SIZE(data->auth)) {
+        array_size != ARRAYSIZE(data->auth)) {
         TPMLIB_LogTPM2Error("PCR_AUTHVALUE: Bad array size for auth; "
                             "expected %zu, got %u\n",
-                            ARRAY_SIZE(data->auth), array_size);
+                            ARRAYSIZE(data->auth), array_size);
         rc = TPM_RC_BAD_PARAMETER;
     }
     if (rc == TPM_RC_SUCCESS) {
-        for (i = 0; i < ARRAY_SIZE(data->auth) && rc == TPM_RC_SUCCESS; i++) {
+        for (i = 0; i < ARRAYSIZE(data->auth) && rc == TPM_RC_SUCCESS; i++) {
             rc = TPM2B_DIGEST_Unmarshal(&data->auth[i], buffer, size);
         }
     }
@@ -1396,10 +1396,10 @@ STATE_RESET_DATA_Unmarshal(STATE_RESET_DATA *data, BYTE **buffer, INT32 *size)
         rc = UINT16_Unmarshal(&array_size, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS &&
-        array_size != ARRAY_SIZE(data->contextArray)) {
+        array_size != ARRAYSIZE(data->contextArray)) {
         TPMLIB_LogTPM2Error("STATE_RESET_DATA: Bad array size for contextArray; "
                             "expected %zu, got %u\n",
-                            ARRAY_SIZE(data->contextArray), array_size);
+                            ARRAYSIZE(data->contextArray), array_size);
         rc = TPM_RC_BAD_PARAMETER;
     }
     if (rc == TPM_RC_SUCCESS) {
@@ -1522,7 +1522,7 @@ STATE_RESET_DATA_Marshal(STATE_RESET_DATA *data, BYTE **buffer, INT32 *size)
     written += UINT32_Marshal(&data->clearCount, buffer, size);
     written += UINT64_Marshal(&data->objectContextID, buffer, size);
 
-    array_size = ARRAY_SIZE(data->contextArray);
+    array_size = ARRAYSIZE(data->contextArray);
     written += UINT16_Marshal(&array_size, buffer, size);
     for (i = 0; i < array_size; i++)
         written += UINT16_Marshal(&data->contextArray[i], buffer, size);
@@ -1624,7 +1624,7 @@ ci_prime_t_Unmarshal(ci_prime_t *data, BYTE **buffer, INT32 *size)
                                  BN_PRIME_T_MAGIC);
     }
 
-    data->allocated = ARRAY_SIZE(data->d);
+    data->allocated = ARRAYSIZE(data->d);
 
     if (rc == TPM_RC_SUCCESS) {
         rc = UINT16_Unmarshal(&numbytes, buffer, size);
@@ -1952,7 +1952,7 @@ tpmHashStateSHA256_Marshal(tpmHashStateSHA256_t *data, BYTE **buffer, INT32 *siz
                                 HASH_STATE_SHA256_VERSION,
                                 HASH_STATE_SHA256_MAGIC, 1);
 
-    array_size = ARRAY_SIZE(data->h);
+    array_size = ARRAYSIZE(data->h);
     written += UINT16_Marshal(&array_size, buffer, size);
     for (i = 0; i < array_size; i++) {
         written += SHA_LONG_Marshal(&data->h[i], buffer, size);
@@ -1997,10 +1997,10 @@ tpmHashStateSHA256_Unmarshal(tpmHashStateSHA256_t *data, BYTE **buffer, INT32 *s
         rc = UINT16_Unmarshal(&array_size, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS &&
-        array_size != ARRAY_SIZE(data->h)) {
+        array_size != ARRAYSIZE(data->h)) {
         TPMLIB_LogTPM2Error("HASH_STATE_SHA256: Bad array size for h; "
                             "expected %zu, got %u\n",
-                            ARRAY_SIZE(data->h), array_size);
+                            ARRAYSIZE(data->h), array_size);
         rc = TPM_RC_BAD_PARAMETER;
     }
     for (i = 0; rc == TPM_RC_SUCCESS && i < array_size; i++) {
@@ -2087,7 +2087,7 @@ tpmHashStateSHA512_Marshal(SHA512_CTX *data, BYTE **buffer, INT32 *size,
     written = NV_HEADER_Marshal(buffer, size,
                                 version, magic, 1);
 
-    array_size = ARRAY_SIZE(data->h);
+    array_size = ARRAYSIZE(data->h);
     written += UINT16_Marshal(&array_size, buffer, size);
     for (i = 0; i < array_size; i++) {
         written += SHA_LONG64_Marshal(&data->h[i], buffer, size);
@@ -2137,10 +2137,10 @@ tpmHashStateSHA512_Unmarshal(SHA512_CTX *data, BYTE **buffer, INT32 *size,
         rc = UINT16_Unmarshal(&array_size, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS &&
-        array_size != ARRAY_SIZE(data->h)) {
+        array_size != ARRAYSIZE(data->h)) {
         TPMLIB_LogTPM2Error("HASH_STATE_SHA512: Bad array size for h; "
                             "expected %zu, got %u\n",
-                            ARRAY_SIZE(data->h), array_size);
+                            ARRAYSIZE(data->h), array_size);
         rc = TPM_RC_BAD_PARAMETER;
     }
     for (i = 0; rc == TPM_RC_SUCCESS && i < array_size; i++) {
@@ -2680,7 +2680,7 @@ HASH_OBJECT_Marshal(HASH_OBJECT *data, BYTE **buffer, INT32 *size)
     written += TPM2B_AUTH_Marshal(&data->auth, buffer, size);
     if (data->attributes.hashSeq == SET ||
         data->attributes.eventSeq == SET /* since v3 */) {
-        array_size = ARRAY_SIZE(data->state.hashState);
+        array_size = ARRAYSIZE(data->state.hashState);
         written += UINT16_Marshal(&array_size, buffer, size);
         for (i = 0; i < array_size; i++) {
             written += HASH_STATE_Marshal(&data->state.hashState[i], buffer,
@@ -2734,10 +2734,10 @@ HASH_OBJECT_Unmarshal(HASH_OBJECT *data, BYTE **buffer, INT32 *size)
                 rc = UINT16_Unmarshal(&array_size, buffer, size);
             }
             if (rc == TPM_RC_SUCCESS) {
-                if (array_size != ARRAY_SIZE(data->state.hashState)) {
+                if (array_size != ARRAYSIZE(data->state.hashState)) {
                     TPMLIB_LogTPM2Error("HASH_OBJECT: Bad array size for state.hashState; "
                                         "expected %zu, got %u\n",
-                                        ARRAY_SIZE(data->state.hashState),
+                                        ARRAYSIZE(data->state.hashState),
                                         array_size);
                     rc = TPM_RC_SIZE;
                 }
@@ -3363,7 +3363,7 @@ VolatileState_Marshal(BYTE **buffer, INT32 *size, struct RuntimeProfile *Runtime
      * The session related variables may only be valid during the execution
      * of a single command; safer to store
      */
-    array_size = ARRAY_SIZE(s_sessionHandles);
+    array_size = ARRAYSIZE(s_sessionHandles);
     written += UINT16_Marshal(&array_size, buffer, size);
 
     for (i = 0; i < array_size; i++) {
@@ -3468,7 +3468,7 @@ VolatileState_Marshal(BYTE **buffer, INT32 *size, struct RuntimeProfile *Runtime
     /* used in many places; it doesn't look like TPM2_Shutdown writes this into
      * persistent memory, so what is lost upon TPM2_Shutdown?
      */
-    array_size = ARRAY_SIZE(s_objects);
+    array_size = ARRAYSIZE(s_objects);
     written += UINT16_Marshal(&array_size, buffer, size);
 
     for (i = 0; i < array_size; i++) {
@@ -3489,7 +3489,7 @@ VolatileState_Marshal(BYTE **buffer, INT32 *size, struct RuntimeProfile *Runtime
 
 #if defined PCR_C || defined GLOBAL_C
     /* s_pcrs: Marshal *all* PCRs, even those for which stateSave bit is not set */
-    array_size = ARRAY_SIZE(s_pcrs);
+    array_size = ARRAYSIZE(s_pcrs);
     written += UINT16_Marshal(&array_size, buffer, size);
 
     for (i = 0; i < array_size; i++) {
@@ -3510,7 +3510,7 @@ VolatileState_Marshal(BYTE **buffer, INT32 *size, struct RuntimeProfile *Runtime
 
 #if defined SESSION_C || defined GLOBAL_C
     /* s_sessions: */
-    array_size = ARRAY_SIZE(s_sessions);
+    array_size = ARRAYSIZE(s_sessions);
     written += UINT16_Marshal(&array_size, buffer, size);
 
     for (i = 0; i < array_size; i++) {
@@ -3830,10 +3830,10 @@ skip_da:
         rc = UINT16_Unmarshal(&array_size, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS &&
-        array_size != ARRAY_SIZE(s_sessionHandles)) {
+        array_size != ARRAYSIZE(s_sessionHandles)) {
         TPMLIB_LogTPM2Error("Volatile state: Bad array size for s_sessionHandles; "
                             "expected %zu, got %u\n",
-                            ARRAY_SIZE(s_sessionHandles), array_size);
+                            ARRAYSIZE(s_sessionHandles), array_size);
         rc = TPM_RC_BAD_PARAMETER;
     }
     for (i = 0; i < array_size && rc == TPM_RC_SUCCESS; i++) {
@@ -3965,10 +3965,10 @@ skip_accumulate_self_heal_timer_1:
         rc = UINT16_Unmarshal(&array_size, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS &&
-        array_size != ARRAY_SIZE(s_indexOrderlyRam)) {
+        array_size != ARRAYSIZE(s_indexOrderlyRam)) {
         TPMLIB_LogTPM2Error("Volatile state: Bad array size for s_indexOrderlyRam; "
                             "expected %zu, got %u\n",
-                            ARRAY_SIZE(s_indexOrderlyRam), array_size);
+                            ARRAYSIZE(s_indexOrderlyRam), array_size);
         rc = TPM_RC_BAD_PARAMETER;
     }
     if (rc == TPM_RC_SUCCESS) {
@@ -4008,10 +4008,10 @@ skip_nv:
         rc = UINT16_Unmarshal(&array_size, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS &&
-        array_size != ARRAY_SIZE(s_objects)) {
+        array_size != ARRAYSIZE(s_objects)) {
         TPMLIB_LogTPM2Error("Volatile state: Bad array size for s_objects; "
                             "expected %zu, got %u\n",
-                            ARRAY_SIZE(s_objects), array_size);
+                            ARRAYSIZE(s_objects), array_size);
         rc = TPM_RC_BAD_PARAMETER;
     }
     for (i = 0; i < array_size && rc == TPM_RC_SUCCESS; i++) {
@@ -4044,10 +4044,10 @@ skip_object:
         rc = UINT16_Unmarshal(&array_size, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS &&
-        array_size != ARRAY_SIZE(s_pcrs)) {
+        array_size != ARRAYSIZE(s_pcrs)) {
         TPMLIB_LogTPM2Error("Volatile state: Bad array size for s_pcrs; "
                             "expected %zu, got %u\n",
-                            ARRAY_SIZE(s_pcrs), array_size);
+                            ARRAYSIZE(s_pcrs), array_size);
         rc = TPM_RC_BAD_PARAMETER;
     }
     for (i = 0; i < array_size && rc == TPM_RC_SUCCESS; i++) {
@@ -4073,10 +4073,10 @@ skip_pcr:
         rc = UINT16_Unmarshal(&array_size, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS &&
-        array_size != ARRAY_SIZE(s_sessions)) {
+        array_size != ARRAYSIZE(s_sessions)) {
         TPMLIB_LogTPM2Error("Volatile state: Bad array size for s_sessions; "
                             "expected %zu, got %u\n",
-                            ARRAY_SIZE(s_sessions), array_size);
+                            ARRAYSIZE(s_sessions), array_size);
         rc = TPM_RC_BAD_PARAMETER;
     }
     /* s_sessions: */
@@ -4105,7 +4105,7 @@ skip_pcr:
     if (rc == TPM_RC_SUCCESS) {
         int occupied = 0;
 
-        for (i = 0; i < ARRAY_SIZE(s_sessions); i++) {
+        for (i = 0; i < ARRAYSIZE(s_sessions); i++) {
             if (s_sessions[i].occupied)
                 occupied++;
         }
@@ -4478,7 +4478,7 @@ PACompileConstants_Marshal(BYTE **buffer, INT32 *size)
 {
     unsigned i;
     UINT32 written, tmp_uint32;
-    UINT32 array_size = ARRAY_SIZE(pa_compile_constants);
+    UINT32 array_size = ARRAYSIZE(pa_compile_constants);
     BLOCK_SKIP_INIT;
 
     written = NV_HEADER_Marshal(buffer, size,
@@ -4634,7 +4634,7 @@ PERSISTENT_DATA_PPList_Unmarshal(PERSISTENT_DATA *data, BYTE **buffer, INT32 *si
                 memcpy(data->ppList, buf, array_size);
                 /* clear the rest of byte array */
                 MUST_BE(sizeof(data->ppList[0]) == sizeof(BYTE));
-                while (array_size < (UINT16)ARRAY_SIZE(data->ppList))
+                while (array_size < (UINT16)ARRAYSIZE(data->ppList))
                     data->ppList[array_size++] = 0;
             }
         }
@@ -4708,7 +4708,7 @@ PERSISTENT_DATA_AuditCommands_Unmarshal(PERSISTENT_DATA *data, BYTE **buffer, IN
                 memcpy(data->auditCommands, buf, array_size);
                 /* clear the rest of byte array */
                 MUST_BE(sizeof(data->auditCommands[0]) == sizeof(BYTE));
-                while (array_size < (UINT16)ARRAY_SIZE(data->auditCommands))
+                while (array_size < (UINT16)ARRAYSIZE(data->auditCommands))
                     data->auditCommands[array_size++] = 0;
             }
         }
