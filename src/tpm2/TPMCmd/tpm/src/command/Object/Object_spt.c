@@ -1417,7 +1417,9 @@ PrivateToSensitive(TPM2B*     inPrivate,  // IN: input private structure
     if(result == TPM_RC_SUCCESS)
     {
         if((dataSizeInput + sizeof(UINT16)) != dataSize)
+        {
             result = TPM_RC_SENSITIVE;
+        }
         else
         {
             // Unmarshal sensitive buffer to sensitive structure
@@ -1758,7 +1760,9 @@ CredentialToSecret(TPM2B*        inIDObject,  // IN: input credential blob
         // If there were no other unmarshaling errors, make sure that the
         // expected amount of data was recovered
         if(result == TPM_RC_SUCCESS && size != 0)
+        {
             return TPM_RC_SIZE;
+        }
     }
     return result;
 }

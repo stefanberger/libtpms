@@ -191,7 +191,9 @@ LIB_EXPORT TPM_RC CryptoSym_Encrypt(
             // For CBC the data size must be an even multiple of the
             // cipher block size
             if((dSize % blockSize) != 0)
+            {
                 return TPM_RC_SIZE;
+            }
             // XOR the data block into the IV, encrypt the IV into the IV
             // and then copy the IV to the output
             for(; dSize > 0; dSize -= blockSize)
@@ -231,7 +233,9 @@ LIB_EXPORT TPM_RC CryptoSym_Encrypt(
             // For ECB the data size must be an even multiple of the
             // cipher block size
             if((dSize % blockSize) != 0)
+            {
                 return TPM_RC_SIZE;
+            }
             // Encrypt the input block to the output block
             for(; dSize > 0; dSize -= blockSize)
             {
@@ -317,7 +321,9 @@ LIB_EXPORT TPM_RC CryptoSym_Decrypt(
             // For ECB and CBC, the data size must be an even multiple of the
             // cipher block size
             if((dSize % blockSize) != 0)
+            {
                 return TPM_RC_SIZE;
+            }
             switch(algorithm)
             {
                 FOR_EACH_SYM(DECRYPT_CASE)

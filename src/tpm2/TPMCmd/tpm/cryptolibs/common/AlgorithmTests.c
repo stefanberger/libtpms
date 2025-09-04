@@ -309,7 +309,9 @@ static TPM_RC TestSymmetric(TPM_ALG_ID alg, ALGORITHM_VECTOR* toTest)
         }
     }
     else
+    {
         pAssert_RC(alg == 0 && alg != 0);
+    }
     return TPM_RC_SUCCESS;
 }
 

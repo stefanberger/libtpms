@@ -596,7 +596,7 @@ RuntimeProfileFindByName(const char	*profileName,
     const struct RuntimeProfileDesc *rp = NULL;
     size_t i;
 
-    for (i = 0; i < ARRAY_SIZE(RuntimeProfileDescs); i++) {
+    for (i = 0; i < ARRAYSIZE(RuntimeProfileDescs); i++) {
 	if (RuntimeProfileNameMatch(&RuntimeProfileDescs[i], profileName)) {
 	    rp = &RuntimeProfileDescs[i];
 
@@ -917,7 +917,7 @@ LIB_EXPORT TPM_RC
 RuntimeProfileGetByIndex(size_t  idx,
 			 char    **runtimeProfileJSON)
 {
-    if (idx >= ARRAY_SIZE(RuntimeProfileDescs))
+    if (idx >= ARRAYSIZE(RuntimeProfileDescs))
 	return TPM_RC_VALUE;
     return RuntimeProfileFormat(runtimeProfileJSON,
 				RuntimeProfileDescs[idx].name,

@@ -193,7 +193,7 @@ RuntimeAlgorithmEnableAllAlgorithms(struct RuntimeAlgorithm *RuntimeAlgorithm)
 
     MemorySet(RuntimeAlgorithm->enabledAlgorithms, 0 , sizeof(RuntimeAlgorithm->enabledAlgorithms));
 
-    for (algId = 0; algId < ARRAY_SIZE(s_AlgorithmProperties); algId++) {
+    for (algId = 0; algId < ARRAYSIZE(s_AlgorithmProperties); algId++) {
 	/* skip over unsupported algorithms */
 	if (!s_AlgorithmProperties[algId].name)
 	    continue;
@@ -202,7 +202,7 @@ RuntimeAlgorithmEnableAllAlgorithms(struct RuntimeAlgorithm *RuntimeAlgorithm)
 
     MemorySet(RuntimeAlgorithm->enabledEccCurves, 0 , sizeof(RuntimeAlgorithm->enabledEccCurves));
 
-    for (curveId = 0; curveId < ARRAY_SIZE(s_EccAlgorithmProperties); curveId++) {
+    for (curveId = 0; curveId < ARRAYSIZE(s_EccAlgorithmProperties); curveId++) {
         if (!s_EccAlgorithmProperties[curveId].name)
             continue;
         SET_BIT(curveId, RuntimeAlgorithm->enabledEccCurves);
@@ -217,9 +217,9 @@ RuntimeAlgorithmInit(struct RuntimeAlgorithm *RuntimeAlgorithm)
 
     MemorySet(RuntimeAlgorithm->algosMinimumKeySizes, 0 , sizeof(RuntimeAlgorithm->algosMinimumKeySizes));
 
-    for (i = 0; i < ARRAY_SIZE(algsWithKeySizes); i++) {
+    for (i = 0; i < ARRAYSIZE(algsWithKeySizes); i++) {
 	algId = algsWithKeySizes[i];
-	assert(algId < ARRAY_SIZE(RuntimeAlgorithm->algosMinimumKeySizes));
+	assert(algId < ARRAYSIZE(RuntimeAlgorithm->algosMinimumKeySizes));
 	assert(s_AlgorithmProperties[algId].u.keySizes != NULL);
 	RuntimeAlgorithm->algosMinimumKeySizes[algId] = KeySizesGetMinimum(s_AlgorithmProperties[algId].u.keySizes);
     }
@@ -342,7 +342,7 @@ RuntimeAlgorithmSetProfile(struct RuntimeAlgorithm  *RuntimeAlgorithm,
 	    toklen = strlen(token);
 
 	found = false;
-	for (algId = 0; algId < ARRAY_SIZE(s_AlgorithmProperties); algId++) {
+	for (algId = 0; algId < ARRAYSIZE(s_AlgorithmProperties); algId++) {
 	    /* skip over unsupported algorithms */
 	    if (!s_AlgorithmProperties[algId].name)
 		continue;
@@ -418,8 +418,8 @@ RuntimeAlgorithmSetProfile(struct RuntimeAlgorithm  *RuntimeAlgorithm,
 	if (!found) {
 	    /* handling of ECC curves: shortcuts */
 	    retVal = RuntimeAlgorithmSetProfileShortcuts(
-	                s_EccShortcuts, ARRAY_SIZE(s_EccShortcuts),
-	                s_EccAlgorithmProperties, ARRAY_SIZE(s_EccAlgorithmProperties),
+	                s_EccShortcuts, ARRAYSIZE(s_EccShortcuts),
+	                s_EccAlgorithmProperties, ARRAYSIZE(s_EccAlgorithmProperties),
 	                token, toklen,
 	                stateFormatLevel, maxStateFormatLevel,
 	                RuntimeAlgorithm->enabledEccShortcuts, sizeof(RuntimeAlgorithm->enabledEccShortcuts),
@@ -443,7 +443,7 @@ RuntimeAlgorithmSetProfile(struct RuntimeAlgorithm  *RuntimeAlgorithm,
     }
 
     /* reconcile with what can be disabled per code instrumentation */
-    for (algId = 0; algId < ARRAY_SIZE(s_AlgorithmProperties); algId++) {
+    for (algId = 0; algId < ARRAYSIZE(s_AlgorithmProperties); algId++) {
 	/* skip over unsupported algorithms */
 	if (!s_AlgorithmProperties[algId].name)
 	    continue;
@@ -455,7 +455,7 @@ RuntimeAlgorithmSetProfile(struct RuntimeAlgorithm  *RuntimeAlgorithm,
 	    goto exit;
 	}
     }
-    for (curveId = 0; curveId < ARRAY_SIZE(s_EccAlgorithmProperties); curveId++) {
+    for (curveId = 0; curveId < ARRAYSIZE(s_EccAlgorithmProperties); curveId++) {
 	if (!s_EccAlgorithmProperties[curveId].name)
 	    continue;
 	if (!s_EccAlgorithmProperties[curveId].canBeDisabled &&
@@ -713,8 +713,8 @@ RuntimeAlgorithmGetEcc(struct RuntimeAlgorithm   *RuntimeAlgorithm,
                        BOOL                      *first)
 {
     return RuntimeAlgorithmGet(
-        s_EccShortcuts, ARRAY_SIZE(s_EccShortcuts),
-        s_EccAlgorithmProperties, ARRAY_SIZE(s_EccAlgorithmProperties),
+        s_EccShortcuts, ARRAYSIZE(s_EccShortcuts),
+        s_EccAlgorithmProperties, ARRAYSIZE(s_EccAlgorithmProperties),
         RuntimeAlgorithm->enabledEccShortcuts, sizeof(RuntimeAlgorithm->enabledEccShortcuts),
         RuntimeAlgorithm->enabledEccCurves, sizeof(RuntimeAlgorithm->enabledEccCurves),
         rat, buffer, first
@@ -735,7 +735,7 @@ RuntimeAlgorithmPrint(struct RuntimeAlgorithm   *RuntimeAlgorithm,
     if (!buffer)
 	return NULL;
 
-    for (algId = 0; algId < ARRAY_SIZE(s_AlgorithmProperties); algId++) {
+    for (algId = 0; algId < ARRAYSIZE(s_AlgorithmProperties); algId++) {
 	// skip over unsupported algorithms
 	if (!s_AlgorithmProperties[algId].name)
 	    continue;

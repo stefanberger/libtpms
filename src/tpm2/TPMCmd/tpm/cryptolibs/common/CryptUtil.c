@@ -150,7 +150,9 @@ static TPM_RC CryptGenerateKeyedHash(
            || IS_ATTRIBUTE(publicArea->objectAttributes, TPMA_OBJECT, sign))
         {
             if(sensitiveCreate->data.t.size > CryptoCommon_HashGetBlockSize(hashAlg))
+            {
                 return TPM_RC_SIZE;
+            }
 #if 0  // May make this a FIPS-mode requirement
             if(sensitiveCreate->data.t.size < (digestSize / 2))
                 return TPM_RC_SIZE;

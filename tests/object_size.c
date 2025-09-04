@@ -89,7 +89,7 @@ int main(void)
     BYTE *buf;
 
     for (stateFormatLevel = 1;
-         stateFormatLevel < ARRAY_SIZE(exp_sizes);
+         stateFormatLevel < ARRAYSIZE(exp_sizes);
          stateFormatLevel++) {
         /* this buffer must only be filled to <= MAX_MARSHALLED_OBJECT_SIZE bytes */
         buf = buffer;

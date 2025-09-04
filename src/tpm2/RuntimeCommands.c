@@ -179,7 +179,7 @@ RuntimeCommandsEnableAllCommands(struct RuntimeCommands *RuntimeCommands,
     MemorySet(RuntimeCommands->enabledCommandsByIdx, 0 ,
               sizeof(RuntimeCommands->enabledCommandsByIdx));
 
-    for (commandIndex = 0; commandIndex < ARRAY_SIZE(s_CommandProperties); commandIndex++) {
+    for (commandIndex = 0; commandIndex < ARRAYSIZE(s_CommandProperties); commandIndex++) {
 	/* skip over unsupported commands or those exceeding the max. stateFormatLevel */
 	if (!s_CommandProperties[commandIndex].name ||
 	    s_CommandProperties[commandIndex].stateFormatLevel > maxStateFormatLevel)
@@ -299,8 +299,8 @@ RuntimeCommandsSetProfile(struct RuntimeCommands *RuntimeCommands,
 				(int)toklen, token);
 	    goto exit;
 	}
-	if (CcToIdx(commandCodeLo) >= ARRAY_SIZE(s_CommandProperties) ||
-	    CcToIdx(commandCodeHi) >= ARRAY_SIZE(s_CommandProperties)) {
+	if (CcToIdx(commandCodeLo) >= ARRAYSIZE(s_CommandProperties) ||
+	    CcToIdx(commandCodeHi) >= ARRAYSIZE(s_CommandProperties)) {
 	    TPMLIB_LogTPM2Error("Requested command range %.*s is invalid.\n",
 				(int)toklen, token);
 	    goto exit;
@@ -338,7 +338,7 @@ RuntimeCommandsSetProfile(struct RuntimeCommands *RuntimeCommands,
     }
 
     /* reconcile chosen commands with those required */
-    for (commandIndex = 0; commandIndex < ARRAY_SIZE(s_CommandProperties); commandIndex++) {
+    for (commandIndex = 0; commandIndex < ARRAYSIZE(s_CommandProperties); commandIndex++) {
         if (!s_CommandProperties[commandIndex].name)
             continue;
         if (!s_CommandProperties[commandIndex].canBeDisabled &&
@@ -406,7 +406,7 @@ RuntimeCommandsCheckEnabledByIdx(struct RuntimeCommands *RuntimeCommands,
 			         COMMAND_INDEX	         commandIndex      // IN: the index of the Command to Check
 			         )
 {
-    if (commandIndex >= ARRAY_SIZE(s_CommandProperties)) {
+    if (commandIndex >= ARRAYSIZE(s_CommandProperties)) {
         TPMLIB_LogPrintf("IsEnabled(0x%x): out-of-range command code\n",
                          IdxToCc(commandIndex));
         return FALSE;
@@ -524,7 +524,7 @@ RuntimeCommandsPrint(struct RuntimeCommands    *RuntimeCommands,
     if (!buffer)
 	return NULL;
 
-    for (commandIndex = 0; commandIndex < ARRAY_SIZE(s_CommandProperties); commandIndex++) {
+    for (commandIndex = 0; commandIndex < ARRAYSIZE(s_CommandProperties); commandIndex++) {
 	// skip over unsupported algorithms
 	if (!s_CommandProperties[commandIndex].name)
 	    continue;

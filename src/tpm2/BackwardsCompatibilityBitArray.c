@@ -149,7 +149,7 @@ ConvertFromCompressedBitArray(BYTE*  inAuditCommands,
                               BYTE*  outAuditCommands,
                               size_t outAuditCommandsLen)
 {
-    size_t max_bit = MIN(inAuditCommandsLen * 8, ARRAY_SIZE(CCToCompressedListIndex));
+    size_t max_bit = MIN(inAuditCommandsLen * 8, ARRAYSIZE(CCToCompressedListIndex));
     size_t bit     = 0;
 
     MemorySet(outAuditCommands, 0, outAuditCommandsLen);
@@ -183,7 +183,7 @@ ConvertFromCompressedBitArray(BYTE*  inAuditCommands,
 
 static size_t FindCCInCompressedListIndexArray(TPM_CC cc)
 {
-    size_t e_index = ARRAY_SIZE(CCToCompressedListIndex) - 1;
+    size_t e_index = ARRAYSIZE(CCToCompressedListIndex) - 1;
     size_t s_index = 0;
 
     while(true)

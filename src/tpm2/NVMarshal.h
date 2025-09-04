@@ -11,8 +11,6 @@
 #include "tpm_public/TpmTypes.h"
 #include "RuntimeProfile_fp.h"
 
-#define ARRAY_SIZE(array) (sizeof(array) / sizeof((array)[0]))
-
 // Maximum size of buffer ANY_OBJECT_Marshal() will require to marshal an OBJECT
 // This is not an exact number but gives a 'safe' buffer size
 #define MAX_MARSHALLED_OBJECT_SIZE \

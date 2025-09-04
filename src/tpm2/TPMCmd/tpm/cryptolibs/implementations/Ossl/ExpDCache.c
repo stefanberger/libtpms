@@ -35,7 +35,7 @@ static void ExpDCacheIncrementAge(unsigned maxage)
 {
     size_t i;
 
-    for (i = 0; i < ARRAY_SIZE(ExpDCache); i++) {
+    for (i = 0; i < ARRAYSIZE(ExpDCache); i++) {
         if (ExpDCache[i].age <= maxage && ExpDCache[i].D != NULL)
             ExpDCache[i].age++;
     }
@@ -56,7 +56,7 @@ void ExpDCacheFree(void)
 {
     size_t i;
 
-    for (i = 0; i < ARRAY_SIZE(ExpDCache); i++)
+    for (i = 0; i < ARRAYSIZE(ExpDCache); i++)
         ExpDCacheEntryFree(&ExpDCache[i]);
 }
 
@@ -69,7 +69,7 @@ static struct ExpDCacheEntry *ExpDCacheEntryGet(void)
     unsigned oldest_age = 0;
     struct ExpDCacheEntry *dce;
 
-    for (i = 0; i < ARRAY_SIZE(ExpDCache); i++) {
+    for (i = 0; i < ARRAYSIZE(ExpDCache); i++) {
         if (ExpDCache[i].D == NULL) {
             /* use this free entry */
             use_i = i;
@@ -113,7 +113,7 @@ BIGNUM *ExpDCacheFind(const BIGNUM *P, const BIGNUM *N, const BIGNUM *E, BIGNUM 
     unsigned myage;
     BIGNUM *D;
 
-    for (i = 0; i < ARRAY_SIZE(ExpDCache); i++) {
+    for (i = 0; i < ARRAYSIZE(ExpDCache); i++) {
         if (ExpDCache[i].D != NULL &&
             BN_cmp(ExpDCache[i].P, P) == 0 && BN_cmp(ExpDCache[i].N, N) == 0 &&
             BN_cmp(ExpDCache[i].E, E) == 0) {
