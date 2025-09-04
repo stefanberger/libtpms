@@ -5509,6 +5509,7 @@ USER_NVRAM_Unmarshal(BYTE **buffer, INT32 *size)
                 if (rc == TPM_RC_SUCCESS) {
                     BYTE objBuffer[MAX_MARSHALLED_OBJECT_SIZE];
                     UINT32 marshalledObjectSize;
+                    INT32 objBufferSize;
 
                     if (!NvWrite(entryRef + o + offset, sizeof(handle), &handle)) {
                         TPMLIB_LogTPM2Error("USER_NVRAM: Could not write 'handle' to NVRAM at offset %" PRIu64 "\n",
@@ -5526,7 +5527,9 @@ USER_NVRAM_Unmarshal(BYTE **buffer, INT32 *size)
                         return rc;
                     }
                     // convert the OBJECT into a buffer to copy into NVRAM
-                    marshalledObjectSize = NvObjectToBuffer(&obj, objBuffer, sizeof(objBuffer));
+                    objBufferSize = sizeof(objBuffer);
+                    NvObjectToBuffer(&obj, objBuffer, &objBufferSize);
+                    marshalledObjectSize = sizeof(objBuffer) - objBufferSize;
 
                     if (o + offset + marshalledObjectSize > array_size) {
                         o += offset + marshalledObjectSize;

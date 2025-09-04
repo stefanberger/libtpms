@@ -34,8 +34,8 @@ void NvReadNvIndexInfo(NV_REF    ref,     // IN: points to NV where index is loc
                        NV_INDEX* nvIndex  // OUT: place to receive index data
 );
 
-UINT32								// libtpms added begin
-NvObjectToBuffer(OBJECT *object, BYTE *buffer, UINT32 size);	// libtpms added end
+TPM_RC								// libtpms added begin
+NvObjectToBuffer(OBJECT *object, BYTE *buffer, INT32 *size);	// libtpms added end
 
 //*** NvReadObject()
 // This function is used to read a persistent object. This is used so that the
