@@ -2766,7 +2766,6 @@ typedef struct TPM_ECC_CURVE_METADATA
 {
     TPM_ECC_CURVE   curveId;
     UINT16          keySizeBits;
-    TPMT_KDF_SCHEME kdf;
     TPMT_ECC_SCHEME sign;
     BYTE*           OID;
 } TPM_ECC_CURVE_METADATA;
