@@ -23,14 +23,14 @@ BOOL CryptoCommon_TicketIsSafe(TPM2B* buffer)
 {
     TPM_CONSTANTS32 valueToCompare = TPM_GENERATED_VALUE;
     BYTE            bufferToCompare[sizeof(valueToCompare)];
-    BYTE*           marshalBuffer;
+    BYTE*           marshalBuffer     = bufferToCompare;
+    INT32           marshalBufferSize = sizeof(bufferToCompare);
     //
     // If the buffer size is less than the size of TPM_GENERATED_VALUE, assume
     // it is not safe to generate a ticket
     if(buffer->size < sizeof(valueToCompare))
         return FALSE;
-    marshalBuffer = bufferToCompare;
-    TPM_CONSTANTS32_Marshal(&valueToCompare, &marshalBuffer, NULL);
+    TPM_CONSTANTS32_Marshal(&valueToCompare, &marshalBuffer, &marshalBufferSize);
     if(MemoryEqual(buffer->buffer, bufferToCompare, sizeof(valueToCompare)))
         return FALSE;
     else

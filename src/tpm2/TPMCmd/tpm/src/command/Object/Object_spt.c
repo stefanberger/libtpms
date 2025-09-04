@@ -237,7 +237,7 @@ static UINT16 ProduceInnerIntegrity(
     TPM2B_DIGEST integrity;
     UINT16       integritySize;
     BYTE*        buffer;  // Auxiliary buffer pointer
-                          //
+    INT32        bufferSize;
     // sensitiveData points to the beginning of sensitive data in innerBuffer
     integritySize = sizeof(UINT16) + CryptoCommon_HashGetDigestSize(hashAlg);
     sensitiveData = innerBuffer + integritySize;
@@ -245,8 +245,9 @@ static UINT16 ProduceInnerIntegrity(
     ComputeInnerIntegrity(hashAlg, name, dataSize, sensitiveData, &integrity);
 
     // Add integrity at the beginning of inner buffer
-    buffer = innerBuffer;
-    TPM2B_DIGEST_Marshal(&integrity, &buffer, NULL);
+    buffer     = innerBuffer;
+    bufferSize = integritySize;
+    TPM2B_DIGEST_Marshal(&integrity, &buffer, &bufferSize);
 
     return dataSize + integritySize;
 }
@@ -934,6 +935,7 @@ TPM_RC FillInCreationData(
 {
     BYTE       creationBuffer[sizeof(TPMS_CREATION_DATA)];
     BYTE*      buffer;
+    INT32      bufferSize;
     HASH_STATE hashState;
     //
     // Fill in TPMS_CREATION_DATA in outCreation
@@ -955,9 +957,11 @@ TPM_RC FillInCreationData(
     // and QN of the parent are the parent's handle.
     if(HandleGetType(parentHandle) == TPM_HT_PERMANENT)
     {
-        buffer = &outCreation->creationData.parentName.t.name[0];
+        buffer     = &outCreation->creationData.parentName.t.name[0];
+        bufferSize = sizeof(outCreation->creationData.parentName.t.name);
+        TPM_HANDLE_Marshal(&parentHandle, &buffer, &bufferSize);
         outCreation->creationData.parentName.t.size =
-            TPM_HANDLE_Marshal(&parentHandle, &buffer, NULL);
+            sizeof(outCreation->creationData.parentName.t.name) - bufferSize;
         // For a primary or temporary object, the parent name (a handle) and the
         // parent's QN are the same
         outCreation->creationData.parentQualifiedName =
@@ -980,10 +984,13 @@ TPM_RC FillInCreationData(
     outCreation->creationData.outsideInfo = *outsideData;
 
     // Marshal creation data to canonical form
-    buffer = creationBuffer;
+    buffer     = creationBuffer;
+    bufferSize = sizeof(creationBuffer);
+
+    TPMS_CREATION_DATA_Marshal(&outCreation->creationData, &buffer, &bufferSize);
     outCreation->size =
-        TPMS_CREATION_DATA_Marshal(&outCreation->creationData, &buffer, NULL);
-    // Compute hash for creation field in public template
+        sizeof(creationBuffer)
+        - bufferSize;  // Compute hash for creation field in public template
     creationDigest->t.size = CryptoHash_HashStart(&hashState, nameHashAlg);
     CryptoHash_DigestUpdate(&hashState, outCreation->size, creationBuffer);
     CryptoCommon_HashEnd2B(&hashState, &creationDigest->b);
@@ -1046,7 +1053,8 @@ ProduceOuterWrap(OBJECT* protector,   // IN: The handle of the object that provi
     TPM2B_DIGEST  integrity;
     UINT16        integritySize;
     BYTE*         buffer;  // Auxiliary buffer pointer
-                           //
+    INT32         bufferSize;
+
     // Compute the beginning of sensitive data.  The outer integrity should
     // always exist if this function is called to make an outer wrap
     integritySize = sizeof(UINT16) + CryptoCommon_HashGetDigestSize(hashAlg);
@@ -1063,8 +1071,9 @@ ProduceOuterWrap(OBJECT* protector,   // IN: The handle of the object that provi
         CryptoRand_Generate(ivRNG.t.size, ivRNG.t.buffer);
 
         // Marshal IV to buffer
-        buffer = sensitiveData;
-        TPM2B_IV_Marshal(&ivRNG, &buffer, NULL);
+        buffer     = sensitiveData;
+        bufferSize = ivSize;
+        TPM2B_IV_Marshal(&ivRNG, &buffer, &bufferSize);
 
         // adjust sensitive data starting after IV area
         sensitiveData += ivSize;
@@ -1094,8 +1103,9 @@ ProduceOuterWrap(OBJECT* protector,   // IN: The handle of the object that provi
                           outerBuffer + integritySize,
                           &integrity);
     // Add integrity at the beginning of outer buffer
-    buffer = outerBuffer;
-    TPM2B_DIGEST_Marshal(&integrity, &buffer, NULL);
+    buffer     = outerBuffer;
+    bufferSize = integritySize;
+    TPM2B_DIGEST_Marshal(&integrity, &buffer, &bufferSize);
 
     // return the total size in outer wrap
     return dataSize + integritySize + ivSize;
@@ -1204,7 +1214,10 @@ static UINT16 MarshalSensitive(
 )
 {
     BYTE* sizeField = buffer;  // saved so that size can be
-                               // marshaled after it is known
+    // marshaled after it is known
+    // TODO: This really needs to be passed as an input to this function.
+    // For now, we assume that the buffer is at least sizeof(TPMT_SENSITIVE).
+    INT32  bufferSize = sizeof(TPMT_SENSITIVE);
     UINT16 retVal;
     //
     // Pad the authValue if needed
@@ -1254,18 +1267,20 @@ static UINT16 MarshalSensitive(
         }
 
         // do the actual marshalling from sensitive->buffer
-        retVal = TPMT_SENSITIVE_Marshal(sensitive, &buffer, NULL);
+        TPMT_SENSITIVE_Marshal(sensitive, &buffer, &bufferSize);
         // Restore the flag and the size.
         sensitive->sensitive.rsa.t.size = sizeSave;
     }
     else
 #endif
     {
-        retVal = TPMT_SENSITIVE_Marshal(sensitive, &buffer, NULL);
+        TPMT_SENSITIVE_Marshal(sensitive, &buffer, &bufferSize);
     }
+    retVal     = sizeof(TPMT_SENSITIVE) - bufferSize;
 
+    bufferSize = sizeof(UINT16);
     // Marshal the size
-    retVal = (UINT16)(retVal + UINT16_Marshal(&retVal, &sizeField, NULL));
+    retVal = (UINT16)(retVal + UINT16_Marshal(&retVal, &sizeField, &bufferSize));
 
     return retVal;
 }
@@ -1660,7 +1675,8 @@ TPM_RC SecretToCredential(TPM2B_DIGEST*    secret,      // IN: secret informatio
                           TPM2B_ID_OBJECT* outIDObject  // OUT: output credential
 )
 {
-    BYTE*         buffer;         // Auxiliary buffer pointer
+    BYTE*         buffer;  // Auxiliary buffer pointer
+    INT32         bufferSize;
     BYTE*         sensitiveData;  // pointer to the sensitive data
     TPMI_ALG_HASH outerHash;      // The hash algorithm for outer wrap
     UINT16        dataSize;       // data blob size
@@ -1674,8 +1690,12 @@ TPM_RC SecretToCredential(TPM2B_DIGEST*    secret,      // IN: secret informatio
     sensitiveData = outIDObject->t.credential + sizeof(UINT16)
                     + CryptoCommon_HashGetDigestSize(outerHash);
     // Marshal secret area
-    buffer   = sensitiveData;
-    dataSize = TPM2B_DIGEST_Marshal(secret, &buffer, NULL);
+    buffer     = sensitiveData;
+    bufferSize = sizeof(outIDObject->t.credential) - sizeof(UINT16)
+                 - CryptoCommon_HashGetDigestSize(outerHash);
+    TPM2B_DIGEST_Marshal(secret, &buffer, &bufferSize);
+    dataSize = sizeof(outIDObject->t.credential) - sizeof(UINT16)
+               - CryptoCommon_HashGetDigestSize(outerHash) - bufferSize;
 
     // Apply outer wrap
     outIDObject->t.size = ProduceOuterWrap(

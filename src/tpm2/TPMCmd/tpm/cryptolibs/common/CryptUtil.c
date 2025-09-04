@@ -588,7 +588,8 @@ CryptoCommon_SecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key objec
             TPMS_ECC_POINT      eccPublic;
             TPM2B_ECC_PARAMETER eccPrivate;
             TPMS_ECC_POINT      eccSecret;
-            BYTE*               buffer = secret->t.secret;
+            BYTE*               buffer     = secret->t.secret;
+            INT32               bufferSize = sizeof(secret->t.secret);
 
             // Need to make sure that the public point of the key is on the
             // curve defined by the key.
@@ -608,7 +609,8 @@ CryptoCommon_SecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key objec
                     encryptKey->publicArea.parameters.eccDetail.curveID);
                 // Marshal ECC public to secret structure. This will be used by the
                 // recipient to decrypt the secret with their private key.
-                secret->t.size = TPMS_ECC_POINT_Marshal(&eccPublic, &buffer, NULL);
+                TPMS_ECC_POINT_Marshal(&eccPublic, &buffer, &bufferSize);
+                secret->t.size = sizeof(secret->t.secret) - bufferSize;
 
                 // Compute ECDH shared secret which is R = [d]Q where d is the
                 // private part of the ephemeral key and Q is the public part of a

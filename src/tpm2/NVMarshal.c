@@ -58,7 +58,7 @@ typedef struct
     UINT16 min_version; /* min. implementation version to accept the blob */
 } NV_HEADER;
 
-static UINT8 BOOL_Marshal(BOOL *boolean, BYTE **buffer, INT32 *size);
+static TPM_RC BOOL_Marshal(BOOL *boolean, BYTE **buffer, INT32 *size);
 static TPM_RC BOOL_Unmarshal(BOOL *boolean, BYTE **buffer, INT32 *size);
 
 /*
@@ -87,12 +87,19 @@ typedef struct {
 static UINT16
 block_skip_write_push(block_skip_t *bs, BOOL has_block,
                       BYTE **buffer, INT32 *size) {
-    UINT16 written , w;
+    UINT16 written, w;
     UINT16 zero = 0;
-    written = BOOL_Marshal(&has_block, buffer, size);
+    INT32 beforeSize = *size;
+
+    BOOL_Marshal(&has_block, buffer, size);
+    written = beforeSize - *size;
+
     bs->pos[bs->idx].buffer = *buffer;
     bs->pos[bs->idx].size = *size;
-    w = UINT16_Marshal(&zero, buffer, size);
+
+    beforeSize = *size;
+    UINT16_Marshal(&zero, buffer, size);
+    w = beforeSize - *size;
     if (w) {
         bs->idx++;
         pAssert(bs->idx < bs->sz);
@@ -206,7 +213,7 @@ static unsigned int _ffsll(long long bits)
 }
 
 /* BOOL is 'int' but we store a single byte */
-static UINT8
+static TPM_RC
 BOOL_Marshal(BOOL *boolean, BYTE **buffer, INT32 *size)
 {
     UINT8 _bool = (*boolean != 0);
@@ -232,7 +239,7 @@ BOOL_Unmarshal(BOOL *boolean, BYTE **buffer, INT32 *size)
     return rc;
 }
 
-static UINT16
+static TPM_RC
 SEED_COMPAT_LEVEL_Marshal(SEED_COMPAT_LEVEL *source,
                           BYTE **buffer, INT32 *size)
 {
@@ -264,7 +271,7 @@ TPM2B_Cmp(const TPM2B *t1, const TPM2B *t2)
     return memcmp(t1->buffer, t2->buffer, t1->size);
 }
 
-static UINT16
+static TPM_RC
 TPM2B_PROOF_Marshal(TPM2B_PROOF *source, BYTE **buffer, INT32 *size)
 {
     UINT16 written = 0;
@@ -286,12 +293,13 @@ TPM2B_PROOF_Unmarshal(TPM2B_PROOF *target, BYTE **buffer, INT32 *size)
 /* Marshal a string including its terminating NUL byte. A NULL pointer will be
  * marshalled with 0 bytes and will be unmarshalled as a NULL pointer again.
  */
-static UINT16
+static TPM_RC
 String_Marshal(const char *source, BYTE **buffer, INT32 *size)
 {
     UINT16 written = 0;
     size_t slen = 0;
     UINT16 len = 0;
+    INT32 beforeSize = *size;
 
     if (source) {
         slen = strlen(source);
@@ -299,7 +307,8 @@ String_Marshal(const char *source, BYTE **buffer, INT32 *size)
         slen++;
     }
     len = slen;
-    written += UINT16_Marshal(&len, buffer, size);
+    UINT16_Marshal(&len, buffer, size);
+    written = beforeSize - *size;
 
     if (len > 0 && buffer != NULL) {
         if ((size == NULL) || (*size > 0 && (UINT32)*size >= len)) {
@@ -385,7 +394,7 @@ NV_HEADER_INIT(NV_HEADER *t, UINT16 version, UINT32 magic, UINT16 min_version)
     t->min_version = min_version;
 }
 
-static UINT16
+static TPM_RC
 NV_HEADER_Marshal(BYTE **buffer, INT32 *size, UINT16 version, UINT32 magic,
                   UINT16 min_version)
 {
@@ -449,7 +458,7 @@ NV_HEADER_Unmarshal(NV_HEADER *data, BYTE **buffer, INT32 *size,
 
 #define NV_INDEX_MAGIC 0x2547265a
 #define NV_INDEX_VERSION 2
-static UINT16
+static TPM_RC
 NV_INDEX_Marshal(NV_INDEX *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -503,7 +512,7 @@ skip_future_versions:
 
 #define DRBG_STATE_MAGIC 0x6fe83ea1
 #define DRBG_STATE_VERSION 2
-static UINT16
+static TPM_RC
 DRBG_STATE_Marshal(DRBG_STATE *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -539,7 +548,7 @@ DRBG_STATE_Marshal(DRBG_STATE *data, BYTE **buffer, INT32 *size)
 static TPM_RC
 DRBG_STATE_Unmarshal(DRBG_STATE *data, BYTE **buffer, INT32 *size)
 {
-    TPM_RC rc= TPM_RC_SUCCESS;
+    TPM_RC rc = TPM_RC_SUCCESS;
     size_t i;
     NV_HEADER hdr;
     UINT16 array_size = 0;
@@ -602,7 +611,7 @@ skip_future_versions:
 
 #define PCR_POLICY_MAGIC 0x176be626
 #define PCR_POLICY_VERSION 2
-static UINT16
+static TPM_RC
 PCR_POLICY_Marshal(PCR_POLICY *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -685,7 +694,7 @@ skip_future_versions:
 #define ORDERLY_DATA_MAGIC      0x56657887
 #define ORDERLY_DATA_VERSION 2
 
-static UINT16
+static TPM_RC
 ORDERLY_DATA_Marshal(ORDERLY_DATA *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -784,7 +793,7 @@ skip_future_versions:
 
 #define PCR_SAVE_MAGIC 0x7372eabc
 #define PCR_SAVE_VERSION 2
-static UINT16
+static TPM_RC
 PCR_SAVE_Marshal(PCR_SAVE *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written = 0;
@@ -1007,7 +1016,7 @@ skip_future_versions:
 
 #define PCR_MAGIC 0xe95f0387
 #define PCR_VERSION 2
-static UINT16
+static TPM_RC
 PCR_Marshal(PCR *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -1187,7 +1196,7 @@ skip_future_versions:
 
 #define PCR_AUTHVALUE_MAGIC 0x6be82eaf
 #define PCR_AUTHVALUE_VERSION 2
-static UINT16
+static TPM_RC
 PCR_AUTHVALUE_Marshal(PCR_AUTHVALUE *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -1274,7 +1283,7 @@ HierarchyPolicyAlg_Check(TPM_ALG_ID alg, const char *name)
 #define STATE_CLEAR_DATA_MAGIC  0x98897667
 #define STATE_CLEAR_DATA_VERSION 2
 
-static UINT16
+static TPM_RC
 STATE_CLEAR_DATA_Marshal(STATE_CLEAR_DATA *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -1496,7 +1505,7 @@ skip_future_versions:
     return rc;
 }
 
-static UINT16
+static TPM_RC
 STATE_RESET_DATA_Marshal(STATE_RESET_DATA *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -1564,7 +1573,7 @@ STATE_RESET_DATA_Marshal(STATE_RESET_DATA *data, BYTE **buffer, INT32 *size)
 
 #define BN_PRIME_T_MAGIC 0x2fe736ab
 #define BN_PRIME_T_VERSION 2
-static UINT16
+static TPM_RC
 ci_prime_t_Marshal(ci_prime_t *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written, numbytes;
@@ -1668,7 +1677,7 @@ skip_future_versions:
 
 #define PRIVATE_EXPONENT_T_MAGIC 0x854eab2
 #define PRIVATE_EXPONENT_T_VERSION 2
-static UINT16
+static TPM_RC
 privateExponent_t_Marshal(privateExponent_t *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -1738,7 +1747,7 @@ skip_future_versions:
     return rc;
 }
 
-static UINT16
+static TPM_RC
 HASH_STATE_TYPE_Marshal(HASH_STATE_TYPE *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -1787,7 +1796,7 @@ HASH_STATE_TYPE_Unmarshal(HASH_STATE_TYPE *data, BYTE **buffer, INT32 *size)
     return rc;
 }
 
-static inline UINT16
+static inline TPM_RC
 SHA_LONG_Marshal(SHA_LONG *data, BYTE **buffer, INT32 *size)
 {
     return UINT32_Marshal(data, buffer, size);
@@ -1799,7 +1808,7 @@ SHA_LONG_Unmarshal(SHA_LONG *data, BYTE **buffer, INT32 *size)
     return UINT32_Unmarshal(data, buffer, size);
 }
 
-static inline UINT16
+static inline TPM_RC
 SHA_LONG64_Marshal(SHA_LONG64 *data, BYTE **buffer, INT32 *size)
 {
     assert(sizeof(*data) == 8);
@@ -1818,7 +1827,7 @@ SHA_LONG64_Unmarshal(SHA_LONG64 *data, BYTE **buffer, INT32 *size)
 #define HASH_STATE_SHA1_MAGIC   0x19d46f50
 #define HASH_STATE_SHA1_VERSION 2
 
-static UINT16
+static TPM_RC
 tpmHashStateSHA1_Marshal(tpmHashStateSHA1_t *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -1931,7 +1940,7 @@ skip_future_versions:
 #define HASH_STATE_SHA256_MAGIC 0x6ea059d0
 #define HASH_STATE_SHA256_VERSION 2
 
-static UINT16
+static TPM_RC
 tpmHashStateSHA256_Marshal(tpmHashStateSHA256_t *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written = 0;
@@ -2059,7 +2068,7 @@ skip_future_versions:
 #define HASH_STATE_SHA512_MAGIC 0x269e8ae0
 #define HASH_STATE_SHA512_VERSION 2
 
-static UINT16
+static TPM_RC
 tpmHashStateSHA512_Marshal(SHA512_CTX *data, BYTE **buffer, INT32 *size,
                            UINT16 hashAlg)
 {
@@ -2375,7 +2384,7 @@ SMAC_STATE_Unmarshal(SMAC_STATE *smac, BYTE **buffer, INT32 *size)
 #define ANY_HASH_STATE_MAGIC 0x349d494b
 #define ANY_HASH_STATE_VERSION 2
 
-static UINT16
+static TPM_RC
 ANY_HASH_STATE_Marshal(ANY_HASH_STATE *data, BYTE **buffer, INT32 *size,
                        UINT16 hashAlg, HASH_STATE_TYPE type)
 {
@@ -2489,7 +2498,7 @@ skip_future_versions:
 #define HASH_STATE_MAGIC 0x562878a2
 #define HASH_STATE_VERSION 3
 
-static UINT16
+static TPM_RC
 HASH_STATE_Marshal(HASH_STATE *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -2606,7 +2615,7 @@ skip_future_versions:
     return rc;
 }
 
-static inline UINT16
+static inline TPM_RC
 TPM2B_HASH_BLOCK_Marshal(TPM2B_HASH_BLOCK *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -2626,7 +2635,7 @@ TPM2B_HASH_BLOCK_Unmarshal(TPM2B_HASH_BLOCK *data, BYTE **buffer, INT32 *size)
     return rc;
 }
 
-static UINT16
+static TPM_RC
 HMAC_STATE_Marshal(HMAC_STATE *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -2655,7 +2664,7 @@ HMAC_STATE_Unmarshal(HMAC_STATE *data, BYTE **buffer, INT32 *size)
 #define HASH_OBJECT_MAGIC 0xb874fe38
 #define HASH_OBJECT_VERSION 3
 
-static UINT16
+static TPM_RC
 HASH_OBJECT_Marshal(HASH_OBJECT *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -2756,7 +2765,7 @@ skip_future_versions:
 }
 
 /* Local version of TPMT_SENSITIVE_Marshal handling public keys that don't have much in TPM_SENSITIVE */
-static UINT16
+static TPM_RC
 NV_TPMT_SENSITIVE_Marshal(TPMT_SENSITIVE *source, BYTE **buffer, INT32 *size)
 {
     UINT16 written = 0;
@@ -2824,7 +2833,7 @@ NV_TPMT_SENSITIVE_Unmarshal(TPMT_SENSITIVE *target, BYTE **buffer, INT32 *size)
 #define OBJECT_MAGIC 0x75be73af
 #define OBJECT_VERSION 4
 
-static UINT16
+static TPM_RC
 OBJECT_Marshal(OBJECT *data, BYTE **buffer, INT32 *size,
                struct RuntimeProfile *RuntimeProfile)
 {
@@ -2973,7 +2982,7 @@ skip_future_versions:
 #define ANY_OBJECT_MAGIC 0xfe9a3974
 #define ANY_OBJECT_VERSION 2
 
-UINT16
+TPM_RC
 ANY_OBJECT_Marshal(OBJECT *data, BYTE **buffer, INT32 *size,
                    struct RuntimeProfile *RuntimeProfile)
 {
@@ -3042,7 +3051,7 @@ skip_future_versions:
     return rc;
 }
 
-static UINT16
+static TPM_RC
 TPMT_SYM_DEF_Marshal(TPMT_SYM_DEF *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -3057,7 +3066,7 @@ TPMT_SYM_DEF_Marshal(TPMT_SYM_DEF *data, BYTE **buffer, INT32 *size)
 #define SESSION_MAGIC 0x44be9f45
 #define SESSION_VERSION 2
 
-static UINT16
+static TPM_RC
 SESSION_Marshal(SESSION *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
@@ -3199,7 +3208,7 @@ skip_future_versions:
 #define SESSION_SLOT_MAGIC 0x3664aebc
 #define SESSION_SLOT_VERSION 2
 
-static UINT16
+static TPM_RC
 SESSION_SLOT_Marshal(SESSION_SLOT *data, BYTE **buffer, INT32* size)
 {
     UINT16 written;
@@ -3260,7 +3269,7 @@ skip_future_versions:
 #define VOLATILE_STATE_VERSION 4
 #define VOLATILE_STATE_MAGIC 0x45637889
 
-UINT16
+TPM_RC
 VolatileState_Marshal(BYTE **buffer, INT32 *size, struct RuntimeProfile *RuntimeProfile)
 {
     UINT16 written;
@@ -4464,7 +4473,7 @@ UINT32_Unmarshal_CheckConstant(BYTE **buffer, INT32 *size, UINT32 constant,
 #define PA_COMPILE_CONSTANTS_VERSION 3
 
 /* Marshal compile-time constants related to persistent-all state */
-static UINT32
+static TPM_RC
 PACompileConstants_Marshal(BYTE **buffer, INT32 *size)
 {
     unsigned i;
@@ -4560,7 +4569,7 @@ skip_future_versions:
     return rc;
 }
 
-static UINT16
+static TPM_RC
 PERSISTENT_DATA_PPList_Marshal(PERSISTENT_DATA *data, BYTE **buffer, INT32 *size,
                                UINT16 blob_version,
                                UINT32 commandCount, UINT32 commandArraySize)
@@ -4633,7 +4642,7 @@ PERSISTENT_DATA_PPList_Unmarshal(PERSISTENT_DATA *data, BYTE **buffer, INT32 *si
     return rc;
 }
 
-static UINT16
+static TPM_RC
 PERSISTENT_DATA_AuditCommands_Marshal(PERSISTENT_DATA *data, BYTE **buffer, INT32 *size,
                                       UINT16 blob_version,
                                       UINT32 commandCount, UINT32 commandArraySize)
@@ -4711,7 +4720,7 @@ PERSISTENT_DATA_AuditCommands_Unmarshal(PERSISTENT_DATA *data, BYTE **buffer, IN
 #define PERSISTENT_DATA_MAGIC   0x12213443
 #define PERSISTENT_DATA_VERSION 5
 
-static UINT16
+static TPM_RC
 PERSISTENT_DATA_Marshal(PERSISTENT_DATA *data, BYTE **buffer, INT32 *size,
                         struct RuntimeProfile *RuntimeProfile)
 {
@@ -5052,7 +5061,7 @@ skip_future_versions:
 
 #define INDEX_ORDERLY_RAM_VERSION 2
 #define INDEX_ORDERLY_RAM_MAGIC   0x5346feab
-static UINT32
+static TPM_RC
 INDEX_ORDERLY_RAM_Marshal(void *array, size_t array_size,
                           BYTE **buffer, INT32 *size)
 {
@@ -5296,7 +5305,7 @@ USER_NVRAM_Display(const char *msg)
 
 #define USER_NVRAM_VERSION 2
 #define USER_NVRAM_MAGIC   0x094f22c3
-static UINT32
+static TPM_RC
 USER_NVRAM_Marshal(BYTE **buffer, INT32 *size, struct RuntimeProfile *RuntimeProfile)
 {
     UINT32 written;
@@ -5616,7 +5625,7 @@ exit_size:
  */
 #define PERSISTENT_ALL_VERSION 4
 #define PERSISTENT_ALL_MAGIC   0xab364723
-UINT32
+TPM_RC
 PERSISTENT_ALL_Marshal(BYTE **buffer, INT32 *size)
 {
     struct RuntimeProfile *RuntimeProfile = &g_RuntimeProfile;
