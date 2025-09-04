@@ -332,7 +332,8 @@ BOOL CryptoEcc_GetParameters(
     {
         parameters->curveID = curve->curveId;
         parameters->keySize = curve->keySizeBits;
-        parameters->kdf     = curve->kdf;
+        // This field is deprecated and it never actually correlated to behavior from the Reference Code.
+        parameters->kdf.scheme = TPM_ALG_NULL;
         parameters->sign    = curve->sign;
         //        BnTo2B(data->prime, &parameters->p.b, 0);
         found = found
