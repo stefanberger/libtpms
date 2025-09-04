@@ -876,6 +876,7 @@ static TPM_RC ComputeCommandHMAC(
     TPM2B_KEY    key;
     BYTE         marshalBuffer[sizeof(TPMA_SESSION)];
     BYTE*        buffer;
+    INT32        bufferSize;
     UINT32       marshalSize;
     HMAC_STATE   hmacState;
     TPM2B_NONCE* nonceDecrypt;
@@ -958,8 +959,10 @@ static TPM_RC ComputeCommandHMAC(
     if(nonceEncrypt != NULL)
         CryptoCommon_DigestUpdate2B(&hmacState.hashState, &nonceEncrypt->b);
     //  Add sessionAttributes
-    buffer      = marshalBuffer;
-    marshalSize = TPMA_SESSION_Marshal(&(s_attributes[sessionIndex]), &buffer, NULL);
+    buffer     = marshalBuffer;
+    bufferSize = sizeof(TPMA_SESSION);
+    TPMA_SESSION_Marshal(&(s_attributes[sessionIndex]), &buffer, &bufferSize);
+    marshalSize = sizeof(TPMA_SESSION) - bufferSize; // libtpms changed
     CryptoHash_DigestUpdate(&hmacState.hashState, marshalSize, marshalBuffer);
     // Complete the HMAC computation
     CryptoCommon_HmacEnd2B(&hmacState, &hmac->b);
@@ -1094,11 +1097,12 @@ static TPM_RC CheckPolicyAuthSession(
     // Check command locality.
     {
         BYTE  sessionLocality[sizeof(TPMA_LOCALITY)];
-        BYTE* buffer = sessionLocality;
+        BYTE* buffer     = sessionLocality;
+        INT32 bufferSize = sizeof(sessionLocality);
 
         // Get existing locality setting in canonical form
         sessionLocality[0] = 0;
-        TPMA_LOCALITY_Marshal(&session->commandLocality, &buffer, NULL);
+        TPMA_LOCALITY_Marshal(&session->commandLocality, &buffer, &bufferSize);
 
         // See if the locality has been set
         if(sessionLocality[0] != 0)
@@ -2052,6 +2056,7 @@ static void ComputeResponseHMAC(
     TPM2B_KEY     key;  // HMAC key
     BYTE          marshalBuffer[sizeof(TPMA_SESSION)];
     BYTE*         buffer;
+    INT32         bufferSize;
     UINT32        marshalSize;
     HMAC_STATE    hmacState;
     TPM2B_DIGEST* rpHash = ComputeRpHash(command, session->authHashAlg);
@@ -2093,8 +2098,10 @@ static void ComputeResponseHMAC(
     CryptoCommon_DigestUpdate2B(&hmacState.hashState, &s_nonceCaller[sessionIndex].b);
 
     // Add session attributes.
-    buffer      = marshalBuffer;
-    marshalSize = TPMA_SESSION_Marshal(&s_attributes[sessionIndex], &buffer, NULL);
+    buffer     = marshalBuffer;
+    bufferSize = sizeof(TPMA_SESSION);
+    TPMA_SESSION_Marshal(&s_attributes[sessionIndex], &buffer, &bufferSize);
+    marshalSize = sizeof(TPMA_SESSION) - bufferSize; // libtpms changed
     CryptoHash_DigestUpdate(&hmacState.hashState, marshalSize, marshalBuffer);
 
     // Finalize HMAC.
@@ -2185,6 +2192,11 @@ BuildResponseSession(COMMAND* command  // IN: structure that has relevant comman
 )
 {
     TPM_RC result = TPM_RC_SUCCESS;
+    // TODO: This really needs to be an input to this function.
+    // For now, we assume the response buffer is at least big enough to hold the sessions.
+    INT32 bufferSize =
+        command->sessionNum
+        * (2 * sizeof(UINT16) + 2 * sizeof(TPMU_HA) + sizeof(TPMA_SESSION));
 
     pAssert_RC(command->authSize == 0);
 
@@ -2278,12 +2290,13 @@ BuildResponseSession(COMMAND* command  // IN: structure that has relevant comman
                 nonceTPM = BuildSingleResponseAuth(command, i, &responseAuth);
                 pAssert_RC(nonceTPM != NULL);
             }
-            command->authSize +=
-                TPM2B_NONCE_Marshal(nonceTPM, &command->responseBuffer, NULL);
-            command->authSize += TPMA_SESSION_Marshal(
-                &s_attributes[i], &command->responseBuffer, NULL);
-            command->authSize +=
-                TPM2B_DIGEST_Marshal(&responseAuth, &command->responseBuffer, NULL);
+            INT32 prevBufferSize = bufferSize;
+            TPM2B_NONCE_Marshal(nonceTPM, &command->responseBuffer, &bufferSize);
+            TPMA_SESSION_Marshal(
+                &s_attributes[i], &command->responseBuffer, &bufferSize);
+            TPM2B_DIGEST_Marshal(
+                &responseAuth, &command->responseBuffer, &bufferSize);
+            command->authSize += (prevBufferSize - bufferSize);
             if(!IS_ATTRIBUTE(s_attributes[i], TPMA_SESSION, continueSession))
             {
                 SessionFlush(s_sessionHandles[i]);

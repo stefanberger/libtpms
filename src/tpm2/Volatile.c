@@ -82,20 +82,22 @@ VolatileState_Load(BYTE **buffer, INT32 *size)
     return rc;
 }
 
-UINT16
+TPM_RC
 VolatileState_Save(BYTE **buffer, INT32 *size)
 {
     UINT16 written;
     const BYTE *start;
     BYTE hash[SHA1_DIGEST_SIZE];
     TPM_ALG_ID hashAlg = TPM_ALG_SHA1;
+    UINT32 sizeBefore = *size;
 
     start = *buffer;
-    written = VolatileState_Marshal(buffer, size, &g_RuntimeProfile);
+    VolatileState_Marshal(buffer, size, &g_RuntimeProfile);
+    written = sizeBefore - *size;
 
     /* append the checksum */
     CryptoCommon_HashBlock(hashAlg, written, start, sizeof(hash), hash);
-    written += Array_Marshal(hash, sizeof(hash), buffer, size);
+    Array_Marshal(hash, sizeof(hash), buffer, size);
 
-    return written;
+    return TPM_RC_SUCCESS;
 }

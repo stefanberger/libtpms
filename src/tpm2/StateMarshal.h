@@ -13,7 +13,7 @@
  * included from the interface code.
  */
 TPM_RC VolatileLoad(BOOL *restored);
-UINT16 VolatileSave(BYTE **buffer, INT32 *size);
+TPM_RC VolatileSave(BYTE **buffer, INT32 *size);
 
 #endif /* STATE_MARSHAL_H */
 

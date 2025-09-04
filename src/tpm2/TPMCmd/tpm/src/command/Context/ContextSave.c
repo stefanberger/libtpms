@@ -32,6 +32,7 @@ TPM2_ContextSave(ContextSave_In*  in,  // IN: input parameter list
     TPM2B_DIGEST  integrity;
     UINT16        integritySize;
     BYTE*         buffer;
+    INT32         bufferSize;
 
     // This command may cause the orderlyState to be cleared due to
     // the update of state reset data. If the state is orderly and
@@ -90,7 +91,8 @@ TPM2_ContextSave(ContextSave_In*  in,  // IN: input parameter list
                && !(object->attributes.publicOnly))
                 CryptoRsa_LoadPrivateExponent(&object->publicArea, &object->sensitive, object); // libtpms: added object param
 #  endif
-            objectSize = ANY_OBJECT_Marshal(object, &bufptr, &size, &g_RuntimeProfile);	// libtpms: added begin
+            ANY_OBJECT_Marshal(object, &bufptr, &size, &g_RuntimeProfile);	// libtpms: added begin
+            objectSize = sizeof(objbuf) - size;
 
             out->context.contextBlob.t.size =
                 integritySize + fingerprintSize + objectSize;
@@ -206,8 +208,9 @@ TPM2_ContextSave(ContextSave_In*  in,  // IN: input parameter list
         return result;
 
     // add integrity at the beginning of context blob
-    buffer = out->context.contextBlob.t.buffer;
-    TPM2B_DIGEST_Marshal(&integrity, &buffer, NULL);
+    buffer     = out->context.contextBlob.t.buffer;
+    bufferSize = sizeof(out->context.contextBlob.t.buffer);
+    TPM2B_DIGEST_Marshal(&integrity, &buffer, &bufferSize);
 
     // orderly state should be cleared because of the update of state reset and
     // state clear data

@@ -201,13 +201,15 @@ TimeGetMarshaled(TIME_INFO* dataBuffer  // OUT: result buffer
 )
 {
     TPMS_TIME_INFO timeInfo;
+    INT32          bufferSize = sizeof(TIME_INFO);
 
     // Fill TPMS_TIME_INFO structure
     timeInfo.time = g_time;
     TimeFillInfo(&timeInfo.clockInfo);
 
     // Marshal TPMS_TIME_INFO to canonical form
-    return TPMS_TIME_INFO_Marshal(&timeInfo, (BYTE**)&dataBuffer, NULL);
+    TPMS_TIME_INFO_Marshal(&timeInfo, (BYTE**)&dataBuffer, &bufferSize);
+    return sizeof(TIME_INFO) - bufferSize;
 }
 
 //*** TimeFillInfo

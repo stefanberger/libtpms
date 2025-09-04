@@ -249,6 +249,7 @@ TPM_RESULT TPM2_PersistentAllStore(unsigned char **buf,
     INT32 size;
     unsigned char *nbuffer;
     TPM_RESULT ret = TPM_SUCCESS;
+    UINT32 beforeSize;
     UINT32 written = 0;
 
     *buflen = NV_MEMORY_SIZE + 32 * 1024;
@@ -272,7 +273,10 @@ TPM_RESULT TPM2_PersistentAllStore(unsigned char **buf,
 
         *buf = buffer = nbuffer;
         size = *buflen;
-        written = PERSISTENT_ALL_Marshal(&buffer, &size);
+
+        beforeSize = size;
+        PERSISTENT_ALL_Marshal(&buffer, &size);
+        written = beforeSize - size;
     } while (size < 66 * 1024);
 
     *buflen = written;
@@ -286,6 +290,7 @@ static TPM_RESULT TPM2_VolatileAllStore(unsigned char **buf,
     TPM_RESULT ret = TPM_SUCCESS;
     unsigned char *nbuffer;
     UINT32 written = 0;
+    UINT32 beforeSize;
     BYTE *buffer;
     INT32 size;
 
@@ -310,7 +315,10 @@ static TPM_RESULT TPM2_VolatileAllStore(unsigned char **buf,
 
         *buf = buffer = nbuffer;
         size = *buflen;
-        written = VolatileSave(&buffer, &size);
+
+        beforeSize = size;
+        VolatileSave(&buffer, &size);
+        written = beforeSize - size;
     } while (size < 32 * 1024);
 
     *buflen = written;

@@ -24,6 +24,7 @@ TPM2_PolicyPCR(PolicyPCR_In* in  // IN: input parameter list
     BYTE         pcrs[sizeof(TPML_PCR_SELECTION)];
     UINT32       pcrSize;
     BYTE*        buffer;
+    INT32        bufferSize;
     TPM_CC       commandCode = TPM_CC_PolicyPCR;
     HASH_STATE   hashState;
 
@@ -76,8 +77,10 @@ TPM2_PolicyPCR(PolicyPCR_In* in  // IN: input parameter list
     CryptoCommon_DigestUpdateInt(&hashState, sizeof(TPM_CC), commandCode);
 
     //  add PCRS
-    buffer  = pcrs;
-    pcrSize = TPML_PCR_SELECTION_Marshal(&in->pcrs, &buffer, NULL);
+    buffer     = pcrs;
+    bufferSize = sizeof(pcrs);
+    TPML_PCR_SELECTION_Marshal(&in->pcrs, &buffer, &bufferSize);
+    pcrSize = sizeof(pcrs) - bufferSize;
     CryptoHash_DigestUpdate(&hashState, pcrSize, pcrs);
 
     //  add PCR digest

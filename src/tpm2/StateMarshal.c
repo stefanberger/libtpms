@@ -15,7 +15,7 @@
 #include "tpm_error.h"
 #include "tpm_memory.h"
 
-UINT16
+TPM_RC
 VolatileSave(BYTE **buffer, INT32 *size)
 {
     return VolatileState_Save(buffer, size);

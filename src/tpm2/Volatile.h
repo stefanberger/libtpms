@@ -8,6 +8,6 @@
 #include <tpm_public/BaseTypes.h>
 
 TPM_RC VolatileState_Load(BYTE **buffer, INT32 *size);
-UINT16 VolatileState_Save(BYTE **buffer, INT32 *size);
+TPM_RC VolatileState_Save(BYTE **buffer, INT32 *size);
 
 #endif /* VOLATILE_H */

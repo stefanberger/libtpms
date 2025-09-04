@@ -19,6 +19,10 @@ void BuildResponseHeader(COMMAND* command,  // IN: main control structure
 {
     TPM_ST tag;
     UINT32 size;
+    // TODO: This should really be an input to this function.
+    // For now, we assume the response buffer is at least big enough to hold the header.
+    INT32 bufferSize = sizeof(TPM_ST) + sizeof(UINT32) + sizeof(TPM_RC)
+                       + sizeof(TPM_HANDLE) + sizeof(UINT32);
 
     if(result != TPM_RC_SUCCESS)
     {
@@ -34,15 +38,15 @@ void BuildResponseHeader(COMMAND* command,  // IN: main control structure
         size += (command->tag == TPM_ST_SESSIONS) ? command->authSize + sizeof(UINT32)
                                                   : 0;
     }
-    TPM_ST_Marshal(&tag, &buffer, NULL);
-    UINT32_Marshal(&size, &buffer, NULL);
-    TPM_RC_Marshal(&result, &buffer, NULL);
+    TPM_ST_Marshal(&tag, &buffer, &bufferSize);
+    UINT32_Marshal(&size, &buffer, &bufferSize);
+    TPM_RC_Marshal(&result, &buffer, &bufferSize);
     if(result == TPM_RC_SUCCESS)
     {
         if(command->handleNum > 0)
-            TPM_HANDLE_Marshal(&command->handles[0], &buffer, NULL);
+            TPM_HANDLE_Marshal(&command->handles[0], &buffer, &bufferSize);
         if(tag == TPM_ST_SESSIONS)
-            UINT32_Marshal((UINT32*)&command->parameterSize, &buffer, NULL);
+            UINT32_Marshal((UINT32*)&command->parameterSize, &buffer, &bufferSize);
     }
     command->parameterSize = size;
 }

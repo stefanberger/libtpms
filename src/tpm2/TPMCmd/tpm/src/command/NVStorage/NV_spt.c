@@ -213,11 +213,11 @@ TPM2B_NAME* NvGetIndexName(
     // TPMT_NV_PUBLIC_2 to be consistent with the Name of the same index if it
     // has a TPMS_NV_PUBLIC representation.
     buffer = marshalBuffer;
-    dataSize =
-        TPMU_NV_PUBLIC_2_Marshal(&public2.nvPublic2,
-                                 &buffer,
-                                 &bufferSize,
-                                 (UINT32)HandleGetType(nvIndex->publicArea.nvIndex));
+    TPMU_NV_PUBLIC_2_Marshal(&public2.nvPublic2,
+                             &buffer,
+                             &bufferSize,
+                             (UINT32)HandleGetType(nvIndex->publicArea.nvIndex));
+    dataSize = sizeof(marshalBuffer) - bufferSize;
 
     // hash public area
     digestSize = CryptoHash_HashStart(&hashState, nvIndex->publicArea.nameAlg);

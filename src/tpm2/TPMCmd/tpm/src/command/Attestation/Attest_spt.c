@@ -105,13 +105,16 @@ SignAttestInfo(OBJECT*          signKey,         // IN: sign object
 )
 {
     BYTE*        buffer;
+    INT32        bufferSize;
     HASH_STATE   hashState;
     TPM2B_DIGEST digest;
     TPM_RC       result;
 
     // Marshal TPMS_ATTEST structure for hash
-    buffer         = attest->t.attestationData;
-    attest->t.size = TPMS_ATTEST_Marshal(certifyInfo, &buffer, NULL);
+    buffer     = attest->t.attestationData;
+    bufferSize = sizeof(attest->t.attestationData);
+    TPMS_ATTEST_Marshal(certifyInfo, &buffer, &bufferSize);
+    attest->t.size = sizeof(attest->t.attestationData) - bufferSize;
 
     if(signKey == NULL)
     {

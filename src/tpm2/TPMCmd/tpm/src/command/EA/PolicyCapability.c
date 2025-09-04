@@ -69,8 +69,9 @@ TPM2_PolicyCapability(PolicyCapability_In* in  // IN: input parameter list
                 if(AlgorithmCapGetOneImplemented((TPM_ALG_ID)in->property,
                                                  &propertyUnion.alg))
                 {
-                    propertySize = TPMS_ALG_PROPERTY_Marshal(
+                    TPMS_ALG_PROPERTY_Marshal(
                         &propertyUnion.alg, &buffer, &bufferSize);
+                    propertySize = sizeof(propertyData) - bufferSize;
                 }
                 break;
             case TPM_CAP_HANDLES:
@@ -109,7 +110,8 @@ TPM2_PolicyCapability(PolicyCapability_In* in  // IN: input parameter list
                 if(foundHandle)
                 {
                     TPM_HANDLE handle = (TPM_HANDLE)in->property;
-                    propertySize = TPM_HANDLE_Marshal(&handle, &buffer, &bufferSize);
+                    TPM_HANDLE_Marshal(&handle, &buffer, &bufferSize);
+                    propertySize = sizeof(propertyData) - bufferSize;
                 }
                 break;
             }
@@ -117,22 +119,25 @@ TPM2_PolicyCapability(PolicyCapability_In* in  // IN: input parameter list
                 if(CommandCapGetOneCC((TPM_CC)in->property,
                                       &propertyUnion.commandAttributes))
                 {
-                    propertySize = TPMA_CC_Marshal(
+                    TPMA_CC_Marshal(
                         &propertyUnion.commandAttributes, &buffer, &bufferSize);
+                    propertySize = sizeof(propertyData) - bufferSize;
                 }
                 break;
             case TPM_CAP_PP_COMMANDS:
                 if(PhysicalPresenceCapGetOneCC((TPM_CC)in->property))
                 {
-                    TPM_CC cc    = (TPM_CC)in->property;
-                    propertySize = TPM_CC_Marshal(&cc, &buffer, &bufferSize);
+                    TPM_CC cc = (TPM_CC)in->property;
+                    TPM_CC_Marshal(&cc, &buffer, &bufferSize);
+                    propertySize = sizeof(propertyData) - bufferSize;
                 }
                 break;
             case TPM_CAP_AUDIT_COMMANDS:
                 if(CommandAuditCapGetOneCC((TPM_CC)in->property))
                 {
-                    TPM_CC cc    = (TPM_CC)in->property;
-                    propertySize = TPM_CC_Marshal(&cc, &buffer, &bufferSize);
+                    TPM_CC cc = (TPM_CC)in->property;
+                    TPM_CC_Marshal(&cc, &buffer, &bufferSize);
+                    propertySize = sizeof(propertyData) - bufferSize;
                 }
                 break;
             // NOTE: TPM_CAP_PCRS can't work for PolicyCapability since CAP_PCRS
@@ -140,16 +145,18 @@ TPM2_PolicyCapability(PolicyCapability_In* in  // IN: input parameter list
             case TPM_CAP_PCR_PROPERTIES:
                 if(PCRGetProperty((TPM_PT_PCR)in->property, &propertyUnion.pcrSelect))
                 {
-                    propertySize = TPMS_TAGGED_PCR_SELECT_Marshal(
+                    TPMS_TAGGED_PCR_SELECT_Marshal(
                         &propertyUnion.pcrSelect, &buffer, &bufferSize);
+                    propertySize = sizeof(propertyData) - bufferSize;
                 }
                 break;
             case TPM_CAP_TPM_PROPERTIES:
                 if(TPMCapGetOneProperty((TPM_PT)in->property,
                                         &propertyUnion.tpmProperty))
                 {
-                    propertySize = TPMS_TAGGED_PROPERTY_Marshal(
+                    TPMS_TAGGED_PROPERTY_Marshal(
                         &propertyUnion.tpmProperty, &buffer, &bufferSize);
+                    propertySize = sizeof(propertyData) - bufferSize;
                 }
                 break;
 #  if ALG_ECC
@@ -158,8 +165,8 @@ TPM2_PolicyCapability(PolicyCapability_In* in  // IN: input parameter list
                 TPM_ECC_CURVE curve = (TPM_ECC_CURVE)in->property;
                 if(CryptoEcc_CapGetOneECCCurve(curve))
                 {
-                    propertySize =
-                        TPM_ECC_CURVE_Marshal(&curve, &buffer, &bufferSize);
+                    TPM_ECC_CURVE_Marshal(&curve, &buffer, &bufferSize);
+                    propertySize = sizeof(propertyData) - bufferSize;
                 }
                 break;
             }
@@ -170,8 +177,9 @@ TPM2_PolicyCapability(PolicyCapability_In* in  // IN: input parameter list
                 if(PermanentHandleGetOnePolicy((TPM_HANDLE)in->property,
                                                &propertyUnion.policy))
                 {
-                    propertySize = TPMS_TAGGED_POLICY_Marshal(
+                    TPMS_TAGGED_POLICY_Marshal(
                         &propertyUnion.policy, &buffer, &bufferSize);
+                    propertySize = sizeof(propertyData) - bufferSize;
                 }
                 break;
 #  ifndef __ACT_DISABLED		// libtpms: added
@@ -182,8 +190,8 @@ TPM2_PolicyCapability(PolicyCapability_In* in  // IN: input parameter list
                     return TPM_RCS_VALUE + RC_PolicyCapability_property;
                 if(ActGetOneCapability((TPM_HANDLE)in->property, &propertyUnion.act))
                 {
-                    propertySize = TPMS_ACT_DATA_Marshal(
-                        &propertyUnion.act, &buffer, &bufferSize);
+                    TPMS_ACT_DATA_Marshal(&propertyUnion.act, &buffer, &bufferSize);
+                    propertySize = sizeof(propertyData) - bufferSize;
                 }
                 break;
 #  endif  // ACT_SUPPORT
