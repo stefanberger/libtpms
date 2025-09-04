@@ -156,10 +156,17 @@ static const struct {
     COMMAND(SetCapability, true, 0), // not supported
     COMMAND(ReadOnlyControl, true, 0), // not supported
     COMMAND(PolicyTransportSPDM, true, 0), // not supported
+    COMMAND(SignVerifySequenceStart, true, 0), // not supported
+    COMMAND(VerifySequenceComplete, true, 0), // not supported
+    COMMAND(SignSequenceComplete, true, 0), // not supported
+    COMMAND(VerifyDigestSignature, true, 0), // not supported
+    COMMAND(SignDigest, true, 0), // not supported
+    COMMAND(Encapsulate, true, 0), // not supported
+    COMMAND(Decapsulate, true, 0), // not supported
     /* all new commands added here MUST have CAN_BE_DISABLE = true */
 #undef COMMAND
 };
-MUST_BE(TPM_CC_LAST == TPM_CC_PolicyTransportSPDM); /* force update of above list when new commands added */
+MUST_BE(TPM_CC_LAST == TPM_CC_Decapsulate); /* force update of above list when new commands added */
 
 static void
 RuntimeCommandsEnableAllCommands(struct RuntimeCommands *RuntimeCommands,

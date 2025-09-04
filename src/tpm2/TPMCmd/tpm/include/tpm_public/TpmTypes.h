@@ -303,7 +303,14 @@ typedef UINT32 TPM_CC;
 #define TPM_CC_SetCapability              (TPM_CC)(0x0000019F)
 #define TPM_CC_ReadOnlyControl            (TPM_CC)(0x000001A0)
 #define TPM_CC_PolicyTransportSPDM        (TPM_CC)(0x000001A1)
-#define TPM_CC_LAST                       (TPM_CC)(0x000001A1)
+#define TPM_CC_SignVerifySequenceStart    (TPM_CC)(0x000001A2)
+#define TPM_CC_VerifySequenceComplete     (TPM_CC)(0x000001A3)
+#define TPM_CC_SignSequenceComplete       (TPM_CC)(0x000001A4)
+#define TPM_CC_VerifyDigestSignature      (TPM_CC)(0x000001A5)
+#define TPM_CC_SignDigest                 (TPM_CC)(0x000001A6)
+#define TPM_CC_Encapsulate                (TPM_CC)(0x000001A7)
+#define TPM_CC_Decapsulate                (TPM_CC)(0x000001A8)
+#define TPM_CC_LAST                       (TPM_CC)(0x000001A8)
 #define CC_VEND                           (TPM_CC)(0x20000000)
 
 // This large macro is needed to determine the maximum commandIndex. This value
@@ -453,6 +460,13 @@ typedef UINT32 TPM_CC;
      + (ADD_FILL || CC_SetCapability)                /* 0x0000019F */ \
      + (ADD_FILL || CC_ReadOnlyControl)              /* 0x000001A0 */ \
      + (ADD_FILL || CC_PolicyTransportSPDM)          /* 0x000001A1 */ \
+     + (ADD_FILL || CC_SignVerifySequenceStart)      /* 0x000001A2 */ \
+     + (ADD_FILL || CC_VerifySequenceComplete)       /* 0x000001A3 */ \
+     + (ADD_FILL || CC_SignSequenceComplete)         /* 0x000001A4 */ \
+     + (ADD_FILL || CC_VerifyDigestSignature)        /* 0x000001A5 */ \
+     + (ADD_FILL || CC_SignDigest)                   /* 0x000001A6 */ \
+     + (ADD_FILL || CC_Encapsulate)                  /* 0x000001A7 */ \
+     + (ADD_FILL || CC_Decapsulate)                  /* 0x000001A8 */ \
     )
 #if LIBRARY_COMMAND_ARRAY_SIZE == 0
 #  error "No commands are enabled -- something is terribly wrong."

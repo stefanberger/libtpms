@@ -5514,11 +5514,35 @@ COMMAND_DESCRIPTOR_t* s_CommandDataArray[] = {
 #if (PAD_LIST || CC_PolicyTransportSPDM)
         (COMMAND_DESCRIPTOR_t*)_PolicyTransportSPDMDataAddress,
 #endif // CC_PolicyTransportSPDM
+#if (PAD_LIST || CC_SignVerifySequenceStart)
+        (COMMAND_DESCRIPTOR_t*)NULL,
+#endif
+#if (PAD_LIST || CC_VerifySequenceComplete)
+        (COMMAND_DESCRIPTOR_t*)NULL,
+#endif
+#if (PAD_LIST || CC_SignSequenceComplete)
+        (COMMAND_DESCRIPTOR_t*)NULL,
+#endif
+#if (PAD_LIST || CC_VerifyDigestSignature)
+        (COMMAND_DESCRIPTOR_t*)NULL,
+#endif
+#if (PAD_LIST || CC_SignDigest)
+        (COMMAND_DESCRIPTOR_t*)NULL,
+#endif
+#if (PAD_LIST || CC_Encapsulate)
+        (COMMAND_DESCRIPTOR_t*)NULL,
+#endif
+#if (PAD_LIST || CC_Decapsulate)
+        (COMMAND_DESCRIPTOR_t*)NULL,
+#endif
 
 #include <TpmConfiguration/VendorCommands/CommandDispatchData_s_CommandDataArray.inl>
 
 // list terminator
         0
 };
+// Force addition of new commands to array				   libtpms added begin
+MUST_BE(sizeof(s_CommandDataArray)/sizeof(COMMAND_DESCRIPTOR_t*)
+        == COMMAND_COUNT + 1 + (PAD_LIST ? 1 - CC_Vendor_TCG_Test : 0));// libtpms added end
 
 #endif // _COMMAND_TABLE_DISPATCH_
