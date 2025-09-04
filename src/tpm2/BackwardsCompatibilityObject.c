@@ -668,7 +668,7 @@ RSA3072_OBJECT_Buffer_To_OBJECT(OBJECT* object, BYTE* buffer, INT32 size)
     return 0;
 }
 
-UINT32 OBJECT_To_Buffer_As_RSA3072_OBJECT(OBJECT* object, BYTE* buffer, UINT32 size)
+TPM_RC OBJECT_To_Buffer_As_RSA3072_OBJECT(OBJECT* object, BYTE* buffer, INT32 *size)
 {
     RSA3072_OBJECT rsa3072_object;
     UINT32         written = sizeof(rsa3072_object);
@@ -676,8 +676,9 @@ UINT32 OBJECT_To_Buffer_As_RSA3072_OBJECT(OBJECT* object, BYTE* buffer, UINT32 s
     memset(&rsa3072_object, 0, sizeof(rsa3072_object));
     OBJECT_To_RSA3072_OBJECT(&rsa3072_object, object);
 
-    pAssert(size >= sizeof(rsa3072_object));
+    pAssert_RC(*size >= (INT32)sizeof(rsa3072_object));
     MemoryCopy(buffer, &rsa3072_object, sizeof(rsa3072_object));
+    *size -= written;
 
-    return written;
+    return TPM_RC_SUCCESS;
 }

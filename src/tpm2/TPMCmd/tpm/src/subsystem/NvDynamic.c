@@ -607,12 +607,12 @@ void NvReadNvIndexInfo(NV_REF    ref,     // IN: points to NV where index is loc
 }
 
 // Convert an OBJECT into a buffer to store in NVRAM	// libtpms added begin
-UINT32 NvObjectToBuffer(OBJECT* object, BYTE* buffer, UINT32 size)
+TPM_RC NvObjectToBuffer(OBJECT* object, BYTE* buffer, INT32 *size)
 {
     // always use ANY_OBJECT_Marshal if StateFormatLevel >=2 (v0.10)
     BOOL marshalAnyObject = g_RuntimeProfile.stateFormatLevel >= 2;
 
-    pAssert(size >= MAX_MARSHALLED_OBJECT_SIZE);
+    pAssert_RC(*size >= (INT32)MAX_MARSHALLED_OBJECT_SIZE);
 
     // RSA 3072 objects and older are stored as RSA3072_OBJECT
     switch(object->publicArea.type) {
@@ -634,7 +634,8 @@ UINT32 NvObjectToBuffer(OBJECT* object, BYTE* buffer, UINT32 size)
     }
 
     if (marshalAnyObject) {
-        return ANY_OBJECT_Marshal(object, &buffer, (INT32*)&size, &g_RuntimeProfile);
+        ANY_OBJECT_Marshal(object, &buffer, size, &g_RuntimeProfile);
+        return TPM_RC_SUCCESS;
     }
     return OBJECT_To_Buffer_As_RSA3072_OBJECT(object, buffer, size);
 }
@@ -1344,15 +1345,17 @@ static TPM_RC						// libtpms added begin
 NvWriteObject(OBJECT* object)
 {
     UINT32 sizeOfObject;
-    BYTE   buffer[MAX_MARSHALLED_OBJECT_SIZE];
+    BYTE   objBuffer[MAX_MARSHALLED_OBJECT_SIZE];
+    INT32  objBufferSize = sizeof(objBuffer);
 
-    sizeOfObject = NvObjectToBuffer(object, buffer, sizeof(buffer));
+    NvObjectToBuffer(object, objBuffer, &objBufferSize);
+    sizeOfObject = sizeof(objBuffer) - objBufferSize;
 
     if(!NvTestSpace(sizeOfObject + sizeof(TPM_HANDLE), FALSE, FALSE))
 	return TPM_RC_NV_SPACE;
 
     // Now put this in NV
-    return NvAdd(sizeOfObject, sizeOfObject, object->evictHandle, buffer);
+    return NvAdd(sizeOfObject, sizeOfObject, object->evictHandle, objBuffer);
 }							// libtpms added end
 
 //*** NvAddEvictObject()
