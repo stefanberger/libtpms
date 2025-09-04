@@ -161,6 +161,13 @@
 #define CC_SetCapability              CC_NO	/* libtpms: NO */
 #define CC_ReadOnlyControl            CC_NO     /* libtpms: NO */
 #define CC_PolicyTransportSPDM        CC_NO     /* libtpms: NO */
+#define CC_SignVerifySequenceStart    CC_NO // Disabled because not yet implemented.
+#define CC_VerifySequenceComplete     CC_NO // Disabled because not yet implemented.
+#define CC_SignSequenceComplete       CC_NO // Disabled because not yet implemented.
+#define CC_VerifyDigestSignature      CC_NO // Disabled because not yet implemented.
+#define CC_SignDigest                 CC_NO // Disabled because not yet implemented.
+#define CC_Encapsulate                CC_NO // Disabled because not yet implemented.
+#define CC_Decapsulate                CC_NO // Disabled because not yet implemented.
 
 // clang-format on
 

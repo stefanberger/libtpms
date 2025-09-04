@@ -412,13 +412,36 @@ const TPMA_CC    s_ccAttr [] = {
 #if (PAD_LIST || CC_PolicyTransportSPDM)
     TPMA_CC_INITIALIZER(0x01A1, 0, 0, 0, 0, 1, 0, 0, 0),
 #endif
-
+#if (PAD_LIST || CC_SignVerifySequenceStart)
+        TPMA_CC_INITIALIZER(0x01A2, 0, 0, 0, 0, 0, 0, 0, 0),
+#endif
+#if (PAD_LIST || CC_VerifySequenceComplete)
+        TPMA_CC_INITIALIZER(0x01A3, 0, 0, 0, 0, 0, 0, 0, 0),
+#endif
+#if (PAD_LIST || CC_SignSequenceComplete)
+        TPMA_CC_INITIALIZER(0x01A4, 0, 0, 0, 0, 0, 0, 0, 0),
+#endif
+#if (PAD_LIST || CC_VerifyDigestSignature)
+        TPMA_CC_INITIALIZER(0x01A5, 0, 0, 0, 0, 0, 0, 0, 0),
+#endif
+#if (PAD_LIST || CC_SignDigest)
+        TPMA_CC_INITIALIZER(0x01A6, 0, 0, 0, 0, 0, 0, 0, 0),
+#endif
+#if (PAD_LIST || CC_Encapsulate)
+        TPMA_CC_INITIALIZER(0x01A7, 0, 0, 0, 0, 0, 0, 0, 0),
+#endif
+#if (PAD_LIST || CC_Decapsulate)
+        TPMA_CC_INITIALIZER(0x01A8, 0, 0, 0, 0, 0, 0, 0, 0),
+#endif
 // Include attributes for vendor commands
 #include "TpmConfiguration/VendorCommands/CommandAttributeData_s_ccAttr.inl"
 
 // list terminator
         TPMA_ZERO_INITIALIZER()
 };
+// Force addition of entries for new commands				   libtpms added begin
+MUST_BE(sizeof(s_ccAttr)/sizeof(s_ccAttr[0])
+        == COMMAND_COUNT + 1 + (PAD_LIST ? 1 - CC_Vendor_TCG_Test : 0));// libtpms added end
 
 // This is the command code attribute structure.
 const COMMAND_ATTRIBUTES    s_commandAttributes [] = {
@@ -938,6 +961,27 @@ const COMMAND_ATTRIBUTES    s_commandAttributes [] = {
         (COMMAND_ATTRIBUTES)(CC_PolicyTransportSPDM * // 0x01A1
             (DECRYPT_2+ALLOW_TRIAL)),
 #endif
+#if (PAD_LIST || CC_SignVerifySequenceStart)
+        (COMMAND_ATTRIBUTES)(0), // 0x01A2
+#endif
+#if (PAD_LIST || CC_VerifySequenceComplete)
+        (COMMAND_ATTRIBUTES)(0), // 0x01A3
+#endif
+#if (PAD_LIST || CC_SignSequenceComplete)
+        (COMMAND_ATTRIBUTES)(0), // 0x01A4
+#endif
+#if (PAD_LIST || CC_VerifyDigestSignature)
+        (COMMAND_ATTRIBUTES)(0), // 0x01A5
+#endif
+#if (PAD_LIST || CC_SignDigest)
+        (COMMAND_ATTRIBUTES)(0), // 0x01A6
+#endif
+#if (PAD_LIST || CC_Encapsulate)
+        (COMMAND_ATTRIBUTES)(0), // 0x01A7
+#endif
+#if (PAD_LIST || CC_Decapsulate)
+        (COMMAND_ATTRIBUTES)(0), // 0x01A8
+#endif
 
 // Include attributes for vendor commands
 #include "TpmConfiguration/VendorCommands/CommandAttributeData_s_commandAttributes.inl"
@@ -945,5 +989,8 @@ const COMMAND_ATTRIBUTES    s_commandAttributes [] = {
 // list terminator
         0
 };
+// Force addition of entries for new commands				   libtpms added begin
+MUST_BE(sizeof(s_commandAttributes)/sizeof(COMMAND_ATTRIBUTES)
+        == COMMAND_COUNT + 1 + (PAD_LIST ? 1 - CC_Vendor_TCG_Test : 0));// libtpms added end
 
 #endif // _COMMAND_CODE_ATTRIBUTES_
