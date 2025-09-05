@@ -492,7 +492,7 @@ LIB_EXPORT UINT16 CryptoCommon_HashBlock(
 );
 
 //
-// OID helpers for x509
+// OID helpers
 //
 
 //*** CryptoCommon_HashGetOid()

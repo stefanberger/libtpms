@@ -11,7 +11,7 @@
 #include <time.h>
 #include "Platform.h"
 
-#if defined _MSC_VER || defined _MINGW		// libtpms changed
+#ifdef _MSC_VER
 #  include <process.h>
 #else
 #  include <unistd.h>
@@ -89,7 +89,7 @@ LIB_EXPORT int32_t _plat__GetEntropy(unsigned char* entropy,  // output buffer
         // NOTE 2: In debug builds by default the reference implementation will seed
         // its RNG deterministically (without using any platform provided randomness).
         // See the USE_DEBUG_RNG macro and CryptoRand_DRBG_GetEntropy() function.
-#if defined _MSC_VER || defined _MINGW		// libtpms changed
+#ifdef _MSC_VER
         srand((unsigned)_plat__RealTime() ^ _getpid());
 #else
         srand((unsigned)_plat__RealTime() ^ getpid());
