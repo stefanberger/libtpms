@@ -16,5 +16,6 @@
 #include <private/CryptRsa.h>
 #include <private/CryptPrime_fp.h>
 #include <private/CryptPrimeSieve_fp.h>
+#include <private/prototypes/TpmMath_Util_fp.h>
 #include <private/RsaPadding_fp.h>
 #include <private/RsaUtil_fp.h>
