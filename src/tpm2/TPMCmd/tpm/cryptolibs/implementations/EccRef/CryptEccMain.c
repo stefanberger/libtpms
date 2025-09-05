@@ -299,6 +299,22 @@ void CryptoEcc_EndCommit(UINT16 c  // IN: the counter value of the commitment
     ClearBit((c & COMMIT_INDEX_MASK), gr.commitArray, sizeof(gr.commitArray));
 }
 
+//*** CryptoEcc_GetPrimeModulusForCurve
+// This function fetches the prime modulus for the curve. The TPM2B bytes are
+// always in big-endian ordering (most significant byte first).  If 'size' is
+// non-zero and less than required by `value` then an error is returned. If
+// `size` is non-zero and larger than `value`, the result buffer is padded
+// with zeros. If `size` is zero, then the TPM2B is assumed to be large enough
+// for the data and a2b->size will be adjusted accordingly.
+BOOL CryptoEcc_GetPrimeModulusForCurve(
+    TPMI_ECC_CURVE curve,
+    TPM2B*         a2B,  // OUT: buffer for output
+    NUMBYTES       size  // IN: Size of output buffer - see comments.
+)
+{
+    return CryptoMath_IntTo2B(CryptoMath_CurveGetPrime(curve), a2B, size);
+}
+
 //*** CryptoEcc_GetParameters()
 // This function returns the ECC parameter details of the given curve.
 //  Return Type: BOOL

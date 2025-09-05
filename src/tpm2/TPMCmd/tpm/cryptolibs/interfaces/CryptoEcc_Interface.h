@@ -247,6 +247,19 @@ LIB_EXPORT TPM_RC CryptoEcc_CommitCompute(
 void CryptoEcc_EndCommit(UINT16 c  // IN: the counter value of the commitment
 );
 
+//*** CryptoEcc_GetPrimeModulusForCurve
+// This function fetches the prime modulus for the curve. The TPM2B bytes are
+// always in big-endian ordering (most significant byte first).  If 'size' is
+// non-zero and less than required by `value` then an error is returned. If
+// `size` is non-zero and larger than `value`, the result buffer is padded
+// with zeros. If `size` is zero, then the TPM2B is assumed to be large enough
+// for the data and a2b->size will be adjusted accordingly.
+BOOL CryptoEcc_GetPrimeModulusForCurve(
+    TPMI_ECC_CURVE curve,
+    TPM2B*         a2B,  // OUT: buffer for output
+    NUMBYTES       size  // IN: Size of output buffer - see comments.
+);
+
 //*** CryptoEcc_GenerateR()
 // This function computes the commit random value for a split signing scheme.
 //

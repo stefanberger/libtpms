@@ -63,7 +63,7 @@ TPM2_Commit(Commit_In*  in,  // IN: input parameter list
 
     // Get prime modulus for the curve. This is needed later but getting this now
     // allows confirmation that the curve exists.
-    if(!CryptoMath_IntTo2B(CryptoMath_CurveGetPrime(parms->curveID), &p.b, 0))
+    if(!CryptoEcc_GetPrimeModulusForCurve(parms->curveID, &p.b, 0))
         return TPM_RCS_KEY + RC_Commit_signHandle;
 
     // Get the random value that will be used in the point multiplications
