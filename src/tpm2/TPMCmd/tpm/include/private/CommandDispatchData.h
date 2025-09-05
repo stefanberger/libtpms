@@ -13,22 +13,10 @@
 
 // These macros provide some variability in how the data is encoded. They also
 // make the lines a little shorter. :-)
-// When TABLE_DRIVEN_MARSHAL is 'NO', the un/marshaling of parameters uses
-// calls to the function that does the type-specific un/marshaling. When
-// TABLE_DRIVEN_MARSHAL is 'YES', the un/marshaling of parameters calls the
-// singular code with a value that is the offset of the data descriptor of the
-// type.
-#if TABLE_DRIVEN_MARSHAL
-#   define UNMARSHAL_DISPATCH(name)   (marshalIndex_t)name##_MARSHAL_REF
-#   define MARSHAL_DISPATCH(name)     (marshalIndex_t)name##_MARSHAL_REF
-#   define _UNMARSHAL_T_    marshalIndex_t
-#   define _MARSHAL_T_      marshalIndex_t
-#else
 #   define UNMARSHAL_DISPATCH(name)   (UNMARSHAL_t)name##_Unmarshal
 #   define MARSHAL_DISPATCH(name)     (MARSHAL_t)name##_Marshal
 #   define _UNMARSHAL_T_    UNMARSHAL_t
 #   define _MARSHAL_T_      MARSHAL_t
-#endif
 
 // The unmarshalArray contains the dispatch functions for the unmarshaling
 // code. The defines in this array are used to make it easier to cross

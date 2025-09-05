@@ -42,12 +42,11 @@ MUST_BE_0_OR_1(USE_SPEC_COMPLIANT_PROOFS);
 MUST_BE_0_OR_1(SKIP_PROOF_ERRORS);
 
 // Implementation alternatives - should not change external behavior
-MUST_BE_0_OR_1(TABLE_DRIVEN_MARSHAL);
+
+// Implementation alternatives - changes external behavior
 MUST_BE_0_OR_1(COMPRESSED_LISTS);		// libtpms added
 MUST_BE_0_OR_1(RSA_KEY_SIEVE);
 MUST_BE_0_OR_1(CRT_FORMAT_RSA);
-
-// Implementation alternatives - changes external behavior
 MUST_BE_0_OR_1(LONGJMP_SUPPORTED);
 MUST_BE_0_OR_1(_DRBG_STATE_SAVE);
 MUST_BE_0_OR_1(USE_DA_USED);
