@@ -79,9 +79,6 @@ BOOL TpmSizeChecks(void)
             }
         }
 #    endif  // ALG_RSA
-#    if TABLE_DRIVEN_MARSHAL
-        TPM_DEBUG_PRINTF("sizeof(MarshalData) = %zu\n", sizeof(MarshalData_st));
-#    endif
 
         TPM_DEBUG_PRINTF("Size of OBJECT = %zu\n", sizeof(OBJECT));
         TPM_DEBUG_PRINTF("Size of components in TPMT_SENSITIVE = %zu\n",

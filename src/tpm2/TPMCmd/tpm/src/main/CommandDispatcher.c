@@ -131,15 +131,6 @@ ParseHandleBuffer(COMMAND* command)
         // get the next type
         type = *types++)
     {
-#if TABLE_DRIVEN_MARSHAL
-        marshalIndex_t index;
-        index  = unmarshalArray[dType] | ((type & 0x80) ? NULL_FLAG : 0);
-        result = Unmarshal(index,
-                           &(command->handles[command->handleNum]),
-                           &command->parameterBuffer,
-                           &command->parameterSize);
-
-#else
         // See if unmarshaling of this handle type requires a flag
         if(dType < HANDLE_FIRST_FLAG_TYPE)
         {
@@ -161,7 +152,6 @@ ParseHandleBuffer(COMMAND* command)
                        &command->parameterSize,
                        (type & 0x80) != 0);
         }
-#endif
 
         // Got a handle
         // We do this first so that the match for the handle offset of the
@@ -252,16 +242,6 @@ CommandDispatcher(COMMAND* command)
     for(; (dType = (type & 0x7F)) <= PARAMETER_LAST_TYPE; type = *types++)
     {
         pNum++;
-#if TABLE_DRIVEN_MARSHAL
-        {
-            marshalIndex_t index = unmarshalArray[dType];
-            index |= (type & 0x80) ? NULL_FLAG : 0;
-            result = Unmarshal(index,
-                               &commandIn[offset],
-                               &command->parameterBuffer,
-                               &command->parameterSize);
-        }
-#else
         if(dType < PARAMETER_FIRST_FLAG_TYPE)
         {
             NoFlagFunction* f = (NoFlagFunction*)unmarshalArray[dType];
@@ -277,7 +257,6 @@ CommandDispatcher(COMMAND* command)
                        &command->parameterSize,
                        (type & 0x80) != 0);
         }
-#endif
         if(result != TPM_RC_SUCCESS)
         {
             result += TPM_RC_P + (TPM_RC_1 * pNum);
@@ -328,16 +307,10 @@ CommandDispatcher(COMMAND* command)
           && !_plat__InFailureMode();
         type = *types++)
     {
-#if TABLE_DRIVEN_MARSHAL
-        marshalIndex_t index = marshalArray[dType];
-        command->parameterSize += Marshal(
-            index, &commandOut[offset], &command->responseBuffer, &maxOutSize);
-#else
         const MARSHAL_t f = marshalArray[dType];
 
         command->parameterSize +=
             f(&commandOut[offset], &command->responseBuffer, &maxOutSize);
-#endif
         offset = *offsets++;
     }
     result = (maxOutSize < 0) ? TPM_RC_FAILURE : TPM_RC_SUCCESS;
