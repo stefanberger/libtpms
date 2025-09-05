@@ -93,58 +93,6 @@ TPM2_PCR_Allocate(
 }
 #endif // CC_PCR_Allocate
 #include "Tpm.h"
-#include "PCR_SetAuthValue_fp.h"
-#if CC_PCR_SetAuthValue  // Conditional expansion of this file
-// CC_PCR_SetAuthPolicy
-TPM_RC
-TPM2_PCR_SetAuthValue(
-		      PCR_SetAuthValue_In     *in             // IN: input parameter list
-		      )
-{
-    UINT32      groupIndex;
-    // Input Validation:
-    // If PCR does not belong to an auth group, return TPM_RC_VALUE
-    if(!PCRBelongsAuthGroup(in->pcrHandle, &groupIndex))
-	return TPM_RC_VALUE;
-    // The command may cause the orderlyState to be cleared due to the update of
-    // state clear data.  If this is the case, Check if NV is available.
-    // A TPM_RC_NV_UNAVAILABLE or TPM_RC_NV_RATE error may be returned at
-    // this point
-    RETURN_IF_ORDERLY;
-    // Internal Data Update
-    // Set PCR authValue
-    MemoryRemoveTrailingZeros(&in->auth);
-    gc.pcrAuthValues.auth[groupIndex] = in->auth;
-    return TPM_RC_SUCCESS;
-}
-#endif // CC_PCR_SetAuthValue
-#include "Tpm.h"
-#include "PCR_Reset_fp.h"
-#if CC_PCR_Reset  // Conditional expansion of this file
-TPM_RC
-TPM2_PCR_Reset(
-	       PCR_Reset_In    *in             // IN: input parameter list
-	       )
-{
-    // Input Validation
-    // Check if the reset operation is allowed by the current command locality
-    if(!PCRIsResetAllowed(in->pcrHandle))
-	return TPM_RC_LOCALITY;
-    // If PCR is state saved and we need to update orderlyState, check NV
-    // availability
-    if(PCRIsStateSaved(in->pcrHandle))
-	RETURN_IF_ORDERLY;
-    // Internal Data Update
-    // Reset selected PCR in all banks to 0
-    PCRSetValue(in->pcrHandle, 0);
-    // Indicate that the PCR changed so that pcrCounter will be incremented if
-    // necessary.
-    PCRChanged(in->pcrHandle);
-    return TPM_RC_SUCCESS;
-}
-#endif // CC_PCR_Reset
-
-#include "Tpm.h"
 /* This function is called to process a _TPM_Hash_Start() indication. */
 LIB_EXPORT BOOL _TPM_Hash_Start(void)
 {

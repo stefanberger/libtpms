@@ -10,8 +10,8 @@
 //                            'locality' have been disabled
 //                            by previous TPM2_PolicyLocality() calls.
 TPM_RC
-TPM2_PolicyLocality(PolicyLocality_In* in  // IN: input parameter list
-)
+TPM2_PolicyLocality(PolicyLocality_In* in,  // IN: input parameter list
+                    PolicyLocality_Out*)    // OUT: Empty
 {
     SESSION*   session;
     BYTE       marshalBuffer[sizeof(TPMA_LOCALITY)];

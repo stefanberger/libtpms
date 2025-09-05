@@ -19,7 +19,7 @@
 //                          match 'approvedPolicy'; or 'checkTicket' doesn't match
 //                          the provided values
 TPM_RC
-TPM2_PolicyAuthorizeNV(PolicyAuthorizeNV_In* in)
+TPM2_PolicyAuthorizeNV(PolicyAuthorizeNV_In* in, PolicyAuthorizeNV_Out*)
 {
     SESSION*   session;
     TPM_RC     result;

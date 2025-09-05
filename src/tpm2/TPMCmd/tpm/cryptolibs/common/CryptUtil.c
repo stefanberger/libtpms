@@ -1077,7 +1077,7 @@ void CryptComputeSymmetricUnique(
 #endif  // ALG_SYMCIPHER
         default:
             // Trying to compute the unique area for an unsupported type of object.
-            FAIL(FATAL_ERROR_INTERNAL);
+            FAIL_VOID(FATAL_ERROR_INTERNAL);
     }
     // For parents (symmetric and derivation), use an HMAC to compute
     // the 'unique' field

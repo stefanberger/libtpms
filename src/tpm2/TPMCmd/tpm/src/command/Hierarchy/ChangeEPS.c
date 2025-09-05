@@ -9,8 +9,8 @@
 // Reset current EPS value
 */
 TPM_RC
-TPM2_ChangeEPS(ChangeEPS_In* in  // IN: input parameter list
-)
+TPM2_ChangeEPS(ChangeEPS_In* in,  // IN: input parameter list
+               ChangeEPS_Out*)    // OUT: Empty
 {
     // The command needs NV update.  Check if NV is available.
     // A TPM_RC_NV_UNAVAILABLE or TPM_RC_NV_RATE error may be returned at

@@ -5,13 +5,18 @@
 #  ifndef _TPM_INCLUDE_PRIVATE_PROTOTYPES_POLICYTRANSPORTSPDM_FP_H_
 #    define _TPM_INCLUDE_PRIVATE_PROTOTYPES_POLICYTRANSPORTSPDM_FP_H_
 
-// Input structure definition
+// Input/output structure definitions
+
 typedef struct
 {
     TPMI_SH_POLICY policySession;
     TPM2B_NAME     reqKeyName;
     TPM2B_NAME     tpmKeyName;
 } PolicyTransportSPDM_In;
+
+typedef struct
+{
+} PolicyTransportSPDM_Out;
 
 // Response code modifiers
 #    define RC_PolicyTransportSPDM_policySession (TPM_RC_H + TPM_RC_1)
@@ -20,7 +25,7 @@ typedef struct
 
 // Function prototype
 TPM_RC
-TPM2_PolicyTransportSPDM(PolicyTransportSPDM_In* in);
+TPM2_PolicyTransportSPDM(PolicyTransportSPDM_In* in, PolicyTransportSPDM_Out* out);
 
 #  endif  // _TPM_INCLUDE_PRIVATE_PROTOTYPES_POLICYTRANSPORTSPDM_FP_H_
 #endif    // CC_PolicyTransportSPDM

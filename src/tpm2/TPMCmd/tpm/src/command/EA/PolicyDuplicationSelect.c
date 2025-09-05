@@ -14,7 +14,8 @@
 //      TPM_RC_CPHASH         'nameHash' of 'policySession' is not empty
 TPM_RC
 TPM2_PolicyDuplicationSelect(
-    PolicyDuplicationSelect_In* in  // IN: input parameter list
+    PolicyDuplicationSelect_In* in,  // IN: input parameter list
+    PolicyDuplicationSelect_Out*     // OUT: Empty
 )
 {
     SESSION*   session;

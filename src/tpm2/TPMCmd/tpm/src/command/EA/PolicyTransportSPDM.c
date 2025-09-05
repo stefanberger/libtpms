@@ -13,8 +13,8 @@
 //      TPM_RC_HASH         hash algorithm in 'reqKeyName' or 'tpmKeyName' is not supported
 //      TPM_RC_SIZE         'reqKeyName' or 'tpmKeyName' is not the correct size for its hash algorithm
 TPM_RC
-TPM2_PolicyTransportSPDM(PolicyTransportSPDM_In* in  // IN: input parameter list
-)
+TPM2_PolicyTransportSPDM(PolicyTransportSPDM_In* in,  // IN: input parameter list
+                         PolicyTransportSPDM_Out*)    // OUT: Empty
 {
     SESSION*     session;
     TPM_CC       commandCode = TPM_CC_PolicyTransportSPDM;

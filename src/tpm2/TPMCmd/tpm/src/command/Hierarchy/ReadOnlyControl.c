@@ -9,8 +9,8 @@
 // Enable or disable read-only mode of operation
 */
 TPM_RC
-TPM2_ReadOnlyControl(ReadOnlyControl_In* in  // IN: input parameter list
-)
+TPM2_ReadOnlyControl(ReadOnlyControl_In* in,  // IN: input parameter list
+                     ReadOnlyControl_Out*)    // OUT: Empty
 {
     if(in->state != gc.readOnly)
     {

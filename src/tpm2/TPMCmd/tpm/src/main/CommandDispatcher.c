@@ -192,9 +192,7 @@ CommandDispatcher(COMMAND* command)
     BYTE*                 commandOut;
     COMMAND_t             cmd;
     TPM_HANDLE*           handles;
-    UINT32                hasInParameters  = 0;
-    BOOL                  hasOutParameters = FALSE;
-    UINT32                pNum             = 0;
+    UINT32                pNum = 0;
     BYTE                  dType;  // dispatch type
     TPM_RC                result;
     //
@@ -243,7 +241,6 @@ CommandDispatcher(COMMAND* command)
         if(*types != 0xFF)
             offset = *offsets++;
         //        maxInSize -= sizeof(TPM_HANDLE);
-        hasInParameters++;
     }
     // Exit loop with type containing the last value read from types
     // maxInSize has the amount of space remaining in the command action input
@@ -291,7 +288,6 @@ CommandDispatcher(COMMAND* command)
         // command parameter list.
         if(*types != 0xFF)
             offset = *offsets++;
-        hasInParameters++;
     }
     // Should have used all the bytes in the input
     if(command->parameterSize != 0)
@@ -300,29 +296,7 @@ CommandDispatcher(COMMAND* command)
         goto Exit;
     }
 
-    // The command parameter unmarshaling stopped when it hit a value that was out
-    // of range for unmarshaling values and left *types pointing to the first
-    // marshaling type. If that type happens to be the STOP value, then there
-    // are no response parameters. So, set the flag to indicate if there are
-    // output parameters.
-    hasOutParameters = *types != 0xFF;
-
-    // There are four cases for calling, with and without input parameters and with
-    // and without output parameters.
-    if(hasInParameters > 0)
-    {
-        if(hasOutParameters)
-            result = cmd.inOutArg(commandIn, commandOut);
-        else
-            result = cmd.inArg(commandIn);
-    }
-    else
-    {
-        if(hasOutParameters)
-            result = cmd.outArg(commandOut);
-        else
-            result = cmd.noArgs();
-    }
+    result = cmd.inOutArg(commandIn, commandOut);
     if(result != TPM_RC_SUCCESS)
         goto Exit;
 

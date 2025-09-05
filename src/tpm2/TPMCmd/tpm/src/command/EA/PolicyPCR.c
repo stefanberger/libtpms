@@ -16,8 +16,8 @@
 //      TPM_RC_PCR_CHANGED    a previous TPM2_PolicyPCR() set
 //                            pcrCounter and it has changed
 TPM_RC
-TPM2_PolicyPCR(PolicyPCR_In* in  // IN: input parameter list
-)
+TPM2_PolicyPCR(PolicyPCR_In* in,  // IN: input parameter list
+               PolicyPCR_Out*)    // OUT: Empty
 {
     SESSION*     session;
     TPM2B_DIGEST pcrDigest;

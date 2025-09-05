@@ -11,8 +11,8 @@
 //  Return Type: TPM_RC
 //      TPM_RC_DISABLED             Clear command has been disabled
 TPM_RC
-TPM2_Clear(Clear_In* in  // IN: input parameter list
-)
+TPM2_Clear(Clear_In* in,  // IN: input parameter list
+           Clear_Out*)    // OUT: Empty
 {
     // Input parameter is not reference in command action
     NOT_REFERENCED(in);

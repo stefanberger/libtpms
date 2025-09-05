@@ -17,8 +17,8 @@
 //      TPM_RC_RANGE            'offset' + 'size' exceed size of TPMS_TIME_INFO
 //                              structure
 TPM_RC
-TPM2_PolicyCounterTimer(PolicyCounterTimer_In* in  // IN: input parameter list
-)
+TPM2_PolicyCounterTimer(PolicyCounterTimer_In* in,  // IN: input parameter list
+                        PolicyCounterTimer_Out*)    // OUT: Empty
 {
     SESSION*     session;
     TIME_INFO    infoData;  // data buffer of  TPMS_TIME_INFO

@@ -186,21 +186,10 @@ libtpms_tpm2_la_CFLAGS += -D_POSIX_
 libtpms_tpm2_la_CFLAGS += -DTPM_POSIX
 
 libtpms_tpm2_la_SOURCES = \
-	tpm2/ACTCommands.c \
-	tpm2/AuditCommands.c \
-	tpm2/CapabilityCommands.c \
-	tpm2/ClockCommands.c \
-	tpm2/ContextCommands.c \
-	tpm2/DictionaryCommands.c \
 	tpm2/EACommands.c \
 	tpm2/HashCommands.c \
-	tpm2/HierarchyCommands.c \
 	tpm2/IntegrityCommands.c \
-	tpm2/ManagementCommands.c \
-	tpm2/NVCommands.c \
 	tpm2/ObjectCommands.c \
-	tpm2/SessionCommands.c \
-	tpm2/StartupCommands.c \
 	tpm2/SymmetricCommands.c \
 	tpm2/TPMCmd/Platform/src/Cancel.c \
 	tpm2/TPMCmd/Platform/src/Clock.c \
@@ -286,10 +275,21 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Attestation/GetTime.c \
 	tpm2/TPMCmd/tpm/src/command/Attestation/Quote.c \
 	tpm2/TPMCmd/tpm/src/command/Capability/GetCapability.c \
+	tpm2/TPMCmd/tpm/src/command/Capability/SetCapability.c \
+	tpm2/TPMCmd/tpm/src/command/Capability/TestParms.c \
 	tpm2/TPMCmd/tpm/src/command/ClockTimer/ACT_spt.c \
+	tpm2/TPMCmd/tpm/src/command/ClockTimer/ACT_SetTimeout.c \
+	tpm2/TPMCmd/tpm/src/command/ClockTimer/ClockRateAdjust.c \
+	tpm2/TPMCmd/tpm/src/command/ClockTimer/ClockSet.c \
+	tpm2/TPMCmd/tpm/src/command/ClockTimer/ReadClock.c \
+	tpm2/TPMCmd/tpm/src/command/CommandAudit/SetCommandCodeAuditStatus.c \
 	tpm2/TPMCmd/tpm/src/command/Context/ContextLoad.c \
 	tpm2/TPMCmd/tpm/src/command/Context/ContextSave.c \
 	tpm2/TPMCmd/tpm/src/command/Context/Context_spt.c \
+	tpm2/TPMCmd/tpm/src/command/Context/EvictControl.c \
+	tpm2/TPMCmd/tpm/src/command/Context/FlushContext.c \
+	tpm2/TPMCmd/tpm/src/command/DA/DictionaryAttackLockReset.c \
+	tpm2/TPMCmd/tpm/src/command/DA/DictionaryAttackParameters.c \
 	tpm2/TPMCmd/tpm/src/command/Duplication/Duplicate.c \
 	tpm2/TPMCmd/tpm/src/command/Duplication/Import.c \
 	tpm2/TPMCmd/tpm/src/command/Duplication/Rewrap.c \
@@ -324,16 +324,31 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Hierarchy/ChangeEPS.c \
 	tpm2/TPMCmd/tpm/src/command/Hierarchy/ChangePPS.c \
 	tpm2/TPMCmd/tpm/src/command/Hierarchy/Clear.c \
+	tpm2/TPMCmd/tpm/src/command/Hierarchy/ClearControl.c \
 	tpm2/TPMCmd/tpm/src/command/Hierarchy/CreatePrimary.c \
+	tpm2/TPMCmd/tpm/src/command/Hierarchy/HierarchyChangeAuth.c \
+	tpm2/TPMCmd/tpm/src/command/Hierarchy/HierarchyControl.c \
 	tpm2/TPMCmd/tpm/src/command/Hierarchy/ReadOnlyControl.c \
 	tpm2/TPMCmd/tpm/src/command/Hierarchy/SetPrimaryPolicy.c \
+	tpm2/TPMCmd/tpm/src/command/Misc/PP_Commands.c \
+	tpm2/TPMCmd/tpm/src/command/Misc/SetAlgorithmSet.c \
 	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_Certify.c \
 	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_ChangeAuth.c \
+	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_DefineSpace.c \
+	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_DefineSpace2.c \
 	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_Extend.c \
+	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_GlobalWriteLock.c \
+	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_Increment.c \
 	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_Read.c \
+	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_ReadLock.c \
 	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_ReadPublic2.c \
 	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_ReadPublic.c \
+	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_SetBits.c \
 	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_spt.c \
+	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_UndefineSpace.c \
+	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_UndefineSpaceSpecial.c \
+	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_Write.c \
+	tpm2/TPMCmd/tpm/src/command/NVStorage/NV_WriteLock.c \
 	tpm2/TPMCmd/tpm/src/command/Object/ActivateCredential.c \
 	tpm2/TPMCmd/tpm/src/command/Object/Create.c \
 	tpm2/TPMCmd/tpm/src/command/Object/CreateLoaded.c \
@@ -343,12 +358,16 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/PCR/PCR_Event.c \
 	tpm2/TPMCmd/tpm/src/command/PCR/PCR_Extend.c \
 	tpm2/TPMCmd/tpm/src/command/PCR/PCR_Read.c \
+	tpm2/TPMCmd/tpm/src/command/PCR/PCR_Reset.c \
 	tpm2/TPMCmd/tpm/src/command/PCR/PCR_SetAuthPolicy.c \
+	tpm2/TPMCmd/tpm/src/command/PCR/PCR_SetAuthValue.c \
 	tpm2/TPMCmd/tpm/src/command/Random/GetRandom.c \
 	tpm2/TPMCmd/tpm/src/command/Random/StirRandom.c \
+	tpm2/TPMCmd/tpm/src/command/Session/PolicyRestart.c \
 	tpm2/TPMCmd/tpm/src/command/Session/StartAuthSession.c \
 	tpm2/TPMCmd/tpm/src/command/Signature/Sign.c \
 	tpm2/TPMCmd/tpm/src/command/Signature/VerifySignature.c \
+	tpm2/TPMCmd/tpm/src/command/Startup/Shutdown.c \
 	tpm2/TPMCmd/tpm/src/command/Startup/Startup.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/EncryptDecrypt.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/EncryptDecrypt_spt.c \

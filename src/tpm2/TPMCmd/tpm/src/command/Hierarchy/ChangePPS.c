@@ -9,8 +9,8 @@
 // Reset current PPS value
 */
 TPM_RC
-TPM2_ChangePPS(ChangePPS_In* in  // IN: input parameter list
-)
+TPM2_ChangePPS(ChangePPS_In* in,  // IN: input parameter list
+               ChangePPS_Out*)    // OUT: Empty
 {
     UINT32 i;
 
