@@ -29,8 +29,8 @@
 //      TPM_RC_SIZE         'operandB' is larger than the size of the capability
 //                          data minus 'offset'.
 TPM_RC
-TPM2_PolicyCapability(PolicyCapability_In* in  // IN: input parameter list
-)
+TPM2_PolicyCapability(PolicyCapability_In* in,  // IN: input parameter list
+                      PolicyCapability_Out*)    // OUT: Empty
 {
     union
     {

@@ -18,8 +18,8 @@
 //      TPM_RC_SIZE             'timeout' or 'cpHash' has invalid size for the
 //      TPM_RC_TICKET           'ticket' is not valid
 TPM_RC
-TPM2_PolicyTicket(PolicyTicket_In* in  // IN: input parameter list
-)
+TPM2_PolicyTicket(PolicyTicket_In* in,  // IN: input parameter list
+                  PolicyTicket_Out*)    // OUT: Empty
 {
     TPM_RC       result;
     SESSION*     session;

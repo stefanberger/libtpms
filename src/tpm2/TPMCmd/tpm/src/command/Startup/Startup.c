@@ -18,8 +18,8 @@
 //                                  shutdown sequence
 
 TPM_RC
-TPM2_Startup(Startup_In* in  // IN: input parameter list
-)
+TPM2_Startup(Startup_In* in,  // IN: input parameter list
+             Startup_Out*)    // OUT: Empty
 {
     STARTUP_TYPE startup;
     BYTE         locality = _plat__LocalityGet();

@@ -308,7 +308,8 @@ const _MARSHAL_T_ marshalArray[] = {
 #include    "Startup_fp.h"
 
 typedef TPM_RC (Startup_Entry)(
-    Startup_In*                 in
+    Startup_In* in,
+    Startup_Out* out
 );
 
 
@@ -341,7 +342,8 @@ Startup_COMMAND_DESCRIPTOR_t _StartupData = {
 #include    "Shutdown_fp.h"
 
 typedef TPM_RC (Shutdown_Entry)(
-    Shutdown_In*                in
+    Shutdown_In* in,
+    Shutdown_Out* out
 );
 
 
@@ -374,7 +376,8 @@ Shutdown_COMMAND_DESCRIPTOR_t _ShutdownData = {
 #include    "SelfTest_fp.h"
 
 typedef TPM_RC (SelfTest_Entry)(
-    SelfTest_In*                in
+    SelfTest_In* in,
+    SelfTest_Out* out
 );
 
 
@@ -442,7 +445,8 @@ IncrementalSelfTest_COMMAND_DESCRIPTOR_t _IncrementalSelfTestData = {
 #include    "GetTestResult_fp.h"
 
 typedef TPM_RC (GetTestResult_Entry)(
-    GetTestResult_Out*          out
+    GetTestResult_In* in,
+    GetTestResult_Out* out
 );
 
 
@@ -526,7 +530,8 @@ StartAuthSession_COMMAND_DESCRIPTOR_t _StartAuthSessionData = {
 #include    "PolicyRestart_fp.h"
 
 typedef TPM_RC (PolicyRestart_Entry)(
-    PolicyRestart_In*           in
+    PolicyRestart_In* in,
+    PolicyRestart_Out* out
 );
 
 
@@ -1633,7 +1638,8 @@ GetRandom_COMMAND_DESCRIPTOR_t _GetRandomData = {
 #include    "StirRandom_fp.h"
 
 typedef TPM_RC (StirRandom_Entry)(
-    StirRandom_In*              in
+    StirRandom_In* in,
+    StirRandom_Out* out
 );
 
 
@@ -1781,7 +1787,8 @@ HashSequenceStart_COMMAND_DESCRIPTOR_t _HashSequenceStartData = {
 #include    "SequenceUpdate_fp.h"
 
 typedef TPM_RC (SequenceUpdate_Entry)(
-    SequenceUpdate_In*          in
+    SequenceUpdate_In* in,
+    SequenceUpdate_Out* out
 );
 
 
@@ -2371,7 +2378,8 @@ Sign_COMMAND_DESCRIPTOR_t _SignData = {
 #include    "SetCommandCodeAuditStatus_fp.h"
 
 typedef TPM_RC (SetCommandCodeAuditStatus_Entry)(
-    SetCommandCodeAuditStatus_In* in
+    SetCommandCodeAuditStatus_In* in,
+    SetCommandCodeAuditStatus_Out* out
 );
 
 
@@ -2410,7 +2418,8 @@ SetCommandCodeAuditStatus_COMMAND_DESCRIPTOR_t _SetCommandCodeAuditStatusData = 
 #include    "PCR_Extend_fp.h"
 
 typedef TPM_RC (PCR_Extend_Entry)(
-    PCR_Extend_In*              in
+    PCR_Extend_In* in,
+    PCR_Extend_Out* out
 );
 
 
@@ -2564,7 +2573,8 @@ PCR_Allocate_COMMAND_DESCRIPTOR_t _PCR_AllocateData = {
 #include    "PCR_SetAuthPolicy_fp.h"
 
 typedef TPM_RC (PCR_SetAuthPolicy_Entry)(
-    PCR_SetAuthPolicy_In*       in
+    PCR_SetAuthPolicy_In* in,
+    PCR_SetAuthPolicy_Out* out
 );
 
 
@@ -2603,7 +2613,8 @@ PCR_SetAuthPolicy_COMMAND_DESCRIPTOR_t _PCR_SetAuthPolicyData = {
 #include    "PCR_SetAuthValue_fp.h"
 
 typedef TPM_RC (PCR_SetAuthValue_Entry)(
-    PCR_SetAuthValue_In*        in
+    PCR_SetAuthValue_In* in,
+    PCR_SetAuthValue_Out* out
 );
 
 
@@ -2638,7 +2649,8 @@ PCR_SetAuthValue_COMMAND_DESCRIPTOR_t _PCR_SetAuthValueData = {
 #include    "PCR_Reset_fp.h"
 
 typedef TPM_RC (PCR_Reset_Entry)(
-    PCR_Reset_In*               in
+    PCR_Reset_In* in,
+    PCR_Reset_Out* out
 );
 
 
@@ -2767,7 +2779,8 @@ PolicySecret_COMMAND_DESCRIPTOR_t _PolicySecretData = {
 #include    "PolicyTicket_fp.h"
 
 typedef TPM_RC (PolicyTicket_Entry)(
-    PolicyTicket_In*            in
+    PolicyTicket_In* in,
+    PolicyTicket_Out* out
 );
 
 
@@ -2810,7 +2823,8 @@ PolicyTicket_COMMAND_DESCRIPTOR_t _PolicyTicketData = {
 #include    "PolicyOR_fp.h"
 
 typedef TPM_RC (PolicyOR_Entry)(
-    PolicyOR_In*                in
+    PolicyOR_In* in,
+    PolicyOR_Out* out
 );
 
 
@@ -2845,7 +2859,8 @@ PolicyOR_COMMAND_DESCRIPTOR_t _PolicyORData = {
 #include    "PolicyPCR_fp.h"
 
 typedef TPM_RC (PolicyPCR_Entry)(
-    PolicyPCR_In*               in
+    PolicyPCR_In* in,
+    PolicyPCR_Out* out
 );
 
 
@@ -2882,7 +2897,8 @@ PolicyPCR_COMMAND_DESCRIPTOR_t _PolicyPCRData = {
 #include    "PolicyLocality_fp.h"
 
 typedef TPM_RC (PolicyLocality_Entry)(
-    PolicyLocality_In*          in
+    PolicyLocality_In* in,
+    PolicyLocality_Out* out
 );
 
 
@@ -2917,7 +2933,8 @@ PolicyLocality_COMMAND_DESCRIPTOR_t _PolicyLocalityData = {
 #include    "PolicyNV_fp.h"
 
 typedef TPM_RC (PolicyNV_Entry)(
-    PolicyNV_In*                in
+    PolicyNV_In* in,
+    PolicyNV_Out* out
 );
 
 
@@ -2960,7 +2977,8 @@ PolicyNV_COMMAND_DESCRIPTOR_t _PolicyNVData = {
 #include    "PolicyCounterTimer_fp.h"
 
 typedef TPM_RC (PolicyCounterTimer_Entry)(
-    PolicyCounterTimer_In*      in
+    PolicyCounterTimer_In* in,
+    PolicyCounterTimer_Out* out
 );
 
 
@@ -2999,7 +3017,8 @@ PolicyCounterTimer_COMMAND_DESCRIPTOR_t _PolicyCounterTimerData = {
 #include    "PolicyCommandCode_fp.h"
 
 typedef TPM_RC (PolicyCommandCode_Entry)(
-    PolicyCommandCode_In*       in
+    PolicyCommandCode_In* in,
+    PolicyCommandCode_Out* out
 );
 
 
@@ -3034,7 +3053,8 @@ PolicyCommandCode_COMMAND_DESCRIPTOR_t _PolicyCommandCodeData = {
 #include    "PolicyPhysicalPresence_fp.h"
 
 typedef TPM_RC (PolicyPhysicalPresence_Entry)(
-    PolicyPhysicalPresence_In*  in
+    PolicyPhysicalPresence_In* in,
+    PolicyPhysicalPresence_Out* out
 );
 
 
@@ -3067,7 +3087,8 @@ PolicyPhysicalPresence_COMMAND_DESCRIPTOR_t _PolicyPhysicalPresenceData = {
 #include    "PolicyCpHash_fp.h"
 
 typedef TPM_RC (PolicyCpHash_Entry)(
-    PolicyCpHash_In*            in
+    PolicyCpHash_In* in,
+    PolicyCpHash_Out* out
 );
 
 
@@ -3102,7 +3123,8 @@ PolicyCpHash_COMMAND_DESCRIPTOR_t _PolicyCpHashData = {
 #include    "PolicyNameHash_fp.h"
 
 typedef TPM_RC (PolicyNameHash_Entry)(
-    PolicyNameHash_In*          in
+    PolicyNameHash_In* in,
+    PolicyNameHash_Out* out
 );
 
 
@@ -3137,7 +3159,8 @@ PolicyNameHash_COMMAND_DESCRIPTOR_t _PolicyNameHashData = {
 #include    "PolicyDuplicationSelect_fp.h"
 
 typedef TPM_RC (PolicyDuplicationSelect_Entry)(
-    PolicyDuplicationSelect_In* in
+    PolicyDuplicationSelect_In* in,
+    PolicyDuplicationSelect_Out* out
 );
 
 
@@ -3176,7 +3199,8 @@ PolicyDuplicationSelect_COMMAND_DESCRIPTOR_t _PolicyDuplicationSelectData = {
 #include    "PolicyAuthorize_fp.h"
 
 typedef TPM_RC (PolicyAuthorize_Entry)(
-    PolicyAuthorize_In*         in
+    PolicyAuthorize_In* in,
+    PolicyAuthorize_Out* out
 );
 
 
@@ -3217,7 +3241,8 @@ PolicyAuthorize_COMMAND_DESCRIPTOR_t _PolicyAuthorizeData = {
 #include    "PolicyAuthValue_fp.h"
 
 typedef TPM_RC (PolicyAuthValue_Entry)(
-    PolicyAuthValue_In*         in
+    PolicyAuthValue_In* in,
+    PolicyAuthValue_Out* out
 );
 
 
@@ -3250,7 +3275,8 @@ PolicyAuthValue_COMMAND_DESCRIPTOR_t _PolicyAuthValueData = {
 #include    "PolicyPassword_fp.h"
 
 typedef TPM_RC (PolicyPassword_Entry)(
-    PolicyPassword_In*          in
+    PolicyPassword_In* in,
+    PolicyPassword_Out* out
 );
 
 
@@ -3318,7 +3344,8 @@ PolicyGetDigest_COMMAND_DESCRIPTOR_t _PolicyGetDigestData = {
 #include    "PolicyNvWritten_fp.h"
 
 typedef TPM_RC (PolicyNvWritten_Entry)(
-    PolicyNvWritten_In*         in
+    PolicyNvWritten_In* in,
+    PolicyNvWritten_Out* out
 );
 
 
@@ -3353,7 +3380,8 @@ PolicyNvWritten_COMMAND_DESCRIPTOR_t _PolicyNvWrittenData = {
 #include    "PolicyTemplate_fp.h"
 
 typedef TPM_RC (PolicyTemplate_Entry)(
-    PolicyTemplate_In*          in
+    PolicyTemplate_In* in,
+    PolicyTemplate_Out* out
 );
 
 
@@ -3388,7 +3416,8 @@ PolicyTemplate_COMMAND_DESCRIPTOR_t _PolicyTemplateData = {
 #include    "PolicyAuthorizeNV_fp.h"
 
 typedef TPM_RC (PolicyAuthorizeNV_Entry)(
-    PolicyAuthorizeNV_In*       in
+    PolicyAuthorizeNV_In* in,
+    PolicyAuthorizeNV_Out* out
 );
 
 
@@ -3425,7 +3454,8 @@ PolicyAuthorizeNV_COMMAND_DESCRIPTOR_t _PolicyAuthorizeNVData = {
 #include    "PolicyCapability_fp.h"
 
 typedef TPM_RC (PolicyCapability_Entry)(
-    PolicyCapability_In*        in
+    PolicyCapability_In* in,
+    PolicyCapability_Out* out
 );
 
 
@@ -3468,7 +3498,8 @@ PolicyCapability_COMMAND_DESCRIPTOR_t _PolicyCapabilityData = {
 #include    "PolicyParameters_fp.h"
 
 typedef TPM_RC (PolicyParameters_Entry)(
-    PolicyParameters_In*        in
+    PolicyParameters_In* in,
+    PolicyParameters_Out* out
 );
 
 
@@ -3503,7 +3534,8 @@ PolicyParameters_COMMAND_DESCRIPTOR_t _PolicyParametersData = {
 #include    "PolicyTransportSPDM_fp.h"
 
 typedef TPM_RC (PolicyTransportSPDM_Entry)(
-    PolicyTransportSPDM_In*     in
+    PolicyTransportSPDM_In* in,
+    PolicyTransportSPDM_Out* out
 );
 
 typedef const struct
@@ -3592,7 +3624,8 @@ CreatePrimary_COMMAND_DESCRIPTOR_t _CreatePrimaryData = {
 #include    "HierarchyControl_fp.h"
 
 typedef TPM_RC (HierarchyControl_Entry)(
-    HierarchyControl_In*        in
+    HierarchyControl_In* in,
+    HierarchyControl_Out* out
 );
 
 
@@ -3629,7 +3662,8 @@ HierarchyControl_COMMAND_DESCRIPTOR_t _HierarchyControlData = {
 #include    "SetPrimaryPolicy_fp.h"
 
 typedef TPM_RC (SetPrimaryPolicy_Entry)(
-    SetPrimaryPolicy_In*        in
+    SetPrimaryPolicy_In* in,
+    SetPrimaryPolicy_Out* out
 );
 
 
@@ -3666,7 +3700,8 @@ SetPrimaryPolicy_COMMAND_DESCRIPTOR_t _SetPrimaryPolicyData = {
 #include    "ChangePPS_fp.h"
 
 typedef TPM_RC (ChangePPS_Entry)(
-    ChangePPS_In*               in
+    ChangePPS_In* in,
+    ChangePPS_Out* out
 );
 
 
@@ -3699,7 +3734,8 @@ ChangePPS_COMMAND_DESCRIPTOR_t _ChangePPSData = {
 #include    "ChangeEPS_fp.h"
 
 typedef TPM_RC (ChangeEPS_Entry)(
-    ChangeEPS_In*               in
+    ChangeEPS_In* in,
+    ChangeEPS_Out* out
 );
 
 
@@ -3732,7 +3768,8 @@ ChangeEPS_COMMAND_DESCRIPTOR_t _ChangeEPSData = {
 #include    "Clear_fp.h"
 
 typedef TPM_RC (Clear_Entry)(
-    Clear_In*                   in
+    Clear_In* in,
+    Clear_Out* out
 );
 
 
@@ -3765,7 +3802,8 @@ Clear_COMMAND_DESCRIPTOR_t _ClearData = {
 #include    "ClearControl_fp.h"
 
 typedef TPM_RC (ClearControl_Entry)(
-    ClearControl_In*            in
+    ClearControl_In* in,
+    ClearControl_Out* out
 );
 
 
@@ -3800,7 +3838,8 @@ ClearControl_COMMAND_DESCRIPTOR_t _ClearControlData = {
 #include    "HierarchyChangeAuth_fp.h"
 
 typedef TPM_RC (HierarchyChangeAuth_Entry)(
-    HierarchyChangeAuth_In*     in
+    HierarchyChangeAuth_In* in,
+    HierarchyChangeAuth_Out* out
 );
 
 
@@ -3835,7 +3874,8 @@ HierarchyChangeAuth_COMMAND_DESCRIPTOR_t _HierarchyChangeAuthData = {
 #include    "DictionaryAttackLockReset_fp.h"
 
 typedef TPM_RC (DictionaryAttackLockReset_Entry)(
-    DictionaryAttackLockReset_In* in
+    DictionaryAttackLockReset_In* in,
+    DictionaryAttackLockReset_Out* out
 );
 
 
@@ -3868,7 +3908,8 @@ DictionaryAttackLockReset_COMMAND_DESCRIPTOR_t _DictionaryAttackLockResetData = 
 #include    "DictionaryAttackParameters_fp.h"
 
 typedef TPM_RC (DictionaryAttackParameters_Entry)(
-    DictionaryAttackParameters_In* in
+    DictionaryAttackParameters_In* in,
+    DictionaryAttackParameters_Out* out
 );
 
 
@@ -3907,7 +3948,8 @@ DictionaryAttackParameters_COMMAND_DESCRIPTOR_t _DictionaryAttackParametersData 
 #include    "PP_Commands_fp.h"
 
 typedef TPM_RC (PP_Commands_Entry)(
-    PP_Commands_In*             in
+    PP_Commands_In* in,
+    PP_Commands_Out* out
 );
 
 
@@ -3944,7 +3986,8 @@ PP_Commands_COMMAND_DESCRIPTOR_t _PP_CommandsData = {
 #include    "SetAlgorithmSet_fp.h"
 
 typedef TPM_RC (SetAlgorithmSet_Entry)(
-    SetAlgorithmSet_In*         in
+    SetAlgorithmSet_In* in,
+    SetAlgorithmSet_Out* out
 );
 
 
@@ -3979,7 +4022,8 @@ SetAlgorithmSet_COMMAND_DESCRIPTOR_t _SetAlgorithmSetData = {
 #include    "FieldUpgradeStart_fp.h"
 
 typedef TPM_RC (FieldUpgradeStart_Entry)(
-    FieldUpgradeStart_In*       in
+    FieldUpgradeStart_In* in,
+    FieldUpgradeStart_Out* out
 );
 
 
@@ -4160,7 +4204,8 @@ ContextLoad_COMMAND_DESCRIPTOR_t _ContextLoadData = {
 #include    "FlushContext_fp.h"
 
 typedef TPM_RC (FlushContext_Entry)(
-    FlushContext_In*            in
+    FlushContext_In* in,
+    FlushContext_Out* out
 );
 
 
@@ -4193,7 +4238,8 @@ FlushContext_COMMAND_DESCRIPTOR_t _FlushContextData = {
 #include    "EvictControl_fp.h"
 
 typedef TPM_RC (EvictControl_Entry)(
-    EvictControl_In*            in
+    EvictControl_In* in,
+    EvictControl_Out* out
 );
 
 
@@ -4230,7 +4276,8 @@ EvictControl_COMMAND_DESCRIPTOR_t _EvictControlData = {
 #include    "ReadClock_fp.h"
 
 typedef TPM_RC (ReadClock_Entry)(
-    ReadClock_Out*              out
+    ReadClock_In* in,
+    ReadClock_Out* out
 );
 
 
@@ -4263,7 +4310,8 @@ ReadClock_COMMAND_DESCRIPTOR_t _ReadClockData = {
 #include    "ClockSet_fp.h"
 
 typedef TPM_RC (ClockSet_Entry)(
-    ClockSet_In*                in
+    ClockSet_In* in,
+    ClockSet_Out* out
 );
 
 
@@ -4298,7 +4346,8 @@ ClockSet_COMMAND_DESCRIPTOR_t _ClockSetData = {
 #include    "ClockRateAdjust_fp.h"
 
 typedef TPM_RC (ClockRateAdjust_Entry)(
-    ClockRateAdjust_In*         in
+    ClockRateAdjust_In* in,
+    ClockRateAdjust_Out* out
 );
 
 
@@ -4374,7 +4423,8 @@ GetCapability_COMMAND_DESCRIPTOR_t _GetCapabilityData = {
 #include    "TestParms_fp.h"
 
 typedef TPM_RC (TestParms_Entry)(
-    TestParms_In*               in
+    TestParms_In* in,
+    TestParms_Out* out
 );
 
 
@@ -4407,7 +4457,8 @@ TestParms_COMMAND_DESCRIPTOR_t _TestParmsData = {
 #include    "NV_DefineSpace_fp.h"
 
 typedef TPM_RC (NV_DefineSpace_Entry)(
-    NV_DefineSpace_In*          in
+    NV_DefineSpace_In* in,
+    NV_DefineSpace_Out* out
 );
 
 
@@ -4444,7 +4495,8 @@ NV_DefineSpace_COMMAND_DESCRIPTOR_t _NV_DefineSpaceData = {
 #include    "NV_UndefineSpace_fp.h"
 
 typedef TPM_RC (NV_UndefineSpace_Entry)(
-    NV_UndefineSpace_In*        in
+    NV_UndefineSpace_In* in,
+    NV_UndefineSpace_Out* out
 );
 
 
@@ -4479,7 +4531,8 @@ NV_UndefineSpace_COMMAND_DESCRIPTOR_t _NV_UndefineSpaceData = {
 #include    "NV_UndefineSpaceSpecial_fp.h"
 
 typedef TPM_RC (NV_UndefineSpaceSpecial_Entry)(
-    NV_UndefineSpaceSpecial_In* in
+    NV_UndefineSpaceSpecial_In* in,
+    NV_UndefineSpaceSpecial_Out* out
 );
 
 
@@ -4551,7 +4604,8 @@ NV_ReadPublic_COMMAND_DESCRIPTOR_t _NV_ReadPublicData = {
 #include    "NV_Write_fp.h"
 
 typedef TPM_RC (NV_Write_Entry)(
-    NV_Write_In*                in
+    NV_Write_In* in,
+    NV_Write_Out* out
 );
 
 
@@ -4590,7 +4644,8 @@ NV_Write_COMMAND_DESCRIPTOR_t _NV_WriteData = {
 #include    "NV_Increment_fp.h"
 
 typedef TPM_RC (NV_Increment_Entry)(
-    NV_Increment_In*            in
+    NV_Increment_In* in,
+    NV_Increment_Out* out
 );
 
 
@@ -4625,7 +4680,8 @@ NV_Increment_COMMAND_DESCRIPTOR_t _NV_IncrementData = {
 #include    "NV_Extend_fp.h"
 
 typedef TPM_RC (NV_Extend_Entry)(
-    NV_Extend_In*               in
+    NV_Extend_In* in,
+    NV_Extend_Out* out
 );
 
 
@@ -4662,7 +4718,8 @@ NV_Extend_COMMAND_DESCRIPTOR_t _NV_ExtendData = {
 #include    "NV_SetBits_fp.h"
 
 typedef TPM_RC (NV_SetBits_Entry)(
-    NV_SetBits_In*              in
+    NV_SetBits_In* in,
+    NV_SetBits_Out* out
 );
 
 
@@ -4699,7 +4756,8 @@ NV_SetBits_COMMAND_DESCRIPTOR_t _NV_SetBitsData = {
 #include    "NV_WriteLock_fp.h"
 
 typedef TPM_RC (NV_WriteLock_Entry)(
-    NV_WriteLock_In*            in
+    NV_WriteLock_In* in,
+    NV_WriteLock_Out* out
 );
 
 
@@ -4734,7 +4792,8 @@ NV_WriteLock_COMMAND_DESCRIPTOR_t _NV_WriteLockData = {
 #include    "NV_GlobalWriteLock_fp.h"
 
 typedef TPM_RC (NV_GlobalWriteLock_Entry)(
-    NV_GlobalWriteLock_In*      in
+    NV_GlobalWriteLock_In* in,
+    NV_GlobalWriteLock_Out* out
 );
 
 
@@ -4808,7 +4867,8 @@ NV_Read_COMMAND_DESCRIPTOR_t _NV_ReadData = {
 #include    "NV_ReadLock_fp.h"
 
 typedef TPM_RC (NV_ReadLock_Entry)(
-    NV_ReadLock_In*             in
+    NV_ReadLock_In* in,
+    NV_ReadLock_Out* out
 );
 
 
@@ -4843,7 +4903,8 @@ NV_ReadLock_COMMAND_DESCRIPTOR_t _NV_ReadLockData = {
 #include    "NV_ChangeAuth_fp.h"
 
 typedef TPM_RC (NV_ChangeAuth_Entry)(
-    NV_ChangeAuth_In*           in
+    NV_ChangeAuth_In* in,
+    NV_ChangeAuth_Out* out
 );
 
 
@@ -4927,7 +4988,8 @@ NV_Certify_COMMAND_DESCRIPTOR_t _NV_CertifyData = {
 #include    "NV_DefineSpace2_fp.h"
 
 typedef TPM_RC (NV_DefineSpace2_Entry)(
-    NV_DefineSpace2_In*         in
+    NV_DefineSpace2_In* in,
+    NV_DefineSpace2_Out* out
 );
 
 
@@ -5001,7 +5063,8 @@ NV_ReadPublic2_COMMAND_DESCRIPTOR_t _NV_ReadPublic2Data = {
 #include    "SetCapability_fp.h"
 
 typedef TPM_RC (SetCapability_Entry)(
-    SetCapability_In*        in
+    SetCapability_In* in,
+    SetCapability_Out* out
 );
 
 typedef const struct
@@ -5035,7 +5098,8 @@ SetCapability_COMMAND_DESCRIPTOR_t _SetCapabilityData = {
 #include    "ReadOnlyControl_fp.h"
 
 typedef TPM_RC (ReadOnlyControl_Entry)(
-    ReadOnlyControl_In*        in
+    ReadOnlyControl_In* in,
+    ReadOnlyControl_Out* out
 );
 
 typedef const struct
@@ -5069,7 +5133,8 @@ ReadOnlyControl_COMMAND_DESCRIPTOR_t _ReadOnlyControlData = {
 #include    "ACT_SetTimeout_fp.h"
 
 typedef TPM_RC (ACT_SetTimeout_Entry)(
-    ACT_SetTimeout_In*          in
+    ACT_SetTimeout_In* in,
+    ACT_SetTimeout_Out* out
 );
 
 

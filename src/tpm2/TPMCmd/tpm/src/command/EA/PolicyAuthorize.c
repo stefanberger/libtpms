@@ -17,8 +17,8 @@
 //                          match 'approvedPolicy'; or 'checkTicket' doesn't match
 //                          the provided values
 TPM_RC
-TPM2_PolicyAuthorize(PolicyAuthorize_In* in  // IN: input parameter list
-)
+TPM2_PolicyAuthorize(PolicyAuthorize_In* in,  // IN: input parameter list
+                     PolicyAuthorize_Out*)    // OUT: Empty
 {
     TPM_RC           result = TPM_RC_SUCCESS;
     SESSION*         session;
