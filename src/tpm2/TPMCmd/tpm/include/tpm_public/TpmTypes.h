@@ -783,6 +783,7 @@ typedef UINT32 TPM_PT;
 #define TPM_PT_MAX_CAP_BUFFER      (TPM_PT)(PT_FIXED + 46)
 #define TPM_PT_FIRMWARE_SVN        (TPM_PT)(PT_FIXED + 47)
 #define TPM_PT_FIRMWARE_MAX_SVN    (TPM_PT)(PT_FIXED + 48)
+#define TPM_PT_ML_PARAMETER_SETS   (TPM_PT)(PT_FIXED + 49)
 #define PT_VAR                     (TPM_PT)(PT_GROUP * 2)
 #define TPM_PT_PERMANENT           (TPM_PT)(PT_VAR + 0)
 #define TPM_PT_STARTUP_CLEAR       (TPM_PT)(PT_VAR + 1)
@@ -1315,6 +1316,20 @@ typedef UINT32 TPMA_ACT;
 //  This is the initializer for a TPMA_ACT bit array.
 #define TPMA_ACT_INITIALIZER(signaled, preservesignaled, bits_at_2) \
     (TPMA_ACT)((signaled << 0) + (preservesignaled << 1))
+
+typedef UINT32 TPMA_ML_PARAMETER_SET;
+#define TPMA_ML_PARAMETER_SET_mlKem_512  (TPMA_ML_PARAMETER_SET)(1 << 0)
+#define TPMA_ML_PARAMETER_SET_mlKem_768  (TPMA_ML_PARAMETER_SET)(1 << 1)
+#define TPMA_ML_PARAMETER_SET_mlKem_1024 (TPMA_ML_PARAMETER_SET)(1 << 2)
+#define TPMA_ML_PARAMETER_SET_mlDsa_44   (TPMA_ML_PARAMETER_SET)(1 << 3)
+#define TPMA_ML_PARAMETER_SET_mlDsa_65   (TPMA_ML_PARAMETER_SET)(1 << 4)
+#define TPMA_ML_PARAMETER_SET_mlDsa_87   (TPMA_ML_PARAMETER_SET)(1 << 5)
+#define TPMA_ML_PARAMETER_SET_extMu      (TPMA_ML_PARAMETER_SET)(1 << 6)
+#define TPMA_ML_PARAMETER_SET_RESERVED_BITS                                \
+    (~(TPMA_ML_PARAMETER_SET_mlKem_512 | TPMA_ML_PARAMETER_SET_mlKem_768   \
+       | TPMA_ML_PARAMETER_SET_mlKem_1024 | TPMA_ML_PARAMETER_SET_mlDsa_44 \
+       | TPMA_ML_PARAMETER_SET_mlDsa_65 | TPMA_ML_PARAMETER_SET_mlDsa_87   \
+       | TPMA_ML_PARAMETER_SET_extMu))
 
 typedef BYTE       TPMI_YES_NO;               // (Part 2: Structures)
 typedef TPM_HANDLE TPMI_DH_OBJECT;            // (Part 2: Structures)
