@@ -87,7 +87,7 @@ static const TPM_ALG_ID DefaultActivePcrBanks[] = {
 #endif				// libtpms: added end
 };
 
-UINT32 _platPcr__NumberOfPcrs()
+UINT32 _platPcr__NumberOfPcrs(void)
 {
     return ARRAYSIZE(s_initAttributes);
 }

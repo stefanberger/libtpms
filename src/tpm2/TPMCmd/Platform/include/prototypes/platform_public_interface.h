@@ -13,7 +13,7 @@
 #if ALLOW_FORCE_FAILURE_MODE
 // From Failure.c
 // allow simulator to force the TPM into failure mode.
-LIB_EXPORT void _plat__SetForceFailureMode();
+LIB_EXPORT void _plat__SetForceFailureMode(void);
 #endif
 
 //** From Cancel.c

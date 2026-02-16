@@ -5,7 +5,7 @@
 #if ALLOW_FORCE_FAILURE_MODE
 // From Failure.c
 // allow simulator to force the TPM into failure mode.
-BOOL _plat_internal_IsForceFailureMode();
+BOOL _plat_internal_IsForceFailureMode(void);
 #endif
 
 void _plat_internal_resetFailureData(void);

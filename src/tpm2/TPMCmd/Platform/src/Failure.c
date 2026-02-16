@@ -13,11 +13,11 @@ extern jmp_buf s_FailureModeJumpBuffer;
 
 #if ALLOW_FORCE_FAILURE_MODE
 static BOOL s_forceFailureMode;  // flag to force failure mode during test
-BOOL        _plat_internal_IsForceFailureMode()
+BOOL        _plat_internal_IsForceFailureMode(void)
 {
     return s_forceFailureMode;
 }
-LIB_EXPORT void _plat__SetForceFailureMode()
+LIB_EXPORT void _plat__SetForceFailureMode(void)
 {
     s_forceFailureMode = TRUE;
 }
@@ -36,7 +36,7 @@ static uint64_t s_failureLocation;
 static uint32_t s_failCode;
 static BOOL     s_IsInFailureMode = FALSE;
 
-void            _plat_internal_resetFailureData()
+void            _plat_internal_resetFailureData(void)
 {
 #if ALLOW_FORCE_FAILURE_MODE
     s_forceFailureMode = FALSE;
@@ -59,7 +59,7 @@ void            _plat_internal_resetFailureData()
 // Indicates to the TPM Library that a failure has occurred.
 // This is REQURIED to return true after any call to _plat__Fail.
 // It MAY return true for any other reason the platform deems appropriate.
-LIB_EXPORT BOOL _plat__InFailureMode()
+LIB_EXPORT BOOL _plat__InFailureMode(void)
 {
     return s_IsInFailureMode;
 }
@@ -133,23 +133,23 @@ LIB_EXPORT NORETURN_IF_LONGJMP void _plat__Fail(
 #endif
 }
 
-LIB_EXPORT UINT32 _plat__GetFailureCode()
+LIB_EXPORT UINT32 _plat__GetFailureCode(void)
 {
     return s_failCode;
 }
 
-LIB_EXPORT uint64_t _plat__GetFailureLocation()
+LIB_EXPORT uint64_t _plat__GetFailureLocation(void)
 {
     return s_failureLocation;
 }
 
 #if FAIL_TRACE
-LIB_EXPORT const char* _plat__GetFailureFunctionName()
+LIB_EXPORT const char* _plat__GetFailureFunctionName(void)
 {
     return s_failFunctionName;
 }
 
-LIB_EXPORT uint32_t _plat__GetFailureLine()
+LIB_EXPORT uint32_t _plat__GetFailureLine(void)
 {
     return s_failLine;
 }
