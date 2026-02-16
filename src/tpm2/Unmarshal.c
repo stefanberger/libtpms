@@ -29,12 +29,6 @@ UINT8_Unmarshal(UINT8 *target, BYTE **buffer, INT32 *size)
 }
 
 TPM_RC
-INT8_Unmarshal(INT8 *target, BYTE **buffer, INT32 *size)
-{
-    return UINT8_Unmarshal((UINT8 *)target, buffer, size);
-}
-
-TPM_RC
 UINT16_Unmarshal(UINT16 *target, BYTE **buffer, INT32 *size)
 {
     if (*size < 0 || (UINT32)*size < sizeof(UINT16)) {
@@ -117,19 +111,6 @@ TPM2B_Unmarshal(TPM2B *target, UINT16 targetSize, BYTE **buffer, INT32 *size)
     return rc;
 }
 
-/* Table 5 - Definition of Types for Documentation Clarity */
-
-TPM_RC
-TPM_KEY_BITS_Unmarshal(TPM_KEY_BITS *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = UINT16_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
 /* Table 7 - Definition of (UINT32) TPM_GENERATED Constants <O> */
 
 #if 0
@@ -151,19 +132,6 @@ TPM_GENERATED_Unmarshal(TPM_GENERATED *target, BYTE **buffer, INT32 *size)
     return rc;
 }
 #endif
-
-/* Table 9 - Definition of (UINT16) TPM_ALG_ID Constants <IN/OUT, S> */
-
-TPM_RC
-TPM_ALG_ID_Unmarshal(TPM_ALG_ID *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = UINT16_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
 
 /* Table 10 - Definition of (UINT16) {ECC} TPM_ECC_CURVE Constants <IN/OUT, S> */
 
@@ -242,19 +210,6 @@ TPM_ECC_CURVE_Unmarshal(TPM_ECC_CURVE *target, BYTE **buffer, INT32 *size)
     return rc;
 }
 #endif
-
-/* Table 13 - Definition of (UINT32) TPM_CC Constants (Numeric Order) <IN/OUT, S> */
-
-TPM_RC
-TPM_CC_Unmarshal(TPM_RC *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = UINT32_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
 
 /* Table 18 - Definition of (INT8) TPM_CLOCK_ADJUST Constants <IN> */
 
@@ -444,45 +399,6 @@ TPM_CAP_Unmarshal(TPM_CAP *target, BYTE **buffer, INT32 *size)
     return rc;
 }
 
-/* Table 24 - Definition of (UINT32) TPM_PT Constants <IN/OUT, S> */
-
-TPM_RC
-TPM_PT_Unmarshal(TPM_HANDLE *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = UINT32_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 25 - Definition of (UINT32) TPM_PT_PCR Constants <IN/OUT, S> */
-
-TPM_RC
-TPM_PT_PCR_Unmarshal(TPM_PT_PCR *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = UINT32_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 27 - Definition of Types for Handles */
-
-TPM_RC
-TPM_HANDLE_Unmarshal(TPM_HANDLE *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = UINT32_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
 /* Table 31 - Definition of (UINT32) TPMA_ALGORITHM Bits */
 
 TPM_RC
@@ -543,18 +459,6 @@ TPMA_SESSION_Unmarshal(TPMA_SESSION *target, BYTE **buffer, INT32 *size)
     return rc;
 }
 
-/* Table 34 - Definition of (UINT8) TPMA_LOCALITY Bits <IN/OUT> */
-
-TPM_RC
-TPMA_LOCALITY_Unmarshal(TPMA_LOCALITY *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = UINT8_Unmarshal((UINT8 *)target, buffer, size);  /* libtpms changed */
-    }
-    return rc;
-}
 
 /* Table 38 - Definition of (TPM_CC) TPMA_CC Bits <OUT> */
 
@@ -1813,32 +1717,6 @@ TPM2B_DATA_Unmarshal(TPM2B_DATA *target, BYTE **buffer, INT32 *size)
 
     if (rc == TPM_RC_SUCCESS) {
 	rc = TPM2B_Unmarshal(&target->b, sizeof(TPMT_HA), buffer, size);
-    }
-    return rc;
-}
-
-/* Table 74 - Definition of Types for TPM2B_NONCE */
-
-TPM_RC
-TPM2B_NONCE_Unmarshal(TPM2B_NONCE *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPM2B_DIGEST_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 75 - Definition of Types for TPM2B_AUTH */
-
-TPM_RC
-TPM2B_AUTH_Unmarshal(TPM2B_AUTH *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPM2B_DIGEST_Unmarshal(target, buffer, size);
     }
     return rc;
 }
