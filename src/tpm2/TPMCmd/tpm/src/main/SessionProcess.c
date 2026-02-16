@@ -2275,7 +2275,7 @@ BuildResponseSession(COMMAND* command  // IN: structure that has relevant comman
         for(i = 0; i < command->sessionNum; i++)
         {
             TPM2B_NONCE* nonceTPM;
-            TPM2B_DIGEST responseAuth;
+            TPM2B_AUTH responseAuth;
             // Make sure that continueSession is SET on any Password session.
             // This makes it marginally easier for the management software
             // to keep track of the closed sessions.
@@ -2296,7 +2296,7 @@ BuildResponseSession(COMMAND* command  // IN: structure that has relevant comman
             TPM2B_NONCE_Marshal(nonceTPM, &command->responseBuffer, &bufferSize);
             TPMA_SESSION_Marshal(
                 &s_attributes[i], &command->responseBuffer, &bufferSize);
-            TPM2B_DIGEST_Marshal(
+            TPM2B_AUTH_Marshal(
                 &responseAuth, &command->responseBuffer, &bufferSize);
             command->authSize += (prevBufferSize - bufferSize);
             if(!IS_ATTRIBUTE(s_attributes[i], TPMA_SESSION, continueSession))
