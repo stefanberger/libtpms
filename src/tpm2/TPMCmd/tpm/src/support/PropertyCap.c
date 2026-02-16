@@ -42,7 +42,7 @@ static BOOL TPMPropertyIsDefined(TPM_PT  property,  // IN: property
             // from the title page of the specification
             *value = spec_capability_value.tpmSpecLevel;
             break;
-        case TPM_PT_REVISION:
+        case TPM_PT_VERSION:
             // from the title page of the specification
             *value = spec_capability_value.tpmSpecVersion;
             break;

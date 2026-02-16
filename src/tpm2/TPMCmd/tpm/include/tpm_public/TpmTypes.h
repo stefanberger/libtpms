@@ -729,7 +729,7 @@ typedef UINT32 TPM_PT;
 #define PT_FIXED                   (TPM_PT)(PT_GROUP * 1)
 #define TPM_PT_FAMILY_INDICATOR    (TPM_PT)(PT_FIXED + 0)
 #define TPM_PT_LEVEL               (TPM_PT)(PT_FIXED + 1)
-#define TPM_PT_REVISION            (TPM_PT)(PT_FIXED + 2)
+#define TPM_PT_VERSION             (TPM_PT)(PT_FIXED + 2)
 #define TPM_PT_DAY_OF_YEAR         (TPM_PT)(PT_FIXED + 3)
 #define TPM_PT_YEAR                (TPM_PT)(PT_FIXED + 4)
 #define TPM_PT_MANUFACTURER        (TPM_PT)(PT_FIXED + 5)
