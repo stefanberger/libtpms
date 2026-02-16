@@ -988,7 +988,7 @@ TPM_RC FillInCreationData(
 
     TPMS_CREATION_DATA_Marshal(&outCreation->creationData, &buffer, &bufferSize);
     outCreation->size = (UINT16)(sizeof(creationBuffer) - bufferSize);
-    
+
     // Compute hash for creation field in public template
     creationDigest->t.size = CryptoHash_HashStart(&hashState, nameHashAlg);
     CryptoHash_DigestUpdate(&hashState, outCreation->size, creationBuffer);
@@ -1697,8 +1697,7 @@ TPM_RC SecretToCredential(TPM2B_DIGEST*    secret,      // IN: secret informatio
                  - CryptoCommon_HashGetDigestSize(outerHash);
     TPM2B_DIGEST_Marshal(secret, &buffer, &bufferSize);
     dataSize = (UINT16)(sizeof(outIDObject->t.credential) - sizeof(UINT16)
-                        - CryptoCommon_HashGetDigestSize(outerHash)
-                        - bufferSize);
+                        - CryptoCommon_HashGetDigestSize(outerHash) - bufferSize);
 
     // Apply outer wrap
     outIDObject->t.size = ProduceOuterWrap(
