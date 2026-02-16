@@ -90,13 +90,36 @@ void DebugDumpBuffer(int size, unsigned char* buf, const char* identifier)
 
 #if ENABLE_TPM_DEBUG_PRINT
 
+// Non-zero value indicates suppressing debug output.
+static int s_Quiet = 0;
+
+LIB_EXPORT void _plat_debug_set_quiet(int quiet)
+{
+    s_Quiet = quiet;
+}
+
+LIB_EXPORT int _plat_debug_get_quiet(void)
+{
+    return s_Quiet;
+}
+
 LIB_EXPORT void _plat_debug_print(const char* str)
 {
+    if (s_Quiet)
+    {
+        return;
+    }
+
     printf("%s\n", str);
 }
 
 LIB_EXPORT void _plat_debug_print_buffer(const void* buf, const size_t size)
 {
+    if (s_Quiet)
+    {
+        return;
+    }
+
     const UINT8* bytes = (const UINT8*)buf;
     for(size_t i = 0; i < size; i++)
     {
@@ -111,11 +134,21 @@ LIB_EXPORT void _plat_debug_print_buffer(const void* buf, const size_t size)
 
 LIB_EXPORT void _plat_debug_print_int32(const char* name, uint32_t value)
 {
+    if (s_Quiet)
+    {
+        return;
+    }
+
     printf("%s=0x%04x\n", name, value);
 }
 
 LIB_EXPORT void _plat_debug_print_int64(const char* name, uint64_t value)
 {
+    if (s_Quiet)
+    {
+        return;
+    }
+
     printf("%s=0x%04x:%04x\n",
            name,
            (uint32_t)(value >> 32),
@@ -124,6 +157,11 @@ LIB_EXPORT void _plat_debug_print_int64(const char* name, uint64_t value)
 
 LIB_EXPORT void _plat_debug_printf(const char* fmt, ...)
 {
+    if (s_Quiet)
+    {
+        return;
+    }
+
     va_list params;
     va_start(params, fmt);
     vprintf(fmt, params);
