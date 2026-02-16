@@ -7,7 +7,7 @@
 
 // Move this to a future _plat_NvUpdateData() API and perform this in
 // platform code.
-static void UpgradeNvData()					// libtpms changed: static
+static void UpgradeNvData(void)
 {
     // only update when required to avoid unnecessary flash defragmentation
     if(gp.firmwareV1 != _plat__GetTpmFirmwareVersionHigh()
