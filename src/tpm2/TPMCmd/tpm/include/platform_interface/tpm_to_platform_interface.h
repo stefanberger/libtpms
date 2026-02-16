@@ -432,6 +432,8 @@ LIB_EXPORT int _plat__GetTpmFirmwareSecret(
 
 #if ENABLE_TPM_DEBUG_PRINT
 
+LIB_EXPORT void   _plat_debug_set_quiet(int quiet);
+LIB_EXPORT int    _plat_debug_get_quiet(void);
 LIB_EXPORT void   _plat_debug_print(const char* str);
 LIB_EXPORT void   _plat_debug_print_buffer(const void* buf, const size_t size);
 LIB_EXPORT void   _plat_debug_print_int32(const char* name, uint32_t value);
