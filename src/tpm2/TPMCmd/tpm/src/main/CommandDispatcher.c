@@ -7,33 +7,28 @@
 #include "Commands.h"
 #include "CommandDispatcher.h"
 
-#if VENDOR_COMMAND_ARRAY_COUNT > 0
-// This file is expected to define a const array of DispatchEntry called
-// "vendorCommandDispatch" that handles the vendor-specific commands.
-#  include "TpmConfiguration/VendorCommands/VendorCommandDispatch.inl"
-#endif  // VENDOR_COMMAND_ARRAY_COUNT > 0
-
-static TPM_RC
+static TPM_RC			// libtpms changed
 ParseHandleBufferForEntry(COMMAND* command, const DispatchEntry* entry)
 {
     BYTE** handleBuffer     = &command->parameterBuffer;
     INT32* handleBufferSize = &command->parameterSize;
 
-    for(int handleNum = 0; handleNum < entry->inHandlesCount; handleNum++)
+    for(int handleNum = 0; handleNum < DE_IN_HANDLES_COUNT(entry); handleNum++)
     {
         // Unmarshal the handle.
-        TPM_RC result = MarshalUnmarshalByID(&command->handles[handleNum],
-                                             handleBuffer,
-                                             handleBufferSize,
-                                             FALSE,
-                                             entry->inHandles[handleNum].marshalID);
+        TPM_RC result =
+            MarshalUnmarshalByID(&command->handles[handleNum],
+                                 handleBuffer,
+                                 handleBufferSize,
+                                 FALSE,
+                                 DE_IN_HANDLE_NUM(entry, handleNum).marshalID);
         // If there was an error, add the handle number to the response code.
         if(result != TPM_RC_SUCCESS)
         {
             return result + TPM_RC_H + (TPM_RC_1 * (handleNum + 1));
         }
     }
-    command->handleNum = entry->inHandlesCount;
+    command->handleNum = DE_IN_HANDLES_COUNT(entry);
 
     return TPM_RC_SUCCESS;
 }
@@ -56,13 +51,10 @@ ParseHandleBuffer(COMMAND* command)
 
 // Try to handle it as a vendor command.
 #if VENDOR_COMMAND_ARRAY_COUNT > 0
-    for(unsigned int i = 0; i < ARRAYSIZE(vendorCommandDispatch); i++)
+    DispatchEntry entry;
+    if(GetVendorDispatchEntry(command->code, &entry, NULL))
     {
-        const VendorDispatchEntry* entry = &vendorCommandDispatch[i];
-        if(entry->commandCode == command->code)
-        {
-            return ParseHandleBufferForEntry(command, &entry->innerEntry);
-        }
+        return ParseHandleBufferForEntry(command, &entry);
     }
 #endif  // VENDOR_COMMAND_ARRAY_COUNT > 0
 
@@ -71,7 +63,7 @@ ParseHandleBuffer(COMMAND* command)
     FAIL_RC(FATAL_ERROR_INTERNAL);
 }
 
-static TPM_RC
+static TPM_RC			// libtpms changed
 CommandDispatcherForEntry(COMMAND*             command,
                           const DispatchEntry* entry,
                           DISPATCH_ID          id,
@@ -101,29 +93,30 @@ CommandDispatcherForEntry(COMMAND*             command,
     // Copy any handles into the input structure.
     // These were already unmarshaled into command->handles.
     TPM_HANDLE* handles = &command->handles[0];
-    for(int handleNum = 0; handleNum < entry->inHandlesCount; handleNum++)
+    for(int handleNum = 0; handleNum < DE_IN_HANDLES_COUNT(entry); handleNum++)
     {
         // The entry records the offset of the location in the _In struct where
         // each handle needs to be copied.
-        int offset = entry->inHandles[handleNum].targetOffset;
+        int offset = DE_IN_HANDLE_NUM(entry, handleNum).targetOffset;
 
         // Copy each handle into that location.
         *(TPM_HANDLE*)&(commandIn[offset]) = *handles++;
     }
 
     // Unmarshal any input parameters into the input structure.
-    for(int parmNum = 0; parmNum < entry->inParametersCount; parmNum++)
+    for(int parmNum = 0; parmNum < DE_IN_PARAMETERS_COUNT(entry); parmNum++)
     {
         // The entry records the offset of the location in the _In struct where
         // each parameter needs to be unmarshaled.
-        int offset = entry->inParameters[parmNum].targetOffset;
+        int offset = DE_IN_PARAMETER_NUM(entry, parmNum).targetOffset;
 
         // Unmarshal the parameter.
-        TPM_RC result = MarshalUnmarshalByID(&commandIn[offset],
-                                             parmBuffer,
-                                             parmBufferSize,
-                                             FALSE,
-                                             entry->inParameters[parmNum].marshalID);
+        TPM_RC result =
+            MarshalUnmarshalByID(&commandIn[offset],
+                                 parmBuffer,
+                                 parmBufferSize,
+                                 FALSE,
+                                 DE_IN_PARAMETER_NUM(entry, parmNum).marshalID);
         // If there was an error, add the parameter number to the response code.
         if(result != TPM_RC_SUCCESS)
         {
@@ -149,11 +142,11 @@ CommandDispatcherForEntry(COMMAND*             command,
 
     // Copy any handles from the output structure into command->handles.
     command->handleNum = 0;
-    for(int handleNum = 0; handleNum < entry->outHandlesCount; handleNum++)
+    for(int handleNum = 0; handleNum < DE_OUT_HANDLES_COUNT(entry); handleNum++)
     {
         // The entry records the offset of the location in the _Out struct
         // whence each handle needs to be copied.
-        int offset = entry->outHandles[handleNum].targetOffset;
+        int offset = DE_OUT_HANDLE_NUM(entry, handleNum).targetOffset;
 
         // Copy each handle from that location.
         command->handles[command->handleNum++] =
@@ -163,18 +156,19 @@ CommandDispatcherForEntry(COMMAND*             command,
     *parmBufferSize = entry->maxOutSize;
 
     // Marshal any output parameters into the output parameter buffer.
-    for(int parmNum = 0; parmNum < entry->outParametersCount; parmNum++)
+    for(int parmNum = 0; parmNum < DE_OUT_PARAMETERS_COUNT(entry); parmNum++)
     {
         // The entry records the offset of the location in the _Out struct
         // whence each parameter needs to be marshaled.
-        int offset = entry->outParameters[parmNum].targetOffset;
+        int offset = DE_OUT_PARAMETER_NUM(entry, parmNum).targetOffset;
 
         // Marshal the parameter.
-        TPM_RC result = MarshalUnmarshalByID(&commandOut[offset],
-                                             rspParmBuffer,
-                                             parmBufferSize,
-                                             TRUE,
-                                             entry->outParameters[parmNum].marshalID);
+        TPM_RC result =
+            MarshalUnmarshalByID(&commandOut[offset],
+                                 rspParmBuffer,
+                                 parmBufferSize,
+                                 TRUE,
+                                 DE_OUT_PARAMETER_NUM(entry, parmNum).marshalID);
 
         // Any error marshaling results is considered an internal TPM error.
         if(result != TPM_RC_SUCCESS)
@@ -193,7 +187,7 @@ CommandDispatcherForEntry(COMMAND*             command,
     return TPM_RC_SUCCESS;
 }
 
-static TPM_RC
+static TPM_RC			// libtpms changed
 CommandDispatcherInternal(COMMAND* command)
 {
     // Try to handle it as a normal command first.
@@ -207,19 +201,12 @@ CommandDispatcherInternal(COMMAND* command)
 
     // Try to handle it as a vendor command.
 #if VENDOR_COMMAND_ARRAY_COUNT > 0
-    if(ARRAYSIZE(vendorCommandDispatch) > 0)
+    DispatchEntry entry;
+    VendorCommandHandler handler;
+    if(GetVendorDispatchEntry(command->code, &entry, &handler))
     {
-        for(unsigned int i = 0; i < ARRAYSIZE(vendorCommandDispatch); i++)
-        {
-            const VendorDispatchEntry* entry = &vendorCommandDispatch[i];
-            if(entry->commandCode == command->code)
-            {
-                return CommandDispatcherForEntry(command,
-                                                 &entry->innerEntry,
-                                                 DISPATCH_ID_INVALID,
-                                                 entry->commandHandler);
-            }
-        }
+        return CommandDispatcherForEntry(
+            command, &entry, DISPATCH_ID_INVALID, handler);
     }
 #endif  // VENDOR_COMMAND_ARRAY_COUNT > 0
 

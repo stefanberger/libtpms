@@ -3,6 +3,8 @@
 #ifndef TPM_INCLUDE_PRIVATE_MARSHAL_ID_H
 #define TPM_INCLUDE_PRIVATE_MARSHAL_ID_H
 
+#include "Tpm.h"
+
 // This file defines some useful #defines and enums for marshalling.
 // It uses the "X macro" pattern (https://en.wikipedia.org/wiki/X_macro) in
 // order to maintain a single authoritative listing of marshal IDs.
@@ -131,5 +133,9 @@ typedef PACKED_ENUM_BEGIN _MARSHAL_ID
     MARSHAL_ID_VALUES
 } MARSHAL_ID PACKED_ENUM_END;
 #undef DO_MARSHAL_ID
+
+// Generic MarshalUnmarshal handler for any type with a MARSHAL_ID.
+TPM_RC MarshalUnmarshalByID(
+    void* target, BYTE** buffer, INT32* size, BOOL marshal, MARSHAL_ID id);
 
 #endif  // TPM_INCLUDE_PRIVATE_MARSHAL_ID_H

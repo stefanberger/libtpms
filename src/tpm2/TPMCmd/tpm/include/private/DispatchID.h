@@ -16,16 +16,12 @@
 // DISPATCH_ID was added at the same time as MARSHAL_ID. We may be able to come
 // up with a way to eliminate the X macros here in the future.
 
-// In the case of MARSHAL_ID_DISPATCH_TABLE_SEPARATOR, `offset` indicates which
-// section comes next.
+// For dispatch table separators with MARSHAL_ID_DISPATCH_TABLE_SEPARATOR,
+// `offset` indicates which section comes next.
 // The table always implied to begin with "START_INPUT_HANDLES".
 #define START_INPUT_PARAMETERS  0xFFFF
 #define START_OUTPUT_HANDLES    0xFFFE
 #define START_OUTPUT_PARAMETERS 0xFFFD
-
-// Generic MarshalUnmarshal handler for any type with a MARSHAL_ID.
-TPM_RC MarshalUnmarshalByID(
-    void* target, BYTE** buffer, INT32* size, BOOL marshal, MARSHAL_ID id);
 
 // DISPATCH_ID is a compact unique identifier for a command handler.
 // X macro (https://en.wikipedia.org/wiki/X_macro) with the authoritative
@@ -204,7 +200,6 @@ TPM_RC DispatchByID(void* in, void* out, DISPATCH_ID id);
 // Returns TPM_RC_COMMAND_CODE if the command code is not implemented on this TPM
 TPM_RC DispatchIDFromCommandCode(TPM_CC commandCode, DISPATCH_ID* id);
 
-
 typedef PACKED_STRUCT_BEGIN _FieldDispatchEntry
 {
     // Note: If we ever have types with fields at offset > 0xffff, then we have
@@ -216,19 +211,61 @@ typedef PACKED_STRUCT_BEGIN _FieldDispatchEntry
     MARSHAL_ID marshalID;
 } FieldDispatchEntry PACKED_ENUM_END;
 
+// A DispatchEntry holds the information necessary to handle input/output parsing
+// for a particular command, including size checks.
 typedef struct
 {
-    const FieldDispatchEntry* inHandles;
-    const FieldDispatchEntry* inParameters;
-    const FieldDispatchEntry* outHandles;
-    const FieldDispatchEntry* outParameters;
-    UINT32                    maxInSize;
-    UINT32                    maxOutSize;
-    UINT8                     inHandlesCount;
-    UINT8                     inParametersCount;
-    UINT8                     outHandlesCount;
-    UINT8                     outParametersCount;
+    // The DispatchTable provides information about the types of data to marshal
+    // and unmarshal for a single command. These are statically defined in
+    // CommandDispatch.inl.
+    //
+    // ┌──────────────────────────────────────────────────────┐
+    // │ Input Handles                                        |
+    // ├──────────────────────────────────────────────────────┤
+    // | Input Parameters Separator                           |
+    // |   marshalID    = MARSHAL_ID_DISPATCH_TABLE_SEPARATOR |
+    // |   targetOffset = START_INPUT_PARAMETERS              |
+    // ├──────────────────────────────────────────────────────┤
+    // | Input Parameters                                     |
+    // ├──────────────────────────────────────────────────────┤
+    // | Ouptut Handles Separator                             |
+    // |   marshalID    = MARSHAL_ID_DISPATCH_TABLE_SEPARATOR |
+    // |   targetOffset = START_OUTPUT_HANDLES                |
+    // ├──────────────────────────────────────────────────────┤
+    // | Output Handles                                       |
+    // ├──────────────────────────────────────────────────────┤
+    // | Ouptut Parameters Separator                          |
+    // |   marshalID    = MARSHAL_ID_DISPATCH_TABLE_SEPARATOR |
+    // |   targetOffset = START_OUTPUT_PARAMETERS             |
+    // ├──────────────────────────────────────────────────────┤
+    // | Output Parameters                                    |
+    // └──────────────────────────────────────────────────────┘
+    const FieldDispatchEntry* table;
+    // Maximum input size for the command.
+    UINT32 maxInSize;
+    // Maximum output size for the command.
+    UINT32 maxOutSize;
+    // Offset of the Input Parameters Separator in `table`.
+    UINT8 inParametersSeparator;
+    // Offset of the Output Handles Separator in `table`.
+    UINT8 outHandlesSeparator;
+    // Offset of the Output Parameters Separator in `table`.
+    UINT8 outParametersSeparator;
+    // Total size of the `table`.
+    UINT8 tableSize;
 } DispatchEntry;
+
+// Given a pointer to a DispatchEntry `d`, return the number of
+// FieldDispatchEntries (COUNT) or a particular entry (NUM) for each named
+// section of the DispatchTable.
+#define DE_IN_HANDLES_COUNT(d)       d->inParametersSeparator
+#define DE_IN_HANDLE_NUM(d, num)     d->table[num]
+#define DE_IN_PARAMETERS_COUNT(d)    d->outHandlesSeparator - d->inParametersSeparator - 1
+#define DE_IN_PARAMETER_NUM(d, num)  d->table[d->inParametersSeparator + 1 + num]
+#define DE_OUT_HANDLES_COUNT(d)      d->outParametersSeparator - d->outHandlesSeparator - 1
+#define DE_OUT_HANDLE_NUM(d, num)    d->table[d->outHandlesSeparator + 1 + num]
+#define DE_OUT_PARAMETERS_COUNT(d)   d->tableSize - d->outParametersSeparator - 1
+#define DE_OUT_PARAMETER_NUM(d, num) d->table[d->outParametersSeparator + 1 + num]
 
 // Look up the dispatch entry by ID and stores it in *entry.
 void GetDispatchEntry(DISPATCH_ID id, DispatchEntry* entry);
@@ -237,13 +274,22 @@ typedef TPM_RC (*VendorCommandHandler)(void* in, void* out);
 
 // It is assumed that there are relatively few vendor commands. If needed, a
 // "VENDOR_DISPATCH_ID" strategy based on the design of DISPATCH_ID could be
-// employed here. For simplicity, `VendorDispatchEntry` is defined here to carry
+// employed here. For simplicity, `VendorDispatchId` is defined here to carry
 // the function pointer to the command directly.
 typedef struct
 {
-    TPM_CC               commandCode;
-    VendorCommandHandler commandHandler;
-    const DispatchEntry  innerEntry;
-} VendorDispatchEntry;
+    TPM_CC                    commandCode;
+    VendorCommandHandler      commandHandler;
+    UINT32                    maxInSize;
+    UINT32                    maxOutSize;
+    const FieldDispatchEntry* table;
+    UINT8                     tableSize;
+} VendorDispatchId;
+
+// Look up the dispatch entry in the vendorCommandDispatch table and store it in
+// *entry, also storing the command handler in *handler if provided.
+//
+// Returns true if a matching entry was found, false otherwise.
+BOOL GetVendorDispatchEntry(TPM_CC code, DispatchEntry* entry, VendorCommandHandler* handler);
 
 #endif  // TPM_INCLUDE_PRIVATE_DISPATCH_ID_H
