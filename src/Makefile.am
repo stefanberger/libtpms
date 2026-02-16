@@ -186,11 +186,6 @@ libtpms_tpm2_la_CFLAGS += -D_POSIX_
 libtpms_tpm2_la_CFLAGS += -DTPM_POSIX
 
 libtpms_tpm2_la_SOURCES = \
-	tpm2/EACommands.c \
-	tpm2/HashCommands.c \
-	tpm2/IntegrityCommands.c \
-	tpm2/ObjectCommands.c \
-	tpm2/SymmetricCommands.c \
 	tpm2/TPMCmd/Platform/src/Cancel.c \
 	tpm2/TPMCmd/Platform/src/Clock.c \
 	tpm2/TPMCmd/Platform/src/DebugHelpers.c \
@@ -294,6 +289,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Duplication/Import.c \
 	tpm2/TPMCmd/tpm/src/command/Duplication/Rewrap.c \
 	tpm2/TPMCmd/tpm/src/command/Ecdaa/Commit.c \
+	tpm2/TPMCmd/tpm/src/command/EA/Policy_spt.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyAuthorize.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyAuthorizeNV.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyAuthValue.c \
@@ -302,25 +298,27 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyCounterTimer.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyCpHash.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyDuplicationSelect.c \
-	tpm2/TPMCmd/tpm/src/command/EA/PolicyParameters.c \
-	tpm2/TPMCmd/tpm/src/command/EA/PolicyOR.c \
-	tpm2/TPMCmd/tpm/src/command/EA/PolicyPassword.c \
-	tpm2/TPMCmd/tpm/src/command/EA/PolicyPCR.c \
-	tpm2/TPMCmd/tpm/src/command/EA/PolicyPhysicalPresence.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyGetDigest.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyLocality.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyNameHash.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyNV.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyNvWritten.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyOR.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyParameters.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyPassword.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyPCR.c \
+	tpm2/TPMCmd/tpm/src/command/EA/PolicyPhysicalPresence.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicySecret.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicySigned.c \
-	tpm2/TPMCmd/tpm/src/command/EA/Policy_spt.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyTemplate.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyTicket.c \
 	tpm2/TPMCmd/tpm/src/command/EA/PolicyTransportSPDM.c \
 	tpm2/TPMCmd/tpm/src/command/HashHMAC/EventSequenceComplete.c \
+	tpm2/TPMCmd/tpm/src/command/HashHMAC/HashSequenceStart.c \
+	tpm2/TPMCmd/tpm/src/command/HashHMAC/HMAC_Start.c \
+	tpm2/TPMCmd/tpm/src/command/HashHMAC/MAC_Start.c \
 	tpm2/TPMCmd/tpm/src/command/HashHMAC/SequenceComplete.c \
 	tpm2/TPMCmd/tpm/src/command/HashHMAC/SequenceUpdate.c \
-	tpm2/TPMCmd/tpm/src/command/HashHMAC/MAC_Start.c \
 	tpm2/TPMCmd/tpm/src/command/Hierarchy/ChangeEPS.c \
 	tpm2/TPMCmd/tpm/src/command/Hierarchy/ChangePPS.c \
 	tpm2/TPMCmd/tpm/src/command/Hierarchy/Clear.c \
@@ -352,9 +350,14 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Object/ActivateCredential.c \
 	tpm2/TPMCmd/tpm/src/command/Object/Create.c \
 	tpm2/TPMCmd/tpm/src/command/Object/CreateLoaded.c \
+	tpm2/TPMCmd/tpm/src/command/Object/Load.c \
+	tpm2/TPMCmd/tpm/src/command/Object/LoadExternal.c \
 	tpm2/TPMCmd/tpm/src/command/Object/MakeCredential.c \
 	tpm2/TPMCmd/tpm/src/command/Object/ObjectChangeAuth.c \
 	tpm2/TPMCmd/tpm/src/command/Object/Object_spt.c \
+	tpm2/TPMCmd/tpm/src/command/Object/ReadPublic.c \
+	tpm2/TPMCmd/tpm/src/command/Object/Unseal.c \
+	tpm2/TPMCmd/tpm/src/command/PCR/PCR_Allocate.c \
 	tpm2/TPMCmd/tpm/src/command/PCR/PCR_Event.c \
 	tpm2/TPMCmd/tpm/src/command/PCR/PCR_Extend.c \
 	tpm2/TPMCmd/tpm/src/command/PCR/PCR_Read.c \
@@ -370,6 +373,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/command/Startup/Shutdown.c \
 	tpm2/TPMCmd/tpm/src/command/Startup/Startup.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/EncryptDecrypt.c \
+	tpm2/TPMCmd/tpm/src/command/Symmetric/EncryptDecrypt2.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/EncryptDecrypt_spt.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/Hash.c \
 	tpm2/TPMCmd/tpm/src/command/Symmetric/HMAC.c \
@@ -380,6 +384,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Init.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Hash_Data.c \
 	tpm2/TPMCmd/tpm/src/events/_TPM_Hash_End.c \
+	tpm2/TPMCmd/tpm/src/events/_TPM_Hash_Start.c \
 	tpm2/TPMCmd/tpm/src/main/CommandDispatcher.c \
 	tpm2/TPMCmd/tpm/src/main/ExecCommand.c \
 	tpm2/TPMCmd/tpm/src/main/SessionProcess.c \
