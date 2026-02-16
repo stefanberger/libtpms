@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: BSD-2-Clause
 
 #ifndef _ECCUTIL_FP_H_
 #define _ECCUTIL_FP_H_

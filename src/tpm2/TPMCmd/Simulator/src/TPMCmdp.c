@@ -274,4 +274,3 @@ bool _rpc__Signal_IsPowerOn(void)
     return s_isPowerOn;
 }
 /* libtpms added end */
-
