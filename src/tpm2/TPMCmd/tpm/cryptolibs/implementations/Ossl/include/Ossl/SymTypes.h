@@ -20,26 +20,16 @@
 #endif				// libtpms added end
 
 #if ALG_SM4
-#  if defined(OPENSSL_NO_SM4) || OPENSSL_VERSION_NUMBER < 0x10101010L
+// OpenSSL 3.0 or better is required.
+#  if OPENSSL_VERSION_NUMBER < 0x30000000L
+#    error Unsupported OpenSSL version. Please update to OpenSSL 3.0 or newer.
+#  endif  // OPENSSL_VERSION_NUMBER
+// OpenSSL SM3 support is required.
+#  if defined(OPENSSL_NO_SM4)
 #    error "Current version of OpenSSL doesn't support SM4"
-#  elif OPENSSL_VERSION_NUMBER >= 0x10200000L
-#    include <openssl/sm4.h>
-#  else
-// OpenSSL 1.1.1 keeps smX.h headers in the include/crypto directory,
-// and they do not get installed as part of the libssl package
-
-#    define SM4_KEY_SCHEDULE 32
-
-typedef struct SM4_KEY_st
-{
-    uint32_t rk[SM4_KEY_SCHEDULE];
-} SM4_KEY;
-
-int  SM4_set_key(const uint8_t* key, SM4_KEY* ks);
-void SM4_encrypt(const uint8_t* in, uint8_t* out, const SM4_KEY* ks);
-void SM4_decrypt(const uint8_t* in, uint8_t* out, const SM4_KEY* ks);
-#  endif  // OpenSSL < 1.2
-#endif    // ALG_SM4
+#  endif  // OPENSSL_NO_SM4
+#  include <openssl/sm4.h>
+#endif  // ALG_SM4
 
 #if ALG_CAMELLIA
 #  include <openssl/camellia.h>
@@ -123,7 +113,7 @@ typedef void (*TpmCryptSetSymKeyCall_t)(const BYTE* in, BYTE* out, void* keySche
 
 // Forward reference
 
-// kgold typedef union tpmCryptKeySchedule_t tpmCryptKeySchedule_t;
+typedef union tpmCryptKeySchedule_t tpmCryptKeySchedule_t;
 
 #if ALG_AES
 #  define IF_IMPLEMENTED_AES(op) op(AES, aes)

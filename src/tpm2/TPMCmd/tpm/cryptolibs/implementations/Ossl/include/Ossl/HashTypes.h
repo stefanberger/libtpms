@@ -12,28 +12,16 @@
 #include <openssl/sha.h>
 
 #if ALG_SM3_256
-#  if defined(OPENSSL_NO_SM3) || OPENSSL_VERSION_NUMBER < 0x10101010L
+// OpenSSL 3.0 or better is required.
+#  if OPENSSL_VERSION_NUMBER < 0x30000000L
+#    error Unsupported OpenSSL version. Please update to OpenSSL 3.0 or newer.
+#  endif  // OPENSSL_VERSION_NUMBER
+// OpenSSL SM3 support is required.
+#  if defined(OPENSSL_NO_SM3)
 #    error "Current version of OpenSSL doesn't support SM3"
-#  elif OPENSSL_VERSION_NUMBER >= 0x10200000L
-#    include <openssl/sm3.h>
-#  else
-// OpenSSL 1.1.1 keeps smX.h headers in the include/crypto directory,
-// and they do not get installed as part of the libssl package
-#    define SM3_LBLOCK (64 / 4)
-
-typedef struct SM3state_st
-{
-    unsigned int A, B, C, D, E, F, G, H;
-    unsigned int Nl, Nh;
-    unsigned int data[SM3_LBLOCK];
-    unsigned int num;
-} SM3_CTX;
-
-int sm3_init(SM3_CTX* c);
-int sm3_update(SM3_CTX* c, const void* data, size_t len);
-int sm3_final(unsigned char* md, SM3_CTX* c);
-#  endif  // OpenSSL < 1.2
-#endif    // ALG_SM3_256
+#  endif  // OPENSSL_NO_SM3
+#  include <openssl/sm3.h>
+#endif  // ALG_SM3_256
 
 #include <openssl/ossl_typ.h>
 

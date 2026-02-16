@@ -20,12 +20,19 @@
 #include <openssl/bn.h>
 
 #if 0 // libtpms added
-#if OPENSSL_VERSION_NUMBER >= 0x30600000L
+// OpenSSL 3.0 or better is required.
+// If PQC support is desired, then OpenSSL 3.5 or better is required.
+#if OPENSSL_VERSION_NUMBER < 0x30000000L
+#  error Unsupported OpenSSL version. Please update to OpenSSL 3.0 or newer.
+#endif  // OPENSSL_VERSION_NUMBER
+
+#if OPENSSL_VERSION_NUMBER >= 0x40200000L
 // Check the bignum_st definition against the one below and either update the
 // version check or provide the new definition for this version.
-#  error Untested OpenSSL version
-#elif OPENSSL_VERSION_NUMBER >= 0x10100000L
-// from crypto/bn/bn_lcl.h (OpenSSL 1.x) or crypto/bn/bn_local.h (OpenSSL 3.0)
+#  error Untested OpenSSL version. Please check that the definition of bignum_st is unchanged and then update this check.
+#endif  // OPENSSL_VERSION_NUMBER
+
+// from crypto/bn/bn_local.h
 struct bignum_st
 {
     BN_ULONG* d;   /* Pointer to an array of 'BN_BITS2' bit
@@ -36,10 +43,6 @@ struct bignum_st
     int neg;       /* one if the number is negative */
     int flags;
 };
-#else
-#  define EC_POINT_get_affine_coordinates EC_POINT_get_affine_coordinates_GFp
-#  define EC_POINT_set_affine_coordinates EC_POINT_set_affine_coordinates_GFp
-#endif  // OPENSSL_VERSION_NUMBER
 #endif // libtpms added
 
 #if USE_OPENSSL_FUNCTIONS_ECDSA				// libtpms added begin
