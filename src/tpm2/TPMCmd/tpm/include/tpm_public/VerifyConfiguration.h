@@ -41,8 +41,6 @@ MUST_BE_0_OR_1(FIPS_COMPLIANT);
 MUST_BE_0_OR_1(USE_SPEC_COMPLIANT_PROOFS);
 MUST_BE_0_OR_1(SKIP_PROOF_ERRORS);
 
-// Implementation alternatives - should not change external behavior
-
 // Implementation alternatives - changes external behavior
 MUST_BE_0_OR_1(COMPRESSED_LISTS);		// libtpms added
 MUST_BE_0_OR_1(RSA_KEY_SIEVE);
@@ -77,8 +75,8 @@ MUST_BE_0_OR_1(VENDOR_PERMANENT_AUTH_ENABLED);
 #endif
 
 #if !DEBUG
-#  if USE_KEY_CACHE_FILE || USE_RSA_KEY_CACHE || DRBG_DEBUG_PRINT \
-      || CERTIFYX509_DEBUG || USE_DEBUG_RNG || ENABLE_TPM_DEBUG_PRINT
+#  if USE_KEY_CACHE_FILE || USE_RSA_KEY_CACHE || DRBG_DEBUG_PRINT || USE_DEBUG_RNG \
+      || CERTIFYX509_DEBUG  || ENABLE_TPM_DEBUG_PRINT
 #    error using insecure options not in DEBUG mode.
 #  endif
 #endif
@@ -93,12 +91,6 @@ MUST_BE_0_OR_1(VENDOR_PERMANENT_AUTH_ENABLED);
 #  if USE_DEBUG_RNG
 #    error USE_DEBUG_RNG requires SIMULATION
 #  endif
-#endif
-
-MUST_BE_0_OR_1(SEC_CHANNEL_SUPPORT);
-MUST_BE_0_OR_1(CC_PolicyTransportSPDM);
-#if SEC_CHANNEL_SUPPORT != CC_PolicyTransportSPDM
-#  error SEC_CHANNEL_SUPPORT and CC_PolicyTransportSPDM must have the same value
 #endif
 
 #endif  // _VERIFY_CONFIGURATION_H
