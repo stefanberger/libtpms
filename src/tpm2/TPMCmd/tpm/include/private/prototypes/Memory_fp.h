@@ -85,22 +85,18 @@ void Uint64ToByteArray(UINT64 i, BYTE* a);
 //*** ByteArrayToUint8()
 // Function to write a UINT8 to a byte array. This is included for completeness
 // and to allow certain macro expansions
-UINT8
-ByteArrayToUint8(BYTE* a);
+UINT8 ByteArrayToUint8(BYTE* a);
 
 //*** ByteArrayToUint16()
 // Function to write an integer to a byte array
-UINT16
-ByteArrayToUint16(BYTE* a);
+UINT16 ByteArrayToUint16(BYTE* a);
 
 //*** ByteArrayToUint32()
 // Function to write an integer to a byte array
-UINT32
-ByteArrayToUint32(BYTE* a);
+UINT32 ByteArrayToUint32(BYTE* a);
 
 //*** ByteArrayToUint64()
 // Function to write an integer to a byte array
-UINT64
-ByteArrayToUint64(BYTE* a);
+UINT64 ByteArrayToUint64(BYTE* a);
 
 #endif  // _MEMORY_FP_H_
