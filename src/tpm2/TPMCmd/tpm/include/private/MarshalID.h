@@ -124,12 +124,12 @@
 //     ...
 // };
 #define DO_MARSHAL_ID(_id_) MARSHAL_ID_##_id_,
-typedef enum __attribute__((__packed__)) _MARSHAL_ID
+typedef PACKED_ENUM_BEGIN _MARSHAL_ID
 {
     // This is a special value for indicating separators in dispatch tables.
     MARSHAL_ID_DISPATCH_TABLE_SEPARATOR,
     MARSHAL_ID_VALUES
-} MARSHAL_ID;
+} MARSHAL_ID PACKED_ENUM_END;
 #undef DO_MARSHAL_ID
 
 #endif  // TPM_INCLUDE_PRIVATE_MARSHAL_ID_H

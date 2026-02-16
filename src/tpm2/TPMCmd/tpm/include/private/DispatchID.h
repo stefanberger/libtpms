@@ -189,12 +189,12 @@ TPM_RC MarshalUnmarshalByID(
 // };
 //
 #define DO_DISPATCH_ID(_id_) DISPATCH_ID_##_id_,
-typedef enum __attribute__((__packed__)) _DISPATCH_ID
+typedef PACKED_ENUM_BEGIN _DISPATCH_ID
 {
     // Invalid or unspecified value.
     DISPATCH_ID_INVALID,
     DISPATCH_ID_VALUES
-} DISPATCH_ID;
+} DISPATCH_ID PACKED_ENUM_END;
 #undef DO_DISPATCH_ID
 
 // Generic command dispatch handler.
@@ -204,7 +204,8 @@ TPM_RC DispatchByID(void* in, void* out, DISPATCH_ID id);
 // Returns TPM_RC_COMMAND_CODE if the command code is not implemented on this TPM
 TPM_RC DispatchIDFromCommandCode(TPM_CC commandCode, DISPATCH_ID* id);
 
-typedef struct __attribute__((__packed__))
+
+typedef PACKED_STRUCT_BEGIN _FieldDispatchEntry
 {
     // Note: If we ever have types with fields at offset > 0xffff, then we have
     // to double the size of this field.
@@ -213,7 +214,7 @@ typedef struct __attribute__((__packed__))
     // such type per command (and putting it at the end of the parameter list).
     UINT16     targetOffset;
     MARSHAL_ID marshalID;
-} FieldDispatchEntry;
+} FieldDispatchEntry PACKED_ENUM_END;
 
 typedef struct
 {

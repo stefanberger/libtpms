@@ -58,4 +58,10 @@
 
 #define TPM_INLINE inline __attribute__((always_inline))
 
-#endif  // _COMPILER_DEPENDENCIES_H_
+#define PACKED_ENUM_BEGIN enum __attribute__((__packed__))
+#define PACKED_ENUM_END
+
+#define PACKED_STRUCT_BEGIN struct __attribute__((__packed__))
+#define PACKED_STRUCT_END
+
+#endif  // _COMPILER_DEPENDENCIES_GCC_H_
