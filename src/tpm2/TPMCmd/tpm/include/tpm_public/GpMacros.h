@@ -362,6 +362,17 @@
             goto Error;       \
     } while(0)
 
+// Returns the given return code if not TPM_RC_SUCCESS.
+#define RETURN_IF_NOT_SUCCESS(rc)    \
+    do                               \
+    {                                \
+        TPM_RC retval = (rc);        \
+        if(retval != TPM_RC_SUCCESS) \
+        {                            \
+            return retval;           \
+        }                            \
+    } while(0)
+
 #ifndef IsOdd
 #  define IsOdd(a) (((a) & 1) != 0)
 #endif

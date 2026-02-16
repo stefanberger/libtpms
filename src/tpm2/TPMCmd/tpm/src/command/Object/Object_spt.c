@@ -1280,7 +1280,8 @@ static UINT16 MarshalSensitive(
 
     bufferSize = sizeof(UINT16);
     // Marshal the size
-    retVal = (UINT16)(retVal + UINT16_Marshal(&retVal, &sizeField, &bufferSize));
+    UINT16_Marshal(&retVal, &sizeField, &bufferSize);
+    retVal += sizeof(UINT16);
 
     return retVal;
 }
