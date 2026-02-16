@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <assert.h>
 #include "Marshal.h"
+#include "DispatchID.h"
+#include "Commands.h"
 
 #if RUNTIME_SIZE_CHECKS
 
@@ -190,6 +192,32 @@ BOOL TpmSizeChecks(void)
                              MAX_DIGEST_SIZE);
             PASS = FALSE;
         }
+    }
+    // The action IO buffer is shared between the _In and _Out structures for
+    // each command. Check that there is no command that would overflow it.
+    {
+#    define next_multiple_of_8(x) (((x + 7) / 8) * 8)
+
+#    define DO_DISPATCH_ID(_id_)                                                  \
+        if(next_multiple_of_8(sizeof(_id_##_In))                                  \
+               + next_multiple_of_8(sizeof(_id_##_Out))                           \
+           > (8 * ACTION_IO_BUFFER_UINT64_COUNT))                                 \
+        {                                                                         \
+            TPM_DEBUG_PRINTF(                                                     \
+                "sizeof(%s) (%d) + sizeof(%s) (%d) = %d, "                        \
+                "but ACTION_IO_BUFFER_UINT64_COUNT * 8 is only %d\n",             \
+                LIB_QUOTE(_id_##_In),                                             \
+                          next_multiple_of_8(sizeof(_id_##_In)),                  \
+                          LIB_QUOTE(_id_##_Out),                                  \
+                                    next_multiple_of_8(sizeof(_id_##_Out)),       \
+                                    next_multiple_of_8(sizeof(_id_##_In))         \
+                                        + next_multiple_of_8(sizeof(_id_##_Out)), \
+                                    ACTION_IO_BUFFER_UINT64_COUNT * 8);           \
+            PASS = FALSE;                                                         \
+        }
+        // Run the above macro for every enabled command.
+        DISPATCH_ID_VALUES
+#    undef DO_DISPATCH_ID
     }
 #  endif  // DEBUG
     return (PASS);
