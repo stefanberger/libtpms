@@ -576,7 +576,7 @@ const COMMAND_ATTRIBUTES    s_commandAttributes [] = {
 #endif
 #if (PAD_LIST || CC_SetAlgorithmSet)
         (COMMAND_ATTRIBUTES)(CC_SetAlgorithmSet * // 0x013F
-            (HANDLE_1_USER+RO_DISALLOW)),
+            (HANDLE_1_USER+PP_COMMAND+RO_DISALLOW)),
 #endif
 #if (PAD_LIST || CC_SetCommandCodeAuditStatus)
         (COMMAND_ATTRIBUTES)(CC_SetCommandCodeAuditStatus * // 0x0140
@@ -953,7 +953,7 @@ const COMMAND_ATTRIBUTES    s_commandAttributes [] = {
 #endif
 #if (PAD_LIST || CC_SetCapability)
         (COMMAND_ATTRIBUTES)(CC_SetCapability * // 0x019F
-            (DECRYPT_2+HANDLE_1_USER+RO_DISALLOW)),
+            (DECRYPT_2+HANDLE_1_USER+PP_COMMAND+RO_DISALLOW)),
 #endif
 #if (PAD_LIST || CC_ReadOnlyControl)
         (COMMAND_ATTRIBUTES)(CC_ReadOnlyControl * // 0x01A0
