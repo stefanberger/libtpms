@@ -114,7 +114,7 @@ BOOL NvPowerOn(void)
     if(g_powerWasLost)
     {
         if((nvError = _plat__NVEnable(NULL, 0)) < 0)
-            TpmLogFailure(FUNCTION_NAME, __LINE__, FATAL_ERROR_NV_UNRECOVERABLE);  /* libtpms changed */
+            TpmLogFailure(__func__, __LINE__, FATAL_ERROR_NV_UNRECOVERABLE);  /* libtpms changed */
         NvInitStatic();
     }
     return nvError == 0;
