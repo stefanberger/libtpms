@@ -53,7 +53,8 @@ void PopulateDispatchEntry(DispatchEntry*            entry,
                            const FieldDispatchEntry* dispatchTable,
                            int                       dispatchTableSize)
 {
-    entry->inHandles = &dispatchTable[0];
+    entry->table     = dispatchTable;
+    entry->tableSize = dispatchTableSize;
     for(UINT8 i = 0; i < dispatchTableSize; i++)
     {
         // Find the separators and use them to populate the entry
@@ -62,24 +63,17 @@ void PopulateDispatchEntry(DispatchEntry*            entry,
             switch(dispatchTable[i].targetOffset)
             {
                 case START_INPUT_PARAMETERS:
-                    entry->inParameters   = &dispatchTable[i + 1];
-                    entry->inHandlesCount = i;
+                    entry->inParametersSeparator = i;
                     break;
                 case START_OUTPUT_HANDLES:
-                    entry->outHandles        = &dispatchTable[i + 1];
-                    entry->inParametersCount = i - entry->inHandlesCount - 1;
+                    entry->outHandlesSeparator = i;
                     break;
                 case START_OUTPUT_PARAMETERS:
-                    entry->outParameters = &dispatchTable[i + 1];
-                    entry->outHandlesCount =
-                        i - entry->inHandlesCount - entry->inParametersCount - 2;
+                    entry->outParametersSeparator = i;
                     break;
             }
         }
     }
-    entry->outParametersCount = (UINT8)(dispatchTableSize - entry->inHandlesCount
-                                - entry->inParametersCount - entry->outHandlesCount
-                                - 3);
 }
 
 void GetDispatchEntry(DISPATCH_ID id, DispatchEntry* entry)
@@ -105,3 +99,31 @@ void GetDispatchEntry(DISPATCH_ID id, DispatchEntry* entry)
 
 #undef DO_DISPATCH_ID
 }
+
+#if VENDOR_COMMAND_ARRAY_COUNT > 0
+// This file is expected to define a const array of DispatchEntry called
+// "vendorCommandDispatch" that handles the vendor-specific commands.
+#  include "TpmConfiguration/VendorCommands/VendorCommandDispatch.inl"
+//#endif  // VENDOR_COMMAND_ARRAY_COUNT > 0
+
+BOOL GetVendorDispatchEntry(TPM_CC code, DispatchEntry* entry, VendorCommandHandler* handler)
+{
+    for(unsigned int i = 0; i < ARRAYSIZE(vendorCommandDispatch); i++)
+    {
+        const VendorDispatchId* vid = &vendorCommandDispatch[i];
+        if(vid->commandCode == code)
+        {
+            entry->maxInSize = vid->maxInSize;
+            entry->maxOutSize = vid->maxOutSize;
+            PopulateDispatchEntry(entry, vid->table, vid->tableSize);
+            if(handler)
+            {
+                *handler = vid->commandHandler;
+            }
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+#endif  // VENDOR_COMMAND_ARRAY_COUNT > 0		// libtpms moved this line
+
