@@ -51,37 +51,17 @@ extern "C" {
 #endif
 
     LIB_EXPORT TPM_RC
-    UINT8_Unmarshal(UINT8 *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    INT8_Unmarshal(INT8 *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    UINT16_Unmarshal(UINT16 *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    UINT32_Unmarshal(UINT32 *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    UINT64_Unmarshal(UINT64 *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
     Array_Unmarshal(BYTE *targetBuffer, UINT16 targetSize, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
     TPM2B_Unmarshal(TPM2B *target, UINT16 targetSize, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    TPM_KEY_BITS_Unmarshal(TPM_KEY_BITS *target, BYTE **buffer, INT32 *size);
 #if 0
     LIB_EXPORT TPM_RC
     TPM_GENERATED_Unmarshal(TPM_GENERATED *target, BYTE **buffer, INT32 *size);
 #endif
     LIB_EXPORT TPM_RC
-    TPM_ALG_ID_Unmarshal(TPM_ALG_ID *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    TPM_ECC_CURVE_Unmarshal(TPM_ECC_CURVE *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    TPM_CC_Unmarshal(TPM_RC *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
     TPM_CLOCK_ADJUST_Unmarshal(TPM_CLOCK_ADJUST *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
     TPM_EO_Unmarshal(TPM_EO *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    TPM_ST_Unmarshal(TPM_ST *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
     TPM_SU_Unmarshal(TPM_SU *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
@@ -89,27 +69,15 @@ extern "C" {
     LIB_EXPORT TPM_RC
     TPM_CAP_Unmarshal(TPM_CAP *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
-    TPM_PT_Unmarshal(TPM_HANDLE *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    TPM_PT_PCR_Unmarshal(TPM_PT_PCR *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    TPM_HANDLE_Unmarshal(TPM_HANDLE *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
     TPMA_ALGORITHM_Unmarshal(TPMA_ALGORITHM *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
     TPMA_OBJECT_Unmarshal(TPMA_OBJECT *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    TPMA_SESSION_Unmarshal(TPMA_SESSION *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    TPMA_LOCALITY_Unmarshal(TPMA_LOCALITY *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
     TPMA_CC_Unmarshal(TPMA_CC *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
     TPMI_YES_NO_Unmarshal(TPMI_YES_NO *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
     TPMI_DH_OBJECT_Unmarshal(TPMI_DH_OBJECT *target, BYTE **buffer, INT32 *size, BOOL allowNull);
-    LIB_EXPORT TPM_RC
-    TPMI_DH_PARENT_Unmarshal(TPMI_DH_PARENT *target, BYTE **buffer, INT32 *size, BOOL allowNull);
     LIB_EXPORT TPM_RC
     TPMI_DH_PERSISTENT_Unmarshal(TPMI_DH_PERSISTENT *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
@@ -126,8 +94,6 @@ extern "C" {
     TPMI_DH_CONTEXT_Unmarshal(TPMI_DH_CONTEXT *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
     TPMI_DH_SAVED_Unmarshal(TPMI_DH_SAVED *target, BYTE **buffer, INT32 *size, BOOL allowNull);
-    LIB_EXPORT TPM_RC
-    TPMI_RH_HIERARCHY_Unmarshal(TPMI_RH_HIERARCHY *target, BYTE **buffer, INT32 *size, BOOL allowNull);
     LIB_EXPORT TPM_RC
     TPMI_RH_ENABLES_Unmarshal(TPMI_RH_ENABLES *target, BYTE **buffer, INT32 *size, BOOL allowNull);
     LIB_EXPORT TPM_RC
@@ -146,8 +112,6 @@ extern "C" {
     TPMI_RH_NV_AUTH_Unmarshal(TPMI_RH_NV_AUTH *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
     TPMI_RH_LOCKOUT_Unmarshal(TPMI_RH_LOCKOUT *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    TPMI_RH_NV_INDEX_Unmarshal(TPMI_RH_NV_INDEX *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
     TPMI_RH_NV_DEFINED_INDEX_Unmarshal(TPMI_RH_NV_DEFINED_INDEX *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
@@ -189,12 +153,6 @@ extern "C" {
     LIB_EXPORT TPM_RC
     TPM2B_DATA_Unmarshal(TPM2B_DATA *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
-    TPM2B_NONCE_Unmarshal(TPM2B_NONCE *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    TPM2B_AUTH_Unmarshal(TPM2B_AUTH *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    TPM2B_EVENT_Unmarshal(TPM2B_EVENT *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
     TPM2B_MAX_BUFFER_Unmarshal(TPM2B_MAX_BUFFER *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
     TPM2B_MAX_NV_BUFFER_Unmarshal(TPM2B_MAX_NV_BUFFER *target, BYTE **buffer, INT32 *size);
@@ -228,8 +186,6 @@ extern "C" {
     TPML_CCA_Unmarshal(TPML_CCA *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
     TPML_ALG_Unmarshal(TPML_ALG *target, BYTE **buffer, INT32 *size);
-    LIB_EXPORT TPM_RC
-    TPML_HANDLE_Unmarshal(TPML_HANDLE *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
     TPML_DIGEST_Unmarshal(TPML_DIGEST *target, BYTE **buffer, INT32 *size);
     LIB_EXPORT TPM_RC
