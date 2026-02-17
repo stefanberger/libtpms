@@ -12,7 +12,7 @@
 
 #include <string.h>
 
-#include "Unmarshal_fp.h"
+#include "Marshal_fp.h"
 #include "CryptEccMain_fp.h"	// libtpms added
 #include "RuntimeAlgorithm_fp.h"// libtpms added
 
@@ -3163,19 +3163,6 @@ TPMI_ALG_KEYEDHASH_SCHEME_Unmarshal(TPMI_ALG_KEYEDHASH_SCHEME *target, BYTE **bu
     return rc;
 }
 
-/* Table 138 - Definition of Types for HMAC_SIG_SCHEME */
-
-TPM_RC
-TPMS_SCHEME_HMAC_Unmarshal(TPMS_SCHEME_HMAC *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SCHEME_HASH_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
 /* Table 139 - Definition of TPMS_SCHEME_XOR Structure */
 
 TPM_RC
@@ -3230,84 +3217,6 @@ TPMT_KEYEDHASH_SCHEME_Unmarshal(TPMT_KEYEDHASH_SCHEME *target, BYTE **buffer, IN
     }
     if (rc == TPM_RC_SUCCESS) {
 	rc = TPMU_SCHEME_KEYEDHASH_Unmarshal(&target->details, buffer, size, target->scheme);
-    }
-    return rc;
-}
-
-/* Table 142 - Definition of {RSA} Types for RSA Signature Schemes */
-
-TPM_RC
-TPMS_SIG_SCHEME_RSAPSS_Unmarshal(TPMS_SIG_SCHEME_RSAPSS *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SCHEME_HASH_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 142 - Definition of {RSA} Types for RSA Signature Schemes */
-
-TPM_RC
-TPMS_SIG_SCHEME_RSASSA_Unmarshal(TPMS_SIG_SCHEME_RSASSA *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SCHEME_HASH_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 143 - Definition of {ECC} Types for ECC Signature Schemes */
-
-TPM_RC
-TPMS_SIG_SCHEME_ECDAA_Unmarshal(TPMS_SIG_SCHEME_ECDAA *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SCHEME_ECDAA_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 143 - Definition of {ECC} Types for ECC Signature Schemes */
-
-TPM_RC
-TPMS_SIG_SCHEME_ECDSA_Unmarshal(TPMS_SIG_SCHEME_ECDSA *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SCHEME_HASH_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 143 - Definition of {ECC} Types for ECC Signature Schemes */
-
-TPM_RC
-TPMS_SIG_SCHEME_ECSCHNORR_Unmarshal(TPMS_SIG_SCHEME_ECSCHNORR *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SCHEME_HASH_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 143 - Definition of {ECC} Types for ECC Signature Schemes */
-
-TPM_RC
-TPMS_SIG_SCHEME_SM2_Unmarshal(TPMS_SIG_SCHEME_SM2 *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SCHEME_HASH_Unmarshal(target, buffer, size);
     }
     return rc;
 }
@@ -3384,110 +3293,6 @@ TPMT_SIG_SCHEME_Unmarshal(TPMT_SIG_SCHEME *target, BYTE **buffer, INT32 *size, B
     if (rc != TPM_RC_SUCCESS) {				// libtpms added begin
 	*target = orig_target;
     }							// libtpms added end
-    return rc;
-}
-
-/* Table 146 - Definition of Types for {RSA} Encryption Schemes */
-
-TPM_RC
-TPMS_ENC_SCHEME_OAEP_Unmarshal(TPMS_ENC_SCHEME_OAEP *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SCHEME_HASH_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 146 - Definition of Types for {RSA} Encryption Schemes */
-
-TPM_RC
-TPMS_ENC_SCHEME_RSAES_Unmarshal(TPMS_ENC_SCHEME_RSAES *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_EMPTY_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 147 - Definition of Types for {ECC} ECC Key Exchange */
-
-TPM_RC
-TPMS_KEY_SCHEME_ECDH_Unmarshal(TPMS_KEY_SCHEME_ECDH *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SCHEME_HASH_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 147 - Definition of Types for {ECC} ECC Key Exchange */
-
-TPM_RC
-TPMS_KEY_SCHEME_ECMQV_Unmarshal(TPMS_KEY_SCHEME_ECMQV *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SCHEME_HASH_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 148 - Definition of Types for KDF Schemes, hash-based key- or mask-generation functions */
-
-TPM_RC
-TPMS_KDF_SCHEME_KDF1_SP800_108_Unmarshal(TPMS_KDF_SCHEME_KDF1_SP800_108 *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SCHEME_HASH_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 148 - Definition of Types for KDF Schemes, hash-based key- or mask-generation functions */
-
-TPM_RC
-TPMS_KDF_SCHEME_KDF1_SP800_56A_Unmarshal(TPMS_KDF_SCHEME_KDF1_SP800_56A *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SCHEME_HASH_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 148 - Definition of Types for KDF Schemes, hash-based key- or mask-generation functions */
-
-TPM_RC
-TPMS_KDF_SCHEME_KDF2_Unmarshal(TPMS_KDF_SCHEME_KDF2 *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SCHEME_HASH_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 148 - Definition of Types for KDF Schemes, hash-based key- or mask-generation functions */
-
-TPM_RC
-TPMS_KDF_SCHEME_MGF1_Unmarshal(TPMS_KDF_SCHEME_MGF1 *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SCHEME_HASH_Unmarshal(target, buffer, size);
-    }
     return rc;
 }
 
@@ -4039,32 +3844,6 @@ TPMS_SIGNATURE_RSA_Unmarshal(TPMS_SIGNATURE_RSA *target, BYTE **buffer, INT32 *s
     return rc;
 }
 
-/* Table 169 - Definition of Types for {RSA} Signature */
-
-TPM_RC
-TPMS_SIGNATURE_RSASSA_Unmarshal(TPMS_SIGNATURE_RSASSA *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SIGNATURE_RSA_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 169 - Definition of Types for {RSA} Signature */
-
-TPM_RC
-TPMS_SIGNATURE_RSAPSS_Unmarshal(TPMS_SIGNATURE_RSAPSS *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SIGNATURE_RSA_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
 /* Table 170 - Definition of {ECC} TPMS_SIGNATURE_ECC Structure */
 
 TPM_RC
@@ -4080,52 +3859,6 @@ TPMS_SIGNATURE_ECC_Unmarshal(TPMS_SIGNATURE_ECC *target, BYTE **buffer, INT32 *s
     }
     if (rc == TPM_RC_SUCCESS) {
 	rc = TPM2B_ECC_PARAMETER_Unmarshal(&target->signatureS, buffer, size);
-    }
-    return rc;
-}
-
-/* Table 171 - Definition of Types for {ECC} TPMS_SIGNATURE_ECC */
-
-TPM_RC
-TPMS_SIGNATURE_ECDSA_Unmarshal(TPMS_SIGNATURE_ECDSA *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SIGNATURE_ECC_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-TPM_RC
-TPMS_SIGNATURE_ECDAA_Unmarshal(TPMS_SIGNATURE_ECDAA *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SIGNATURE_ECC_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-TPM_RC
-TPMS_SIGNATURE_SM2_Unmarshal(TPMS_SIGNATURE_SM2 *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SIGNATURE_ECC_Unmarshal(target, buffer, size);
-    }
-    return rc;
-}
-
-TPM_RC
-TPMS_SIGNATURE_ECSCHNORR_Unmarshal(TPMS_SIGNATURE_ECSCHNORR *target, BYTE **buffer, INT32 *size)
-{
-    TPM_RC rc = TPM_RC_SUCCESS;
-
-    if (rc == TPM_RC_SUCCESS) {
-	rc = TPMS_SIGNATURE_ECC_Unmarshal(target, buffer, size);
     }
     return rc;
 }
@@ -4710,7 +4443,7 @@ TPMS_NV_PUBLIC_EXP_ATTR_Unmarshal(TPMS_NV_PUBLIC_EXP_ATTR *target, BYTE **buffer
 /* Table 230 - Definition of TPMU_NV_PUBLIC_2 Union */
 
 TPM_RC
-TPMU_NV_PUBLIC_2_Unmarshal( TPMU_NV_PUBLIC_2 *target, BYTE **buffer, INT32 *size, UINT8 selector)
+TPMU_NV_PUBLIC_2_Unmarshal( TPMU_NV_PUBLIC_2 *target, BYTE **buffer, INT32 *size, UINT32 selector)
 {
     TPM_RC rc = TPM_RC_SUCCESS;
 
