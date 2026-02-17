@@ -780,15 +780,6 @@ TPM_RC TPMS_NV_DIGEST_CERTIFY_INFO_Marshal(TPMS_NV_DIGEST_CERTIFY_INFO *source, 
     return written;
 }
 
-/* Table 2:121 - Definition of TPMI_ST_ATTEST Type (InterfaceTable()) */
-
-TPM_RC TPMI_ST_ATTEST_Marshal(TPMI_ST_ATTEST *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ST_Marshal(source, buffer, size);
-    return written;
-}
-
 /* Table 2:122 - Definition of TPMU_ATTEST Union (StructuresTable()) */
 
 TPM_RC TPMU_ATTEST_Marshal(TPMU_ATTEST  *source, BYTE **buffer, INT32 *size, UINT32 selector)
@@ -850,30 +841,6 @@ TPM_RC TPM2B_ATTEST_Marshal(TPM2B_ATTEST *source, BYTE **buffer, INT32 *size)
     written += TPM2B_Marshal(&source->b, sizeof(source->t.attestationData), buffer, size); // libtpms changed
     return written;
 }
-
-/* Table 2:127 - Definition of TPMI_AES_KEY_BITS Type (InterfaceTable()) */
-
-TPM_RC TPMI_AES_KEY_BITS_Marshal(TPMI_AES_KEY_BITS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_KEY_BITS_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMI_TDES_KEY_BITS_Marshal(TPMI_TDES_KEY_BITS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_KEY_BITS_Marshal(source, buffer, size);
-    return written;
-}
-
-#if ALG_CAMELLIA
-TPM_RC TPMI_CAMELLIA_KEY_BITS_Marshal(TPMI_CAMELLIA_KEY_BITS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_KEY_BITS_Marshal(source, buffer, size);
-    return written;
-}
-#endif         // libtpms added end
 
 /* Table 2:128 - Definition of TPMU_SYM_KEY_BITS Union (StructuresTable()) */
 
@@ -1014,24 +981,6 @@ TPM_RC TPMS_SCHEME_ECDAA_Marshal(TPMS_SCHEME_ECDAA *source, BYTE **buffer, INT32
     return written;
 }
 
-/* Table 2:144 - Definition of TPMI_ALG_KEYEDHASH_SCHEME Type (InterfaceTable()) */
-
-TPM_RC TPMI_ALG_KEYEDHASH_SCHEME_Marshal(TPMI_ALG_KEYEDHASH_SCHEME *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ALG_ID_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:145 - Definition of Types for HMAC_SIG_SCHEME (TypedefTable()) */
-
-TPM_RC TPMS_SCHEME_HMAC_Marshal(TPMS_SCHEME_HMAC *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-
 /* Table 2:146 - Definition of TPMS_SCHEME_XOR Structure (StructuresTable()) */
 
 TPM_RC TPMS_SCHEME_XOR_Marshal(TPMS_SCHEME_XOR *source, BYTE **buffer, INT32 *size)
@@ -1052,68 +1001,6 @@ TPM_RC TPMT_KEYEDHASH_SCHEME_Marshal(TPMT_KEYEDHASH_SCHEME *source, BYTE **buffe
     written += TPMI_ALG_KEYEDHASH_SCHEME_Marshal(&source->scheme, buffer, size);
     written += TPMU_SCHEME_KEYEDHASH_Marshal(&source->details, buffer, size, source->scheme);
     return written;
-}
-
-/* Table 2:149 - Definition of Types for RSA Signature Schemes (TypedefTable()) */
-
-TPM_RC TPMS_SIG_SCHEME_RSASSA_Marshal(TPMS_SIG_SCHEME_RSASSA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-
-TPM_RC TPMS_SIG_SCHEME_RSAPSS_Marshal(TPMS_SIG_SCHEME_RSAPSS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:150 - Definition of Types for ECC Signature Schemes (TypedefTable()) */
-
-TPM_RC TPMS_SIG_SCHEME_ECDSA_Marshal(TPMS_SIG_SCHEME_ECDSA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMS_SIG_SCHEME_SM2_Marshal(TPMS_SIG_SCHEME_SM2 *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMS_SIG_SCHEME_ECSCHNORR_Marshal(TPMS_SIG_SCHEME_ECSCHNORR *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMS_SIG_SCHEME_ECDAA_Marshal(TPMS_SIG_SCHEME_ECDAA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_ECDAA_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:153 - Definition of Types for Encryption Schemes (TypedefTable()) */
-
-TPM_RC TPMS_ENC_SCHEME_OAEP_Marshal(TPMS_ENC_SCHEME_OAEP *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 146 - Definition of Types for {RSA} Encryption Schemes */
-
-TPM_RC TPMS_ENC_SCHEME_RSAES_Marshal(TPMS_ENC_SCHEME_RSAES *source, BYTE **buffer, INT32 *size)
-{
-    source = source;
-    buffer = buffer;
-    size = size;
-    return 0;
 }
 
 /* Table 2:147 - Definition of TPMU_SCHEME_KEYEDHASH Union (StructuresTable()) */
@@ -1138,48 +1025,6 @@ TPM_RC TPMU_SCHEME_KEYEDHASH_Marshal(TPMU_SCHEME_KEYEDHASH *source, BYTE **buffe
       default:
 	pAssert(FALSE);
     }
-    return written;
-}
-
-/* Table 2:154 - Definition of Types for ECC Key Exchange (TypedefTable()) */
-
-TPM_RC TPMS_KEY_SCHEME_ECDH_Marshal(TPMS_KEY_SCHEME_ECDH *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-
-TPM_RC TPMS_KEY_SCHEME_ECMQV_Marshal(TPMS_KEY_SCHEME_ECMQV*source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:155 - Definition of Types for KDF Schemes (TypedefTable()) */
-TPM_RC TPMS_KDF_SCHEME_MGF1_Marshal(TPMS_KDF_SCHEME_MGF1 *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMS_KDF_SCHEME_KDF1_SP800_56A_Marshal(TPMS_KDF_SCHEME_KDF1_SP800_56A *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMS_KDF_SCHEME_KDF2_Marshal(TPMS_KDF_SCHEME_KDF2 *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMS_KDF_SCHEME_KDF1_SP800_108_Marshal(TPMS_KDF_SCHEME_KDF1_SP800_108 *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
     return written;
 }
 
@@ -1308,15 +1153,6 @@ TPM_RC TPMU_ECC_SCHEME_Marshal(TPMU_ECC_SCHEME *source, BYTE **buffer, INT32 *si
     return written;
 }
 
-/* Table 2:161 - Definition of TPMI_ALG_RSA_SCHEME Type (InterfaceTable()) */
-
-TPM_RC TPMI_ALG_RSA_SCHEME_Marshal(TPMI_ALG_RSA_SCHEME *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ALG_ID_Marshal(source, buffer, size);
-    return written;
-}
-
 /* Table 2:162 - Definition of TPMT_RSA_SCHEME Structure (StructuresTable()) */
 
 TPM_RC TPMT_RSA_SCHEME_Marshal(TPMT_RSA_SCHEME *source, BYTE **buffer, INT32 *size)
@@ -1334,15 +1170,6 @@ TPM_RC TPM2B_PUBLIC_KEY_RSA_Marshal(TPM2B_PUBLIC_KEY_RSA *source, BYTE **buffer,
 {
     UINT16 written = 0;
     written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:166 - Definition of TPMI_RSA_KEY_BITS Type (InterfaceTable()) */
-
-TPM_RC TPMI_RSA_KEY_BITS_Marshal(TPMI_RSA_KEY_BITS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_KEY_BITS_Marshal(source, buffer, size);
     return written;
 }
 
@@ -1396,24 +1223,6 @@ TPM_RC TPM2B_ECC_POINT_Marshal(TPM2B_ECC_POINT *source, BYTE **buffer, INT32 *si
     return written;
 }
 
-/* Table 2:171 - Definition of TPMI_ALG_ECC_SCHEME Type (InterfaceTable()) */
-
-TPM_RC TPMI_ALG_ECC_SCHEME_Marshal(TPMI_ALG_ECC_SCHEME *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ALG_ID_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:172 - Definition of TPMI_ECC_CURVE Type (InterfaceTable()) */
-
-TPM_RC TPMI_ECC_CURVE_Marshal(TPMI_ECC_CURVE *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ECC_CURVE_Marshal(source, buffer, size);
-    return written;
-}
-
 /* Table 2:173 - Definition of TPMT_ECC_SCHEME Structure (StructuresTable()) */
 
 TPM_RC TPMT_ECC_SCHEME_Marshal(TPMT_ECC_SCHEME *source, BYTE **buffer, INT32 *size)
@@ -1456,20 +1265,6 @@ TPM_RC TPMS_SIGNATURE_RSA_Marshal(TPMS_SIGNATURE_RSA *source, BYTE **buffer, INT
     return written;
 }
 
-/* Table 2:176 - Definition of Types for Signature (TypedefTable()) */
-TPM_RC TPMS_SIGNATURE_RSASSA_Marshal(TPMS_SIGNATURE_RSASSA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SIGNATURE_RSA_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMS_SIGNATURE_RSAPSS_Marshal(TPMS_SIGNATURE_RSAPSS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SIGNATURE_RSA_Marshal(source, buffer, size);
-    return written;
-}
-
 /* Table 2:177 - Definition of TPMS_SIGNATURE_ECC Structure (StructuresTable()) */
 
 TPM_RC TPMS_SIGNATURE_ECC_Marshal(TPMS_SIGNATURE_ECC *source, BYTE **buffer, INT32 *size)
@@ -1479,36 +1274,6 @@ TPM_RC TPMS_SIGNATURE_ECC_Marshal(TPMS_SIGNATURE_ECC *source, BYTE **buffer, INT
     written += TPMI_ALG_HASH_Marshal(&source->hash, buffer, size);
     written += TPM2B_ECC_PARAMETER_Marshal(&source->signatureR, buffer, size);
     written += TPM2B_ECC_PARAMETER_Marshal(&source->signatureS, buffer, size);
-    return written;
-}
-
-/* Table 2:178 - Definition of Types for TPMS_SIGNATURE_ECC (TypedefTable()) */
-
-TPM_RC TPMS_SIGNATURE_ECDSA_Marshal(TPMS_SIGNATURE_ECDSA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SIGNATURE_ECC_Marshal(source, buffer, size);
-    return written;
-}
-
-TPM_RC TPMS_SIGNATURE_ECDAA_Marshal(TPMS_SIGNATURE_ECDAA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SIGNATURE_ECC_Marshal(source, buffer, size);
-    return written;
-}
-
-TPM_RC TPMS_SIGNATURE_SM2_Marshal(TPMS_SIGNATURE_SM2 *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SIGNATURE_ECC_Marshal(source, buffer, size);
-    return written;
-}
-
-TPM_RC TPMS_SIGNATURE_ECSCHNORR_Marshal(TPMS_SIGNATURE_ECSCHNORR *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SIGNATURE_ECC_Marshal(source, buffer, size);
     return written;
 }
 
@@ -1578,16 +1343,6 @@ TPM_RC TPM2B_ENCRYPTED_SECRET_Marshal(TPM2B_ENCRYPTED_SECRET *source, BYTE **buf
 {
     UINT16 written = 0;
     written += TPM2B_Marshal(&source->b, sizeof(source->t.secret), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:183 - Definition of TPMI_ALG_PUBLIC Type (InterfaceTable()) */
-
-
-TPM_RC TPMI_ALG_PUBLIC_Marshal(TPMI_ALG_PUBLIC *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ALG_ID_Marshal(source, buffer, size);
     return written;
 }
 
@@ -1790,23 +1545,6 @@ TPM_RC TPM2B_ID_OBJECT_Marshal(TPM2B_ID_OBJECT *source, BYTE **buffer, INT32 *si
     return written;
 }
 
-/* Table 2:205 - Definition of TPMA_NV Bits (BitsTable()) */
-
-TPM_RC TPMA_NV_Marshal(TPMA_NV *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT32_Marshal((UINT32 *)source, buffer, size); /* libtpms changed */
-    return written;
-}
-
-/* Table 226 - Definition of (UINT64) TPMA_NV_EXP Bits */
-TPM_RC TPMA_NV_EXP_Marshal(TPMA_NV_EXP *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT64_Marshal(source, buffer, size);
-    return written;
-}
-
 /* Table 2:206 - Definition of TPMS_NV_PUBLIC Structure (StructuresTable()) */
 
 TPM_RC TPMS_NV_PUBLIC_Marshal(TPMS_NV_PUBLIC *source, BYTE **buffer, INT32 *size)
@@ -1857,7 +1595,7 @@ TPM_RC TPMS_NV_PUBLIC_EXP_ATTR_Marshal(TPMS_NV_PUBLIC_EXP_ATTR *source, BYTE **b
 
 /* Table 230 - Definition of TPMU_NV_PUBLIC_2 Union */
 
-TPM_RC TPMU_NV_PUBLIC_2_Marshal(TPMU_NV_PUBLIC_2 *source, BYTE **buffer, INT32 *size, UINT8 selector)
+TPM_RC TPMU_NV_PUBLIC_2_Marshal(TPMU_NV_PUBLIC_2 *source, BYTE **buffer, INT32 *size, UINT32 selector)
 {
     UINT16 written = 0;
 
