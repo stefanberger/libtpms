@@ -289,6 +289,25 @@ TPM2B_PROOF_Unmarshal(TPM2B_PROOF *target, BYTE **buffer, INT32 *size)
     return rc;
 }
 
+TPM_RC
+TPM2B_SYM_KEY_Marshal(TPM2B_SYM_KEY *source, BYTE **buffer, INT32 *size)
+{
+    UINT16 written = 0;
+    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size);
+    return written;
+}
+
+TPM_RC
+TPM2B_SYM_KEY_Unmarshal(TPM2B_SYM_KEY *target, BYTE **buffer, INT32 *size)
+{
+    TPM_RC rc = TPM_RC_SUCCESS;
+
+    if (rc == TPM_RC_SUCCESS) {
+	rc = TPM2B_Unmarshal(&target->b, sizeof(target->t.buffer), buffer, size);
+    }
+    return rc;
+}
+
 /* Marshal a string including its terminating NUL byte. A NULL pointer will be
  * marshalled with 0 bytes and will be unmarshalled as a NULL pointer again.
  */
@@ -2970,7 +2989,7 @@ skip_alg_rsa:
         }
 
         if (rc == TPM_RC_SUCCESS) {
-            rc = TPMI_RH_HIERARCHY_Unmarshal(&data->hierarchy, buffer, size, TRUE);
+            rc = TPMI_RH_HIERARCHY_Unmarshal(&data->hierarchy, buffer, size);
         }
     }
 
