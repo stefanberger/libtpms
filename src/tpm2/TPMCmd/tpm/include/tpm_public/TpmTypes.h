@@ -966,7 +966,6 @@ typedef UINT32 TPMA_ALGORITHM;
 #define TPMA_ALGORITHM_signing    (TPMA_ALGORITHM)(1 << 8)
 #define TPMA_ALGORITHM_encrypting (TPMA_ALGORITHM)(1 << 9)
 #define TPMA_ALGORITHM_method     (TPMA_ALGORITHM)(1 << 10)
-#define TPMA_ALGORITHM_reserved		 0xfffff8f0			// libtpms added
 
 //  This is the initializer for a TPMA_ALGORITHM bit array.
 #define TPMA_ALGORITHM_INITIALIZER(asymmetric,                            \
@@ -1011,7 +1010,6 @@ typedef UINT32 TPMA_OBJECT;
 #define TPMA_OBJECT_decrypt              (TPMA_OBJECT)(1 << 17)
 #define TPMA_OBJECT_sign                 (TPMA_OBJECT)(1 << 18)
 #define TPMA_OBJECT_x509sign             (TPMA_OBJECT)(1 << 19)
-#define TPMA_OBJECT_reserved		 ((TPMA_OBJECT)0xfff0f009)		// libtpms added
 
 // Table "Definition of TPMA_SESSION Bits" (Part 2: Structures)
 #define TYPE_OF_TPMA_SESSION     UINT8
@@ -1033,7 +1031,6 @@ typedef UINT8 TPMA_SESSION;
 #define TPMA_SESSION_decrypt         (TPMA_SESSION)(1 << 5)
 #define TPMA_SESSION_encrypt         (TPMA_SESSION)(1 << 6)
 #define TPMA_SESSION_audit           (TPMA_SESSION)(1 << 7)
-#define TPMA_SESSION_reserved		    0x18			// libtpms added
 
 //  This is the initializer for a TPMA_SESSION bit array.
 #define TPMA_SESSION_INITIALIZER(                                                    \
@@ -1175,7 +1172,6 @@ typedef TPM_CC TPMA_CC;
 #define TPMA_CC_cHandles_SHIFT     25
 #define TPMA_CC_rHandle            (TPMA_CC)(1 << 28)
 #define TPMA_CC_V                  (TPMA_CC)(1 << 29)
-#define TPMA_CC_reserved           0xc03f0000				// libtpms added
 
 //  This is the initializer for a TPMA_CC bit array.
 #define TPMA_CC_INITIALIZER(commandindex,                                            \
@@ -2631,7 +2627,6 @@ typedef UINT64 TPMA_NV_EXP;
 #define TPMA_NV_EXP_TPMA_EXTERNAL_NV_ENCRYPTION   (TPMA_NV_EXP)((UINT64)1 << 32)
 #define TPMA_NV_EXP_TPMA_EXTERNAL_NV_INTEGRITY    (TPMA_NV_EXP)((UINT64)1 << 33)
 #define TPMA_NV_EXP_TPMA_EXTERNAL_NV_ANTIROLLBACK (TPMA_NV_EXP)((UINT64)1 << 34)	// libtpms changed end
-#define TPMA_NV_EXP_reserved		          0xfffffff800000000L			// libtpms added
 
 //  This is the initializer for a TPMA_NV_EXP bit array.
 #define TPMA_NV_EXP_INITIALIZER(tpma_nv_ppwrite,                                  \
