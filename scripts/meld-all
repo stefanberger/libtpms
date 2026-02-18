@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-SKIP_FILES="(Marshal.c|Marshal_fp.h)"
+SKIP_FILES="()"
 
 
 NO_MELD_FLAG=$((1<<0))
