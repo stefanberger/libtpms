@@ -418,7 +418,6 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/X509/X509_RSA.c \
 	tpm2/TPMCmd/tpm/src/X509/X509_spt.c \
 	tpm2/TPMCmd/TpmConfiguration/TpmVendorCommandHandlers/Vendor_TCG_Test.c \
-	tpm2/Unmarshal.c \
 	\
 	tpm_tpm2_interface.c \
 	tpm_tpm2_tis.c \
