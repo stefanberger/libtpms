@@ -220,6 +220,61 @@ BOOL TpmSizeChecks(void)
         DISPATCH_ID_VALUES
 #    undef DO_DISPATCH_ID
     }
+    // Check that none of the MAX_CAPs are less than 1.
+    {
+        if(MAX_CAP_ALGS < 1)
+        {
+            TPM_DEBUG_PRINTF("MAX_CAP_ALGS is %d.\n", MAX_CAP_ALGS);
+            PASS = FALSE;
+        }
+        if(MAX_CAP_HANDLES < 1)
+        {
+            TPM_DEBUG_PRINTF("MAX_CAP_HANDLES is %d.\n", MAX_CAP_HANDLES);
+            PASS = FALSE;
+        }
+        if(MAX_CAP_CC < 1)
+        {
+            TPM_DEBUG_PRINTF("MAX_CAP_CC is %d.\n", MAX_CAP_CC);
+            PASS = FALSE;
+        }
+        if(MAX_TPM_PROPERTIES < 1)
+        {
+            TPM_DEBUG_PRINTF("MAX_TPM_PROPERTIES is %d.\n", MAX_TPM_PROPERTIES);
+            PASS = FALSE;
+        }
+        if(MAX_PCR_PROPERTIES < 1)
+        {
+            TPM_DEBUG_PRINTF("MAX_PCR_PROPERTIES is %d.\n", MAX_PCR_PROPERTIES);
+            PASS = FALSE;
+        }
+        if(MAX_ECC_CURVES < 1)
+        {
+            TPM_DEBUG_PRINTF("MAX_ECC_CURVES is %d.\n", MAX_ECC_CURVES);
+            PASS = FALSE;
+        }
+        if(MAX_TAGGED_POLICIES < 1)
+        {
+            TPM_DEBUG_PRINTF("MAX_TAGGED_POLICIES is %d.\n", MAX_TAGGED_POLICIES);
+            PASS = FALSE;
+        }
+        if(MAX_ACT_DATA < 1)
+        {
+            TPM_DEBUG_PRINTF("MAX_ACT_DATA is %d.\n", MAX_ACT_DATA);
+            PASS = FALSE;
+        }
+#    if SEC_CHANNEL_SUPPORT
+        if(MAX_PUB_KEYS < 1)
+        {
+            TPM_DEBUG_PRINTF("MAX_PUB_KEYS is %d.\n", MAX_PUB_KEYS);
+            PASS = FALSE;
+        }
+        if(MAX_SPDM_SESS_INFO < 1)
+        {
+            TPM_DEBUG_PRINTF("MAX_SPDM_SESS_INFO is %d.\n", MAX_SPDM_SESS_INFO);
+            PASS = FALSE;
+        }
+#    endif  // SEC_CHANNEL_SUPPORT
+    }
 #  endif  // DEBUG
     return (PASS);
 }
