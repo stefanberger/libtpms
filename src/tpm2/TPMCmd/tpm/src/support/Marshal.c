@@ -5759,8 +5759,8 @@ TPM_RC TPMS_TAGGED_POLICY_Array_MarshalUnmarshal(
 TPM_RC TPMS_TAGGED_PROPERTY_Array_MarshalUnmarshal(TPMS_TAGGED_PROPERTY* target,
                                                    BYTE**                buffer,
                                                    INT32*                size,
-                                                   BOOL                  marshal, // libtpms: fixed order
-                                                   INT32                 count)   // libtpms: fixed order
+                                                   BOOL                  marshal,
+                                                   INT32                 count)
 {
     pAssert_RC(target != NULL && buffer != NULL && size != NULL);
 
@@ -5836,8 +5836,8 @@ TPM_RC TPM2B_PUBLIC_Array_MarshalUnmarshal(
 TPM_RC TPMS_SPDM_SESSION_INFO_Array_MarshalUnmarshal(TPMS_SPDM_SESSION_INFO* target,
                                                      BYTE**                  buffer,
                                                      INT32*                  size,
-                                                     INT32                   count,
-                                                     BOOL                    marshal)
+                                                     BOOL                    marshal,
+                                                     INT32                   count)
 {
     pAssert_RC(target != NULL && buffer != NULL && size != NULL);
 
