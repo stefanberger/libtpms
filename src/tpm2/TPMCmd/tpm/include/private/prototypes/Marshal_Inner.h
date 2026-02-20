@@ -811,6 +811,7 @@ TPM_INLINE TPM_RC TPMT_SYM_DEF_OBJECT_FlaggedMarshalUnmarshal(
 TPM_INLINE TPM_RC TPM2B_SYM_KEY_MarshalUnmarshal(
     TPM2B_SYM_KEY* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(MAX_SYM_KEY_BYTES <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, MAX_SYM_KEY_BYTES);
 }
@@ -823,6 +824,7 @@ TPM_RC TPMS_SYMCIPHER_PARMS_MarshalUnmarshal(
 TPM_INLINE TPM_RC TPM2B_LABEL_MarshalUnmarshal(
     TPM2B_LABEL* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(LABEL_MAX_BUFFER <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, LABEL_MAX_BUFFER);
 }
@@ -1149,6 +1151,7 @@ TPM_RC TPMI_RSA_KEY_BITS_MarshalUnmarshal(
 TPM_INLINE TPM_RC TPM2B_PRIVATE_KEY_RSA_MarshalUnmarshal(
     TPM2B_PRIVATE_KEY_RSA* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(RSA_PRIVATE_SIZE <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, RSA_PRIVATE_SIZE);
 }
@@ -1374,6 +1377,7 @@ TPM_RC TPM2B_TEMPLATE_MarshalUnmarshal(
 TPM_INLINE TPM_RC TPM2B_PRIVATE_VENDOR_SPECIFIC_MarshalUnmarshal(
     TPM2B_PRIVATE_VENDOR_SPECIFIC* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(PRIVATE_VENDOR_SPECIFIC_BYTES <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, PRIVATE_VENDOR_SPECIFIC_BYTES);
 }
@@ -1445,6 +1449,7 @@ TPM_RC TPM2B_NV_PUBLIC_2_MarshalUnmarshal(
 TPM_INLINE TPM_RC TPM2B_CONTEXT_SENSITIVE_MarshalUnmarshal(
     TPM2B_CONTEXT_SENSITIVE* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(MAX_CONTEXT_SIZE <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, MAX_CONTEXT_SIZE);
 }
@@ -1457,6 +1462,7 @@ TPM_RC TPMS_CONTEXT_DATA_MarshalUnmarshal(
 TPM_INLINE TPM_RC TPM2B_CONTEXT_DATA_MarshalUnmarshal(
     TPM2B_CONTEXT_DATA* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(sizeof(TPMS_CONTEXT_DATA) <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, sizeof(TPMS_CONTEXT_DATA));
 }

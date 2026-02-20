@@ -2071,6 +2071,7 @@ TPM2B_MarshalUnmarshal(
 TPM_RC TPM2B_DIGEST_MarshalUnmarshal(
     TPM2B_DIGEST* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(sizeof(TPMU_HA) <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(&target->b, buffer, size, marshal, sizeof(TPMU_HA));
 }
 
@@ -2078,6 +2079,7 @@ TPM_RC TPM2B_DIGEST_MarshalUnmarshal(
 TPM_RC TPM2B_DATA_MarshalUnmarshal(
     TPM2B_DATA* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(sizeof(TPMT_HA) <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(&target->b, buffer, size, marshal, sizeof(TPMT_HA));
 }
 
@@ -2099,6 +2101,7 @@ TPM_RC TPM2B_AUTH_MarshalUnmarshal(
 TPM_RC TPM2B_EVENT_MarshalUnmarshal(
     TPM2B_EVENT* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(1024 <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(&target->b, buffer, size, marshal, 1024);
 }
 
@@ -2106,6 +2109,7 @@ TPM_RC TPM2B_EVENT_MarshalUnmarshal(
 TPM_RC TPM2B_MAX_BUFFER_MarshalUnmarshal(
     TPM2B_MAX_BUFFER* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(MAX_DIGEST_BUFFER <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, MAX_DIGEST_BUFFER);
 }
@@ -2114,6 +2118,7 @@ TPM_RC TPM2B_MAX_BUFFER_MarshalUnmarshal(
 TPM_RC TPM2B_MAX_NV_BUFFER_MarshalUnmarshal(
     TPM2B_MAX_NV_BUFFER* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(MAX_NV_BUFFER_SIZE <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, MAX_NV_BUFFER_SIZE);
 }
@@ -2122,6 +2127,7 @@ TPM_RC TPM2B_MAX_NV_BUFFER_MarshalUnmarshal(
 TPM_RC TPM2B_TIMEOUT_MarshalUnmarshal(
     TPM2B_TIMEOUT* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(sizeof(UINT64) <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(&target->b, buffer, size, marshal, sizeof(UINT64));
 }
 
@@ -2129,6 +2135,7 @@ TPM_RC TPM2B_TIMEOUT_MarshalUnmarshal(
 TPM_RC TPM2B_IV_MarshalUnmarshal(
     TPM2B_IV* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(MAX_SYM_BLOCK_SIZE <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, MAX_SYM_BLOCK_SIZE);
 }
@@ -2137,6 +2144,7 @@ TPM_RC TPM2B_IV_MarshalUnmarshal(
 TPM_RC TPM2B_VENDOR_PROPERTY_MarshalUnmarshal(
     TPM2B_VENDOR_PROPERTY* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(512 <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(&target->b, buffer, size, marshal, 512);
 }
 
@@ -2144,6 +2152,7 @@ TPM_RC TPM2B_VENDOR_PROPERTY_MarshalUnmarshal(
 TPM_RC TPM2B_NAME_MarshalUnmarshal(
     TPM2B_NAME* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(sizeof(TPMU_NAME) <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, sizeof(TPMU_NAME));
 }
@@ -3535,6 +3544,7 @@ TPMS_DERIVE_MarshalUnmarshal(
 TPM_RC TPM2B_DERIVE_MarshalUnmarshal(
     TPM2B_DERIVE* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(sizeof(TPMS_DERIVE) <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, sizeof(TPMS_DERIVE));
 }
@@ -3543,6 +3553,7 @@ TPM_RC TPM2B_DERIVE_MarshalUnmarshal(
 TPM_RC TPM2B_SENSITIVE_DATA_MarshalUnmarshal(
     TPM2B_SENSITIVE_DATA* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(sizeof(TPMU_SENSITIVE_CREATE) <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, sizeof(TPMU_SENSITIVE_CREATE));
 }
@@ -4197,6 +4208,7 @@ TPMT_RSA_DECRYPT_MarshalUnmarshal(
 TPM_RC TPM2B_PUBLIC_KEY_RSA_MarshalUnmarshal(
     TPM2B_PUBLIC_KEY_RSA* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(MAX_RSA_KEY_BYTES <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, MAX_RSA_KEY_BYTES);
 }
@@ -4250,6 +4262,7 @@ UNMARSHAL(TPMI_RSA_KEY_BITS)
 TPM_RC TPM2B_ECC_PARAMETER_MarshalUnmarshal(
     TPM2B_ECC_PARAMETER* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(MAX_ECC_KEY_BYTES <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, MAX_ECC_KEY_BYTES);
 }
@@ -4761,6 +4774,7 @@ TPMU_ENCRYPTED_SECRET_MarshalUnmarshal(TPMU_ENCRYPTED_SECRET* target,
 TPM_RC TPM2B_ENCRYPTED_SECRET_MarshalUnmarshal(
     TPM2B_ENCRYPTED_SECRET* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(sizeof(TPMU_ENCRYPTED_SECRET) <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, sizeof(TPMU_ENCRYPTED_SECRET));
 }
@@ -5080,6 +5094,7 @@ TPM2B_PUBLIC_MarshalUnmarshal(
 TPM_RC TPM2B_TEMPLATE_MarshalUnmarshal(
     TPM2B_TEMPLATE* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(sizeof(TPMT_PUBLIC) <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, sizeof(TPMT_PUBLIC));
 }
@@ -5194,6 +5209,7 @@ TPM2B_SENSITIVE_MarshalUnmarshal(
 TPM_RC TPM2B_PRIVATE_MarshalUnmarshal(
     TPM2B_PRIVATE* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(sizeof(_PRIVATE) <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, sizeof(_PRIVATE));
 }
@@ -5202,6 +5218,7 @@ TPM_RC TPM2B_PRIVATE_MarshalUnmarshal(
 TPM_RC TPM2B_ID_OBJECT_MarshalUnmarshal(
     TPM2B_ID_OBJECT* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    TPM_STATIC_ASSERT(sizeof(TPMS_ID_OBJECT) <= TPM2B_SIZE_MAX);
     return TPM2B_MarshalUnmarshal(
         &target->b, buffer, size, marshal, sizeof(TPMS_ID_OBJECT));
 }

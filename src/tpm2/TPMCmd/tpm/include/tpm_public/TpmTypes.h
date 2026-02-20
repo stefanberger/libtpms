@@ -1400,6 +1400,12 @@ typedef union
     TPM2B b;
 } TPM2B_DIGEST;
 
+// The high bit in any 2B's size is reserved, which means that the max size of
+// any 2B is 0x7FFF (32767). Reserving this bit allows us more options in the
+// future, e.g., in case we need for some existing 2B-based data type (e.g.,
+// TPM2B_SIGNATURE) to grow beyond the limit of UINT16.
+#define TPM2B_SIZE_MAX 0x7FFF
+
 typedef union
 {  // (Part 2: Structures)
     struct
