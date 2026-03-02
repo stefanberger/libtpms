@@ -405,6 +405,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/support/Locality.c \
 	tpm2/TPMCmd/tpm/src/support/Manufacture.c \
 	tpm2/TPMCmd/tpm/src/support/Marshal.c \
+	tpm2/TPMCmd/tpm/src/support/MarshalID.c \
 	tpm2/TPMCmd/tpm/src/support/MathOnByteBuffers.c \
 	tpm2/TPMCmd/tpm/src/support/Memory.c \
 	tpm2/TPMCmd/tpm/src/support/Power.c \
@@ -455,8 +456,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/TpmProfile_Misc.h \
 	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/CommandAttributeData_s_ccAttr.inl \
 	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/CommandAttributeData_s_commandAttributes.inl \
-	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/CommandDispatchData_CommandStructures.inl \
-	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/CommandDispatchData_s_CommandDataArray.inl \
 	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/prototypes/Vendor_TCG_Test_fp.h \
 	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/VendorCommandList.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/CryptoInterface.h \
@@ -539,7 +538,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/CommandAttributeData.h \
 	tpm2/TPMCmd/tpm/include/private/CommandAttributes.h \
 	tpm2/TPMCmd/tpm/include/private/CommandDispatch.inl \
-	tpm2/TPMCmd/tpm/include/private/CommandDispatchData.h \
 	tpm2/TPMCmd/tpm/include/private/CommandDispatcher.h \
 	tpm2/TPMCmd/tpm/include/private/Commands.h \
 	tpm2/TPMCmd/tpm/include/private/DispatchID.h \
