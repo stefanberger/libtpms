@@ -13,17 +13,8 @@
 #include <string.h>
 
 #ifdef _MSC_VER
-#  pragma warning(push, 3)
-// C4668 is supposed to be level 4, but this is still necessary to suppress the
-// error.  We don't want to suppress it globally because the same error can
-// happen in the TPM code and it shouldn't be ignored in those cases because it
-// generally means a configuration header is missing.
-//
-// X is not defined as a preprocessor macro, assuming 0 for #if
-#  pragma warning(disable : 4668)
 #  include <windows.h>
 #  include <winsock.h>
-#  pragma warning(pop)
 typedef int socklen_t;
 #elif defined(__unix__) || defined(__APPLE__)
 #  include <unistd.h>
