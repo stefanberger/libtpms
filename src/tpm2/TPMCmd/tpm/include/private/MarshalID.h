@@ -67,6 +67,7 @@
     DO_MARSHAL_ID(TPMI_DH_ENTITY_Plus)       \
     DO_MARSHAL_ID(TPMI_DH_OBJECT)            \
     DO_MARSHAL_ID(TPMI_DH_OBJECT_Plus)       \
+    DO_MARSHAL_ID(TPMI_DH_PARENT_Plus)       \
     DO_MARSHAL_ID(TPMI_DH_PCR)               \
     DO_MARSHAL_ID(TPMI_DH_PCR_Plus)          \
     DO_MARSHAL_ID(TPMI_DH_PERSISTENT)        \

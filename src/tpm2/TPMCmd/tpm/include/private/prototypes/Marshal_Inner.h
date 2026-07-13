@@ -113,7 +113,7 @@ TPM_INLINE TPM_RC aTPMI_DH_OBJECT_FlaggedMarshalUnmarshal(
 }
 
 // Table "Definition of TPMI_DH_PARENT Type" (Part 2: Structures)
-TPM_RC TPMI_DH_PARENT_MarshalUnmarshal(
+TPM_RC TPMI_DH_PARENT_Plus_MarshalUnmarshal(
     TPMI_DH_PARENT* target, BYTE** buffer, INT32* size, BOOL marshal);
 
 // Table "Definition of TPMI_DH_PERSISTENT Type" (Part 2: Structures)

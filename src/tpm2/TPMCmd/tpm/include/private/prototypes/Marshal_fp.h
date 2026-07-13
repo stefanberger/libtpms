@@ -490,11 +490,6 @@ TPM_INLINE TPM_RC TPMI_DH_OBJECT_Marshal(
 TPM_RC
 TPMI_DH_PARENT_Unmarshal(TPMI_DH_PARENT* target, BYTE** buffer, INT32* size/*, BOOL allowNull*/);
 // Table "Definition of TPMI_DH_PARENT Type" (Part 2: Structures)
-TPM_INLINE TPM_RC xTPMI_DH_PARENT_Unmarshal(
-    TPMI_DH_PARENT* target, BYTE** buffer, INT32* size)
-{
-    return TPMI_DH_PARENT_MarshalUnmarshal(target, buffer, size, FALSE);
-}
 TPM_INLINE TPM_RC TPMI_DH_PARENT_Marshal(
     TPMI_DH_PARENT* target, BYTE** buffer, INT32* size)
 {
