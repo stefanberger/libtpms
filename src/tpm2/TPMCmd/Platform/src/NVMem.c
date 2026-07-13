@@ -39,7 +39,7 @@ const char* s_NvFilePath = "NVChip";
 static int NvFileOpen(const char* mode)
 {
     // Try to open an exist NVChip file for read/write
-#  if defined _MSC_VER && 1
+#  if defined _MSC_VER
     if(fopen_s(&s_NvFile, s_NvFilePath, mode) != 0)
     {
         s_NvFile = NULL;
