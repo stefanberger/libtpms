@@ -4184,6 +4184,7 @@ PACompileConstants_Unmarshal(BYTE **buffer, INT32 *size)
         TPMLIB_LogTPM2Error("PA_COMPILE_CONSTANTS v%d has non-matching number of "
                             "elements; found %u, expected %u\n",
                             hdr.version, array_size, exp_array_size);
+        rc = TPM_RC_BAD_PARAMETER;
     }
 
     for (i = 0; rc == TPM_RC_SUCCESS && i < exp_array_size; i++)
