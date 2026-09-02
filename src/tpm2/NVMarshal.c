@@ -323,9 +323,17 @@ String_Unmarshal(char **target, BYTE **buffer, INT32 *size)
     }
     if (rc == TPM_RC_SUCCESS) {
         if (len > 0) {
-            memcpy(*target, *buffer, len);
-            *buffer += len;
-            *size -= len;
+            char *t = *target;
+
+            memcpy(t, *buffer, len);
+            if (t[len - 1] == 0) { // ensure NUL-terminated string
+                *buffer += len;
+                *size -= len;
+            } else {
+                free(t);
+                *target = NULL;
+                rc = TPM_RC_VALUE; // something wrong with the stream
+            }
         }
     }
 
