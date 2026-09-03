@@ -533,7 +533,13 @@ RuntimeProfileFormat(char          **json,
     n = asprintf(&nret, "%s}", ret);
     free(ret);
     if (n < 0)
-       return TPM_RC_MEMORY;
+        return TPM_RC_MEMORY;
+
+    if (strlen(nret) > MAX_PROFILE_SIZE) {
+        /* profile string exceeds maximum string length */
+        free(nret);
+        return TPM_RC_SIZE;
+    }
 
     *json = nret;
 
