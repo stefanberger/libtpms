@@ -286,10 +286,15 @@ static UINT16
 String_Marshal(const char *source, BYTE **buffer, INT32 *size)
 {
     UINT16 written = 0;
+    size_t slen = 0;
     UINT16 len = 0;
 
-    if (source)
-        len = (UINT16)strlen(source) + 1;
+    if (source) {
+        slen = strlen(source);
+        pAssert(slen <= MAX_PROFILE_SIZE); // no string may be bigger than MAX_PROFILE_SIZE (32kb)
+        slen++;
+    }
+    len = slen;
     written += UINT16_Marshal(&len, buffer, size);
 
     if (len > 0 && buffer != NULL) {
@@ -322,9 +327,13 @@ String_Unmarshal(char **target, BYTE **buffer, INT32 *size)
         if (*size < 0 || (UINT32)*size < len) {
             rc = TPM_RC_INSUFFICIENT;
         } else if (len > 0) {
-            *target = malloc(len);
-            if (!*target) {
-                rc = TPM_RC_MEMORY;
+            if (len - 1 > MAX_PROFILE_SIZE) {
+                rc = TPM_RC_SIZE;
+            } else {
+                *target = malloc(len);
+                if (!*target) {
+                    rc = TPM_RC_MEMORY;
+                }
             }
         }
     }
