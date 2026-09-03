@@ -4095,7 +4095,7 @@ INDEX_ORDERLY_RAM_Marshal(void *array, size_t array_size,
 {
     UINT16 written;
     NV_RAM_HEADER nrh, *nrhp;
-    UINT16 offset = 0;
+    size_t offset = 0;
     UINT16 datasize;
     UINT32 sourceside_size = array_size;
     BLOCK_SKIP_INIT;
@@ -4169,7 +4169,7 @@ INDEX_ORDERLY_RAM_Unmarshal(void *array, size_t array_size,
     TPM_RC rc = TPM_RC_SUCCESS;
     NV_HEADER hdr;
     NV_RAM_HEADER nrh, *nrhp;
-    UINT16 offset = 0;
+    size_t offset = 0;
     UINT16 datasize = 0;
     UINT32 sourceside_size;
 
@@ -4261,7 +4261,7 @@ skip_future_versions:
 
 exit_size:
     TPMLIB_LogTPM2Error("INDEX_ORDERLY_RAM:"
-                        "Insufficient space to write to offset %u;"
+                        "Insufficient space to write to offset %zu;"
                         "Source had %u bytes, we have %zu bytes.\n",
                         offset, sourceside_size, array_size);
     return TPM_RC_SIZE;
