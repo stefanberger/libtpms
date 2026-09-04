@@ -2425,6 +2425,11 @@ TPM_RESULT TPM_SymmetricKeyData_Encrypt(unsigned char **encrypt_data,   /* outpu
     if (rc == 0) {
         /* calculate the pad length and padded data length */
         pad_length = TPM_DES_BLOCK_SIZE - (decrypt_length % TPM_DES_BLOCK_SIZE);
+        if ((uint64_t)decrypt_length + pad_length > UINT32_MAX) {
+            rc = TPM_SIZE;
+        }
+    }
+    if (rc == 0) {
         *encrypt_length = decrypt_length + pad_length;
         printf("  TPM_SymmetricKeyData_Encrypt: Padded length %u pad length %u\n",
                *encrypt_length, pad_length);
@@ -2824,6 +2829,11 @@ TPM_RESULT TPM_SymmetricKeyData_Encrypt(unsigned char **encrypt_data,   /* outpu
     if (rc == 0) {
         /* calculate the pad length and padded data length */
         pad_length = TPM_AES_BLOCK_SIZE - (decrypt_length % TPM_AES_BLOCK_SIZE);
+        if ((uint64_t)decrypt_length + pad_length > UINT32_MAX) {
+            rc = TPM_SIZE;
+        }
+    }
+    if (rc == 0) {
         *encrypt_length = decrypt_length + pad_length;
         printf("  TPM_SymmetricKeyData_Encrypt: Padded length %u pad length %u\n",
                *encrypt_length, pad_length);
