@@ -574,14 +574,14 @@ TPM_RESULT TPM_Delegations_CheckOwnerPermission(TPM_DELEGATIONS *tpm_delegations
 	       ownerPermissionBlock, ownerPermissionPosition);
 	switch (ownerPermissionBlock) {
 	  case 1:	/* per1 */
-	    if (!(tpm_delegations->per1 & (1 << ownerPermissionPosition))) {
+	    if (!(tpm_delegations->per1 & (1U << ownerPermissionPosition))) {
 		printf("TPM_Delegations_CheckOwnerPermission: Error, per1 %08x\n",
 		       tpm_delegations->per1);
 		rc = TPM_AUTHFAIL;
 	    }
 	    break;
 	  case 2:	/* per2 */
-	    if (!(tpm_delegations->per2 & (1 << ownerPermissionPosition))) {
+	    if (!(tpm_delegations->per2 & (1U << ownerPermissionPosition))) {
 		printf("TPM_Delegations_CheckOwnerPermission: Error, per2 %08x\n",
 		       tpm_delegations->per2);
 		rc = TPM_AUTHFAIL;
@@ -629,14 +629,14 @@ TPM_RESULT TPM_Delegations_CheckKeyPermission(TPM_DELEGATIONS *tpm_delegations,
 	       keyPermissionBlock, keyPermissionPosition);
 	switch (keyPermissionBlock) {
 	  case 1:	/* per1 */
-	    if (!(tpm_delegations->per1 & (1 << keyPermissionPosition))) {
+	    if (!(tpm_delegations->per1 & (1U << keyPermissionPosition))) {
 		printf("TPM_Delegations_CheckKeyPermission: Error, per1 %08x\n",
 		       tpm_delegations->per1);
 		rc = TPM_AUTHFAIL;
 	    }
 	    break;
 	  case 2:	/* per2 */
-	    if (!(tpm_delegations->per2 & (1 << keyPermissionPosition))) {
+	    if (!(tpm_delegations->per2 & (1U << keyPermissionPosition))) {
 		printf("TPM_Delegations_CheckKeyPermission: Error, per2 %08x\n",
 		       tpm_delegations->per2);
 		rc = TPM_AUTHFAIL;
