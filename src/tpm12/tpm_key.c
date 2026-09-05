@@ -391,7 +391,7 @@ TPM_RESULT TPM_Key_LoadPubData(TPM_KEY *tpm_key,	/* result */
     /* peek at the first byte */
     if (rc == 0) {
 	/* TPM_KEY[0] is major (non zero) */
-	if ((*stream)[0] != 0) {
+	if (*stream_size > 0 && (*stream)[0] != 0) {
 	    /* load ver */
 	    if (rc == 0) {
 		rc = TPM_StructVer_Load(&(tpm_key->ver), stream, stream_size);
