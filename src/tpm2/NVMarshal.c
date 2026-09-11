@@ -3846,6 +3846,7 @@ PACompileConstants_Unmarshal(BYTE **buffer, INT32 *size)
         TPMLIB_LogTPM2Error("PA_COMPILE_CONSTANTS has non-matching number of "
                             "elements; found %u, expected %zu\n",
                             array_size, ARRAY_SIZE(pa_compile_constants));
+        rc = TPM_RC_BAD_PARAMETER;
     }
 
     for (i = 0; rc == TPM_RC_SUCCESS && i < ARRAY_SIZE(pa_compile_constants); i++)
