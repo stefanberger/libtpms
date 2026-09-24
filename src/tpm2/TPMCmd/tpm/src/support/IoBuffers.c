@@ -29,7 +29,7 @@ void MemoryIoBufferAllocationReset(void)
 // not mandatory for proper functionality.
 void MemoryIoBufferZero(void)
 {
-    memset(s_actionIoBuffer, 0, s_actionIoAllocation);
+    memset(s_actionIoBuffer, 0, sizeof(s_actionIoBuffer));
 }
 
 //*** MemoryGetInBuffer()
@@ -48,7 +48,7 @@ BYTE* MemoryGetInBuffer(UINT32 size  // Size, in bytes, required for the input
 // Round size up
 #define UoM (sizeof(s_actionIoBuffer[0]))
     size = (size + (UoM - 1)) & (UINT32_MAX - (UoM - 1));
-    memset(s_actionIoBuffer, 0, size);
+    memset(s_actionIoBuffer, 0, sizeof(s_actionIoBuffer));
     s_actionIoAllocation = size;
     return (BYTE*)&s_actionIoBuffer[0];
 }
