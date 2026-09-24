@@ -100,7 +100,6 @@ typedef struct out_buffer
 } _OUT_BUFFER;
 
 #ifndef WIN32
-typedef unsigned long DWORD;
 typedef void*         LPVOID;
 #endif
 

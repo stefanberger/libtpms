@@ -23,7 +23,7 @@ bool HandlePlatformRequest(SOCKET s, uint32_t Command);
 //*** PlatformSvcRoutine()
 // This function is called to set up the socket interfaces to listen for
 // commands.
-DWORD WINAPI PlatformSvcRoutine(LPVOID port);
+uint32_t WINAPI PlatformSvcRoutine(LPVOID port);
 
 //*** PlatformSignalService()
 // This function starts a new thread waiting for platform signals.
