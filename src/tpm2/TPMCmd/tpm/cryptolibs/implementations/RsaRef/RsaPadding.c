@@ -147,7 +147,9 @@ TPM_RC TpmRsa_OaepDecode(
     pp = &padded->buffer[1];
     pm = seedMask;
     for(i = hLen; i > 0; i--)
+    {
         *pm++ ^= *pp++;
+    }
 
     // Use the seed to generate the data mask
     CryptoKdf_MGF_KDF(padded->size - hLen - 1, mask, hashAlg, hLen, seedMask, 0);
@@ -156,14 +158,18 @@ TPM_RC TpmRsa_OaepDecode(
     pp = &padded->buffer[hLen + 1];
     pm = mask;
     for(i = (padded->size - hLen - 1); i > 0; i--)
+    {
         *pm++ ^= *pp++;
+    }
 
     // Make sure that the recovered data has the hash of the label
     // Put trial value in the seed mask
     if((CryptoCommon_HashBlock(
            hashAlg, label->size, (BYTE*)label->buffer, hLen, seedMask))
        != hLen)
+    {
         FAIL(FATAL_ERROR_INTERNAL);
+    }
     bad |= (CRYPTO_memcmp(seedMask, mask, hLen) != 0);
 
     // find the start of the data in constant-time (continue loop once found)
