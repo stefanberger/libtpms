@@ -186,6 +186,7 @@ BOOL ASN1GetBitStringValue(ASN1UnmarshalContext* ctx, UINT32* val)
     inputBits = (8 * length) - shift;
     // the shift count has to make sense
     GOTO_ERROR_UNLESS((shift < 8) && ((length > 0) || (shift == 0)));
+    GOTO_ERROR_UNLESS(inputBits <= 32);
     // if there are any bytes left
     for(; length > 1; length--)
 	{
@@ -199,7 +200,7 @@ BOOL ASN1GetBitStringValue(ASN1UnmarshalContext* ctx, UINT32* val)
 	    // for the last octet, just shift the accumulated value enough to
 	    // accept the significant bits in the last octet and shift the last
 	    // octet down
-	    GOTO_ERROR_UNLESS(((value & (0xFF000000 << (8 - shift)))) == 0);
+	    GOTO_ERROR_UNLESS(((value & ((UINT32)0xFF000000 << shift))) == 0);
 	    value = (value << (8 - shift)) + (NEXT_OCTET(ctx) >> shift);
 	}
     // 'Left justify' the result
