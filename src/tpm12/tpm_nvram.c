@@ -660,6 +660,11 @@ TPM_RESULT TPM_NVIndexEntries_Load(TPM_NV_INDEX_ENTRIES *tpm_nv_index_entries,
 	rc = TPM_Malloc((unsigned char **)&(tpm_nv_index_entries->tpm_nvindex_entry),
 			sizeof(TPM_NV_DATA_SENSITIVE) * tpm_nv_index_entries->nvIndexCount);
     }
+    /* If there is no array, nvIndexCount must not remain at the value read from the stream,
+       otherwise TPM_NVIndexEntries_Delete() would iterate over a NULL array. */
+    if ((rc != 0) && (tpm_nv_index_entries->tpm_nvindex_entry == NULL)) {
+	tpm_nv_index_entries->nvIndexCount = 0;
+    }
     /* immediately after allocating, initialize so that _Delete is safe even on a _Load error */
     for (i = 0 ; (rc == 0) && (i < tpm_nv_index_entries->nvIndexCount) ; i++) {
 	TPM_NVDataSensitive_Init(&(tpm_nv_index_entries->tpm_nvindex_entry[i]));
