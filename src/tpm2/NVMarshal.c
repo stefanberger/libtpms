@@ -2440,6 +2440,18 @@ HASH_STATE_Unmarshal(HASH_STATE *data, BYTE **buffer, INT32 *size)
         rc  = TPM_ALG_ID_Unmarshal(&data->hashAlg, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS) {
+        if (data->type != HASH_STATE_SMAC && data->hashAlg != 0 &&
+            !CryptHashIsValidAlg(data->hashAlg, TRUE)) {
+            TPMLIB_LogTPM2Error("HASH_STATE_Unmarshal: Invalid hashAlg 0x%02x\n",
+                                data->hashAlg);
+            /*
+             * State blobs from ~v0.6 may contain undefined values for hashAlg
+             * likely due to OBJECTs not having been cleared. Normalize hashAlg.
+             */
+            data->hashAlg = 0;
+        }
+    }
+    if (rc == TPM_RC_SUCCESS) {
         if (data->type == HASH_STATE_SMAC && data->hashAlg != 0) {
             TPMLIB_LogTPM2Error("HASH_STATE_Unmarshal: HASH_STATE_SMAC requires "
                                 "hashAlg 0, got 0x%02x\n", data->hashAlg);
