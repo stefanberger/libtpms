@@ -192,6 +192,7 @@ ASN1GetBitStringValue(
     inputBits = (8 * length) - shift;
     // the shift count has to make sense
     VERIFY((shift < 8) && ((length > 0) || (shift == 0)));
+    VERIFY(inputBits <= 32);
     // if there are any bytes left
     for(; length > 1; length--)
 	{
@@ -206,7 +207,7 @@ ASN1GetBitStringValue(
 	    // for the last octet, just shift the accumulated value enough to
 	    // accept the significant bits in the last octet and shift the last
 	    // octet down
-	    VERIFY(((value & (0xFF000000 << (8 - shift)))) == 0);
+	    VERIFY(((value & ((UINT32)0xFF000000 << shift))) == 0);
 	    value = (value << (8 - shift)) + (NEXT_OCTET(ctx) >> shift);
 	    
 	}
