@@ -5079,7 +5079,8 @@ INDEX_ORDERLY_RAM_Unmarshal(void *array, size_t array_size,
                 break;
             }
         }
-        if (offset + sizeof(NV_RAM_HEADER) > array_size) {
+        if (rc == TPM_RC_SUCCESS &&
+            offset + sizeof(NV_RAM_HEADER) > array_size) {
             offset += sizeof(NV_RAM_HEADER);
             goto exit_size;
         }
@@ -5092,7 +5093,8 @@ INDEX_ORDERLY_RAM_Unmarshal(void *array, size_t array_size,
         if (rc == TPM_RC_SUCCESS) {
             rc = UINT16_Unmarshal(&datasize, buffer, size);
         }
-        if (offset + sizeof(NV_RAM_HEADER) + datasize > array_size) {
+        if (rc == TPM_RC_SUCCESS &&
+            offset + sizeof(NV_RAM_HEADER) + datasize > array_size) {
             offset += sizeof(NV_RAM_HEADER) + datasize;
             goto exit_size;
         }
