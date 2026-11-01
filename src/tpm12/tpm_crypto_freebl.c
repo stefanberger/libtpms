@@ -1234,7 +1234,13 @@ static TPM_RESULT TPM_PKCS1_PaddingType1Check(uint32_t *padLength,
 	    break;
 	}
     }
-    /* check for 0x00 byte */
+    /* check for 0x00 byte; the 0xff loop above may have consumed the entire input */
+    if (rc == 0) {
+	if (*padLength >= inputLength) {
+	    printf("TPM_PKCS1_PaddingType1Check: Error, missing 0x00 byte\n");
+	    rc = TPM_ENCRYPT_ERROR;
+	}
+    }
     if (rc == 0) {
 	if (input[*padLength] != 0x00) {
 	    printf("TPM_PKCS1_PaddingType1Check: Error, byte %u %02x not 0x00\n",
