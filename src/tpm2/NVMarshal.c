@@ -3819,6 +3819,27 @@ skip_pcr:
     if (rc == TPM_RC_SUCCESS) {
         rc = UINT32_Unmarshal((UINT32 *)&s_freeSessionSlots, buffer, size);
     }
+    /* s_freeSessionSlots must be consistent with the occupied session slots */
+    if (rc == TPM_RC_SUCCESS) {
+        int occupied = 0;
+
+        for (i = 0; i < ARRAY_SIZE(s_sessions); i++) {
+            if (s_sessions[i].occupied)
+                occupied++;
+        }
+        if (s_freeSessionSlots != MAX_LOADED_SESSIONS - occupied) {
+            TPMLIB_LogTPM2Error("Volatile state: Bad value for "
+                                "s_freeSessionSlots; expected %d, got %d - adjusting\n",
+                                MAX_LOADED_SESSIONS - occupied,
+                                s_freeSessionSlots);
+            /*
+             * swtpm's test case test_tpm2_ctrlchannel2 has a bad
+             * value for s_freeSessionSlots -- not sure where it comes from.
+             * Adjust the s_freeSessionSlots here.
+             */
+            s_freeSessionSlots = MAX_LOADED_SESSIONS - occupied;
+        }
+    }
 #endif
 skip_session:
 
