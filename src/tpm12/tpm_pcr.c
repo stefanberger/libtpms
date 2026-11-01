@@ -3628,8 +3628,8 @@ TPM_RESULT TPM_Process_PcrReset(tpm_state_t *tpm_state,
     uint16_t			sizeOfSelect = 0;	/* from pcrSelection input parameter */
 
     /* output parameters */
-    uint16_t		outParamStart;	/* starting point of outParam's */
-    uint16_t		outParamEnd;	/* ending point of outParam's */
+    uint32_t		outParamStart;	/* starting point of outParam's */
+    uint32_t		outParamEnd;	/* ending point of outParam's */
     TPM_DIGEST		outParamDigest;
 
     printf("TPM_Process_PcrReset: Ordinal Entry\n");
