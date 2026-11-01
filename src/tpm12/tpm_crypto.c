@@ -2912,9 +2912,11 @@ TPM_RESULT TPM_SymmetricKeyData_Decrypt(unsigned char **decrypt_data,   /* outpu
     
     printf(" TPM_SymmetricKeyData_Decrypt: Length %u\n", encrypt_length);
     /* sanity check encrypted length; CBC requires a whole number of blocks,
-       otherwise AES_cbc_encrypt() reads past the end of the input buffer */
+       otherwise AES_cbc_encrypt() reads past the end of the input buffer. A zero length must be
+       rejected here, since TPM_Malloc() treats it as a fatal error. */
     if (rc == 0) {
-        if ((encrypt_length % TPM_AES_BLOCK_SIZE) != 0) {
+        if ((encrypt_length < TPM_AES_BLOCK_SIZE) ||
+            ((encrypt_length % TPM_AES_BLOCK_SIZE) != 0)) {
             printf("TPM_SymmetricKeyData_Decrypt: Error, bad length\n");
             rc = TPM_DECRYPT_ERROR;
         }
