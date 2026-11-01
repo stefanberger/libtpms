@@ -475,9 +475,13 @@ ASN1PushInteger(
 		BYTE                *integer        // IN: big-endian integer
 		)
 {
+    VERIFY(iLen > 0 && integer != NULL);
     // no leading 0's
-    while((*integer == 0) && (--iLen > 0))
-	integer++;
+    while((iLen > 1) && (*integer == 0))
+	{
+	    integer++;
+	    iLen--;
+	}
     // Move the bytes to the buffer
     ASN1PushBytes(ctx, iLen, integer);
     // if needed, add a leading byte of 0 to make the number positive
@@ -487,6 +491,9 @@ ASN1PushInteger(
     // element is the sum of those octets and the adjusted input size.
     iLen +=  ASN1PushTagAndLength(ctx, ASN1_INTEGER, iLen);
     return iLen;
+ Error:
+    ctx->offset = -1;
+    return 0;
 }
 /* 10.2.23.3.14	ASN1PushOID() */
 /* This function is used to add an OID. An OID is 0x06 followed by a byte of size followed by size
@@ -500,7 +507,7 @@ ASN1PushOID(
 	    const BYTE                  *OID
 	    )
 {
-    if((*OID == ASN1_OBJECT_IDENTIFIER) && ((OID[1] & 0x80) == 0))
+    if((OID != NULL) && (*OID == ASN1_OBJECT_IDENTIFIER) && ((OID[1] & 0x80) == 0))
 	{
 	    return ASN1PushBytes(ctx, OID[1] + 2, OID);
 	}
