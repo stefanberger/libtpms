@@ -3082,7 +3082,7 @@ TPM_RESULT TPM_KeyHandleEntry_Store(TPM_STORE_BUFFER *sbuffer,
 void TPM_KeyHandleEntry_Delete(TPM_KEY_HANDLE_ENTRY *tpm_key_handle_entry)
 {
     if (tpm_key_handle_entry != NULL) {
-	if (tpm_key_handle_entry->handle != 0) {
+	if (tpm_key_handle_entry->key != NULL) {
 	    printf(" TPM_KeyHandleEntry_Delete: Deleting %08x\n", tpm_key_handle_entry->handle);
 	    TPM_Key_Delete(tpm_key_handle_entry->key);
 	    free(tpm_key_handle_entry->key);
