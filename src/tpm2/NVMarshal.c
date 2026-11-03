@@ -2788,9 +2788,14 @@ NV_TPMT_SENSITIVE_Unmarshal(TPMT_SENSITIVE *target, BYTE **buffer, INT32 *size)
 	    rc = TPMU_SENSITIVE_COMPOSITE_Unmarshal(&target->sensitive, buffer, size, target->sensitiveType);
 	    break;
 	default:
-            pAssert(target->authValue.t.size == 0);
-            pAssert(target->seedValue.t.size == 0);
-            pAssert(target->sensitiveType == TPM_ALG_ERROR);
+            if (target->authValue.t.size != 0 ||
+                target->seedValue.t.size != 0 ||
+                target->sensitiveType != TPM_ALG_ERROR) {
+                TPMLIB_LogTPM2Error("NV_TPMT_SENSITIVE: Unexpected data for "
+                                    "sensitiveType 0x%x\n",
+                                    target->sensitiveType);
+                rc = TPM_RC_BAD_PARAMETER;
+            }
 	    /* nothing do to do */
 	}
     }
