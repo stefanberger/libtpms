@@ -3622,6 +3622,13 @@ skip_accumulate_self_heal_timer_1:
     if (rc == TPM_RC_SUCCESS) {
         rc = UINT32_Unmarshal(&s_evictNvEnd, buffer, size); /* line 984 */
     }
+    /* s_evictNvEnd is the end of the evict/user NV area and must be inside NV */
+    if (rc == TPM_RC_SUCCESS &&
+        (s_evictNvEnd < NV_USER_DYNAMIC || s_evictNvEnd > NV_MEMORY_SIZE)) {
+        TPMLIB_LogTPM2Error("Volatile state: s_evictNvEnd %u is out of range\n",
+                            s_evictNvEnd);
+        rc = TPM_RC_BAD_PARAMETER;
+    }
 
     if (rc == TPM_RC_SUCCESS) {
         rc = UINT16_Unmarshal(&array_size, buffer, size);
