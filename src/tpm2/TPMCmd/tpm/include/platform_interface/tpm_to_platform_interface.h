@@ -82,6 +82,7 @@ LIB_EXPORT void _plat__ClockRateAdjust(_plat__ClockAdjustStep adjustment);
 					// libtpms: added begin
 #include <time.h>
 void ClockAdjustPostResume(UINT64 backthen, BOOL timesAreRealtime);
+BOOL ClockAdjustRateIsValid(unsigned int rate);
 uint64_t ClockGetTime(clockid_t clk_id);
 					// libtpms: added end
 

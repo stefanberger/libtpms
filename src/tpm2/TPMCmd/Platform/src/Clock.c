@@ -64,6 +64,15 @@ ClockAdjustPostResume(UINT64 backthen, BOOL timesAreRealtime)
         s_suspendedElapsedTime += timediff;
     }
 }
+
+/* ClockAdjustRateIsValid -- check whether the clock adjust rate is in the range
+ * that _plat__ClockRateAdjust() would permit; it is used as a divisor */
+BOOL
+ClockAdjustRateIsValid(unsigned int rate)
+{
+    return rate >= CLOCK_NOMINAL - CLOCK_ADJUST_LIMIT &&
+           rate <= CLOCK_NOMINAL + CLOCK_ADJUST_LIMIT;
+}
 /* libtpms added end */
 
 //** Simulator Functions

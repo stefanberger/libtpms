@@ -4169,6 +4169,12 @@ skip_hardware_clock:
     if (rc == TPM_RC_SUCCESS) {
        rc = UINT32_Unmarshal(&s_adjustRate, buffer, size);
     }
+    /* s_adjustRate is used as divisor in _plat__TimerRead */
+    if (rc == TPM_RC_SUCCESS && !ClockAdjustRateIsValid(s_adjustRate)) {
+        TPMLIB_LogTPM2Error("Volatile state: s_adjustRate %u is out of range\n",
+                            s_adjustRate);
+        rc = TPM_RC_BAD_PARAMETER;
+    }
     if (rc == TPM_RC_SUCCESS) {
         rc = UINT64_Unmarshal(&backthen, buffer, size);
     }
