@@ -4457,6 +4457,13 @@ skip_num_policy_pcr_group:
         rc = TPM_ALG_ID_Unmarshal(&data->auditHashAlg, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS) {
+        if (!CryptHashIsValidAlg(data->auditHashAlg, FALSE)) {
+            TPMLIB_LogTPM2Error("PERSISTENT_DATA: Invalid auditHashAlg 0x%x\n",
+                                data->auditHashAlg);
+            rc = TPM_RC_BAD_PARAMETER;
+        }
+    }
+    if (rc == TPM_RC_SUCCESS) {
         rc = UINT64_Unmarshal(&data->auditCounter, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS) {
