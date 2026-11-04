@@ -3140,6 +3140,13 @@ SESSION_Unmarshal(SESSION *data, BYTE **buffer, INT32 *size)
         rc = UINT16_Unmarshal(&data->authHashAlg, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS) {
+        if (!CryptHashIsValidAlg(data->authHashAlg, FALSE)) {
+            TPMLIB_LogTPM2Error("SESSION: Invalid authHashAlg 0x%x\n",
+                                data->authHashAlg);
+            rc = TPM_RC_BAD_PARAMETER;
+        }
+    }
+    if (rc == TPM_RC_SUCCESS) {
         rc = UINT8_Unmarshal(&data->commandLocality, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS) {
