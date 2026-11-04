@@ -2567,6 +2567,18 @@ HASH_STATE_Unmarshal(HASH_STATE *data, BYTE **buffer, INT32 *size)
         }
     }
     if (rc == TPM_RC_SUCCESS) {
+        if ((data->type == HASH_STATE_HASH || data->type == HASH_STATE_HMAC) &&
+            data->hashAlg == 0) {
+            /*
+             * A hash or HMAC state requires a valid hashAlg (or TPM_ALG_NULL),
+             * otherwise CryptDigestUpdate() and HashEnd() would call the NULL
+             * function pointers of NULL_Def. Such a state cannot have been in
+             * use; treat it as empty, like other undefined data in ~v0.6 blobs.
+             */
+            data->type = HASH_STATE_EMPTY;
+        }
+    }
+    if (rc == TPM_RC_SUCCESS) {
         if (data->type == HASH_STATE_SMAC && data->hashAlg != 0) {
             TPMLIB_LogTPM2Error("HASH_STATE_Unmarshal: HASH_STATE_SMAC requires "
                                 "hashAlg 0, got 0x%02x\n", data->hashAlg);
