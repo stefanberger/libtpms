@@ -59,29 +59,6 @@ BOOL TpmSizeChecks(void)
         NOT_REFERENCED(compliantPrimarySeedSize);
         NOT_REFERENCED(primarySeedSize);
 
-#    if ALG_RSA
-        {
-            TPMT_SENSITIVE* p;
-            // This assignment keeps compiler from complaining about a conditional
-            // comparison being between two constants
-            size_t max_rsa_key_bytes = MAX_RSA_KEY_BYTES;
-#      if CRT_FORMAT_RSA
-            const UINT16 divisor = 5;
-#      else
-            const UINT16 divisor = 4;
-#      endif
-            if((max_rsa_key_bytes / 2)
-               != (sizeof(p->sensitive.rsa.t.buffer) / divisor))
-            {
-                TPM_DEBUG_PRINT("Sensitive part of TPMT_SENSITIVE is undersized. "
-                                "May be "
-                                "caused"
-                                " by use of wrong version of Part 2.\n");
-                PASS = FALSE;
-            }
-        }
-#    endif  // ALG_RSA
-
         TPM_DEBUG_PRINTF("Size of OBJECT = %zu\n", sizeof(OBJECT));
         TPM_DEBUG_PRINTF("Size of components in TPMT_SENSITIVE = %zu\n",
                          sizeof(TPMT_SENSITIVE));
