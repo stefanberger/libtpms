@@ -2334,6 +2334,10 @@ TPM_RC TPMS_TAGGED_PCR_SELECT_MarshalUnmarshal(
     // support unmarshalling.
     RETURN_IF_NOT_SUCCESS(
         UINT8_MarshalUnmarshal(&(target->sizeofSelect), buffer, size, TRUE));
+    if(target->sizeofSelect > ARRAYSIZE(target->pcrSelect))
+    {
+        return TPM_RC_VALUE;
+    }
     RETURN_IF_NOT_SUCCESS(BYTE_Array_MarshalUnmarshal((BYTE*)&(target->pcrSelect),
                                                       buffer,
                                                       size,
@@ -2432,6 +2436,10 @@ TPM_RC TPML_CCA_MarshalUnmarshal(
 
     RETURN_IF_NOT_SUCCESS(
         UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > ARRAYSIZE(target->commandAttributes))
+    {
+        return TPM_RC_SIZE;
+    }
     RETURN_IF_NOT_SUCCESS(
         TPMA_CC_Array_MarshalUnmarshal((TPMA_CC*)&(target->commandAttributes),
                                        buffer,
@@ -2472,6 +2480,10 @@ TPM_RC TPML_HANDLE_MarshalUnmarshal(
 
     RETURN_IF_NOT_SUCCESS(
         UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > ARRAYSIZE(target->handle))
+    {
+        return TPM_RC_SIZE;
+    }
     RETURN_IF_NOT_SUCCESS(TPM_HANDLE_Array_MarshalUnmarshal(
         (TPM_HANDLE*)&(target->handle), buffer, size, marshal, (INT32)target->count));
 
@@ -2561,6 +2573,10 @@ TPM_RC TPML_ALG_PROPERTY_MarshalUnmarshal(
 
     RETURN_IF_NOT_SUCCESS(
         UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > ARRAYSIZE(target->algProperties))
+    {
+        return TPM_RC_SIZE;
+    }
     RETURN_IF_NOT_SUCCESS(TPMS_ALG_PROPERTY_Array_MarshalUnmarshal(
         (TPMS_ALG_PROPERTY*)&(target->algProperties),
         buffer,
@@ -2579,6 +2595,10 @@ TPM_RC TPML_TAGGED_TPM_PROPERTY_MarshalUnmarshal(
 
     RETURN_IF_NOT_SUCCESS(
         UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > ARRAYSIZE(target->tpmProperty))
+    {
+        return TPM_RC_SIZE;
+    }
     RETURN_IF_NOT_SUCCESS(TPMS_TAGGED_PROPERTY_Array_MarshalUnmarshal(
         (TPMS_TAGGED_PROPERTY*)&(target->tpmProperty),
         buffer,
@@ -2597,6 +2617,10 @@ TPM_RC TPML_TAGGED_PCR_PROPERTY_MarshalUnmarshal(
 
     RETURN_IF_NOT_SUCCESS(
         UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > ARRAYSIZE(target->pcrProperty))
+    {
+        return TPM_RC_SIZE;
+    }
     RETURN_IF_NOT_SUCCESS(TPMS_TAGGED_PCR_SELECT_Array_MarshalUnmarshal(
         (TPMS_TAGGED_PCR_SELECT*)&(target->pcrProperty),
         buffer,
@@ -2615,6 +2639,10 @@ TPM_RC TPML_ECC_CURVE_MarshalUnmarshal(
 
     RETURN_IF_NOT_SUCCESS(
         UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > ARRAYSIZE(target->eccCurves))
+    {
+        return TPM_RC_SIZE;
+    }
     RETURN_IF_NOT_SUCCESS(
         TPM_ECC_CURVE_Array_MarshalUnmarshal((TPM_ECC_CURVE*)&(target->eccCurves),
                                              buffer,
@@ -2633,6 +2661,10 @@ TPM_RC TPML_TAGGED_POLICY_MarshalUnmarshal(
 
     RETURN_IF_NOT_SUCCESS(
         UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > ARRAYSIZE(target->policies))
+    {
+        return TPM_RC_SIZE;
+    }
     RETURN_IF_NOT_SUCCESS(TPMS_TAGGED_POLICY_Array_MarshalUnmarshal(
         (TPMS_TAGGED_POLICY*)&(target->policies),
         buffer,
@@ -2651,6 +2683,10 @@ TPM_RC TPML_ACT_DATA_MarshalUnmarshal(
 
     RETURN_IF_NOT_SUCCESS(
         UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > ARRAYSIZE(target->actData))
+    {
+        return TPM_RC_SIZE;
+    }
     RETURN_IF_NOT_SUCCESS(
         TPMS_ACT_DATA_Array_MarshalUnmarshal((TPMS_ACT_DATA*)&(target->actData),
                                              buffer,
@@ -2670,6 +2706,10 @@ TPM_RC TPML_PUB_KEY_MarshalUnmarshal(
 
     RETURN_IF_NOT_SUCCESS(
         UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > ARRAYSIZE(target->pubKeys))
+    {
+        return TPM_RC_SIZE;
+    }
     RETURN_IF_NOT_SUCCESS(
         TPM2B_PUBLIC_Array_FlaggedMarshalUnmarshal((TPM2B_PUBLIC*)&(target->pubKeys),
                                                    buffer,
@@ -2689,6 +2729,10 @@ TPM_RC TPML_SPDM_SESSION_INFO_MarshalUnmarshal(
 
     RETURN_IF_NOT_SUCCESS(
         UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > ARRAYSIZE(target->spdmSessionInfo))
+    {
+        return TPM_RC_SIZE;
+    }
     RETURN_IF_NOT_SUCCESS(TPMS_SPDM_SESSION_INFO_Array_MarshalUnmarshal(
         (TPMS_SPDM_SESSION_INFO*)&(target->spdmSessionInfo),
         buffer,
