@@ -99,7 +99,7 @@
 // Defines for RSA Asymmetric Algorithms
 //***********************************************
 #define ALG_RSA                     ALG_YES
-#define     RSA_1024                        (YES * ALG_RSA)
+#define     RSA_1024                        (YES * ALG_RSA) /* libtpms: keep enabled for backwards compatibility */
 #define     RSA_2048                        (YES * ALG_RSA)
 #define     RSA_3072                        (YES * ALG_RSA)
 #define     RSA_4096                        (YES * ALG_RSA) /* since libtpms v0.11 stateFormatLevel 8 */
