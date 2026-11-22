@@ -47,7 +47,11 @@ LIB_EXPORT void _plat__RunCommand(
 #if ALLOW_FORCE_FAILURE_MODE
     if(_plat_internal_IsForceFailureMode())
     {
+#  if FAIL_TRACE
         _plat__Fail(__func__, __LINE__, 0xFFFFFFFFFFFFFFFF, FATAL_ERROR_FORCED);
+#  else
+        _plat__Fail(0xFFFFFFFFFFFFFFFF, FATAL_ERROR_FORCED);
+#  endif
     }
 #endif
 

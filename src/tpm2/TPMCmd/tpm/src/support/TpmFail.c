@@ -182,7 +182,11 @@ NORETURN_IF_LONGJMP void EnterFailureMode(
     //
     // The general expectation is for the platform to ignore this and not update
     // the failure data if the platform is already in failure
+#if FAIL_TRACE
     _plat__Fail(function, line, locationCode, failureCode);
+#else
+    _plat__Fail(locationCode, failureCode);
+#endif
 }
 
 								// libtpms added begin
