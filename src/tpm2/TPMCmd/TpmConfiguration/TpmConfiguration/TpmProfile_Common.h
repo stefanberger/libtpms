@@ -129,7 +129,9 @@
 #define     ALG_EDDSA                       (NO  * ALG_ECC)
 #define     ALG_EDDSA_PH                    (NO  * ALG_ECC)
 
-#define     ECC_NIST_P192                   (YES * ALG_ECC)
+// "For legacy use only", per
+// https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-186.pdf
+#define     ECC_NIST_P192                   (YES * ALG_ECC) // libtpms: keep for backwards compatibility
 #define     ECC_NIST_P224                   (YES * ALG_ECC)
 #define     ECC_NIST_P256                   (YES * ALG_ECC)
 #define     ECC_NIST_P384                   (YES * ALG_ECC)
