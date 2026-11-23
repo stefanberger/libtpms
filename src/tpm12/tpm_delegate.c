@@ -3484,7 +3484,9 @@ TPM_RESULT TPM_Process_DelegateUpdateVerification(tpm_state_t *tpm_state,
 		TPM_DelegateTable_GetValidRow(&d1DelegateTableRow,
 					      &(tpm_state->tpm_permanent_data.delegateTable),
 					      d1DelegateIndex);
-	    familyID = d1DelegateTableRow->pub.familyID;
+	    if (returnCode == TPM_SUCCESS) {
+		familyID = d1DelegateTableRow->pub.familyID;
+	    }
 	}
 	/* if inputData is a blob */
 	else {
