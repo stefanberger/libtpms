@@ -96,12 +96,12 @@ TPM2_PCR_Event(PCR_Event_In*  in,  // IN: input parameter list
 
     // Internal Data Update
 
-    out->digests.count = HASH_COUNT;
+    out->digests.count = gp.pcrAllocated.count;
 
     // Iterate supported PCR bank algorithms to extend
-    for(i = 0; i < HASH_COUNT; i++)
+    for(i = 0; i < gp.pcrAllocated.count; i++)
     {
-        TPM_ALG_ID hash                 = CryptoHash_GetAlgByIndex(i);
+        TPM_ALG_ID hash                 = gp.pcrAllocated.pcrSelections[i].hash;
         out->digests.digests[i].hashAlg = hash;
         size                            = CryptoHash_HashStart(&hashState, hash);
         CryptoCommon_DigestUpdate2B(&hashState, &in->eventData.b);
