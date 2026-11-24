@@ -19,10 +19,10 @@
 // This is an alias for memmove. This is used in place of memcpy because
 // some of the moves may overlap and rather than try to make sure that
 // memmove is used when necessary, it is always used.
-void MemoryCopy(void* dest, const void* src, int sSize)
+void MemoryCopy(void* dest, const void* src, size_t size)
 {
     if(dest != src)
-        memmove(dest, src, sSize);
+        memmove(dest, src, size);
 }
 
 //*** MemoryEqual()
@@ -54,15 +54,15 @@ BOOL MemoryEqual(const void*  buffer1,  // IN: compare buffer1
 // This function returns the number of octets in the data buffer of the TPM2B.
 LIB_EXPORT INT16 MemoryCopy2B(TPM2B*       dest,    // OUT: receiving TPM2B
                               const TPM2B* source,  // IN: source TPM2B
-                              unsigned int dSize  // IN: size of the receiving buffer
+                              unsigned int size  // IN: size of the receiving buffer
 )
 {
     pAssert_ZERO(dest != NULL);
     dest->size = 0;
     if(source != NULL)
     {
-        NOT_REFERENCED(dSize);  // if pAsserts compiled out.
-        pAssert_ZERO(source->size <= dSize);
+        NOT_REFERENCED(size);  // if pAsserts compiled out.
+        pAssert_ZERO(source->size <= size);
         MemoryCopy(dest->buffer, source->buffer, source->size);
         dest->size = source->size;
     }

@@ -12,7 +12,7 @@
 // This is an alias for memmove. This is used in place of memcpy because
 // some of the moves may overlap and rather than try to make sure that
 // memmove is used when necessary, it is always used.
-void MemoryCopy(void* dest, const void* src, int sSize);
+void MemoryCopy(void* dest, const void* src, size_t size);
 
 //*** MemoryEqual()
 // This function indicates if two buffers have the same values in the indicated
@@ -32,7 +32,7 @@ BOOL MemoryEqual(const void*  buffer1,  // IN: compare buffer1
 // This function returns the number of octets in the data buffer of the TPM2B.
 LIB_EXPORT INT16 MemoryCopy2B(TPM2B*       dest,    // OUT: receiving TPM2B
                               const TPM2B* source,  // IN: source TPM2B
-                              unsigned int dSize  // IN: size of the receiving buffer
+                              unsigned int size  // IN: size of the receiving buffer
 );
 
 //*** MemoryConcat2B()
