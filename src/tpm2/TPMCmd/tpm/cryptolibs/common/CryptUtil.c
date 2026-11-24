@@ -1836,15 +1836,15 @@ BOOL CryptoCommon_SelectSymDefObject(
             break;
 #endif  // ALG_AES
 #if ALG_SM4
-        case TPM_ALG_SM4:	// libtpms changed from ALG_SM4
+        case TPM_ALG_SM4:
             symDefObject->keyBits.sm4 = objectSym->keyBits.sm4;
             break;
-#endif  // ALG_SM2
+#endif  // ALG_SM4
 #if ALG_CAMELLIA
-        case TPM_ALG_CAMELLIA:	// libtpms changed from ALG_CAMELLIA
+        case TPM_ALG_CAMELLIA:
             symDefObject->keyBits.camellia = objectSym->keyBits.camellia;
             break;
-#endif  // ALG_SM2
+#endif  // ALG_CAMELLIA
 #if ALG_TDES		// libtpms added begin
         case TPM_ALG_TDES:
             symDefObject->keyBits.tdes = objectSym->keyBits.tdes;
