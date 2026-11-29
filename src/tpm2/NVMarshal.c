@@ -1150,6 +1150,22 @@ skip_future_versions:
     return rc;
 }
 
+/*
+ * Check the hash algorithm of a hierarchy's authPolicy that was read from
+ * the state. It must be TPM_ALG_NULL or an implemented hash algorithm. The
+ * value 0 is also accepted since the data is zero-initialized until
+ * TPM2_Startup() (or TPM2_SetPrimaryPolicy()) sets it to a defined value.
+ */
+static TPM_RC
+HierarchyPolicyAlg_Check(TPM_ALG_ID alg, const char *name)
+{
+    if (alg != 0 && !CryptHashIsValidAlg(alg, TRUE)) {
+        TPMLIB_LogTPM2Error("%s: Invalid hash algorithm 0x%x\n", name, alg);
+        return TPM_RC_BAD_PARAMETER;
+    }
+    return TPM_RC_SUCCESS;
+}
+
 #define STATE_CLEAR_DATA_MAGIC  0x98897667
 #define STATE_CLEAR_DATA_VERSION 2
 
@@ -1203,6 +1219,9 @@ STATE_CLEAR_DATA_Unmarshal(STATE_CLEAR_DATA *data, BYTE **buffer, INT32 *size)
     }
     if (rc == TPM_RC_SUCCESS) {
         rc = UINT16_Unmarshal(&data->platformAlg, buffer, size);
+    }
+    if (rc == TPM_RC_SUCCESS) {
+        rc = HierarchyPolicyAlg_Check(data->platformAlg, "STATE_CLEAR_DATA platformAlg");
     }
     if (rc == TPM_RC_SUCCESS) {
         rc = TPM2B_DIGEST_Unmarshal(&data->platformPolicy, buffer, size);
@@ -4257,10 +4276,19 @@ PERSISTENT_DATA_Unmarshal(PERSISTENT_DATA *data, BYTE **buffer, INT32 *size)
         rc = TPM_ALG_ID_Unmarshal(&data->ownerAlg, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS) {
+        rc = HierarchyPolicyAlg_Check(data->ownerAlg, "PERSISTENT_DATA ownerAlg");
+    }
+    if (rc == TPM_RC_SUCCESS) {
         rc = TPM_ALG_ID_Unmarshal(&data->endorsementAlg, buffer, size);
     }
     if (rc == TPM_RC_SUCCESS) {
+        rc = HierarchyPolicyAlg_Check(data->endorsementAlg, "PERSISTENT_DATA endorsementAlg");
+    }
+    if (rc == TPM_RC_SUCCESS) {
         rc = TPM_ALG_ID_Unmarshal(&data->lockoutAlg, buffer, size);
+    }
+    if (rc == TPM_RC_SUCCESS) {
+        rc = HierarchyPolicyAlg_Check(data->lockoutAlg, "PERSISTENT_DATA lockoutAlg");
     }
     if (rc == TPM_RC_SUCCESS) {
         rc = TPM2B_DIGEST_Unmarshal(&data->ownerPolicy, buffer, size);
