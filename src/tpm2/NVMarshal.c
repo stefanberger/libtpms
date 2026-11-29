@@ -3376,6 +3376,19 @@ VolatileState_Unmarshal(BYTE **buffer, INT32 *size)
     if (rc == TPM_RC_SUCCESS) {
         rc = TPM_HANDLE_Unmarshal(&g_exclusiveAuditSession, buffer, size); /* line 423 */
     }
+    /* g_exclusiveAuditSession must be unassigned (0 if never set) or the
+       handle of a session whose index is within the contextArray */
+    if (rc == TPM_RC_SUCCESS &&
+        g_exclusiveAuditSession != 0 &&
+        g_exclusiveAuditSession != TPM_RH_UNASSIGNED &&
+        ((HandleGetType(g_exclusiveAuditSession) != TPM_HT_HMAC_SESSION &&
+          HandleGetType(g_exclusiveAuditSession) != TPM_HT_POLICY_SESSION) ||
+         (g_exclusiveAuditSession & HR_HANDLE_MASK) >= MAX_ACTIVE_SESSIONS)) {
+        TPMLIB_LogTPM2Error("Volatile state: Bad value for "
+                            "g_exclusiveAuditSession: 0x%08x\n",
+                            g_exclusiveAuditSession);
+        rc = TPM_RC_BAD_PARAMETER;
+    }
     if (rc == TPM_RC_SUCCESS) {
         rc = UINT64_Unmarshal(&g_time, buffer, size); /* line 426 */
     }
@@ -3724,6 +3737,16 @@ skip_pcr:
     /* s_oldestSavedSession: */
     if (rc == TPM_RC_SUCCESS) {
         rc = UINT32_Unmarshal(&s_oldestSavedSession, buffer, size);
+    }
+    /* s_oldestSavedSession is an index into contextArray or the value
+       MAX_ACTIVE_SESSIONS + 1 indicating that no context is saved */
+    if (rc == TPM_RC_SUCCESS &&
+        s_oldestSavedSession >= MAX_ACTIVE_SESSIONS &&
+        s_oldestSavedSession != MAX_ACTIVE_SESSIONS + 1) {
+        TPMLIB_LogTPM2Error("Volatile state: Bad value for "
+                            "s_oldestSavedSession: %u\n",
+                            s_oldestSavedSession);
+        rc = TPM_RC_BAD_PARAMETER;
     }
     /* s_freeSessionSlots: */
     if (rc == TPM_RC_SUCCESS) {
