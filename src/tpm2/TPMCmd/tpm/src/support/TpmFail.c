@@ -194,7 +194,7 @@ void TpmLogFailure(
 	      int              code
 	      )
 {
-    TPMLIB_LogTPM2Error("Entering failure mode; code: %d"
+    TPMLIB_LogPrintfA(~0, "libtpms/tpm2: Entering failure mode; code: %d"
 #if FAIL_TRACE
     ", location: %s line %d"
 #endif
