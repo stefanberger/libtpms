@@ -2082,7 +2082,9 @@ TPM_RESULT TPM_Sha1Context_Load(void **context,
     size_t 	i;
     SHA_CTX 	*sha_ctx = NULL;	/* initialize to silence hopefully bogus gcc 4.4.4
 					   warning */
-    TPM_BOOL	contextPresent;		/* is there a context to be loaded */
+    TPM_BOOL	contextPresent = FALSE;	/* is there a context to be loaded */
+
+    *context = NULL;
 
     printf(" TPM_Sha1Context_Load: OpenSSL\n");
     /* TPM_Sha1Context_Store() stored a flag to indicate whether a context should be stored */
