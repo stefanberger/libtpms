@@ -44,3 +44,8 @@ EXTRA_DIST = \
 pkgconfig_DATA = libtpms.pc
 
 DISTCHECK_CONFIGURE_FLAGS = --with-openssl --with-tpm2
+
+cppcheck:
+	@cd src && $(MAKE) $(AM_MAKEFLAGS) $@
+
+.PHONY: cppcheck
