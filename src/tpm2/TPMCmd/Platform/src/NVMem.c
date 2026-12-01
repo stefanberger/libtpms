@@ -95,7 +95,9 @@ static long NvFileSize(int leaveAt)
             filePos = 0;
             /* fall through */
         case SEEK_CUR:
-            assert(fseek(s_NvFile, filePos, SEEK_SET) == 0); // libtpms: added assert
+            fseek_result = fseek(s_NvFile, filePos, SEEK_SET);	// libtpms changed
+            NOT_REFERENCED(fseek_result);			// libtpms added
+            assert(fseek_result == 0);				// libtpms added
             break;
         case SEEK_END:
             break;
@@ -240,6 +242,7 @@ LIB_EXPORT void _plat__NVDisable(
     if(NULL != s_NvFile)
     {
         fclose(s_NvFile);  // Close NV file
+        s_NvFile = NULL;   // libtpms added
         // Alternative to deleting the file is to set its size to 0. This will not
         // match the NV size so the TPM will need to be remanufactured.
         if(delete)
