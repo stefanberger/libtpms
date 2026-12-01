@@ -35,7 +35,7 @@ typedef struct privateExponent
 } privateExponent;
 
 #define NEW_PRIVATE_EXPONENT(X) \
-    privateExponent  _##X;      \
+    privateExponent  _##X = { 0 }; /* libtpms changed */ \
     privateExponent* X = RsaInitializeExponent(&(_##X))
 
 					// libtpms added begin: keep old privateExponent
