@@ -461,6 +461,7 @@ EntityGetHierarchy(TPMI_DH_ENTITY handle  // IN :handle of entity
             // hierarchy for NV index
             {
                 NV_INDEX* nvIndex = NvGetIndexInfo(handle, NULL);
+                NV_INDEX tempNvIndex = {0};			// libtpms added: moved
                 if(nvIndex == NULL)
                 {
                     if(!_plat__IsNvVirtualIndex(handle))
@@ -469,7 +470,7 @@ EntityGetHierarchy(TPMI_DH_ENTITY handle  // IN :handle of entity
                     }
                     else
                     {
-                        NV_INDEX tempNvIndex = {0};
+                        // NV_INDEX tempNvIndex = {0};		// libtpms disabled
                         _plat__NvVirtual_PopulateNvIndexInfo(
                             handle, &tempNvIndex.publicArea, &tempNvIndex.authValue);
                         nvIndex = &tempNvIndex;

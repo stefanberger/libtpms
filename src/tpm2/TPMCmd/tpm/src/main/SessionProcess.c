@@ -341,11 +341,12 @@ static BOOL IsAuthValueAvailable(TPM_HANDLE    handle,        // IN: handle of e
                 NV_REF    locator;
                 NV_INDEX* nvIndex = NULL;
                 TPMA_NV   nvAttributes;
+                NV_INDEX  tempIndex = {0};		// libtpms added: moved
                 //
 
                 if(_plat__IsNvVirtualIndex(handle))
                 {
-                    NV_INDEX tempIndex = {0};
+                    //NV_INDEX tempIndex = {0};		// libtpms added: disabled
                     _plat__NvVirtual_PopulateNvIndexInfo(
                         handle, &tempIndex.publicArea, &tempIndex.authValue);
                     nvIndex = &tempIndex;
