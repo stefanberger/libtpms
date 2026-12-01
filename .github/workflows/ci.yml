@@ -57,6 +57,30 @@ jobs:
           fi
           exit 0
 
+  cppcheck:
+    runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:26.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run cppcheck
+        run: |
+          if ! type -P sudo; then
+            apt-get -y update
+            apt-get -y upgrade
+            apt-get -y install sudo git automake autoconf libtool pkgconf libssl-dev make g++ cppcheck
+          fi
+          ./autogen.sh --with-openssl --prefix=/usr --with-tpm2
+          make cppcheck
+      - name: Run cppcheck --disable-use-openssl-functions
+        run: |
+          ./autogen.sh --with-openssl --prefix=/usr --with-tpm2 --disable-use-openssl-functions
+          make cppcheck
+
   build-coveralls:
     runs-on: ubuntu-24.04
     container:
