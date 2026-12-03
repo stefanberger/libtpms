@@ -758,6 +758,33 @@ endif
 
 .PHONY: cppcheck
 
+#
+# clang-analyze: run the clang static analyzer (clang --analyze) on all
+# TPM 2 .c files, using the -I and -D flags that the TPM 2 library is
+# built with. All findings are shown but the target only fails if clang
+# itself fails (for example due to compile errors); analyzer warnings do
+# not cause a failure.
+#
+CLANG = clang
+CLANG_ANALYZE_OPTS = --analyze -Xclang -analyzer-output=text -o /dev/null
+
+# $(call clang_analyze_flags,CFLAGS) extracts the -I and -D flags from CFLAGS
+clang_analyze_flags = $(call cppcheck_flags,$(1))
+clang_analyze_common = $(CLANG) $(CLANG_ANALYZE_OPTS) $(DEFS) -I. \
+		       -include $(srcdir)/tpm_library_conf.h \
+		       $(DEFAULT_INCLUDES)
+
+
+clang-analyze:
+if WITH_TPM2
+	@printf '%s\n' $(addprefix $(srcdir)/,$(filter %.c,$(libtpms_tpm2_la_SOURCES))) | \
+	xargs -n1 -P $(shell nproc 2>/dev/null || echo 1) \
+		$(call clang_analyze_common) $(call clang_analyze_flags,$(libtpms_tpm2_la_CFLAGS)) 2>&1 || \
+	{ echo "clang-analyze: clang failed"; exit 1; }
+endif
+
+.PHONY: clang-analyze
+
 EXTRA_DIST = \
 	tpm12/tpm_crypto_freebl.c \
 	tpm12/tpm_crypto.c \

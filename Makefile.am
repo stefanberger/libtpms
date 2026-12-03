@@ -48,4 +48,7 @@ DISTCHECK_CONFIGURE_FLAGS = --with-openssl --with-tpm2
 cppcheck:
 	@cd src && $(MAKE) $(AM_MAKEFLAGS) $@
 
-.PHONY: cppcheck
+clang-analyze:
+	@cd src && $(MAKE) $(AM_MAKEFLAGS) $@
+
+.PHONY: cppcheck clang-analyze
