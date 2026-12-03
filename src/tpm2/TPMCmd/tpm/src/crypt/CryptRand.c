@@ -266,7 +266,7 @@ BOOL DRBG_GetEntropy(UINT32 requiredEntropy,  // IN: requested number of bytes o
         // Collect entropy
         // Note: In debug mode, the only "entropy" value ever returned
         // is the value of the self-test vector.
-        for(returnedEntropy = 1, obtainedEntropy = 0;
+        for(/*returnedEntropy = 1,*/ obtainedEntropy = 0;		// libtpms: returnedEntropy assigned in loop
             obtainedEntropy < requiredEntropy && !IsEntropyBad();
             obtainedEntropy += returnedEntropy)
         {

@@ -335,7 +335,7 @@ CommandDispatcher(COMMAND* command)
     // Could make this a loop to process output handles but there is only ever
     // one handle in the outputs (for now).
     type = *types++;
-    if((dType = (type & 0x7F)) < RESPONSE_PARAMETER_FIRST_TYPE)
+    if((/*dType = */(type & 0x7F)) < RESPONSE_PARAMETER_FIRST_TYPE)	// libtpms: dType never read
     {
         // The out->handle value was referenced as TPM_HANDLE in the
         // action code so it has to be properly aligned.

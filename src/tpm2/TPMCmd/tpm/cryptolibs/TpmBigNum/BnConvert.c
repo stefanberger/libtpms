@@ -120,7 +120,7 @@ LIB_EXPORT BOOL BnToBytes(bigConst  bn,
             *size = (NUMBYTES)requiredSize;
         pAssert(requiredSize <= *size);
         // Byte swap the number (not words but the whole value)
-        count = *size;
+        // count = *size;			// libtpms: deactivated since no reader
         // Start from the least significant word and offset to the most significant
         // byte which is in some high word
         pFrom = (BYTE*)(&bn->d[0]) + requiredSize - 1;
