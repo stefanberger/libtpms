@@ -114,14 +114,13 @@ X509ProcessExtensions(
 {
     ASN1UnmarshalContext ctx;
     ASN1UnmarshalContext extensionCtx;
-    INT16                length;
     UINT32               value;
     TPMA_OBJECT          attributes = object->publicArea.objectAttributes;
     //
     if(!ASN1UnmarshalContextInitialize(&ctx, extension->len, extension->buf)
-       || ((length = ASN1NextTag(&ctx)) < 0) || (ctx.tag != X509_EXTENSIONS))
+       || (ASN1NextTag(&ctx) < 0) || (ctx.tag != X509_EXTENSIONS))
         return TPM_RCS_VALUE;
-    if(((length = ASN1NextTag(&ctx)) < 0) || (ctx.tag != (ASN1_CONSTRUCTED_SEQUENCE)))
+    if((ASN1NextTag(&ctx) < 0) || (ctx.tag != (ASN1_CONSTRUCTED_SEQUENCE)))
         return TPM_RCS_VALUE;
 
     // Get the extension for the TPMA_OBJECT if there is one

@@ -160,7 +160,7 @@ BOOL MillerRabin(Crypt_Int* bnW, RAND_STATE* rand)
     // Since w is odd (w-1) is even so start at bit number 1 rather than 0
     // Get the number of bits in bnWm1 so that it doesn't have to be recomputed
     // on each iteration.
-    i = (int)(bnWm1->size * RADIX_BITS);
+    // i = (int)(bnWm1->size * RADIX_BITS);	// libtpms: deactivate due to no reader
     // Now find the largest power of 2 that divides w1
     for(a = 1; (a < (bnWm1->size * RADIX_BITS)) && (ExtMath_TestBit(bnWm1, a) == 0);
         a++)

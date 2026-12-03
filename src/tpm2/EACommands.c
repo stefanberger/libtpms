@@ -407,7 +407,7 @@ TPM2_PolicyCounterTimer(PolicyCounterTimer_In* in  // IN: input parameter list
 {
     SESSION*     session;
     TIME_INFO    infoData;  // data buffer of  TPMS_TIME_INFO
-    BYTE*        pInfoData = (BYTE*)&infoData;
+    BYTE*        pInfoData /*= (BYTE*)&infoData*/;	// libtpms: deactivate since no reader
     UINT16       infoDataSize;
     TPM_CC       commandCode = TPM_CC_PolicyCounterTimer;
     HASH_STATE   hashState;

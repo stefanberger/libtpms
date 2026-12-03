@@ -1391,7 +1391,7 @@ LIB_EXPORT TPM_RC CryptRsaGenerateKey(
     CRYPT_RSA_VAR(bnD);
     CRYPT_RSA_VAR(bnN);
     CRYPT_INT_WORD(bnPubExp);
-    UINT32 e = publicArea->parameters.rsaDetail.exponent;
+    UINT32 e /*= publicArea->parameters.rsaDetail.exponent*/;	// libtpms: variable re-initialized
     int    keySizeInBits;
     TPM_RC retVal = TPM_RC_NO_RESULT;
     NEW_PRIVATE_EXPONENT(Z);

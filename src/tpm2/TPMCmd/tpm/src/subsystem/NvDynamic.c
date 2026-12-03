@@ -138,7 +138,7 @@ static NV_REF NvGetEnd(void)
     //
     // Scan until the next address is 0
     while((currentAddr = NvNext(&iter, NULL)) != 0)
-        ;
+        (void)currentAddr;				// libtpms: reference unread variable
     return iter;
 }
 
@@ -412,7 +412,7 @@ static NV_RAM_REF NvRamGetEnd(void)
     //
     // Scan until the next address is 0
     while((currentAddr = NvRamNext(&iter, NULL)) != 0)
-        ;
+        (void)currentAddr;				// libtpms: reference unread variable
     return iter;
 }
 
@@ -447,6 +447,7 @@ static NV_RAM_REF NvRamGetIndex(TPMI_RH_NV_INDEX handle  // IN: NV handle
     //
     while((currentAddr = NvRamNext(&iter, &foundHandle)) != 0)
     {
+        (void)currentAddr;				// libtpms: reference unread variable
         if(handle == foundHandle)
             break;
     }
@@ -1634,6 +1635,7 @@ NvCapGetPersistent(TPMI_DH_OBJECT handle,  // IN: start handle
 
     while((currentAddr = NvNextEvict(&entityHandle, &iter)) != 0)
     {
+        (void)currentAddr;				// libtpms: reference unread variable
         // Ignore persistent handles that have values less than the input handle
         if(entityHandle < handle)
             continue;
@@ -1666,6 +1668,7 @@ BOOL NvCapGetOnePersistent(TPMI_DH_OBJECT handle)  // IN: handle
 
     while((currentAddr = NvNextEvict(&entityHandle, &iter)) != 0)
     {
+        (void)currentAddr;				// libtpms: reference unread variable
         if(entityHandle == handle)
         {
             return TRUE;
@@ -1703,6 +1706,7 @@ NvCapGetIndex(TPMI_DH_OBJECT handle,     // IN: start handle
 
     while((currentAddr = NvNextIndex(&nvHandle, &iter)) != 0)
     {
+        (void)currentAddr;				// libtpms: reference unread variable
         // Ignore index handles that have values less than the 'handle'
         if(nvHandle < handle)
             continue;
@@ -1737,6 +1741,7 @@ BOOL NvCapGetOneIndex(TPMI_DH_OBJECT handle)  // IN: handle
 
     while((currentAddr = NvNextIndex(&nvHandle, &iter)) != 0)
     {
+        (void)currentAddr;				// libtpms: reference unread variable
         if(nvHandle == handle)
         {
             return TRUE;
@@ -2018,7 +2023,7 @@ NvGetMaxCount(void)
     //
     // Find the end of list marker and initialize the NV Max Counter value.
     while((currentAddr = NvNext(&iter, NULL)) != 0)
-        ;
+        (void)currentAddr;				// libtpms: reference unread variable
     // 'iter' should be pointing at the end of list marker so read in the current
     // value of the s_maxCounter.
     NvRead(&maxCount, iter + sizeof(UINT32), sizeof(maxCount));
