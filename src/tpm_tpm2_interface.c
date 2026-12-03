@@ -606,7 +606,7 @@ static char *TPM2_GetInfo(enum TPMLIB_InfoFlags flags)
                             availableProfiles, "%s%s%s") < 0)
             goto error;
         free(fmt);
-        printed = true;
+        // printed = true; activate after appending below
     }
 
     /* nothing else to add */
