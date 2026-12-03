@@ -81,6 +81,30 @@ jobs:
           ./autogen.sh --with-openssl --prefix=/usr --with-tpm2 --disable-use-openssl-functions
           make cppcheck
 
+  clang-analyze:
+    runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:26.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run clang-analyze
+        run: |
+          if ! type -P sudo; then
+            apt-get -y update
+            apt-get -y upgrade
+            apt-get -y install sudo git automake autoconf libtool pkgconf libssl-dev make g++ clang clang-tools
+          fi
+          ./autogen.sh --with-openssl --prefix=/usr --with-tpm2
+          make clang-analyze
+      - name: Run clang-analyze --disable-use-openssl-functions
+        run: |
+          ./autogen.sh --with-openssl --prefix=/usr --with-tpm2 --disable-use-openssl-functions
+          make clang-analyze
+
   build-coveralls:
     runs-on: ubuntu-24.04
     container:
