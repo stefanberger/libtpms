@@ -785,6 +785,36 @@ endif
 
 .PHONY: clang-analyze
 
+#
+# clang-tidy: run clang-tidy on all TPM 2 .c files, using the -I and -D
+# flags that the TPM 2 library is built with. Warnings do not cause a
+# failure; only a failure of clang-tidy itself does.
+#
+# Only clang-analyzer-* is enabled, except for:
+# - security.insecureAPI.*: demands C11 Annex K functions (memset_s() etc.)
+# - optin.performance.Padding: struct layouts must not change
+# bugprone-* is not enabled since it is dominated by macro-related findings
+# (macro-parentheses, branch-clone) in the TPM 2 reference code.
+#
+CLANG_TIDY = clang-tidy
+CLANG_TIDY_CHECKS = clang-analyzer-*,\
+    -clang-analyzer-security.insecureAPI.*,\
+    -clang-analyzer-optin.performance.Padding
+CLANG_TIDY_OPTS = --quiet --checks='$(CLANG_TIDY_CHECKS)'
+
+clang-tidy:
+if WITH_TPM2
+	@printf '%s\n' $(addprefix $(srcdir)/,$(filter %.c,$(libtpms_tpm2_la_SOURCES))) | \
+	xargs -P $(shell nproc 2>/dev/null || echo 1) -I{} \
+		$(CLANG_TIDY) $(CLANG_TIDY_OPTS) {} -- \
+		$(DEFS) -I. $(DEFAULT_INCLUDES) \
+		-include $(srcdir)/tpm_library_conf.h \
+		$(call clang_analyze_flags,$(libtpms_tpm2_la_CFLAGS)) 2>&1 || \
+	{ echo "clang-tidy: clang-tidy failed"; exit 1; }
+endif
+
+.PHONY: clang-tidy
+
 EXTRA_DIST = \
 	tpm12/tpm_crypto_freebl.c \
 	tpm12/tpm_crypto.c \

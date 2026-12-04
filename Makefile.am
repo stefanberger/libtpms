@@ -51,4 +51,7 @@ cppcheck:
 clang-analyze:
 	@cd src && $(MAKE) $(AM_MAKEFLAGS) $@
 
-.PHONY: cppcheck clang-analyze
+clang-tidy:
+	@cd src && $(MAKE) $(AM_MAKEFLAGS) $@
+
+.PHONY: cppcheck clang-analyze clang-tidy
