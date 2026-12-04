@@ -1062,15 +1062,15 @@ UINT16 OSSLCryptKDFe(TPM_ALG_ID   hashAlg,  // IN: hash algorithm used in HMAC
     if (!ctx)
 	goto out;
 
-    if (label && label->size) {
+    if (label && label->size && buffer) {
 	memcpy(&buffer[offset], label->buffer, label->size);
 	offset += label->size;
     }
-    if (partyUInfo && partyUInfo->size) {
+    if (partyUInfo && partyUInfo->size && buffer) {
 	memcpy(&buffer[offset], partyUInfo->buffer, partyUInfo->size);
 	offset += partyUInfo->size;
     }
-    if (partyVInfo && partyVInfo->size)
+    if (partyVInfo && partyVInfo->size && buffer)
 	memcpy(&buffer[offset], partyVInfo->buffer, partyVInfo->size);
 
     *p++ = OSSL_PARAM_construct_utf8_string(OSSL_KDF_PARAM_DIGEST,
