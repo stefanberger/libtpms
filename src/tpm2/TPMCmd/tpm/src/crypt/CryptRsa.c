@@ -53,7 +53,7 @@ static privateExponent* RsaInitializeExponent(privateExponent* Z)
     //
     for(i = 0; i < 5; i++)
     {
-        bn[i] = (Crypt_Int*)&(Z->entries[i]);
+        bn[i] = (Crypt_Int*)&(Z->entries[i]);  // NOLINT(clang-analyzer-security.ArrayBound) libtpms: false positive
         ExtMath_Initialize_Int(bn[i], MAX_RSA_KEY_BITS / 2);
     }
     return Z;

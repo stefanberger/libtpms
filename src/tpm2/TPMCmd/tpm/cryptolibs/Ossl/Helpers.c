@@ -1027,7 +1027,7 @@ UINT16 OSSLCryptKDFe(TPM_ALG_ID   hashAlg,  // IN: hash algorithm used in HMAC
     size_t      offset = 0;
     EVP_KDF_CTX *ctx = NULL;
     EVP_KDF     *kdf;
-    char        *buffer;
+    char        *buffer = NULL;
     INT16       bytes;  // number of bytes to generate
     const char  *name;
 
@@ -1051,8 +1051,7 @@ UINT16 OSSLCryptKDFe(TPM_ALG_ID   hashAlg,  // IN: hash algorithm used in HMAC
     if (partyVInfo)
 	buffer_size += partyVInfo->size;
 
-    buffer = malloc(buffer_size);
-    if (!buffer)
+    if (buffer_size && (buffer = malloc(buffer_size)) == NULL)
 	return 0;
 
     kdf = EVP_KDF_fetch(NULL, OSSL_KDF_NAME_SSKDF, NULL);
@@ -1063,15 +1062,15 @@ UINT16 OSSLCryptKDFe(TPM_ALG_ID   hashAlg,  // IN: hash algorithm used in HMAC
     if (!ctx)
 	goto out;
 
-    if (label) {
+    if (label && label->size) {
 	memcpy(&buffer[offset], label->buffer, label->size);
 	offset += label->size;
     }
-    if (partyUInfo) {
+    if (partyUInfo && partyUInfo->size) {
 	memcpy(&buffer[offset], partyUInfo->buffer, partyUInfo->size);
 	offset += partyUInfo->size;
     }
-    if (partyVInfo)
+    if (partyVInfo && partyVInfo->size)
 	memcpy(&buffer[offset], partyVInfo->buffer, partyVInfo->size);
 
     *p++ = OSSL_PARAM_construct_utf8_string(OSSL_KDF_PARAM_DIGEST,
