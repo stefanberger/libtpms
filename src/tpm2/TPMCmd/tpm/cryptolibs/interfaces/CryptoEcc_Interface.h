@@ -166,40 +166,33 @@ LIB_EXPORT TPM_RC CryptoEcc_ValidateSignature(
 );
 
 //*** CryptoEcc_PointMultiply()
-// This function computes 'R' := ['dIn']'G' + ['uIn']'QIn'. Where 'dIn' and
-// 'uIn' are scalars, 'G' and 'QIn' are points on the specified curve and 'G' is the
-// default generator of the curve.
+// This function computes 'Rout' := 'dIn' * 'Pin', where:
+// 'dIn' is a scalar (0 < scalar < order), and
+// 'Pin' is a point on the specified curve, defaulting to the curve generator 'G'
+// when NULL.
 //
-// The 'xOut' and 'yOut' parameters are optional and may be set to NULL if not
-// used.
+// Valid parameter combinations:
+//  - 'Rout' and 'dIn' must be non-NULL.
+//  - 'Pin' may be NULL (selects 'G') or a valid point on the curve.
+//  - 'Qin' and 'uIn' are unused and must be NULL.
 //
-// It is not necessary to provide 'uIn' if 'QIn' is specified but one of 'uIn' and
-// 'dIn' must be provided. If 'dIn' and 'QIn' are specified but 'uIn' is not
-// provided, then 'R' = ['dIn']'QIn'.
-//
-// If the multiply produces the point at infinity, the TPM_RC_NO_RESULT is returned.
-//
-// The sizes of 'xOut' and yOut' will be set to be the size of the degree of
-// the curve
-//
-// It is a fatal error if 'dIn' and 'uIn' are both unspecified (NULL) or if 'Qin'
-// or 'Rout' is unspecified.
+// On success, the coordinate sizes of 'Rout' are set to the curve's field
+// element size in bytes. On error, 'Rout' is cleared (sizes set to 0).
 //
 //  Return Type: TPM_RC
-//      TPM_RC_ECC_POINT         the point 'Pin' or 'Qin' is not on the curve
+//      TPM_RC_ECC_POINT         the point 'Pin' is not on the curve
 //      TPM_RC_NO_RESULT         the product point is at infinity
-//      TPM_RC_CURVE             bad curve
-//      TPM_RC_VALUE             'dIn' or 'uIn' out of range
+//      TPM_RC_CURVE             unsupported curve
+//      TPM_RC_VALUE             'dIn' out of range, or invalid parameter
+//                               combination
 //
 LIB_EXPORT TPM_RC CryptoEcc_PointMultiply(
     TPMS_ECC_POINT*      Rout,     // OUT: the product point R
     TPM_ECC_CURVE        curveId,  // IN: the curve to use
-    TPMS_ECC_POINT*      Pin,      // IN: first point (can be null)
-    TPM2B_ECC_PARAMETER* dIn,      // IN: scalar value for [dIn]Qin
-                                   //     the Pin
-    TPMS_ECC_POINT*      Qin,      // IN: point Q
-    TPM2B_ECC_PARAMETER* uIn       // IN: scalar value for the multiplier
-                                   //     of Q
+    TPMS_ECC_POINT*      Pin,      // IN: point to multiply (NULL selects G)
+    TPM2B_ECC_PARAMETER* dIn,      // IN: scalar multiplier for Pin (or G)
+    TPMS_ECC_POINT*      Qin,      // IN: unused, must be NULL
+    TPM2B_ECC_PARAMETER* uIn       // IN: unused, must be NULL
 );
 
 //
