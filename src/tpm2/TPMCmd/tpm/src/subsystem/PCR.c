@@ -307,19 +307,19 @@ static BYTE* GetPcrPointerFromPcrArray(PCR*       pPcrArray,
     {
 #if ALG_SHA1
         case TPM_ALG_SHA1:
-            return pPcrArray[pcrNumber].Sha1Pcr;
+            return pPcrArray[pcrNumber].Sha1Pcr; // NOLINT(clang-analyzer-security.ArrayBound) libtpms: false positive
 #endif
 #if ALG_SHA256
         case TPM_ALG_SHA256:
-            return pPcrArray[pcrNumber].Sha256Pcr;
+            return pPcrArray[pcrNumber].Sha256Pcr; // NOLINT(clang-analyzer-security.ArrayBound) libtpms: false positive
 #endif
 #if ALG_SHA384
         case TPM_ALG_SHA384:
-            return pPcrArray[pcrNumber].Sha384Pcr;	// libtpms: appended 'Pcr'
+            return pPcrArray[pcrNumber].Sha384Pcr;	// libtpms: appended 'Pcr' // NOLINT(clang-analyzer-security.ArrayBound)
 #endif
 #if ALG_SHA512
         case TPM_ALG_SHA512:
-            return pPcrArray[pcrNumber].Sha512Pcr;	// libtpms: appended 'Pcr'
+            return pPcrArray[pcrNumber].Sha512Pcr;	// libtpms: appended 'Pcr' // NOLINT(clang-analyzer-security.ArrayBound)
 #endif
 #if ALG_SM3_256
         case TPM_ALG_SM3_256:
