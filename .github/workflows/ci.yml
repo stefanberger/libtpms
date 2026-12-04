@@ -91,19 +91,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run clang-analyze
+      - name: Run clang-analyze and clang-tidy
         run: |
           if ! type -P sudo; then
             apt-get -y update
             apt-get -y upgrade
-            apt-get -y install sudo git automake autoconf libtool pkgconf libssl-dev make g++ clang clang-tools
+            apt-get -y install sudo git automake autoconf libtool pkgconf libssl-dev make g++ clang clang-tools clang-tidy
           fi
           ./autogen.sh --with-openssl --prefix=/usr --with-tpm2
           make clang-analyze
-      - name: Run clang-analyze --disable-use-openssl-functions
+          make clang-tidy
+      - name: Run clang-analyze and clang-tidy --disable-use-openssl-functions
         run: |
           ./autogen.sh --with-openssl --prefix=/usr --with-tpm2 --disable-use-openssl-functions
           make clang-analyze
+          make clang-tidy
 
   build-coveralls:
     runs-on: ubuntu-24.04
