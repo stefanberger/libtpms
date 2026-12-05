@@ -82,8 +82,14 @@ typedef void (*TpmCryptSetSymKeyCall_t)(const BYTE* in, BYTE* out, void* keySche
 // When using these calls, to call the AES block encryption code, the caller
 // should use:
 //      TpmCryptEncryptAES(SWIZZLE(keySchedule, in, out));
-#define TpmCryptEncryptAES AES_encrypt
-#define TpmCryptDecryptAES AES_decrypt
+static inline void TpmCryptEncryptAES(const BYTE* in, BYTE* out, void* keySchedule)
+{
+    AES_encrypt(in, out, (const AES_KEY*)keySchedule);
+}
+static inline void TpmCryptDecryptAES(const BYTE* in, BYTE* out, void* keySchedule)
+{
+    AES_decrypt(in, out, (const AES_KEY*)keySchedule);
+}
 #define tpmKeyScheduleAES  AES_KEY
 
 #include "TpmToOsslSymTDES.h" // libtpms added
@@ -99,8 +105,16 @@ typedef void (*TpmCryptSetSymKeyCall_t)(const BYTE* in, BYTE* out, void* keySche
 
 // Macros to alias encryption calls to specific algorithms. This should be used
 // sparingly.
-#define TpmCryptEncryptSM4 SM4_encrypt
-#define TpmCryptDecryptSM4 SM4_decrypt
+#if ALG_SM4
+static inline void TpmCryptEncryptSM4(const BYTE* in, BYTE* out, void* keySchedule)
+{
+    SM4_encrypt(in, out, (const SM4_KEY*)keySchedule);
+}
+static inline void TpmCryptDecryptSM4(const BYTE* in, BYTE* out, void* keySchedule)
+{
+    SM4_decrypt(in, out, (const SM4_KEY*)keySchedule);
+}
+#endif
 #define tpmKeyScheduleSM4  SM4_KEY
 
 //***************************************************************
@@ -114,8 +128,18 @@ typedef void (*TpmCryptSetSymKeyCall_t)(const BYTE* in, BYTE* out, void* keySche
 
 // Macros to alias encryption calls to specific algorithms. This should be used
 // sparingly.
-#define TpmCryptEncryptCAMELLIA Camellia_encrypt
-#define TpmCryptDecryptCAMELLIA Camellia_decrypt
+#if ALG_CAMELLIA
+static inline void TpmCryptEncryptCAMELLIA(
+    const BYTE* in, BYTE* out, void* keySchedule)
+{
+    Camellia_encrypt(in, out, (const CAMELLIA_KEY*)keySchedule);
+}
+static inline void TpmCryptDecryptCAMELLIA(
+    const BYTE* in, BYTE* out, void* keySchedule)
+{
+    Camellia_decrypt(in, out, (const CAMELLIA_KEY*)keySchedule);
+}
+#endif
 #define tpmKeyScheduleCAMELLIA  CAMELLIA_KEY
 
 // Forward reference

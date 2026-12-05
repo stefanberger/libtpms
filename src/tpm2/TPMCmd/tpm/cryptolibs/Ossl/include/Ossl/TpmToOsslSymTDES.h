@@ -68,12 +68,21 @@
 #define TpmCryptSetDecryptKeyTDES(key, keySizeInBits, schedule)		\
     TDES_set_encrypt_key((key), (keySizeInBits), (tpmKeyScheduleTDES *)(schedule))
 
-#define TpmCryptEncryptTDES         TDES_encrypt
-#define TpmCryptDecryptTDES         TDES_decrypt
 #define tpmKeyScheduleTDES          DES_key_schedule
 
 #if ALG_TDES
 # include "TpmToOsslDesSupport_fp.h"
+
+static inline void TpmCryptEncryptTDES(const BYTE* in, BYTE* out, void* keySchedule)
+{
+    TDES_encrypt(in, out, (tpmKeyScheduleTDES *)keySchedule);
+}
+# if !USE_OPENSSL_FUNCTIONS_SYMMETRIC
+static inline void TpmCryptDecryptTDES(const BYTE* in, BYTE* out, void* keySchedule)
+{
+    TDES_decrypt(in, out, (tpmKeyScheduleTDES *)keySchedule);
+}
+# endif
 #endif
 
 #endif /* TPMTOOSSLSYMTDES_H */
