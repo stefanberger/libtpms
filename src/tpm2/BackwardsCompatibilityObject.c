@@ -15,6 +15,7 @@ MUST_BE(sizeof(TPM2B_DIGEST) == 2 + 64);
 #ifdef ARCH_NEEDS_INT_PADDING
 MUST_BE(sizeof(TPMU_PUBLIC_PARMS) == 20);
 #endif
+MUST_BE(sizeof(TPMT_RSA_SCHEME) == 6);
 
 /* The following are data structure from libtpms 0.7.x with RSA 2048 support
  * that help to resume key and hash contexts (TPM2_ContextSave/Load) from this
@@ -66,7 +67,12 @@ typedef struct
 MUST_BE(offsetof(RSA2048_TPMT_PUBLIC, nameAlg) == 2);
 MUST_BE(offsetof(RSA2048_TPMT_PUBLIC, objectAttributes) == 2 + 2);
 MUST_BE(offsetof(RSA2048_TPMT_PUBLIC, authPolicy) == 2 + 2 + 4);
-MUST_BE(offsetof(RSA2048_TPMT_PUBLIC, parameters) == 2 + 2 + 4 + 66 + 2 /*!*/);
+MUST_BE(offsetof(RSA2048_TPMT_PUBLIC, parameters                    ) == 2 + 2 + 4 + 66 + 2 /*!*/);
+MUST_BE(offsetof(RSA2048_TPMT_PUBLIC, parameters.rsaDetail          ) == 2 + 2 + 4 + 66 + 2 /*!*/);
+MUST_BE(offsetof(RSA2048_TPMT_PUBLIC, parameters.rsaDetail.symmetric) == 2 + 2 + 4 + 66 + 2 /*!*/);
+MUST_BE(offsetof(RSA2048_TPMT_PUBLIC, parameters.rsaDetail.scheme   ) == 2 + 2 + 4 + 66 + 2 /*!*/ + 6);
+MUST_BE(offsetof(RSA2048_TPMT_PUBLIC, parameters.rsaDetail.keyBits  ) == 2 + 2 + 4 + 66 + 2 /*!*/ + 6 + 6);
+MUST_BE(offsetof(RSA2048_TPMT_PUBLIC, parameters.rsaDetail.exponent ) == 2 + 2 + 4 + 66 + 2 /*!*/ + 6 + 6 + 4);
 MUST_BE(offsetof(RSA2048_TPMT_PUBLIC, unique) == 2 + 2 + 4 + 66 + 2 + 20);
 MUST_BE(sizeof(RSA2048_TPMT_PUBLIC) == 356);
 
@@ -307,7 +313,12 @@ typedef struct
 MUST_BE(offsetof(RSA3072_TPMT_PUBLIC, nameAlg) == 2);
 MUST_BE(offsetof(RSA3072_TPMT_PUBLIC, objectAttributes) == 2 + 2);
 MUST_BE(offsetof(RSA3072_TPMT_PUBLIC, authPolicy) == 2 + 2 + 4);
-MUST_BE(offsetof(RSA3072_TPMT_PUBLIC, parameters) == 2 + 2 + 4 + 66 + 2 /*!*/);
+MUST_BE(offsetof(RSA3072_TPMT_PUBLIC, parameters                    ) == 2 + 2 + 4 + 66 + 2 /*!*/);
+MUST_BE(offsetof(RSA3072_TPMT_PUBLIC, parameters.rsaDetail          ) == 2 + 2 + 4 + 66 + 2 /*!*/);
+MUST_BE(offsetof(RSA3072_TPMT_PUBLIC, parameters.rsaDetail.symmetric) == 2 + 2 + 4 + 66 + 2 /*!*/);
+MUST_BE(offsetof(RSA3072_TPMT_PUBLIC, parameters.rsaDetail.scheme   ) == 2 + 2 + 4 + 66 + 2 /*!*/ + 6);
+MUST_BE(offsetof(RSA3072_TPMT_PUBLIC, parameters.rsaDetail.keyBits  ) == 2 + 2 + 4 + 66 + 2 /*!*/ + 6 + 6);
+MUST_BE(offsetof(RSA3072_TPMT_PUBLIC, parameters.rsaDetail.exponent ) == 2 + 2 + 4 + 66 + 2 /*!*/ + 6 + 6 + 4);
 MUST_BE(offsetof(RSA3072_TPMT_PUBLIC, unique) == 2 + 2 + 4 + 66 + 2 + 20);
 MUST_BE(sizeof(RSA3072_TPMT_PUBLIC) == 484);
 
