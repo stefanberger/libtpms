@@ -438,8 +438,19 @@
 
 // These macros use the selected libraries to get the proper include files.
 // clang-format off
+#if defined(__CPPCHECK__) || (defined(__GNUC__) && !defined(__GNUC_PATCHLEVEL__))	// libtpms added begin
+// Some cppcheck versions (seen with 2.19.0) stringify _LIB_/_BASENAME_ to
+// "Ossl /HashTypes.h" (with a space) and then do not find the header. Use the
+// <> form, where the tokens are concatenated without spaces.
+// cppcheck does not define __CPPCHECK__ for the code it analyzes; it is
+// detected as an emulated GNU compiler (-D__GNUC__=.. as passed by 'make
+// cppcheck') that does not define __GNUC_PATCHLEVEL__, which every real
+// GCC and clang do.
+#define LIB_INCLUDE2(_LIB_, _BASENAME_)  <_LIB_/_BASENAME_>
+#else											// libtpms added end
 #define LIB_QUOTE(_STRING_)                    #_STRING_
 #define LIB_INCLUDE2(_LIB_, _BASENAME_)  LIB_QUOTE(_LIB_/_BASENAME_)
+#endif											// libtpms added
 #define LIB_INCLUDE(_LIB_, _BASENAME_)   LIB_INCLUDE2(_LIB_, _BASENAME_)
 // clang-format on
 
