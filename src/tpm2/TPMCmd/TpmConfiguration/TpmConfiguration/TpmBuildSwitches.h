@@ -159,9 +159,6 @@
 // does the target system have longjmp support, AND we want to use it?
 #define LONGJMP_SUPPORTED           YES		// libtpms: YES
 
-// This define is used to enable the new table-driven marshaling code.
-#define TABLE_DRIVEN_MARSHAL        NO
-
 // Switch added to support packed lists that leave out space associated with
 // unimplemented commands. Comment this out to use linear lists.
 // Note: if vendor specific commands are present, the associated list is always

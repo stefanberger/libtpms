@@ -7,7 +7,7 @@
 #ifndef _TPM_PROFILE_COMMAND_LIST_H_
 #define _TPM_PROFILE_COMMAND_LIST_H_
 
-#if(YES != 1 || NO != 0)
+#if (YES != 1 || NO != 0)
 #  error YES and NO must be correctly set before including TpmProfile_CommandList.h
 #endif
 #if defined(CC_YES) || defined(CC_NO)
@@ -18,6 +18,10 @@
 // commands on, set CC_NO to YES. This is intended as a debug feature.
 #define CC_YES YES
 #define CC_NO  NO
+
+// Note: Some macros in the code depend on CC_SomeCommand being either CC_YES or
+// CC_NO. Setting the macro to some expression (e.g., "(YES && ALG_ECC)") will
+// break these macros.
 
 // do not format automatically - the comments confuse clang-format.
 // clang-format off
@@ -40,7 +44,6 @@
 
 // Normal commands:
 
-#define CC_ACT_SetTimeout             CC_NO		/* libtpms: NO */
 #define CC_ActivateCredential         CC_YES
 #define CC_Certify                    CC_YES
 #define CC_CertifyCreation            CC_YES
@@ -50,7 +53,6 @@
 #define CC_ClearControl               CC_YES
 #define CC_ClockRateAdjust            CC_YES
 #define CC_ClockSet                   CC_YES
-#define CC_Commit                     (CC_YES && ALG_ECC)
 #define CC_ContextLoad                CC_YES
 #define CC_ContextSave                CC_YES
 #define CC_Create                     CC_YES
@@ -59,12 +61,6 @@
 #define CC_DictionaryAttackLockReset  CC_YES
 #define CC_DictionaryAttackParameters CC_YES
 #define CC_Duplicate                  CC_YES
-#define CC_ECC_Decrypt                (CC_YES)		/* libtpms: YES since v0.10 */
-#define CC_ECC_Encrypt                (CC_YES)		/* libtpms: YES since v0.10 */
-#define CC_ECC_Parameters             (CC_YES && ALG_ECC)
-#define CC_ECDH_KeyGen                (CC_YES && ALG_ECC)
-#define CC_ECDH_ZGen                  (CC_YES && ALG_ECC)
-#define CC_EC_Ephemeral               (CC_YES && ALG_ECC)
 #define CC_EncryptDecrypt             CC_YES
 #define CC_EncryptDecrypt2            CC_YES
 #define CC_EventSequenceComplete      CC_YES
@@ -76,8 +72,6 @@
 #define CC_GetSessionAuditDigest      CC_YES
 #define CC_GetTestResult              CC_YES
 #define CC_GetTime                    CC_YES
-#define CC_HMAC                       (CC_YES && !ALG_CMAC)
-#define CC_HMAC_Start                 (CC_YES && !ALG_CMAC)
 #define CC_Hash                       CC_YES
 #define CC_HashSequenceStart          CC_YES
 #define CC_HierarchyChangeAuth        CC_YES
@@ -86,8 +80,6 @@
 #define CC_IncrementalSelfTest        CC_YES
 #define CC_Load                       CC_YES
 #define CC_LoadExternal               CC_YES
-#define CC_MAC                        (CC_YES && ALG_CMAC)
-#define CC_MAC_Start                  (CC_YES && ALG_CMAC)
 #define CC_MakeCredential             CC_YES
 #define CC_NV_Certify                 CC_YES
 #define CC_NV_ChangeAuth              CC_YES
@@ -136,8 +128,6 @@
 #define CC_PolicyTemplate             CC_YES
 #define CC_PolicyTicket               CC_YES
 #define CC_Quote                      CC_YES
-#define CC_RSA_Decrypt                (CC_YES && ALG_RSA)
-#define CC_RSA_Encrypt                (CC_YES && ALG_RSA)
 #define CC_ReadClock                  CC_YES
 #define CC_ReadPublic                 CC_YES
 #define CC_Rewrap                     CC_YES
@@ -155,9 +145,9 @@
 #define CC_TestParms                  CC_YES
 #define CC_Unseal                     CC_YES
 #define CC_VerifySignature            CC_YES
-#define CC_ZGen_2Phase                (CC_YES && ALG_ECC)
 #define CC_NV_DefineSpace2            CC_NO	/* libtpms: NO */
 #define CC_NV_ReadPublic2             CC_NO	/* libtpms: NO */
+// Disabled because there are no settable capabilities for this simulator.
 #define CC_SetCapability              CC_NO	/* libtpms: NO */
 #define CC_ReadOnlyControl            CC_NO     /* libtpms: NO */
 #define CC_PolicyTransportSPDM        CC_NO     /* libtpms: NO */
@@ -168,6 +158,60 @@
 #define CC_SignDigest                 CC_NO // Disabled because not yet implemented.
 #define CC_Encapsulate                CC_NO // Disabled because not yet implemented.
 #define CC_Decapsulate                CC_NO // Disabled because not yet implemented.
+
+
+// Commands that depend on ACT support:
+
+#if ACT_SUPPORT
+#define CC_ACT_SetTimeout             CC_NO    /* libtpms: NO (FIXME) */
+#else
+#define CC_ACT_SetTimeout             CC_NO
+#endif
+
+// Commands that depend on ECC:
+
+#if ALG_ECC
+#define CC_Commit                     CC_YES
+#define CC_ECC_Decrypt                CC_YES   /* libtpms: YES since v0.10 */
+#define CC_ECC_Encrypt                CC_YES   /* libtpms: YES since v0.10 */
+#define CC_ECC_Parameters             CC_YES
+#define CC_ECDH_KeyGen                CC_YES
+#define CC_ECDH_ZGen                  CC_YES
+#define CC_EC_Ephemeral               CC_YES
+#define CC_ZGen_2Phase                CC_YES
+#else
+#define CC_Commit                     CC_NO
+#define CC_ECC_Decrypt                CC_NO
+#define CC_ECC_Encrypt                CC_NO
+#define CC_ECC_Parameters             CC_NO
+#define CC_ECDH_KeyGen                CC_NO
+#define CC_ECDH_ZGen                  CC_NO
+#define CC_EC_Ephemeral               CC_NO
+#define CC_ZGen_2Phase                CC_NO
+#endif
+
+// Commands that depend on RSA:
+
+#if ALG_RSA
+#define CC_RSA_Decrypt                CC_YES
+#define CC_RSA_Encrypt                CC_YES
+#else
+#define CC_RSA_Decrypt                CC_NO
+#define CC_RSA_Encrypt                CC_NO
+#endif
+
+// Only one of (CMAC, MAC) are allowed because they share a command code:
+#if ALG_CMAC
+#define CC_MAC                        CC_YES
+#define CC_MAC_Start                  CC_YES
+#define CC_HMAC                       CC_NO
+#define CC_HMAC_Start                 CC_NO
+#else
+#define CC_MAC                        CC_NO
+#define CC_MAC_Start                  CC_NO
+#define CC_HMAC                       CC_YES
+#define CC_HMAC_Start                 CC_YES
+#endif
 
 // clang-format on
 

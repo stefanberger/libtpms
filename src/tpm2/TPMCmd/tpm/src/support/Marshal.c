@@ -1,2263 +1,6108 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
-/********************************************************************************/
-/*										*/
-/*			  Parameter Marshaling   				*/
-/*			     Written by Ken Goldman				*/
-/*		       IBM Thomas J. Watson Research Center			*/
-/*										*/
-/* (c) Copyright IBM Corporation 2015 - 2026.					*/
-/*										*/
-/* All rights reserved.								*/
-/* 										*/
-/* Redistribution and use in source and binary forms, with or without		*/
-/* modification, are permitted provided that the following conditions are	*/
-/* met:										*/
-/* 										*/
-/* Redistributions of source code must retain the above copyright notice,	*/
-/* this list of conditions and the following disclaimer.			*/
-/* 										*/
-/* Redistributions in binary form must reproduce the above copyright		*/
-/* notice, this list of conditions and the following disclaimer in the		*/
-/* documentation and/or other materials provided with the distribution.		*/
-/* 										*/
-/* Neither the names of the IBM Corporation nor the names of its		*/
-/* contributors may be used to endorse or promote products derived from		*/
-/* this software without specific prior written permission.			*/
-/* 										*/
-/* THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS		*/
-/* "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT		*/
-/* LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR	*/
-/* A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT		*/
-/* HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,	*/
-/* SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT		*/
-/* LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,	*/
-/* DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY	*/
-/* THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT		*/
-/* (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE	*/
-/* OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.		*/
-/********************************************************************************/
-
-#include <assert.h> // libtpms added
-#include <string.h>
-
 #include "Tpm.h"
-#include "Marshal.h"
+#include "Marshal_fp.h"
+#include <tpm_public/GpMacros.h>
 
-TPM_RC UINT8_Marshal(UINT8 *source, BYTE **buffer, INT32 *size)
-{
-    pAssert_ZERO(source != NULL && buffer != NULL);
-    if (buffer != NULL) {
-        pAssert_ZERO((size == NULL) || ((UINT32)*size >= sizeof(UINT8)));
+#include "CryptEccMain_fp.h"        				// libtpms added begin
+#include "RuntimeAlgorithm_fp.h"
 
-        (*buffer)[0] = *source;
-        *buffer += sizeof(UINT8);
+#include <assert.h>
 
-        if (size != NULL) {
-            *size -= sizeof(UINT8);
-	}
-    }
-    return sizeof(UINT8);
+#define STORE_TARGET(TARGET) typeof(*TARGET) orig_target = *TARGET;
+#define RESTORE_TARGET(RESULT, TARGET) \
+    do {\
+        if (RESULT != TPM_RC_SUCCESS) {\
+            *TARGET = orig_target; \
+        }\
+    } while (0);
+
+#define MARSHAL(STRUCT) \
+TPM_RC STRUCT##_Marshal(STRUCT *source, BYTE** buffer, INT32* size) \
+{\
+    INT32 osize = *size;\
+    STRUCT##_MarshalUnmarshal(source, buffer, size, TRUE);\
+    return osize - *size;\
 }
 
-TPM_RC UINT16_Marshal(UINT16 *source, BYTE **buffer, INT32 *size)
+#define UNION_MARSHAL(STRUCT) \
+TPM_RC STRUCT##_Marshal(STRUCT *source, BYTE** buffer, INT32* size, UINT32 selector) \
+{\
+    INT32 osize = *size;\
+    STRUCT##_MarshalUnmarshal(source, buffer, size, TRUE, selector);\
+    return osize - *size;\
+}
+
+#define MARSHAL_FLAGGED(STRUCT, FLAG) \
+TPM_RC STRUCT##_Marshal(STRUCT *source, BYTE** buffer, INT32* size) \
+{\
+    INT32 osize = *size;\
+    STRUCT##_FlaggedMarshalUnmarshal(source, buffer, size, TRUE, FLAG);\
+    return osize - *size;\
+}
+
+#define UNMARSHAL(STRUCT) \
+TPM_RC STRUCT##_Unmarshal(STRUCT *target, BYTE** buffer, INT32* size) \
+{\
+    STORE_TARGET(target);\
+    TPM_RC result = STRUCT##_MarshalUnmarshal(target, buffer, size, FALSE);\
+    RESTORE_TARGET(result, target);\
+    return result;\
+}
+
+#define UNION_UNMARSHAL(STRUCT) \
+TPM_RC STRUCT##_Unmarshal(STRUCT *target, BYTE** buffer, INT32* size, UINT32 selector) \
+{\
+    STORE_TARGET(target);\
+    TPM_RC result = STRUCT##_MarshalUnmarshal(target, buffer, size, FALSE, selector);\
+    RESTORE_TARGET(result, target);\
+    return result;\
+}
+
+#define UNMARSHAL_CLEAR(STRUCT, CLEAR_FIELD) \
+TPM_RC STRUCT##_Unmarshal(STRUCT *target, BYTE** buffer, INT32* size) \
+{\
+    STORE_TARGET(target);\
+    TPM_RC result = STRUCT##_MarshalUnmarshal(target, buffer, size, FALSE);\
+    RESTORE_TARGET(result, target);\
+    if (result) {\
+        CLEAR_FIELD = 0;\
+    }\
+    return result;\
+}
+
+#define FLAGGED_UNMARSHAL(STRUCT, PREFIX) \
+TPM_RC STRUCT##_Unmarshal(STRUCT *target, BYTE** buffer, INT32* size, int flag) \
+{\
+    STORE_TARGET(target);\
+    TPM_RC result = PREFIX##STRUCT##_FlaggedMarshalUnmarshal(target, buffer, size, FALSE, flag);\
+    RESTORE_TARGET(result, target);\
+    return result;\
+}
+
+#define FLAGGED_UNMARSHAL_CLEAR(STRUCT, CLEAR_FIELD) \
+TPM_RC STRUCT##_Unmarshal(STRUCT *target, BYTE** buffer, INT32* size, int flag) \
+{\
+    STORE_TARGET(target);\
+    TPM_RC result = STRUCT##_FlaggedMarshalUnmarshal(target, buffer, size, FALSE, flag);\
+    if (result) {\
+        CLEAR_FIELD = 0;\
+    }\
+    RESTORE_TARGET(result, target);\
+    return result;\
+}
+								// libtpms added end
+
+// Table "Definition of Base Types" (Part 2: Structures)
+//   UINT8 definition
+TPM_RC
+UINT8_MarshalUnmarshal(UINT8* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
-    pAssert_ZERO(source != NULL && buffer != NULL);
-    if (buffer != NULL) {
-        pAssert_ZERO((size == NULL) || ((UINT32)*size >= sizeof(UINT16)));
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    if(*size < 1)
+    {
+        return TPM_RC_INSUFFICIENT;
+    }
 
-        (*buffer)[0] = (BYTE)((*source >> 8) & 0xff);
-        (*buffer)[1] = (BYTE)((*source >> 0) & 0xff);
-        *buffer += sizeof(UINT16);
+    if(marshal)
+    {
+        UINT8_TO_BYTE_ARRAY(*target, *buffer);
+    }
+    else
+    {
+        *target = BYTE_ARRAY_TO_UINT8(*buffer);
+    }
 
-        if (size != NULL) {
-            *size -= sizeof(UINT16);
+    *buffer += 1;
+    *size -= 1;
+    return TPM_RC_SUCCESS;
+}
+TPM_RC UINT8_Unmarshal(UINT8* target, BYTE** buffer, INT32* size)
+{
+    return UINT8_MarshalUnmarshal(target, buffer, size, FALSE);
+}
+
+//   UINT16 definition
+TPM_RC
+UINT16_MarshalUnmarshal(UINT16* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    if(*size < 2)
+    {
+        return TPM_RC_INSUFFICIENT;
+    }
+
+    if(marshal)
+    {
+        UINT16_TO_BYTE_ARRAY(*target, *buffer);
+    }
+    else
+    {
+        *target = BYTE_ARRAY_TO_UINT16(*buffer);
+    }
+
+    *buffer += 2;
+    *size -= 2;
+    return TPM_RC_SUCCESS;
+}
+TPM_RC UINT16_Unmarshal(UINT16* target, BYTE** buffer, INT32* size)
+{
+    return UINT16_MarshalUnmarshal(target, buffer, size, FALSE);
+}
+
+//   UINT32 definition
+TPM_RC
+UINT32_MarshalUnmarshal(UINT32* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    if(*size < 4)
+    {
+        return TPM_RC_INSUFFICIENT;
+    }
+
+    if(marshal)
+    {
+        UINT32_TO_BYTE_ARRAY(*target, *buffer);
+    }
+    else
+    {
+        *target = BYTE_ARRAY_TO_UINT32(*buffer);
+    }
+
+    *buffer += 4;
+    *size -= 4;
+    return TPM_RC_SUCCESS;
+}
+TPM_RC UINT32_Unmarshal(UINT32* target, BYTE** buffer, INT32* size)
+{
+    return UINT32_MarshalUnmarshal(target, buffer, size, FALSE);
+}
+
+//   UINT64 definition
+TPM_RC
+UINT64_MarshalUnmarshal(UINT64* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    if(*size < 8)
+    {
+        return TPM_RC_INSUFFICIENT;
+    }
+
+    if(marshal)
+    {
+        UINT64_TO_BYTE_ARRAY(*target, *buffer);
+    }
+    else
+    {
+        *target = BYTE_ARRAY_TO_UINT64(*buffer);
+    }
+
+    *buffer += 8;
+    *size -= 8;
+    return TPM_RC_SUCCESS;
+}
+TPM_RC UINT64_Unmarshal(UINT64* target, BYTE** buffer, INT32* size)
+{
+    return UINT64_MarshalUnmarshal(target, buffer, size, FALSE);
+}
+
+// Table "Definition of TPM_CC Constants" (Part 2: Structures)
+TPM_RC
+TPM_CC_MarshalUnmarshal(TPM_CC* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT32_MarshalUnmarshal(target, buffer, size, marshal));
+    // We don't have to validate the command code here because it is validated
+    // by the caller (i.e., command dispatching).
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM_ECC_CURVE Constants" (Part 2: Structures)
+TPM_RC
+TPM_ECC_CURVE_MarshalUnmarshal(
+    TPM_ECC_CURVE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPMI_ECC_CURVE_FlaggedMarshalUnmarshal(
+        target, buffer, size, marshal, FALSE);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (*target != TPM_ECC_NONE &&
+            !CryptEccIsCurveRuntimeUsable(*target)) {
+            result = TPM_RC_CURVE;
+        }
+        if (result == TPM_RC_SUCCESS && *target != TPM_ECC_NONE &&
+            !RuntimeAlgorithmEccKeySizeCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                                    TPM_ALG_ECC,
+                                                    CryptoEcc_GetKeySizeForCurve(*target),
+                                                    *target,
+                                                    g_RuntimeProfile.stateFormatLevel)) {
+            result = TPM_RC_CURVE;
+        }
+        RESTORE_TARGET(result, target);
+    }
+
+    return result;				// libtpms added end
+}
+UNMARSHAL(TPM_ECC_CURVE)
+
+// Table "Definition of TPM_CLOCK_ADJUST Constants" (Part 2: Structures)
+TPM_RC
+TPM_CLOCK_ADJUST_MarshalUnmarshal(
+    TPM_CLOCK_ADJUST* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT8_MarshalUnmarshal((UINT8*)target, buffer, size, marshal));
+    switch(*target)
+    {
+        case TPM_CLOCK_COARSE_SLOWER:
+        case TPM_CLOCK_MEDIUM_SLOWER:
+        case TPM_CLOCK_FINE_SLOWER:
+        case TPM_CLOCK_NO_CHANGE:
+        case TPM_CLOCK_FINE_FASTER:
+        case TPM_CLOCK_MEDIUM_FASTER:
+        case TPM_CLOCK_COARSE_FASTER:
+            break;
+        default:
+            return TPM_RC_VALUE;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM_EO Constants" (Part 2: Structures)
+TPM_RC
+TPM_EO_MarshalUnmarshal(TPM_EO* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(target, buffer, size, marshal));
+    switch(*target)
+    {
+        case TPM_EO_EQ:
+        case TPM_EO_NEQ:
+        case TPM_EO_SIGNED_GT:
+        case TPM_EO_UNSIGNED_GT:
+        case TPM_EO_SIGNED_LT:
+        case TPM_EO_UNSIGNED_LT:
+        case TPM_EO_SIGNED_GE:
+        case TPM_EO_UNSIGNED_GE:
+        case TPM_EO_SIGNED_LE:
+        case TPM_EO_UNSIGNED_LE:
+        case TPM_EO_BITSET:
+        case TPM_EO_BITCLEAR:
+            break;
+        default:
+            return TPM_RC_VALUE;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM_SU Constants" (Part 2: Structures)
+TPM_RC
+TPM_SU_MarshalUnmarshal(TPM_SU* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(target, buffer, size, marshal));
+    switch(*target)
+    {
+        case TPM_SU_CLEAR:
+        case TPM_SU_STATE:
+            break;
+        default:
+            return TPM_RC_VALUE;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM_SE Constants" (Part 2: Structures)
+TPM_RC
+TPM_SE_MarshalUnmarshal(TPM_SE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT8_MarshalUnmarshal(target, buffer, size, marshal));
+    switch(*target)
+    {
+        case TPM_SE_HMAC:
+        case TPM_SE_POLICY:
+        case TPM_SE_TRIAL:
+            break;
+        default:
+            return TPM_RC_VALUE;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM_CAP Constants" (Part 2: Structures)
+TPM_RC
+TPM_CAP_MarshalUnmarshal(TPM_CAP* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT32_MarshalUnmarshal(target, buffer, size, marshal));
+    switch(*target)
+    {
+        case TPM_CAP_ALGS:
+        case TPM_CAP_HANDLES:
+        case TPM_CAP_COMMANDS:
+        case TPM_CAP_PP_COMMANDS:
+        case TPM_CAP_AUDIT_COMMANDS:
+        case TPM_CAP_PCRS:
+        case TPM_CAP_TPM_PROPERTIES:
+        case TPM_CAP_PCR_PROPERTIES:
+#if ALG_ECC
+        case TPM_CAP_ECC_CURVES:
+#endif  // ALG_ECC
+        case TPM_CAP_AUTH_POLICIES:
+        case TPM_CAP_ACT:
+#if SEC_CHANNEL_SUPPORT
+        case TPM_CAP_PUB_KEYS:
+        case TPM_CAP_SPDM_SESSION_INFO:
+#endif  // SEC_CHANNEL_SUPPORT
+        case TPM_CAP_VENDOR_PROPERTY:
+            break;
+        default:
+            return TPM_RC_VALUE;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMA_ALGORITHM Bits" (Part 2: Structures)
+TPM_RC
+TPMA_ALGORITHM_MarshalUnmarshal(
+    TPMA_ALGORITHM* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT32_MarshalUnmarshal(target, buffer, size, marshal));
+    // check that no reserved bits are set
+    if(*target & TPMA_ALGORITHM_RESERVED_BITS)
+    {
+        return TPM_RC_RESERVED_BITS;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+// Table "Definition of TPMA_OBJECT Bits" (Part 2: Structures)
+TPM_RC
+TPMA_OBJECT_MarshalUnmarshal(
+    TPMA_OBJECT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT32_MarshalUnmarshal(target, buffer, size, marshal));
+    // check that no reserved bits are set
+    if(*target & TPMA_OBJECT_RESERVED_BITS)
+    {
+        return TPM_RC_RESERVED_BITS;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMA_SESSION Bits" (Part 2: Structures)
+TPM_RC
+TPMA_SESSION_MarshalUnmarshal(
+    TPMA_SESSION* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT8_MarshalUnmarshal(target, buffer, size, marshal));
+    // check that no reserved bits are set
+    if(*target & TPMA_SESSION_RESERVED_BITS)
+    {
+        return TPM_RC_RESERVED_BITS;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMA_LOCALITY Bits" (Part 2: Structures)
+TPM_RC
+TPMA_LOCALITY_MarshalUnmarshal(
+    TPMA_LOCALITY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT8_MarshalUnmarshal(target, buffer, size, marshal));
+    // check that no reserved bits are set
+    if(*target & TPMA_LOCALITY_RESERVED_BITS)
+    {
+        return TPM_RC_RESERVED_BITS;
+    }
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMA_CC Bits" (Part 2: Structures)
+TPM_RC
+TPMA_CC_MarshalUnmarshal(TPMA_CC* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT32_MarshalUnmarshal(target, buffer, size, marshal));
+    // check that no reserved bits are set
+    if(*target & TPMA_CC_RESERVED_BITS)
+    {
+        return TPM_RC_RESERVED_BITS;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMA_ACT Bits" (Part 2: Structures)
+TPM_RC
+TPMA_ACT_MarshalUnmarshal(TPMA_ACT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT32_MarshalUnmarshal(target, buffer, size, marshal));
+    // check that no reserved bits are set
+    if(*target & TPMA_ACT_RESERVED_BITS)
+    {
+        return TPM_RC_RESERVED_BITS;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMI_YES_NO Type" (Part 2: Structures)
+TPM_RC
+TPMI_YES_NO_MarshalUnmarshal(
+    TPMI_YES_NO* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT8_MarshalUnmarshal(target, buffer, size, marshal));
+    switch(*target)
+    {
+        case NO:
+        case YES:
+            break;
+        default:
+            return TPM_RC_VALUE;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Internal helper for unmarshaling and checking a TPM_HANDLE against a list of
+// valid ranges.
+TPM_RC TPM_HANDLE_MarshalUnmarshal(TPM_HANDLE*             target,
+                                   BYTE**                  buffer,
+                                   INT32*                  size,
+                                   BOOL                    marshal,
+                                   const TPM_HANDLE_RANGE* ranges,
+                                   INT32                   rangeCount)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT32_MarshalUnmarshal(target, buffer, size, marshal));
+
+    BOOL validated = FALSE;
+    for(INT32 i = 0; i < rangeCount; i++)
+    {
+        const TPM_HANDLE_RANGE* range = &ranges[i];
+        if(*target >= range->min && *target <= range->max)
+        {
+            validated = TRUE;
+            break;
         }
     }
-    return sizeof(UINT16);
+    if(validated)
+    {
+        return TPM_RC_SUCCESS;
+    }
+    else
+    {
+        return TPM_RC_VALUE;
+    }
 }
 
-TPM_RC UINT32_Marshal(UINT32 *source, BYTE **buffer, INT32 *size)
+const TPM_HANDLE_RANGE TPMI_DH_OBJECT_RANGES[] = {
+    {TRANSIENT_FIRST, TRANSIENT_LAST},
+    {PERSISTENT_FIRST, PERSISTENT_LAST},
+    // By convention, TPM_RH_NULL is the last one, so we can just decrement the
+    // size of the range list when flag is FALSE.
+    {TPM_RH_NULL, TPM_RH_NULL},
+};
+
+// Table "Definition of TPMI_DH_OBJECT Type" (Part 2: Structures)
+TPM_RC TPMI_DH_OBJECT_Plus_MarshalUnmarshal(
+    TPMI_DH_OBJECT* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
-    pAssert_ZERO(source != NULL && buffer != NULL);
-    if (buffer != NULL) {
-	pAssert_ZERO((size == NULL) || ((UINT32)*size >= sizeof(UINT32)));
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_DH_OBJECT_RANGES,
+                                       ARRAYSIZE(TPMI_DH_OBJECT_RANGES));
+}
+TPM_RC TPMI_DH_OBJECT_MarshalUnmarshal(
+    TPMI_DH_OBJECT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_DH_OBJECT_RANGES,
+                                       ARRAYSIZE(TPMI_DH_OBJECT_RANGES) - 1);
+}
 
-        (*buffer)[0] = (BYTE)((*source >> 24) & 0xff);
-        (*buffer)[1] = (BYTE)((*source >> 16) & 0xff);
-        (*buffer)[2] = (BYTE)((*source >>  8) & 0xff);
-        (*buffer)[3] = (BYTE)((*source >>  0) & 0xff);
-        *buffer += sizeof(UINT32);
+const TPM_HANDLE_RANGE TPMI_DH_PARENT_RANGES[] = {
+    {TPM_RH_OWNER, TPM_RH_OWNER},
+    {TPM_RH_ENDORSEMENT, TPM_RH_ENDORSEMENT},
+    {TPM_RH_PLATFORM, TPM_RH_PLATFORM},
+    {TPM_RH_FW_OWNER, TPM_RH_FW_OWNER},
+    {TPM_RH_FW_ENDORSEMENT, TPM_RH_FW_ENDORSEMENT},
+    {TPM_RH_FW_PLATFORM, TPM_RH_FW_PLATFORM},
+    {TPM_RH_NULL, TPM_RH_NULL},
+    {TPM_RH_FW_NULL, TPM_RH_FW_NULL},
+    {SVN_NULL_FIRST, SVN_NULL_LAST},
+    {SVN_OWNER_FIRST, SVN_OWNER_LAST},
+    {SVN_ENDORSEMENT_FIRST, SVN_ENDORSEMENT_LAST},
+    {SVN_PLATFORM_FIRST, SVN_PLATFORM_LAST},
+    {TRANSIENT_FIRST, TRANSIENT_LAST},
+    {PERSISTENT_FIRST, PERSISTENT_LAST},
+};
 
-        if (size != NULL) {
-            *size -= sizeof(UINT32);
+// Table "Definition of TPMI_DH_PARENT Type" (Part 2: Structures)
+TPM_RC
+TPMI_DH_PARENT_Plus_MarshalUnmarshal(
+    TPMI_DH_PARENT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_DH_PARENT_RANGES,
+                                       ARRAYSIZE(TPMI_DH_PARENT_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_DH_PERSISTENT_RANGES[] = {
+    {PERSISTENT_FIRST, PERSISTENT_LAST},
+};
+
+// Table "Definition of TPMI_DH_PERSISTENT Type" (Part 2: Structures)
+TPM_RC
+TPMI_DH_PERSISTENT_MarshalUnmarshal(
+    TPMI_DH_PERSISTENT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_DH_PERSISTENT_RANGES,
+                                       ARRAYSIZE(TPMI_DH_PERSISTENT_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_DH_ENTITY_RANGES[] = {
+    {TPM_RH_OWNER, TPM_RH_OWNER},
+    {TPM_RH_ENDORSEMENT, TPM_RH_ENDORSEMENT},
+    {TPM_RH_PLATFORM, TPM_RH_PLATFORM},
+    {TPM_RH_LOCKOUT, TPM_RH_LOCKOUT},
+    {TRANSIENT_FIRST, TRANSIENT_LAST},
+    {PERSISTENT_FIRST, PERSISTENT_LAST},
+    {NV_INDEX_FIRST, NV_INDEX_LAST},
+    {PCR_FIRST, PCR_LAST},
+    {TPM_RH_AUTH_00, TPM_RH_AUTH_FF},
+    // By convention, TPM_RH_NULL is the last one, so we can just decrement the
+    // size of the range list when flag is FALSE.
+    {TPM_RH_NULL, TPM_RH_NULL},
+};
+
+// Table "Definition of TPMI_DH_ENTITY Type" (Part 2: Structures)
+TPM_RC
+TPMI_DH_ENTITY_Plus_MarshalUnmarshal(
+    TPMI_DH_ENTITY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_DH_ENTITY_RANGES,
+                                       ARRAYSIZE(TPMI_DH_ENTITY_RANGES));
+}
+TPM_RC
+TPMI_DH_ENTITY_MarshalUnmarshal(
+    TPMI_DH_ENTITY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_DH_ENTITY_RANGES,
+                                       ARRAYSIZE(TPMI_DH_ENTITY_RANGES) - 1);
+}
+const TPM_HANDLE_RANGE TPMI_DH_PCR_RANGES[] = {
+    {PCR_FIRST, PCR_LAST},
+    // By convention, TPM_RH_NULL is the last one, so we can just decrement the
+    // size of the range list when flag is FALSE.
+    {TPM_RH_NULL, TPM_RH_NULL},
+};
+
+// Table "Definition of TPMI_DH_PCR Type" (Part 2: Structures)
+TPM_RC
+TPMI_DH_PCR_Plus_MarshalUnmarshal(
+    TPMI_DH_PCR* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_DH_PCR_RANGES,
+                                       ARRAYSIZE(TPMI_DH_PCR_RANGES));
+}
+TPM_RC
+TPMI_DH_PCR_MarshalUnmarshal(
+    TPMI_DH_PCR* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_DH_PCR_RANGES,
+                                       ARRAYSIZE(TPMI_DH_PCR_RANGES) - 1);
+}
+
+const TPM_HANDLE_RANGE TPMI_SH_AUTH_SESSION_RANGES[] = {
+    {HMAC_SESSION_FIRST, HMAC_SESSION_LAST},
+    {POLICY_SESSION_FIRST, POLICY_SESSION_LAST},
+    // By convention, TPM_RS_PW is the last one, so we can just decrement the
+    // size of the range list when flag is FALSE.
+    {TPM_RS_PW, TPM_RS_PW},
+};
+
+// Table "Definition of TPMI_SH_AUTH_SESSION Type" (Part 2: Structures)
+TPM_RC
+TPMI_SH_AUTH_SESSION_Plus_MarshalUnmarshal(
+    TPMI_SH_AUTH_SESSION* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_SH_AUTH_SESSION_RANGES,
+                                       ARRAYSIZE(TPMI_SH_AUTH_SESSION_RANGES));
+}
+TPM_RC
+TPMI_SH_AUTH_SESSION_MarshalUnmarshal(
+    TPMI_SH_AUTH_SESSION* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_SH_AUTH_SESSION_RANGES,
+                                       ARRAYSIZE(TPMI_SH_AUTH_SESSION_RANGES) - 1);
+}
+
+const TPM_HANDLE_RANGE TPMI_SH_HMAC_RANGES[] = {
+    {HMAC_SESSION_FIRST, HMAC_SESSION_LAST},
+};
+
+// Table "Definition of TPMI_SH_HMAC Type" (Part 2: Structures)
+TPM_RC
+TPMI_SH_HMAC_MarshalUnmarshal(
+    TPMI_SH_HMAC* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_SH_HMAC_RANGES,
+                                       ARRAYSIZE(TPMI_SH_HMAC_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_SH_POLICY_RANGES[] = {
+    {POLICY_SESSION_FIRST, POLICY_SESSION_LAST},
+};
+
+// Table "Definition of TPMI_SH_POLICY Type" (Part 2: Structures)
+TPM_RC
+TPMI_SH_POLICY_MarshalUnmarshal(
+    TPMI_SH_POLICY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_SH_POLICY_RANGES,
+                                       ARRAYSIZE(TPMI_SH_POLICY_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_DH_CONTEXT_RANGES[] = {
+    {HMAC_SESSION_FIRST, HMAC_SESSION_LAST},
+    {POLICY_SESSION_FIRST, POLICY_SESSION_LAST},
+    {TRANSIENT_FIRST, TRANSIENT_LAST},
+};
+
+// Table "Definition of TPMI_DH_CONTEXT Type" (Part 2: Structures)
+TPM_RC
+TPMI_DH_CONTEXT_MarshalUnmarshal(
+    TPMI_DH_CONTEXT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_DH_CONTEXT_RANGES,
+                                       ARRAYSIZE(TPMI_DH_CONTEXT_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_DH_SAVED_RANGES[] = {
+    {HMAC_SESSION_FIRST, HMAC_SESSION_LAST},
+    {POLICY_SESSION_FIRST, POLICY_SESSION_LAST},
+    {0x80000000, 0x80000002},
+};
+
+// Table "Definition of TPMI_DH_SAVED Type" (Part 2: Structures)
+TPM_RC
+TPMI_DH_SAVED_MarshalUnmarshal(
+    TPMI_DH_SAVED* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_DH_SAVED_RANGES,
+                                       ARRAYSIZE(TPMI_DH_SAVED_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_HIERARCHY_RANGES[] = {
+    {TPM_RH_OWNER, TPM_RH_OWNER},
+    {TPM_RH_ENDORSEMENT, TPM_RH_ENDORSEMENT},
+    {TPM_RH_PLATFORM, TPM_RH_PLATFORM},
+    {TPM_RH_FW_OWNER, TPM_RH_FW_OWNER},
+    {TPM_RH_FW_ENDORSEMENT, TPM_RH_FW_ENDORSEMENT},
+    {TPM_RH_FW_PLATFORM, TPM_RH_FW_PLATFORM},
+    {TPM_RH_NULL, TPM_RH_NULL},
+    {TPM_RH_FW_NULL, TPM_RH_FW_NULL},
+    {SVN_NULL_FIRST, SVN_NULL_LAST},
+    {SVN_OWNER_FIRST, SVN_OWNER_LAST},
+    {SVN_ENDORSEMENT_FIRST, SVN_ENDORSEMENT_LAST},
+    {SVN_PLATFORM_FIRST, SVN_PLATFORM_LAST},
+};
+
+// Table "Definition of TPMI_RH_HIERARCHY Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_HIERARCHY_MarshalUnmarshal(
+    TPMI_RH_HIERARCHY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_HIERARCHY_RANGES,
+                                       ARRAYSIZE(TPMI_RH_HIERARCHY_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_ENABLES_RANGES[] = {
+    {TPM_RH_OWNER, TPM_RH_OWNER},
+    {TPM_RH_ENDORSEMENT, TPM_RH_ENDORSEMENT},
+    {TPM_RH_PLATFORM, TPM_RH_PLATFORM},
+    {TPM_RH_PLATFORM_NV, TPM_RH_PLATFORM_NV},
+    // By convention, TPM_RH_NULL is the last one, so we can just decrement the
+    // size of the range list when flag is FALSE.
+    {TPM_RH_NULL, TPM_RH_NULL},
+};
+
+// Table "Definition of TPMI_RH_ENABLES Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_ENABLES_Plus_MarshalUnmarshal(
+    TPMI_RH_ENABLES* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_ENABLES_RANGES,
+                                       ARRAYSIZE(TPMI_RH_ENABLES_RANGES));
+}
+TPM_RC
+TPMI_RH_ENABLES_MarshalUnmarshal(
+    TPMI_RH_ENABLES* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_ENABLES_RANGES,
+                                       ARRAYSIZE(TPMI_RH_ENABLES_RANGES) - 1);
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_HIERARCHY_AUTH_RANGES[] = {
+    {TPM_RH_OWNER, TPM_RH_OWNER},
+    {TPM_RH_ENDORSEMENT, TPM_RH_ENDORSEMENT},
+    {TPM_RH_PLATFORM, TPM_RH_PLATFORM},
+    {TPM_RH_LOCKOUT, TPM_RH_LOCKOUT},
+};
+
+// Table "Definition of TPMI_RH_HIERARCHY_AUTH Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_HIERARCHY_AUTH_MarshalUnmarshal(
+    TPMI_RH_HIERARCHY_AUTH* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_HIERARCHY_AUTH_RANGES,
+                                       ARRAYSIZE(TPMI_RH_HIERARCHY_AUTH_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_HIERARCHY_POLICY_RANGES[] = {
+    {TPM_RH_OWNER, TPM_RH_OWNER},
+    {TPM_RH_ENDORSEMENT, TPM_RH_ENDORSEMENT},
+    {TPM_RH_PLATFORM, TPM_RH_PLATFORM},
+    {TPM_RH_LOCKOUT, TPM_RH_LOCKOUT},
+    {TPM_RH_ACT_0, TPM_RH_ACT_F},
+};
+
+// Table "Definition of TPMI_RH_HIERARCHY_POLICY Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_HIERARCHY_POLICY_MarshalUnmarshal(
+    TPMI_RH_HIERARCHY_POLICY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_HIERARCHY_POLICY_RANGES,
+                                       ARRAYSIZE(TPMI_RH_HIERARCHY_POLICY_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_BASE_HIERARCHY_RANGES[] = {
+    {TPM_RH_OWNER, TPM_RH_OWNER},
+    {TPM_RH_ENDORSEMENT, TPM_RH_ENDORSEMENT},
+    {TPM_RH_PLATFORM, TPM_RH_PLATFORM},
+};
+
+// Table "Definition of TPMI_RH_BASE_HIERARCHY Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_BASE_HIERARCHY_MarshalUnmarshal(
+    TPMI_RH_BASE_HIERARCHY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_BASE_HIERARCHY_RANGES,
+                                       ARRAYSIZE(TPMI_RH_BASE_HIERARCHY_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_PLATFORM_RANGES[] = {
+    {TPM_RH_PLATFORM, TPM_RH_PLATFORM},
+};
+
+// Table "Definition of TPMI_RH_PLATFORM Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_PLATFORM_MarshalUnmarshal(
+    TPMI_RH_PLATFORM* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_PLATFORM_RANGES,
+                                       ARRAYSIZE(TPMI_RH_PLATFORM_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_OWNER_RANGES[] = {
+    {TPM_RH_OWNER, TPM_RH_OWNER},
+    // By convention, TPM_RH_NULL is the last one, so we can just decrement the
+    // size of the range list when flag is FALSE.
+    {TPM_RH_NULL, TPM_RH_NULL},
+};
+
+// Table "Definition of TPMI_RH_OWNER Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_OWNER_Plus_MarshalUnmarshal(
+    TPMI_RH_OWNER* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_OWNER_RANGES,
+                                       ARRAYSIZE(TPMI_RH_OWNER_RANGES));
+}
+TPM_RC
+TPMI_RH_OWNER_MarshalUnmarshal(
+    TPMI_RH_OWNER* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_OWNER_RANGES,
+                                       ARRAYSIZE(TPMI_RH_OWNER_RANGES) - 1);
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_ENDORSEMENT_RANGES[] = {
+    {TPM_RH_ENDORSEMENT, TPM_RH_ENDORSEMENT},
+    // By convention, TPM_RH_NULL is the last one, so we can just decrement the
+    // size of the range list when flag is FALSE.
+    {TPM_RH_NULL, TPM_RH_NULL},
+};
+
+// Table "Definition of TPMI_RH_ENDORSEMENT Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_ENDORSEMENT_Plus_MarshalUnmarshal(
+    TPMI_RH_ENDORSEMENT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_ENDORSEMENT_RANGES,
+                                       ARRAYSIZE(TPMI_RH_ENDORSEMENT_RANGES));
+}
+TPM_RC
+TPMI_RH_ENDORSEMENT_MarshalUnmarshal(
+    TPMI_RH_ENDORSEMENT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_ENDORSEMENT_RANGES,
+                                       ARRAYSIZE(TPMI_RH_ENDORSEMENT_RANGES) - 1);
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_PROVISION_RANGES[] = {
+    {TPM_RH_OWNER, TPM_RH_OWNER},
+    {TPM_RH_PLATFORM, TPM_RH_PLATFORM},
+};
+
+// Table "Definition of TPMI_RH_PROVISION Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_PROVISION_MarshalUnmarshal(
+    TPMI_RH_PROVISION* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_PROVISION_RANGES,
+                                       ARRAYSIZE(TPMI_RH_PROVISION_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_CLEAR_RANGES[] = {
+    {TPM_RH_PLATFORM, TPM_RH_PLATFORM},
+    {TPM_RH_LOCKOUT, TPM_RH_LOCKOUT},
+};
+
+// Table "Definition of TPMI_RH_CLEAR Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_CLEAR_MarshalUnmarshal(
+    TPMI_RH_CLEAR* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_CLEAR_RANGES,
+                                       ARRAYSIZE(TPMI_RH_CLEAR_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_NV_AUTH_RANGES[] = {
+    {TPM_RH_OWNER, TPM_RH_OWNER},
+    {TPM_RH_PLATFORM, TPM_RH_PLATFORM},
+    {NV_INDEX_FIRST, NV_INDEX_LAST},
+};
+
+// Table "Definition of TPMI_RH_NV_AUTH Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_NV_AUTH_MarshalUnmarshal(
+    TPMI_RH_NV_AUTH* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_NV_AUTH_RANGES,
+                                       ARRAYSIZE(TPMI_RH_NV_AUTH_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_LOCKOUT_RANGES[] = {
+    {TPM_RH_LOCKOUT, TPM_RH_LOCKOUT},
+};
+
+// Table "Definition of TPMI_RH_LOCKOUT Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_LOCKOUT_MarshalUnmarshal(
+    TPMI_RH_LOCKOUT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_LOCKOUT_RANGES,
+                                       ARRAYSIZE(TPMI_RH_LOCKOUT_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_NV_INDEX_RANGES[] = {
+    {NV_INDEX_FIRST, NV_INDEX_LAST},
+    {EXTERNAL_NV_FIRST, EXTERNAL_NV_LAST},
+    {PERMANENT_NV_FIRST, PERMANENT_NV_LAST},
+};
+
+// Table "Definition of TPMI_RH_NV_INDEX Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_NV_INDEX_MarshalUnmarshal(
+    TPMI_RH_NV_INDEX* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_NV_INDEX_RANGES,
+                                       ARRAYSIZE(TPMI_RH_NV_INDEX_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_NV_DEFINED_INDEX_RANGES[] = {
+    {NV_INDEX_FIRST, NV_INDEX_LAST},
+    {EXTERNAL_NV_FIRST, EXTERNAL_NV_LAST},
+};
+
+// Table "Definition of TPMI_RH_NV_DEFINED_INDEX Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_NV_DEFINED_INDEX_MarshalUnmarshal(
+    TPMI_RH_NV_DEFINED_INDEX* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_NV_DEFINED_INDEX_RANGES,
+                                       ARRAYSIZE(TPMI_RH_NV_DEFINED_INDEX_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_NV_LEGACY_INDEX_RANGES[] = {
+    {NV_INDEX_FIRST, NV_INDEX_LAST},
+};
+
+// Table "Definition of TPMI_RH_NV_LEGACY_INDEX Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_NV_LEGACY_INDEX_MarshalUnmarshal(
+    TPMI_RH_NV_LEGACY_INDEX* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_NV_LEGACY_INDEX_RANGES,
+                                       ARRAYSIZE(TPMI_RH_NV_LEGACY_INDEX_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_NV_EXP_INDEX_RANGES[] = {
+    {NV_INDEX_FIRST, NV_INDEX_LAST},
+};
+
+// Table "Definition of TPMI_RH_NV_EXP_INDEX Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_NV_EXP_INDEX_MarshalUnmarshal(
+    TPMI_RH_NV_EXP_INDEX* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_NV_EXP_INDEX_RANGES,
+                                       ARRAYSIZE(TPMI_RH_NV_EXP_INDEX_RANGES));
+}
+
+const TPM_HANDLE_RANGE TPMI_RH_NV_ACT_INDEX_RANGES[] = {
+    {TPM_RH_ACT_0, TPM_RH_ACT_F},
+};
+
+// Table "Definition of TPMI_RH_ACT Type" (Part 2: Structures)
+TPM_RC
+TPMI_RH_ACT_MarshalUnmarshal(
+    TPMI_RH_ACT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_HANDLE_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_RH_NV_ACT_INDEX_RANGES,
+                                       ARRAYSIZE(TPMI_RH_NV_ACT_INDEX_RANGES));
+}
+
+// Internal helper for unmarshaling and checking a TPM_ALG_ID against a list of
+// valid values. Returns `error` if the value wasn't one of the expected values.
+TPM_RC TPM_ALG_ID_MarshalUnmarshal(TPM_ALG_ID*       target,
+                                   BYTE**            buffer,
+                                   INT32*            size,
+                                   BOOL              marshal,
+                                   const TPM_ALG_ID* values,
+                                   INT32             valuesCount,
+                                   TPM_RC            error)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(target, buffer, size, marshal));
+
+    BOOL validated = FALSE;
+    for(INT32 i = 0; i < valuesCount; i++)
+    {
+        if(*target == values[i])
+        {
+            validated = TRUE;
+            break;
         }
     }
-    return sizeof(UINT32);
+    if(validated)
+    {
+        return TPM_RC_SUCCESS;
+    }
+    else
+    {
+        return error;
+    }
 }
 
-TPM_RC UINT64_Marshal(UINT64 *source, BYTE **buffer, INT32 *size)
+const TPM_ALG_ID TPMI_ALG_HASH_VALUES[] = {
+#if ALG_SHA1
+    TPM_ALG_SHA1,
+#endif  // ALG_SHA1
+#if ALG_SHA256
+    TPM_ALG_SHA256,
+#endif  // ALG_SHA256
+#if ALG_SHA384
+    TPM_ALG_SHA384,
+#endif  // ALG_SHA384
+#if ALG_SHA512
+    TPM_ALG_SHA512,
+#endif  // ALG_SHA512
+#if ALG_SHA256_192
+    TPM_ALG_SHA256_192,
+#endif  // ALG_SHA256_192
+#if ALG_SM3_256
+    TPM_ALG_SM3_256,
+#endif  // ALG_SM3_256
+#if ALG_SHA3_256
+    TPM_ALG_SHA3_256,
+#endif  // ALG_SHA3_256
+#if ALG_SHA3_384
+    TPM_ALG_SHA3_384,
+#endif  // ALG_SHA3_384
+#if ALG_SHA3_512
+    TPM_ALG_SHA3_512,
+#endif  // ALG_SHA3_512
+#if ALG_SHAKE256_192
+    TPM_ALG_SHAKE256_192,
+#endif  // ALG_SHAKE256_192
+#if ALG_SHAKE256_256
+    TPM_ALG_SHAKE256_256,
+#endif  // ALG_SHAKE256_256
+#if ALG_SHAKE256_512
+    TPM_ALG_SHAKE256_512,
+#endif  // ALG_SHAKE256_512
+    // By convention, TPM_ALG_NULL is the last one, so we can just decrement the
+    // size of the value list when flag is FALSE.
+    TPM_ALG_NULL,
+};
+
+// Table "Definition of TPMI_ALG_HASH Type" (Part 2: Structures)
+TPM_RC
+TPMI_ALG_HASH_Plus_MarshalUnmarshal(
+    TPMI_ALG_HASH* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
-    pAssert_ZERO(source != NULL && buffer != NULL);
-    if (buffer != NULL) {
-	pAssert_ZERO((size == NULL) || ((UINT32)*size >= sizeof(UINT64)));
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
 
-        (*buffer)[0] = (BYTE)((*source >> 56) & 0xff);
-        (*buffer)[1] = (BYTE)((*source >> 48) & 0xff);
-        (*buffer)[2] = (BYTE)((*source >> 40) & 0xff);
-        (*buffer)[3] = (BYTE)((*source >> 32) & 0xff);
-        (*buffer)[4] = (BYTE)((*source >> 24) & 0xff);
-        (*buffer)[5] = (BYTE)((*source >> 16) & 0xff);
-        (*buffer)[6] = (BYTE)((*source >>  8) & 0xff);
-        (*buffer)[7] = (BYTE)((*source >>  0) & 0xff);
-        *buffer += sizeof(UINT64);
-
-        if (size != NULL) {
-            *size -= sizeof(UINT64);
-	}
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_HASH_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_HASH_VALUES),
+                                       TPM_RC_HASH);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+            result = TPM_RC_HASH;
+        }
+        RESTORE_TARGET(result, target);
     }
-    return sizeof(UINT64);
+    return result;
+}
+TPM_RC
+TPMI_ALG_HASH_MarshalUnmarshal(
+    TPMI_ALG_HASH* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_HASH_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_HASH_VALUES) - 1,
+                                       TPM_RC_HASH);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+            result = TPM_RC_HASH;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+FLAGGED_UNMARSHAL(TPMI_ALG_HASH,)
+
+const TPM_ALG_ID TPMI_ALG_SYM_VALUES[] = {
+#if ALG_AES
+    TPM_ALG_AES,
+#endif  // ALG_AES
+#if ALG_XOR
+    TPM_ALG_XOR,
+#endif  // ALG_XOR
+#if ALG_SM4
+    TPM_ALG_SM4,
+#endif  // ALG_SM4
+#if ALG_CAMELLIA
+    TPM_ALG_CAMELLIA,
+#endif  // ALG_CAMELLIA
+#if ALG_TDES // 	libtpms added begin
+    TPM_ALG_TDES,
+#endif // ALG_TDES	libtpms added end
+    // By convention, TPM_ALG_NULL is the last one, so we can just decrement the
+    // size of the value list when flag is FALSE.
+    TPM_ALG_NULL,
+};
+
+// Table "Definition of TPMI_ALG_SYM Type" (Part 2: Structures)
+TPM_RC
+TPMI_ALG_SYM_Plus_MarshalUnmarshal(
+    TPMI_ALG_SYM* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_SYM_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_SYM_VALUES),
+                                       TPM_RC_SYMMETRIC);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+            result = TPM_RC_SYMMETRIC;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+TPM_RC
+TPMI_ALG_SYM_MarshalUnmarshal(
+    TPMI_ALG_SYM* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_SYM_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_SYM_VALUES) - 1,
+                                       TPM_RC_SYMMETRIC);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+            result = TPM_RC_SYMMETRIC;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+FLAGGED_UNMARSHAL(TPMI_ALG_SYM,)
+
+const TPM_ALG_ID TPMI_ALG_SYM_OBJECT_VALUES[] = {
+#if ALG_AES
+    TPM_ALG_AES,
+#endif  // ALG_AES
+#if ALG_SM4
+    TPM_ALG_SM4,
+#endif  // ALG_SM4
+#if ALG_CAMELLIA
+    TPM_ALG_CAMELLIA,
+#endif  // ALG_CAMELLIA
+#if ALG_TDES                // libtpms added begin
+    TPM_ALG_TDES,
+#endif                      // libtpms added end
+    // By convention, TPM_ALG_NULL is the last one, so we can just decrement the
+    // size of the value list when flag is FALSE.
+    TPM_ALG_NULL,
+};
+
+// Table "Definition of TPMI_ALG_SYM_OBJECT Type" (Part 2: Structures)
+TPM_RC
+TPMI_ALG_SYM_OBJECT_Plus_MarshalUnmarshal(
+    TPMI_ALG_SYM_OBJECT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_SYM_OBJECT_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_SYM_OBJECT_VALUES),
+                                       TPM_RC_SYMMETRIC);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+            result = TPM_RC_SYMMETRIC;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+TPM_RC
+TPMI_ALG_SYM_OBJECT_MarshalUnmarshal(
+    TPMI_ALG_SYM_OBJECT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_SYM_OBJECT_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_SYM_OBJECT_VALUES) - 1,
+                                       TPM_RC_SYMMETRIC);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+            result = TPM_RC_SYMMETRIC;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+FLAGGED_UNMARSHAL(TPMI_ALG_SYM_OBJECT,)
+
+const TPM_ALG_ID TPMI_ALG_SYM_MODE_VALUES[] = {
+#if ALG_CMAC
+    TPM_ALG_CMAC,
+#endif  // ALG_CMAC
+#if ALG_CTR
+    TPM_ALG_CTR,
+#endif  // ALG_CTR
+#if ALG_OFB
+    TPM_ALG_OFB,
+#endif  // ALG_OFB
+#if ALG_CBC
+    TPM_ALG_CBC,
+#endif  // ALG_CBC
+#if ALG_CFB
+    TPM_ALG_CFB,
+#endif  // ALG_CFB
+#if ALG_ECB
+    TPM_ALG_ECB,
+#endif  // ALG_ECB
+    // By convention, TPM_ALG_NULL is the last one, so we can just decrement the
+    // size of the value list when flag is FALSE.
+    TPM_ALG_NULL,
+};
+
+// Table "Definition of TPMI_ALG_SYM_MODE Type" (Part 2: Structures)
+TPM_RC
+TPMI_ALG_SYM_MODE_Plus_MarshalUnmarshal(
+    TPMI_ALG_SYM_MODE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_SYM_MODE_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_SYM_MODE_VALUES),
+                                       TPM_RC_MODE);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+            result = TPM_RC_MODE;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+TPM_RC
+TPMI_ALG_SYM_MODE_MarshalUnmarshal(
+    TPMI_ALG_SYM_MODE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_SYM_MODE_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_SYM_MODE_VALUES) - 1,
+                                       TPM_RC_MODE);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+            result = TPM_RC_MODE;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+FLAGGED_UNMARSHAL(TPMI_ALG_SYM_MODE,)
+
+const TPM_ALG_ID TPMI_ALG_KDF_VALUES[] = {
+#if ALG_MGF1
+    TPM_ALG_MGF1,
+#endif  // ALG_MGF1
+#if ALG_KDF1_SP800_56A
+    TPM_ALG_KDF1_SP800_56A,
+#endif  // ALG_KDF1_SP800_56A
+#if ALG_KDF2
+    TPM_ALG_KDF2,
+#endif  // ALG_KDF2
+#if ALG_KDF1_SP800_108
+    TPM_ALG_KDF1_SP800_108,
+#endif  // ALG_KDF1_SP800_108
+    // By convention, TPM_ALG_NULL is the last one, so we can just decrement the
+    // size of the value list when flag is FALSE.
+    TPM_ALG_NULL,
+};
+
+// Table "Definition of TPMI_ALG_KDF Type" (Part 2: Structures)
+TPM_RC
+TPMI_ALG_KDF_Plus_MarshalUnmarshal(
+    TPMI_ALG_KDF* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_KDF_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_KDF_VALUES),
+                                       TPM_RC_KDF);
+}
+TPM_RC
+TPMI_ALG_KDF_MarshalUnmarshal(
+    TPMI_ALG_KDF* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_KDF_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_KDF_VALUES) - 1,
+                                       TPM_RC_KDF);
 }
 
-TPM_RC Array_Marshal(BYTE *sourceBuffer, UINT16 sourceSize, BYTE **buffer, INT32 *size)
+const TPM_ALG_ID TPMI_ALG_SIG_SCHEME_VALUES[] = {
+#if ALG_HMAC
+    TPM_ALG_HMAC,
+#endif  // ALG_HMAC
+#if ALG_RSASSA
+    TPM_ALG_RSASSA,
+#endif  // ALG_RSASSA
+#if ALG_RSAPSS
+    TPM_ALG_RSAPSS,
+#endif  // ALG_RSAPSS
+#if ALG_ECDSA
+    TPM_ALG_ECDSA,
+#endif  // ALG_ECDSA
+#if ALG_ECDAA
+    TPM_ALG_ECDAA,
+#endif  // ALG_ECDAA
+#if ALG_SM2
+    TPM_ALG_SM2,
+#endif  // ALG_SM2
+#if ALG_ECSCHNORR
+    TPM_ALG_ECSCHNORR,
+#endif  // ALG_ECSCHNORR
+#if ALG_EDDSA
+    TPM_ALG_EDDSA,
+#endif  // ALG_EDDSA
+#if ALG_EDDSA_PH
+    TPM_ALG_EDDSA_PH,
+#endif  // ALG_EDDSA_PH
+#if ALG_LMS
+    TPM_ALG_LMS,
+#endif  // ALG_LMS
+#if ALG_XMSS
+    TPM_ALG_XMSS,
+#endif  // ALG_XMSS
+    // By convention, TPM_ALG_NULL is the last one, so we can just decrement the
+    // size of the value list when flag is FALSE.
+    TPM_ALG_NULL,
+};
+
+// Table "Definition of TPMI_ALG_SIG_SCHEME Type" (Part 2: Structures)
+TPM_RC
+TPMI_ALG_SIG_SCHEME_Plus_MarshalUnmarshal(
+    TPMI_ALG_SIG_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
-    pAssert_ZERO(sourceBuffer != NULL && buffer != NULL);
-    if (buffer != NULL) {
-	pAssert_ZERO((size == NULL) || (*size >= 0 && (UINT32)*size >= sourceSize));
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
 
-        memcpy(*buffer, sourceBuffer, sourceSize);
-
-        *buffer += sourceSize;
-
-        if (size != NULL) {
-            *size -= sourceSize;
-	}
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_SIG_SCHEME_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_SIG_SCHEME_VALUES),
+                                       TPM_RC_SCHEME);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+            result = TPM_RC_SCHEME;
+        }
+        RESTORE_TARGET(result, target);
     }
-    return sourceSize;
+    return result;				// libtpms added end
+}
+TPM_RC
+TPMI_ALG_SIG_SCHEME_MarshalUnmarshal(
+    TPMI_ALG_SIG_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_SIG_SCHEME_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_SIG_SCHEME_VALUES) - 1,
+                                       TPM_RC_SCHEME);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+            result = TPM_RC_SCHEME;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+FLAGGED_UNMARSHAL(TPMI_ALG_SIG_SCHEME,)
+
+const TPM_ALG_ID TPMI_ALG_KEY_EXCHANGE_VALUES[] = {
+#if ALG_ECDH
+    TPM_ALG_ECDH,
+#endif  // ALG_ECDH
+#if ALG_SM2
+    TPM_ALG_SM2,
+#endif  // ALG_SM2
+#if ALG_ECMQV
+    TPM_ALG_ECMQV,
+#endif  // ALG_ECMQV
+    // By convention, TPM_ALG_NULL is the last one, so we can just decrement the
+    // size of the value list when flag is FALSE.
+    TPM_ALG_NULL,
+};
+
+// Table "Definition of TPMI_ECC_KEY_EXCHANGE Type" (Part 2: Structures)
+TPM_RC
+TPMI_ECC_KEY_EXCHANGE_Plus_MarshalUnmarshal(
+    TPMI_ECC_KEY_EXCHANGE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_KEY_EXCHANGE_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_KEY_EXCHANGE_VALUES),
+                                       TPM_RC_SCHEME);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+           result = TPM_RC_SCHEME;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+TPM_RC
+TPMI_ECC_KEY_EXCHANGE_MarshalUnmarshal(
+    TPMI_ECC_KEY_EXCHANGE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_KEY_EXCHANGE_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_KEY_EXCHANGE_VALUES) - 1,
+                                       TPM_RC_SCHEME);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+           result = TPM_RC_SCHEME;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+FLAGGED_UNMARSHAL(TPMI_ECC_KEY_EXCHANGE,)
+
+// Table "Definition of TPMI_ST_COMMAND_TAG Type" (Part 2: Structures)
+TPM_RC
+TPMI_ST_COMMAND_TAG_MarshalUnmarshal(
+    TPMI_ST_COMMAND_TAG* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(target, buffer, size, marshal));
+    switch(*target)
+    {
+        case TPM_ST_NO_SESSIONS:
+        case TPM_ST_SESSIONS:
+            break;
+        default:
+            return TPM_RC_BAD_TAG;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+const TPM_ALG_ID TPMI_ALG_MAC_SCHEME_VALUES[] = {
+#if ALG_SHA1
+    TPM_ALG_SHA1,
+#endif  // ALG_SHA1
+#if ALG_SHA256
+    TPM_ALG_SHA256,
+#endif  // ALG_SHA256
+#if ALG_SHA384
+    TPM_ALG_SHA384,
+#endif  // ALG_SHA384
+#if ALG_SHA512
+    TPM_ALG_SHA512,
+#endif  // ALG_SHA512
+#if ALG_SHA256_192
+    TPM_ALG_SHA256_192,
+#endif  // ALG_SHA256_192
+#if ALG_SM3_256
+    TPM_ALG_SM3_256,
+#endif  // ALG_SM3_256
+#if ALG_SHA3_256
+    TPM_ALG_SHA3_256,
+#endif  // ALG_SHA3_256
+#if ALG_SHA3_384
+    TPM_ALG_SHA3_384,
+#endif  // ALG_SHA3_384
+#if ALG_SHA3_512
+    TPM_ALG_SHA3_512,
+#endif  // ALG_SHA3_512
+#if ALG_SHAKE256_192
+    TPM_ALG_SHAKE256_192,
+#endif  // ALG_SHAKE256_192
+#if ALG_SHAKE256_256
+    TPM_ALG_SHAKE256_256,
+#endif  // ALG_SHAKE256_256
+#if ALG_SHAKE256_512
+    TPM_ALG_SHAKE256_512,
+#endif  // ALG_SHAKE256_512
+#if ALG_CMAC
+    TPM_ALG_CMAC,
+#endif  // ALG_CMAC
+    // By convention, TPM_ALG_NULL is the last one, so we can just decrement the
+    // size of the value list when flag is FALSE.
+    TPM_ALG_NULL,
+};
+
+// Table "Definition of TPMI_ALG_MAC_SCHEME Type" (Part 2: Structures)
+TPM_RC
+TPMI_ALG_MAC_SCHEME_Plus_MarshalUnmarshal(
+    TPMI_ALG_MAC_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_MAC_SCHEME_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_MAC_SCHEME_VALUES),
+                                       TPM_RC_SYMMETRIC);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+           result = TPM_RC_SYMMETRIC;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+TPM_RC
+TPMI_ALG_MAC_SCHEME_MarshalUnmarshal(
+    TPMI_ALG_MAC_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_MAC_SCHEME_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_MAC_SCHEME_VALUES) - 1,
+                                       TPM_RC_SYMMETRIC);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+           result = TPM_RC_SYMMETRIC;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+FLAGGED_UNMARSHAL(TPMI_ALG_MAC_SCHEME,)
+
+const TPM_ALG_ID TPMI_ALG_CIPHER_MODE_VALUES[] = {
+#if ALG_CTR
+    TPM_ALG_CTR,
+#endif  // ALG_CTR
+#if ALG_OFB
+    TPM_ALG_OFB,
+#endif  // ALG_OFB
+#if ALG_CBC
+    TPM_ALG_CBC,
+#endif  // ALG_CBC
+#if ALG_CFB
+    TPM_ALG_CFB,
+#endif  // ALG_CFB
+#if ALG_ECB
+    TPM_ALG_ECB,
+#endif  // ALG_ECB
+    // By convention, TPM_ALG_NULL is the last one, so we can just decrement the
+    // size of the value list when flag is FALSE.
+    TPM_ALG_NULL,
+};
+
+// Table "Definition of TPMI_ALG_CIPHER_MODE Type" (Part 2: Structures)
+TPM_RC
+TPMI_ALG_CIPHER_MODE_Plus_MarshalUnmarshal(
+    TPMI_ALG_CIPHER_MODE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_CIPHER_MODE_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_CIPHER_MODE_VALUES),
+                                       TPM_RC_SYMMETRIC);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+            result = TPM_RC_SYMMETRIC;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+TPM_RC
+TPMI_ALG_CIPHER_MODE_MarshalUnmarshal(
+    TPMI_ALG_CIPHER_MODE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_CIPHER_MODE_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_CIPHER_MODE_VALUES) - 1,
+                                       TPM_RC_SYMMETRIC);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+            result = TPM_RC_SYMMETRIC;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+FLAGGED_UNMARSHAL(TPMI_ALG_CIPHER_MODE,)
+
+// Table "Definition of TPMS_EMPTY Structure" (Part 2: Structures)
+TPM_RC
+TPMS_EMPTY_MarshalUnmarshal(
+    TPMS_EMPTY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    NOT_REFERENCED(target);
+    NOT_REFERENCED(buffer);
+    NOT_REFERENCED(size);
+    NOT_REFERENCED(marshal);
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_ALGORITHM_DESCRIPTION Structure" (Part 2: Structures)
+TPM_RC TPMS_ALGORITHM_DESCRIPTION_MarshalUnmarshal(
+    TPMS_ALGORITHM_DESCRIPTION* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    // This function does not support unmarshalling, only marshalling.
+    pAssert_RC(marshal);
+    UNUSED_PARAMETER(marshal);
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(&target->alg, buffer, size, TRUE));
+    // algorithm ID validation is not needed because this function does not
+    // support unmarshalling.
+    RETURN_IF_NOT_SUCCESS(
+        TPMA_ALGORITHM_MarshalUnmarshal(&target->attributes, buffer, size, TRUE));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMU_HA Union" (Part 2: Structures)
+TPM_RC
+TPMU_HA_MarshalUnmarshal(
+    TPMU_HA* target, BYTE** buffer, INT32* size, BOOL marshal, TPM_ALG_ID selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    if (!marshal &&						// libtpms added begin
+        !RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm, selector)) {
+        return TPM_RC_SELECTOR;
+    }								// libtpms added end
+
+    switch(selector)
+    {
+        case TPM_ALG_NULL:
+            return TPM_RC_SUCCESS;
+#if ALG_SHA1
+        case TPM_ALG_SHA1:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->sha1),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)SHA1_DIGEST_SIZE);
+#endif  // ALG_SHA1
+#if ALG_SHA256
+        case TPM_ALG_SHA256:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->sha256),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)SHA256_DIGEST_SIZE);
+#endif  // ALG_SHA256
+#if ALG_SHA256_192
+        case TPM_ALG_SHA256_192:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->sha256_192),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)SHA256_192_DIGEST_SIZE);
+#endif  // ALG_SHA256_192
+#if ALG_SHA3_256
+        case TPM_ALG_SHA3_256:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->sha3_256),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)SHA3_256_DIGEST_SIZE);
+#endif  // ALG_SHA3_256
+#if ALG_SHA3_384
+        case TPM_ALG_SHA3_384:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->sha3_384),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)SHA3_384_DIGEST_SIZE);
+#endif  // ALG_SHA3_384
+#if ALG_SHA3_512
+        case TPM_ALG_SHA3_512:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->sha3_512),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)SHA3_512_DIGEST_SIZE);
+#endif  // ALG_SHA3_512
+#if ALG_SHA384
+        case TPM_ALG_SHA384:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->sha384),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)SHA384_DIGEST_SIZE);
+#endif  // ALG_SHA384
+#if ALG_SHA512
+        case TPM_ALG_SHA512:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->sha512),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)SHA512_DIGEST_SIZE);
+#endif  // ALG_SHA512
+#if ALG_SHAKE256_192
+        case TPM_ALG_SHAKE256_192:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->shake256_192),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)SHAKE256_192_DIGEST_SIZE);
+#endif  // ALG_SHAKE256_192
+#if ALG_SHAKE256_256
+        case TPM_ALG_SHAKE256_256:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->shake256_256),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)SHAKE256_256_DIGEST_SIZE);
+#endif  // ALG_SHAKE256_256
+#if ALG_SHAKE256_512
+        case TPM_ALG_SHAKE256_512:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->shake256_512),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)SHAKE256_512_DIGEST_SIZE);
+#endif  // ALG_SHAKE256_512
+#if ALG_SM3_256
+        case TPM_ALG_SM3_256:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->sm3_256),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)SM3_256_DIGEST_SIZE);
+#endif  // ALG_SM3_256
+    }
+
+    return TPM_RC_SELECTOR;
+}
+UNION_UNMARSHAL(TPMU_HA)
+
+// Table "Definition of TPMT_HA Structure" (Part 2: Structures)
+TPM_RC
+TPMT_HA_Plus_MarshalUnmarshal(
+    TPMT_HA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_HASH_Plus_MarshalUnmarshal(
+        &(target->hashAlg), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_HA_MarshalUnmarshal(
+        &(target->digest), buffer, size, marshal, target->hashAlg));
+
+    return TPM_RC_SUCCESS;
+}
+TPM_RC
+TPMT_HA_MarshalUnmarshal(TPMT_HA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPMI_ALG_HASH_MarshalUnmarshal(&(target->hashAlg), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_HA_MarshalUnmarshal(
+        &(target->digest), buffer, size, marshal, target->hashAlg));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Internal helper that marshals/unmarshals a generic 2B of a given max size.
+TPM_RC
+TPM2B_MarshalUnmarshal(
+    TPM2B* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 maxSize)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->size), buffer, size, marshal));
+    if((target->size > maxSize))
+    {
+        return TPM_RC_SIZE;
+    }
+
+    RETURN_IF_NOT_SUCCESS(BYTE_Array_MarshalUnmarshal(
+        (BYTE*)&(target->buffer), buffer, size, marshal, (INT32)target->size));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM2B_DIGEST Structure" (Part 2: Structures)
+TPM_RC TPM2B_DIGEST_MarshalUnmarshal(
+    TPM2B_DIGEST* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(&target->b, buffer, size, marshal, sizeof(TPMU_HA));
+}
+
+// Table "Definition of TPM2B_DATA Structure" (Part 2: Structures)
+TPM_RC TPM2B_DATA_MarshalUnmarshal(
+    TPM2B_DATA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(&target->b, buffer, size, marshal, sizeof(TPMT_HA));
+}
+
+// Table "Definition of TPM2B_NONCE Structure" (Part 2: Structures)
+TPM_RC TPM2B_NONCE_MarshalUnmarshal(
+    TPM2B_NONCE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_DIGEST_MarshalUnmarshal(target, buffer, size, marshal);
+}
+
+// Table "Definition of TPM2B_AUTH Structure" (Part 2: Structures)
+TPM_RC TPM2B_AUTH_MarshalUnmarshal(
+    TPM2B_AUTH* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_DIGEST_MarshalUnmarshal(target, buffer, size, marshal);
+}
+
+// Table "Definition of TPM2B_EVENT Structure" (Part 2: Structures)
+TPM_RC TPM2B_EVENT_MarshalUnmarshal(
+    TPM2B_EVENT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(&target->b, buffer, size, marshal, 1024);
+}
+
+// Table "Definition of TPM2B_MAX_BUFFER Structure" (Part 2: Structures)
+TPM_RC TPM2B_MAX_BUFFER_MarshalUnmarshal(
+    TPM2B_MAX_BUFFER* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(
+        &target->b, buffer, size, marshal, MAX_DIGEST_BUFFER);
+}
+
+// Table "Definition of TPM2B_MAX_NV_BUFFER Structure" (Part 2: Structures)
+TPM_RC TPM2B_MAX_NV_BUFFER_MarshalUnmarshal(
+    TPM2B_MAX_NV_BUFFER* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(
+        &target->b, buffer, size, marshal, MAX_NV_BUFFER_SIZE);
+}
+
+// Table "Definition of TPM2B_TIMEOUT Structure" (Part 2: Structures)
+TPM_RC TPM2B_TIMEOUT_MarshalUnmarshal(
+    TPM2B_TIMEOUT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(&target->b, buffer, size, marshal, sizeof(UINT64));
+}
+
+// Table "Definition of TPM2B_IV Structure" (Part 2: Structures)
+TPM_RC TPM2B_IV_MarshalUnmarshal(
+    TPM2B_IV* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(
+        &target->b, buffer, size, marshal, MAX_SYM_BLOCK_SIZE);
+}
+
+// Table "Definition of TPM2B_VENDOR_PROPERTY Structure" (Part 2: Structures)
+TPM_RC TPM2B_VENDOR_PROPERTY_MarshalUnmarshal(
+    TPM2B_VENDOR_PROPERTY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(&target->b, buffer, size, marshal, 512);
+}
+
+// Table "Definition of TPM2B_NAME Structure" (Part 2: Structures)
+TPM_RC TPM2B_NAME_MarshalUnmarshal(
+    TPM2B_NAME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(
+        &target->b, buffer, size, marshal, sizeof(TPMU_NAME));
+}
+
+// Table "Definition of TPMS_PCR_SELECT Structure" (Part 2: Structures)
+TPM_RC
+TPMS_PCR_SELECT_MarshalUnmarshal(
+    TPMS_PCR_SELECT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT8_MarshalUnmarshal(&(target->sizeofSelect), buffer, size, marshal));
+    if((target->sizeofSelect < PCR_SELECT_MIN)
+       || (target->sizeofSelect > PCR_SELECT_MAX))
+    {
+        return TPM_RC_VALUE;
+    }
+    RETURN_IF_NOT_SUCCESS(BYTE_Array_MarshalUnmarshal((BYTE*)&(target->pcrSelect),
+                                                      buffer,
+                                                      size,
+                                                      marshal,
+                                                      (INT32)target->sizeofSelect));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_PCR_SELECTION Structure" (Part 2: Structures)
+TPM_RC
+TPMS_PCR_SELECTION_MarshalUnmarshal(
+    TPMS_PCR_SELECTION* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_HASH_FlaggedMarshalUnmarshal(
+        &(target->hash), buffer, size, marshal, FALSE));
+    RETURN_IF_NOT_SUCCESS(
+        UINT8_MarshalUnmarshal(&(target->sizeofSelect), buffer, size, marshal));
+    if((target->sizeofSelect < PCR_SELECT_MIN
+        || (target->sizeofSelect > PCR_SELECT_MAX)))
+    {
+        return TPM_RC_VALUE;
+    }
+    RETURN_IF_NOT_SUCCESS(BYTE_Array_MarshalUnmarshal((BYTE*)&(target->pcrSelect),
+                                                      buffer,
+                                                      size,
+                                                      marshal,
+                                                      (INT32)target->sizeofSelect));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMT_TK_CREATION Structure" (Part 2: Structures)
+TPM_RC
+TPMT_TK_CREATION_MarshalUnmarshal(
+    TPMT_TK_CREATION* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->tag), buffer, size, marshal));
+    if(target->tag != TPM_ST_CREATION)
+    {
+        return TPM_RC_TAG;
+    }
+    RETURN_IF_NOT_SUCCESS(TPMI_RH_HIERARCHY_MarshalUnmarshal(
+        &(target->hierarchy), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_MarshalUnmarshal(&(target->digest), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMT_TK_VERIFIED Structure" (Part 2: Structures)
+TPM_RC
+TPMT_TK_VERIFIED_MarshalUnmarshal(
+    TPMT_TK_VERIFIED* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->tag), buffer, size, marshal));
+    if(target->tag != TPM_ST_VERIFIED)
+    {
+        return TPM_RC_TAG;
+    }
+    RETURN_IF_NOT_SUCCESS(TPMI_RH_HIERARCHY_MarshalUnmarshal(
+        &(target->hierarchy), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_MarshalUnmarshal(&(target->digest), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMT_TK_AUTH Structure" (Part 2: Structures)
+TPM_RC
+TPMT_TK_AUTH_MarshalUnmarshal(
+    TPMT_TK_AUTH* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->tag), buffer, size, marshal));
+    if(target->tag != TPM_ST_AUTH_SIGNED && target->tag != TPM_ST_AUTH_SECRET)
+    {
+        return TPM_RC_TAG;
+    }
+    RETURN_IF_NOT_SUCCESS(TPMI_RH_HIERARCHY_MarshalUnmarshal(
+        &(target->hierarchy), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_MarshalUnmarshal(&(target->digest), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMT_TK_HASHCHECK Structure" (Part 2: Structures)
+TPM_RC
+TPMT_TK_HASHCHECK_MarshalUnmarshal(
+    TPMT_TK_HASHCHECK* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->tag), buffer, size, marshal));
+    if(target->tag != TPM_ST_HASHCHECK)
+    {
+        return TPM_RC_TAG;
+    }
+    RETURN_IF_NOT_SUCCESS(TPMI_RH_HIERARCHY_MarshalUnmarshal(
+        &(target->hierarchy), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_MarshalUnmarshal(&(target->digest), buffer, size, marshal));
+
+    ;
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_ALG_PROPERTY Structure" (Part 2: Structures)
+TPM_RC TPMS_ALG_PROPERTY_MarshalUnmarshal(
+    TPMS_ALG_PROPERTY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    // This function does not support unmarshalling, only marshalling.
+    pAssert_RC(marshal);
+    UNUSED_PARAMETER(marshal);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->alg), buffer, size, TRUE));
+    // algorithm ID validation is not needed because this function does not
+    // support unmarshalling.
+    RETURN_IF_NOT_SUCCESS(TPMA_ALGORITHM_MarshalUnmarshal(
+        &(target->algProperties), buffer, size, TRUE));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_TAGGED_PROPERTY Structure" (Part 2: Structures)
+TPM_RC TPMS_TAGGED_PROPERTY_MarshalUnmarshal(
+    TPMS_TAGGED_PROPERTY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    // This function does not support unmarshalling, only marshalling.
+    //pAssert_RC(marshal); // libtpms fixed: unmarshalling also required
+    //UNUSED_PARAMETER(marshal);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->property), buffer, size, TRUE));
+    // property validation is not needed because this function does not
+    // support unmarshalling.
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->value), buffer, size, TRUE));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_TAGGED_PCR_SELECT Structure" (Part 2: Structures)
+TPM_RC TPMS_TAGGED_PCR_SELECT_MarshalUnmarshal(
+    TPMS_TAGGED_PCR_SELECT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    // This function does not support unmarshalling, only marshalling.
+    pAssert_RC(marshal);
+    UNUSED_PARAMETER(marshal);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->tag), buffer, size, TRUE));
+    // property validation is not needed because this function does not
+    // support unmarshalling.
+    RETURN_IF_NOT_SUCCESS(
+        UINT8_MarshalUnmarshal(&(target->sizeofSelect), buffer, size, TRUE));
+    RETURN_IF_NOT_SUCCESS(BYTE_Array_MarshalUnmarshal((BYTE*)&(target->pcrSelect),
+                                                      buffer,
+                                                      size,
+                                                      TRUE,
+                                                      (INT32)target->sizeofSelect));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_TAGGED_POLICY Structure" (Part 2: Structures)
+TPM_RC TPMS_TAGGED_POLICY_MarshalUnmarshal(
+    TPMS_TAGGED_POLICY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    // This function does not support unmarshalling, only marshalling.
+    pAssert_RC(marshal);
+    UNUSED_PARAMETER(marshal);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->handle), buffer, size, marshal));
+    // handle validation is not needed because this function does not
+    // support unmarshalling.
+    RETURN_IF_NOT_SUCCESS(TPMT_HA_FlaggedMarshalUnmarshal(
+        &(target->policyHash), buffer, size, marshal, TRUE));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_ACT_DATA Structure" (Part 2: Structures)
+TPM_RC TPMS_ACT_DATA_MarshalUnmarshal(
+    TPMS_ACT_DATA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    // This function does not support unmarshalling, only marshalling.
+    pAssert_RC(marshal);
+    UNUSED_PARAMETER(marshal);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->handle), buffer, size, marshal));
+    // handle validation is not needed because this function does not
+    // support unmarshalling.
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->timeout), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPMA_ACT_MarshalUnmarshal(&(target->attributes), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+#if SEC_CHANNEL_SUPPORT
+// Table "Definition of TPMS_SPDM_SESSION_INFO Structure" (Part 2: Structures)
+TPM_RC TPMS_SPDM_SESSION_INFO_MarshalUnmarshal(
+    TPMS_SPDM_SESSION_INFO* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    // This function does not support unmarshalling, only marshalling.
+    pAssert_RC(marshal);
+    UNUSED_PARAMETER(marshal);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_NAME_MarshalUnmarshal(&(target->reqKeyName), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_NAME_MarshalUnmarshal(&(target->tpmKeyName), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+#endif
+
+// Table "Definition of TPML_CC Structure" (Part 2: Structures)
+TPM_RC
+TPML_CC_MarshalUnmarshal(TPML_CC* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > MAX_CAP_CC)
+    {
+        return TPM_RC_SIZE;
+    }
+    RETURN_IF_NOT_SUCCESS(
+        TPM_CC_Array_MarshalUnmarshal((TPM_CC*)&(target->commandCodes),
+                                      buffer,
+                                      size,
+                                      marshal,
+                                      (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPML_CCA Structure" (Part 2: Structures)
+TPM_RC TPML_CCA_MarshalUnmarshal(
+    TPML_CCA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPMA_CC_Array_MarshalUnmarshal((TPMA_CC*)&(target->commandAttributes),
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPML_ALG Structure" (Part 2: Structures)
+TPM_RC
+TPML_ALG_MarshalUnmarshal(TPML_ALG* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > MAX_ALG_LIST_SIZE)
+    {
+        return TPM_RC_SIZE;
+    }
+    RETURN_IF_NOT_SUCCESS(
+        TPM_ALG_ID_Array_MarshalUnmarshal((TPM_ALG_ID*)&(target->algorithms),
+                                          buffer,
+                                          size,
+                                          marshal,
+                                          (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPML_HANDLE Structure" (Part 2: Structures)
+TPM_RC TPML_HANDLE_MarshalUnmarshal(
+    TPML_HANDLE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPM_HANDLE_Array_MarshalUnmarshal(
+        (TPM_HANDLE*)&(target->handle), buffer, size, marshal, (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPML_DIGEST Structure" (Part 2: Structures)
+TPM_RC
+TPML_DIGEST_MarshalUnmarshal(
+    TPML_DIGEST* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > 8)
+    {
+        return TPM_RC_SIZE;
+    }
+    // Special case for unmarshalling only: count must be at least 2.
+    if(!marshal && target->count < 2)
+    {
+        return TPM_RC_SIZE;
+    }
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_Array_MarshalUnmarshal((TPM2B_DIGEST*)&(target->digests),
+                                            buffer,
+                                            size,
+                                            marshal,
+                                            (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPML_DIGEST_VALUES Structure" (Part 2: Structures)
+TPM_RC
+TPML_DIGEST_VALUES_MarshalUnmarshal(
+    TPML_DIGEST_VALUES* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > HASH_COUNT)
+    {
+        return TPM_RC_SIZE;
+    }
+    RETURN_IF_NOT_SUCCESS(
+        TPMT_HA_Array_FlaggedMarshalUnmarshal((TPMT_HA*)&(target->digests),
+                                              buffer,
+                                              size,
+                                              marshal,
+                                              0,
+                                              (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPML_PCR_SELECTION Structure" (Part 2: Structures)
+TPM_RC
+TPML_PCR_SELECTION_MarshalUnmarshal(
+    TPML_PCR_SELECTION* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > HASH_COUNT)
+    {
+        return TPM_RC_SIZE;
+    }
+    RETURN_IF_NOT_SUCCESS(TPMS_PCR_SELECTION_Array_MarshalUnmarshal(
+        (TPMS_PCR_SELECTION*)&(target->pcrSelections),
+        buffer,
+        size,
+        marshal,
+        (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPML_ALG_PROPERTY Structure" (Part 2: Structures)
+TPM_RC TPML_ALG_PROPERTY_MarshalUnmarshal(
+    TPML_ALG_PROPERTY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMS_ALG_PROPERTY_Array_MarshalUnmarshal(
+        (TPMS_ALG_PROPERTY*)&(target->algProperties),
+        buffer,
+        size,
+        marshal,
+        (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPML_TAGGED_TPM_PROPERTY Structure" (Part 2: Structures)
+TPM_RC TPML_TAGGED_TPM_PROPERTY_MarshalUnmarshal(
+    TPML_TAGGED_TPM_PROPERTY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMS_TAGGED_PROPERTY_Array_MarshalUnmarshal(
+        (TPMS_TAGGED_PROPERTY*)&(target->tpmProperty),
+        buffer,
+        size,
+        marshal,
+        (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPML_TAGGED_PCR_PROPERTY Structure" (Part 2: Structures)
+TPM_RC TPML_TAGGED_PCR_PROPERTY_MarshalUnmarshal(
+    TPML_TAGGED_PCR_PROPERTY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMS_TAGGED_PCR_SELECT_Array_MarshalUnmarshal(
+        (TPMS_TAGGED_PCR_SELECT*)&(target->pcrProperty),
+        buffer,
+        size,
+        marshal,
+        (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPML_ECC_CURVE Structure" (Part 2: Structures)
+TPM_RC TPML_ECC_CURVE_MarshalUnmarshal(
+    TPML_ECC_CURVE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM_ECC_CURVE_Array_MarshalUnmarshal((TPM_ECC_CURVE*)&(target->eccCurves),
+                                             buffer,
+                                             size,
+                                             marshal,
+                                             (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPML_TAGGED_POLICY Structure" (Part 2: Structures)
+TPM_RC TPML_TAGGED_POLICY_MarshalUnmarshal(
+    TPML_TAGGED_POLICY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMS_TAGGED_POLICY_Array_MarshalUnmarshal(
+        (TPMS_TAGGED_POLICY*)&(target->policies),
+        buffer,
+        size,
+        marshal,
+        (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPML_ACT_DATA Structure" (Part 2: Structures)
+TPM_RC TPML_ACT_DATA_MarshalUnmarshal(
+    TPML_ACT_DATA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPMS_ACT_DATA_Array_MarshalUnmarshal((TPMS_ACT_DATA*)&(target->actData),
+                                             buffer,
+                                             size,
+                                             marshal,
+                                             (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+#if SEC_CHANNEL_SUPPORT
+// Table "Definition of TPML_PUB_KEY Structure" (Part 2: Structures)
+TPM_RC TPML_PUB_KEY_MarshalUnmarshal(
+    TPML_PUB_KEY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_PUBLIC_Array_FlaggedMarshalUnmarshal((TPM2B_PUBLIC*)&(target->pubKeys),
+                                                   buffer,
+                                                   size,
+                                                   marshal,
+                                                   TRUE,
+                                                   (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPML_SPDM_SESSION_INFO Structure" (Part 2: Structures)
+TPM_RC TPML_SPDM_SESSION_INFO_MarshalUnmarshal(
+    TPML_SPDM_SESSION_INFO* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMS_SPDM_SESSION_INFO_Array_MarshalUnmarshal(
+        (TPMS_SPDM_SESSION_INFO*)&(target->spdmSessionInfo),
+        buffer,
+        size,
+        marshal,
+        (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+#endif  // SEC_CHANNEL_SUPPORT
+
+// Table "Definition of TPML_VENDOR_PROPERTY Structure" (Part 2: Structures)
+TPM_RC
+TPML_VENDOR_PROPERTY_MarshalUnmarshal(
+    TPML_VENDOR_PROPERTY* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+    if(target->count > MAX_VENDOR_PROPERTY)
+    {
+        return TPM_RC_VALUE;
+    }
+    RETURN_IF_NOT_SUCCESS(TPM2B_VENDOR_PROPERTY_Array_MarshalUnmarshal(
+        (TPM2B_VENDOR_PROPERTY*)&(target->vendorData),
+        buffer,
+        size,
+        marshal,
+        (INT32)target->count));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMU_CAPABILITIES Union" (Part 2: Structures)
+TPM_RC TPMU_CAPABILITIES_MarshalUnmarshal(TPMU_CAPABILITIES* target,
+                                          BYTE**             buffer,
+                                          INT32*             size,
+                                          BOOL               marshal,
+                                          TPM_CAP            selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    switch(selector)
+    {
+        case TPM_CAP_ALGS:
+            return TPML_ALG_PROPERTY_MarshalUnmarshal(
+                &(target->algorithms), buffer, size, marshal);
+        case TPM_CAP_HANDLES:
+            return TPML_HANDLE_MarshalUnmarshal(
+                &(target->handles), buffer, size, marshal);
+        case TPM_CAP_COMMANDS:
+            return TPML_CCA_MarshalUnmarshal(
+                &(target->command), buffer, size, marshal);
+        case TPM_CAP_PP_COMMANDS:
+            return TPML_CC_MarshalUnmarshal(
+                &(target->ppCommands), buffer, size, marshal);
+        case TPM_CAP_AUDIT_COMMANDS:
+            return TPML_CC_MarshalUnmarshal(
+                &(target->auditCommands), buffer, size, marshal);
+        case TPM_CAP_PCRS:
+            return TPML_PCR_SELECTION_MarshalUnmarshal(
+                &(target->assignedPCR), buffer, size, marshal);
+        case TPM_CAP_TPM_PROPERTIES:
+            return TPML_TAGGED_TPM_PROPERTY_MarshalUnmarshal(
+                &(target->tpmProperties), buffer, size, marshal);
+        case TPM_CAP_PCR_PROPERTIES:
+            return TPML_TAGGED_PCR_PROPERTY_MarshalUnmarshal(
+                &(target->pcrProperties), buffer, size, marshal);
+#if ALG_ECC
+        case TPM_CAP_ECC_CURVES:
+            return TPML_ECC_CURVE_MarshalUnmarshal(
+                &(target->eccCurves), buffer, size, marshal);
+#endif  // ALG_ECC
+        case TPM_CAP_AUTH_POLICIES:
+            return TPML_TAGGED_POLICY_MarshalUnmarshal(
+                &(target->authPolicies), buffer, size, marshal);
+        case TPM_CAP_ACT:
+            return TPML_ACT_DATA_MarshalUnmarshal(
+                &(target->actData), buffer, size, marshal);
+#if SEC_CHANNEL_SUPPORT
+        case TPM_CAP_PUB_KEYS:
+            return TPML_PUB_KEY_MarshalUnmarshal(
+                &(target->pubKeys), buffer, size, marshal);
+        case TPM_CAP_SPDM_SESSION_INFO:
+            return TPML_SPDM_SESSION_INFO_MarshalUnmarshal(
+                &(target->spdmSessionInfo), buffer, size, marshal);
+#endif  // SEC_CHANNEL_SUPPORT
+    }
+
+    return TPM_RC_SELECTOR;
+}
+
+// Table "Definition of TPMS_CAPABILITY_DATA Structure" (Part 2: Structures)
+TPM_RC TPMS_CAPABILITY_DATA_MarshalUnmarshal(
+    TPMS_CAPABILITY_DATA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    RETURN_IF_NOT_SUCCESS(
+        TPM_CAP_MarshalUnmarshal(&(target->capability), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_CAPABILITIES_MarshalUnmarshal(
+        &(target->data), buffer, size, marshal, (UINT32)target->capability));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Defined in an additional Capabilities registry
+TPM_RC
+TPMU_SET_CAPABILITIES_MarshalUnmarshal(TPMU_SET_CAPABILITIES* target,
+                                       BYTE**                 buffer,
+                                       INT32*                 size,
+                                       BOOL                   marshal,
+                                       TPM_CAP                selector)
+{
+    // No settable capabilities are currently defined in the reference code.
+    NOT_REFERENCED(target);
+    NOT_REFERENCED(buffer);
+    NOT_REFERENCED(size);
+    NOT_REFERENCED(selector);
+    NOT_REFERENCED(marshal);
+    return TPM_RC_SELECTOR;
+}
+
+// Table "Definition of TPMS_SET_CAPABILITY_DATA Structure" (Part 2: Structures)
+TPM_RC
+TPMS_SET_CAPABILITY_DATA_MarshalUnmarshal(
+    TPMS_SET_CAPABILITY_DATA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPM_CAP_MarshalUnmarshal(&target->setCapability, buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_SET_CAPABILITIES_MarshalUnmarshal(
+        &target->data, buffer, size, marshal, (UINT32)target->setCapability));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM2B_SET_CAPABILITY_DATA Structure" (Part 2: Structures)
+TPM_RC
+TPM2B_SET_CAPABILITY_DATA_MarshalUnmarshal(
+    TPM2B_SET_CAPABILITY_DATA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    BYTE*  startBuffer     = *buffer;
+    UINT16 placeholderSize = 0;
+
+    // NOTE: Unlike many TPM2B structures (which are just a buffer), this
+    // structure wraps another with a size ("size=" in Part 2 of the spec).
+    // We need to save space for the size field, but in the case of marshalling,
+    // we don't actually know the size yet, so we marshal a placeholder.
+    UINT16* sizeTarget = marshal ? &placeholderSize : &target->size;
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(sizeTarget, buffer, size, marshal));
+    // In the case of unmarshalling, check that the contents aren't missing.
+    if(!marshal && target->size == 0)
+    {
+        return TPM_RC_SIZE;
+    }
+
+    // Compute the (un)marshalled size of the field by subtracting the old value
+    // of size after (un)marshalling.
+    INT32 startSize = *size;
+    RETURN_IF_NOT_SUCCESS(TPMS_SET_CAPABILITY_DATA_MarshalUnmarshal(
+        &target->setCapabilityData, buffer, size, marshal));
+    // In the case of unmarshalling, check that the unmarshalled size matches
+    // what was given earlier.
+    if(!marshal && target->size != (startSize - *size))
+    {
+        return TPM_RC_SIZE;
+    }
+
+    if(marshal)
+    {
+        // In the case of marshalling, we need to go back and marshal the
+        // (now known) size at the beginning of the buffer.
+        // We know that the buffer is at least 2 bytes long (because we didn't
+        // bail out after marshalling the placeholder before).
+        INT32 sizeForSize = 2;
+        placeholderSize   = startSize - *size;
+        RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
+            &placeholderSize, &startBuffer, &sizeForSize, TRUE));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_CLOCK_INFO Structure" (Part 2: Structures)
+TPM_RC
+TPMS_CLOCK_INFO_MarshalUnmarshal(
+    TPMS_CLOCK_INFO* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT64_MarshalUnmarshal(&(target->clock), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->resetCount), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->restartCount), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPMI_YES_NO_MarshalUnmarshal(&(target->safe), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_TIME_INFO Structure" (Part 2: Structures)
+TPM_RC
+TPMS_TIME_INFO_MarshalUnmarshal(
+    TPMS_TIME_INFO* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT64_MarshalUnmarshal(&(target->time), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMS_CLOCK_INFO_MarshalUnmarshal(
+        &(target->clockInfo), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_TIME_ATTEST_INFO Structure" (Part 2: Structures)
+TPM_RC TPMS_TIME_ATTEST_INFO_MarshalUnmarshal(
+    TPMS_TIME_ATTEST_INFO* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPMS_TIME_INFO_MarshalUnmarshal(&(target->time), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        UINT64_MarshalUnmarshal(&(target->firmwareVersion), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_CERTIFY_INFO Structure" (Part 2: Structures)
+TPM_RC TPMS_CERTIFY_INFO_MarshalUnmarshal(
+    TPMS_CERTIFY_INFO* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_NAME_MarshalUnmarshal(&(target->name), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_NAME_MarshalUnmarshal(&(target->qualifiedName), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_QUOTE_INFO Structure" (Part 2: Structures)
+TPM_RC TPMS_QUOTE_INFO_MarshalUnmarshal(
+    TPMS_QUOTE_INFO* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPML_PCR_SELECTION_MarshalUnmarshal(
+        &(target->pcrSelect), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_MarshalUnmarshal(&(target->pcrDigest), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_COMMAND_AUDIT_INFO Structure" (Part 2: Structures)
+TPM_RC TPMS_COMMAND_AUDIT_INFO_MarshalUnmarshal(
+    TPMS_COMMAND_AUDIT_INFO* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    // This function does not support unmarshalling, only marshalling.
+    pAssert_RC(marshal);
+    UNUSED_PARAMETER(marshal);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT64_MarshalUnmarshal(&(target->auditCounter), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->digestAlg), buffer, size, marshal));
+    // algorithm ID validation is not needed because this function does not
+    // support unmarshalling.
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_MarshalUnmarshal(&(target->auditDigest), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPM2B_DIGEST_MarshalUnmarshal(
+        &(target->commandDigest), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_SESSION_AUDIT_INFO Structure" (Part 2: Structures)
+TPM_RC TPMS_SESSION_AUDIT_INFO_MarshalUnmarshal(
+    TPMS_SESSION_AUDIT_INFO* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_YES_NO_MarshalUnmarshal(
+        &(target->exclusiveSession), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPM2B_DIGEST_MarshalUnmarshal(
+        &(target->sessionDigest), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_CREATION_INFO Structure" (Part 2: Structures)
+TPM_RC TPMS_CREATION_INFO_MarshalUnmarshal(
+    TPMS_CREATION_INFO* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_NAME_MarshalUnmarshal(&(target->objectName), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPM2B_DIGEST_MarshalUnmarshal(
+        &(target->creationHash), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_NV_CERTIFY_INFO Structure" (Part 2: Structures)
+TPM_RC TPMS_NV_CERTIFY_INFO_MarshalUnmarshal(
+    TPMS_NV_CERTIFY_INFO* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_NAME_MarshalUnmarshal(&(target->indexName), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->offset), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPM2B_MAX_NV_BUFFER_MarshalUnmarshal(
+        &(target->nvContents), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_NV_DIGEST_CERTIFY_INFO Structure" (Part 2: Structures)
+TPM_RC TPMS_NV_DIGEST_CERTIFY_INFO_MarshalUnmarshal(
+    TPMS_NV_DIGEST_CERTIFY_INFO* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_NAME_MarshalUnmarshal(&(target->indexName), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_MarshalUnmarshal(&(target->nvDigest), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMU_ATTEST Union" (Part 2: Structures)
+TPM_RC TPMU_ATTEST_MarshalUnmarshal(
+    TPMU_ATTEST* target, BYTE** buffer, INT32* size, BOOL marshal, TPM_ST selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    switch(selector)
+    {
+        case TPM_ST_ATTEST_CERTIFY:
+            return TPMS_CERTIFY_INFO_MarshalUnmarshal(
+                &(target->certify), buffer, size, marshal);
+        case TPM_ST_ATTEST_CREATION:
+            return TPMS_CREATION_INFO_MarshalUnmarshal(
+                &(target->creation), buffer, size, marshal);
+        case TPM_ST_ATTEST_QUOTE:
+            return TPMS_QUOTE_INFO_MarshalUnmarshal(
+                &(target->quote), buffer, size, marshal);
+        case TPM_ST_ATTEST_COMMAND_AUDIT:
+            return TPMS_COMMAND_AUDIT_INFO_MarshalUnmarshal(
+                &(target->commandAudit), buffer, size, marshal);
+        case TPM_ST_ATTEST_SESSION_AUDIT:
+            return TPMS_SESSION_AUDIT_INFO_MarshalUnmarshal(
+                &(target->sessionAudit), buffer, size, marshal);
+        case TPM_ST_ATTEST_TIME:
+            return TPMS_TIME_ATTEST_INFO_MarshalUnmarshal(
+                &(target->time), buffer, size, marshal);
+        case TPM_ST_ATTEST_NV:
+            return TPMS_NV_CERTIFY_INFO_MarshalUnmarshal(
+                &(target->nv), buffer, size, marshal);
+        case TPM_ST_ATTEST_NV_DIGEST:
+            return TPMS_NV_DIGEST_CERTIFY_INFO_MarshalUnmarshal(
+                &(target->nvDigest), buffer, size, marshal);
+    }
+
+    return TPM_RC_SELECTOR;
+}
+
+// Table "Definition of TPMS_ATTEST Structure" (Part 2: Structures)
+TPM_RC TPMS_ATTEST_MarshalUnmarshal(
+    TPMS_ATTEST* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    // This function does not support unmarshalling, only marshalling.
+    pAssert_RC(marshal);
+    UNUSED_PARAMETER(marshal);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->magic), buffer, size, TRUE));
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->type), buffer, size, TRUE));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_NAME_MarshalUnmarshal(&(target->qualifiedSigner), buffer, size, TRUE));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DATA_MarshalUnmarshal(&(target->extraData), buffer, size, TRUE));
+    RETURN_IF_NOT_SUCCESS(
+        TPMS_CLOCK_INFO_MarshalUnmarshal(&(target->clockInfo), buffer, size, TRUE));
+    RETURN_IF_NOT_SUCCESS(
+        UINT64_MarshalUnmarshal(&(target->firmwareVersion), buffer, size, TRUE));
+    RETURN_IF_NOT_SUCCESS(TPMU_ATTEST_MarshalUnmarshal(
+        &(target->attested), buffer, size, TRUE, (UINT32)target->type));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM2B_ATTEST Structure" (Part 2: Structures)
+TPM_RC TPM2B_ATTEST_MarshalUnmarshal(
+    TPM2B_ATTEST* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->t.size), buffer, size, marshal));
+    // if size equal to 0, the rest of the structure is a zero buffer
+    RETURN_IF_NOT_SUCCESS(
+        BYTE_Array_MarshalUnmarshal((BYTE*)&(target->t.attestationData),
+                                    buffer,
+                                    size,
+                                    marshal,
+                                    (INT32)target->t.size));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_AUTH_COMMAND Structure" (Part 2: Structures)
+TPM_RC
+TPMS_AUTH_COMMAND_MarshalUnmarshal(
+    TPMS_AUTH_COMMAND* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_SH_AUTH_SESSION_FlaggedMarshalUnmarshal(
+        &(target->sessionHandle), buffer, size, marshal, TRUE));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_NONCE_MarshalUnmarshal(&(target->nonce), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMA_SESSION_MarshalUnmarshal(
+        &(target->sessionAttributes), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_AUTH_MarshalUnmarshal(&(target->hmac), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_AUTH_RESPONSE Structure" (Part 2: Structures)
+TPM_RC TPMS_AUTH_RESPONSE_MarshalUnmarshal(
+    TPMS_AUTH_RESPONSE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_NONCE_MarshalUnmarshal(&(target->nonce), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMA_SESSION_MarshalUnmarshal(
+        &(target->sessionAttributes), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_AUTH_MarshalUnmarshal(&(target->hmac), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMI_AES_KEY_BITS Type" (Part 2: Structures)
+TPM_RC
+TPMI_AES_KEY_BITS_MarshalUnmarshal(
+    TPMI_AES_KEY_BITS* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(target, buffer, size, marshal));
+
+    switch(*target)
+    {
+#if AES_128
+        case 128:
+#endif  // AES_128
+#if AES_192
+        case 192:
+#endif  // AES_192
+#if AES_256
+        case 256:
+#endif  // AES_256
+            break;
+        default:
+            return TPM_RC_VALUE;
+    }
+				// libtpms added begin
+    if (!marshal &&
+        !RuntimeAlgorithmKeySizeCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                             TPM_ALG_AES,
+                                             *target,
+                                             g_RuntimeProfile.stateFormatLevel)) {
+        *target = orig_target;
+        return TPM_RC_VALUE;
+    }				// libtpms added end
+
+    return TPM_RC_SUCCESS;
+}
+UNMARSHAL(TPMI_AES_KEY_BITS)
+
+// Table "Definition of TPMI_SM4_KEY_BITS Type" (Part 2: Structures)
+TPM_RC
+TPMI_SM4_KEY_BITS_MarshalUnmarshal(
+    TPMI_SM4_KEY_BITS* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(target, buffer, size, marshal));
+    switch(*target)
+    {
+#if SM4_128
+        case 128:
+#endif  // SM4_128
+            break;
+        default:
+            return TPM_RC_VALUE;
+    }
+				// libtpms added begin
+    if (!marshal &&
+        !RuntimeAlgorithmKeySizeCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                             TPM_ALG_SM4,
+                                             *target,
+                                             g_RuntimeProfile.stateFormatLevel)) {
+        *target = orig_target;
+        return TPM_RC_VALUE;
+    }				// libtpms added end
+
+    return TPM_RC_SUCCESS;
+}
+UNMARSHAL(TPMI_SM4_KEY_BITS)
+
+// Table "Definition of TPMI_CAMELLIA_KEY_BITS Type" (Part 2: Structures)
+TPM_RC
+TPMI_CAMELLIA_KEY_BITS_MarshalUnmarshal(
+    TPMI_CAMELLIA_KEY_BITS* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(target, buffer, size, marshal));
+
+    switch(*target)
+    {
+#if CAMELLIA_128
+        case 128:
+#endif  // CAMELLIA_128
+#if CAMELLIA_192
+        case 192:
+#endif  // CAMELLIA_192
+#if CAMELLIA_256
+        case 256:
+#endif  // CAMELLIA_256
+            break;
+        default:
+            return TPM_RC_VALUE;
+    }
+				// libtpms added begin
+    if (!marshal &&
+        !RuntimeAlgorithmKeySizeCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                             TPM_ALG_CAMELLIA,
+                                             *target,
+                                             g_RuntimeProfile.stateFormatLevel)) {
+        *target = orig_target;
+        return TPM_RC_VALUE;
+    }				// libtpms added end
+
+    return TPM_RC_SUCCESS;
+}
+UNMARSHAL(TPMI_CAMELLIA_KEY_BITS)
+
+#if ALG_TDES                // libtpms added begin
+static TPM_RC
+TPMI_TDES_KEY_BITS_MarshalUnmarshal(
+    TPMI_TDES_KEY_BITS* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);
+
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(target, buffer, size, marshal));
+
+    switch(*target)
+    {
+        case 128:
+        case 192:
+            break;
+        default:
+            return TPM_RC_VALUE;
+    }
+    if (!marshal &&
+        !RuntimeAlgorithmKeySizeCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                             TPM_ALG_TDES,
+                                             *target,
+                                             g_RuntimeProfile.stateFormatLevel)) {
+        *target = orig_target;
+        return TPM_RC_VALUE;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+UNMARSHAL(TPMI_TDES_KEY_BITS)
+#endif                        // libtpms added end
+
+// Table "Definition of TPMU_SYM_KEY_BITS Union" (Part 2: Structures)
+TPM_RC
+TPMU_SYM_KEY_BITS_MarshalUnmarshal(TPMU_SYM_KEY_BITS* target,
+                                   BYTE**             buffer,
+                                   INT32*             size,
+                                   BOOL               marshal,
+                                   TPM_ALG_ID         selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    if (!marshal &&				// libtpms added begin
+        !RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm, selector)) {
+        return TPM_RC_SELECTOR;
+    }						// libtpms added end
+    switch(selector)
+    {
+#if ALG_AES
+        case TPM_ALG_AES:
+            return TPMI_AES_KEY_BITS_MarshalUnmarshal(
+                &(target->aes), buffer, size, marshal);
+#endif  // ALG_AES
+#if ALG_SM4
+        case TPM_ALG_SM4:
+            return TPMI_SM4_KEY_BITS_MarshalUnmarshal(
+                &(target->sm4), buffer, size, marshal);
+#endif  // ALG_SM4
+#if ALG_CAMELLIA
+        case TPM_ALG_CAMELLIA:
+            return TPMI_CAMELLIA_KEY_BITS_MarshalUnmarshal(
+                &(target->camellia), buffer, size, marshal);
+#endif  // ALG_CAMELLIA
+#if ALG_TDES                // libtpms added begin
+        case TPM_ALG_TDES:
+            return TPMI_TDES_KEY_BITS_MarshalUnmarshal(
+                &target->tdes, buffer, size, marshal);
+#endif                        // libtpms added end
+#if ALG_XOR
+        case TPM_ALG_XOR:
+            return TPMI_ALG_HASH_FlaggedMarshalUnmarshal(
+                &(target->xor_), buffer, size, marshal, FALSE);
+#endif  // ALG_XOR
+        case TPM_ALG_NULL:
+            return TPM_RC_SUCCESS;
+    }
+
+    return TPM_RC_SELECTOR;
+}
+UNION_UNMARSHAL(TPMU_SYM_KEY_BITS)
+
+// Table "Definition of TPMU_SYM_MODE Union" (Part 2: Structures)
+TPM_RC
+TPMU_SYM_MODE_MarshalUnmarshal(TPMU_SYM_MODE* target,
+                               BYTE**         buffer,
+                               INT32*         size,
+                               BOOL           marshal,
+                               TPM_ALG_ID     selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    if (!marshal &&				// libtpms added begin
+        !RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm, selector)) {
+        return TPM_RC_SELECTOR;
+    }						// libtpms added end
+    switch(selector)
+    {
+#if ALG_AES
+        case TPM_ALG_AES:
+            return TPMI_ALG_SYM_MODE_FlaggedMarshalUnmarshal(
+                &(target->aes), buffer, size, marshal, TRUE);
+#endif  // ALG_AES
+#if ALG_SM4
+        case TPM_ALG_SM4:
+            return TPMI_ALG_SYM_MODE_FlaggedMarshalUnmarshal(
+                &(target->sm4), buffer, size, marshal, TRUE);
+#endif  // ALG_SM4
+#if ALG_CAMELLIA
+        case TPM_ALG_CAMELLIA:
+            return TPMI_ALG_SYM_MODE_FlaggedMarshalUnmarshal(
+                &(target->camellia), buffer, size, marshal, TRUE);
+#endif  // ALG_CAMELLIA
+#if ALG_TDES                // libtpms added begin
+        case TPM_ALG_TDES:
+            return TPMI_ALG_SYM_MODE_FlaggedMarshalUnmarshal(
+                &target->tdes, buffer, size, marshal, TRUE);
+#endif                        // libtpms added end
+#if ALG_XOR
+        case TPM_ALG_XOR:
+            return TPM_RC_SUCCESS;
+#endif  // ALG_XOR
+        case TPM_ALG_NULL:
+            return TPM_RC_SUCCESS;
+    }
+
+    return TPM_RC_SELECTOR;
+}
+UNION_UNMARSHAL(TPMU_SYM_MODE)
+
+// Table "Definition of TPMT_SYM_DEF Structure" (Part 2: Structures)
+TPM_RC
+TPMT_SYM_DEF_Plus_MarshalUnmarshal(
+    TPMT_SYM_DEF* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_SYM_Plus_MarshalUnmarshal(
+        &(target->algorithm), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_SYM_KEY_BITS_MarshalUnmarshal(
+        &(target->keyBits), buffer, size, marshal, target->algorithm));
+    RETURN_IF_NOT_SUCCESS(TPMU_SYM_MODE_MarshalUnmarshal(
+        &(target->mode), buffer, size, marshal, target->algorithm));
+
+    return TPM_RC_SUCCESS;
+}
+TPM_RC
+TPMT_SYM_DEF_MarshalUnmarshal(
+    TPMT_SYM_DEF* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPMI_ALG_SYM_MarshalUnmarshal(&(target->algorithm), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_SYM_KEY_BITS_MarshalUnmarshal(
+        &(target->keyBits), buffer, size, marshal, target->algorithm));
+    RETURN_IF_NOT_SUCCESS(TPMU_SYM_MODE_MarshalUnmarshal(
+        &(target->mode), buffer, size, marshal, target->algorithm));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMT_SYM_DEF_OBJECT Structure" (Part 2: Structures)
+TPM_RC
+TPMT_SYM_DEF_OBJECT_Plus_MarshalUnmarshal(
+    TPMT_SYM_DEF_OBJECT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_SYM_OBJECT_Plus_MarshalUnmarshal(
+        &(target->algorithm), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_SYM_KEY_BITS_MarshalUnmarshal(
+        &(target->keyBits), buffer, size, marshal, target->algorithm));
+    RETURN_IF_NOT_SUCCESS(TPMU_SYM_MODE_MarshalUnmarshal(
+        &(target->mode), buffer, size, marshal, target->algorithm));
+
+    return TPM_RC_SUCCESS;
+}
+TPM_RC
+TPMT_SYM_DEF_OBJECT_MarshalUnmarshal(
+    TPMT_SYM_DEF_OBJECT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_SYM_OBJECT_MarshalUnmarshal(
+        &(target->algorithm), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_SYM_KEY_BITS_MarshalUnmarshal(
+        &(target->keyBits), buffer, size, marshal, target->algorithm));
+    RETURN_IF_NOT_SUCCESS(TPMU_SYM_MODE_MarshalUnmarshal(
+        &(target->mode), buffer, size, marshal, target->algorithm));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_SYMCIPHER_PARMS Structure" (Part 2: Structures)
+TPM_RC
+TPMS_SYMCIPHER_PARMS_MarshalUnmarshal(
+    TPMS_SYMCIPHER_PARMS* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMT_SYM_DEF_OBJECT_FlaggedMarshalUnmarshal(
+        &(target->sym), buffer, size, marshal, FALSE));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_DERIVE Structure" (Part 2: Structures)
+TPM_RC
+TPMS_DERIVE_MarshalUnmarshal(
+    TPMS_DERIVE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_LABEL_MarshalUnmarshal(&(target->label), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_LABEL_MarshalUnmarshal(&(target->context), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM2B_DERIVE Structure" (Part 2: Structures)
+TPM_RC TPM2B_DERIVE_MarshalUnmarshal(
+    TPM2B_DERIVE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(
+        &target->b, buffer, size, marshal, sizeof(TPMS_DERIVE));
+}
+
+// Table "Definition of TPM2B_SENSITIVE_DATA Structure" (Part 2: Structures)
+TPM_RC TPM2B_SENSITIVE_DATA_MarshalUnmarshal(
+    TPM2B_SENSITIVE_DATA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(
+        &target->b, buffer, size, marshal, sizeof(TPMU_SENSITIVE_CREATE));
+}
+
+// Table "Definition of TPMS_SENSITIVE_CREATE Structure" (Part 2: Structures)
+TPM_RC
+TPMS_SENSITIVE_CREATE_MarshalUnmarshal(
+    TPMS_SENSITIVE_CREATE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_AUTH_MarshalUnmarshal(&(target->userAuth), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPM2B_SENSITIVE_DATA_MarshalUnmarshal(
+        &(target->data), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM2B_SENSITIVE_CREATE Structure" (Part 2: Structures)
+TPM_RC
+TPM2B_SENSITIVE_CREATE_MarshalUnmarshal(
+    TPM2B_SENSITIVE_CREATE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    BYTE*  startBuffer     = *buffer;
+    UINT16 placeholderSize = 0;
+
+    // NOTE: Unlike many TPM2B structures (which are just a buffer), this
+    // structure wraps another with a size ("size=" in Part 2 of the spec).
+    // We need to save space for the size field, but in the case of marshalling,
+    // we don't actually know the size yet, so we marshal a placeholder.
+    UINT16* sizeTarget = marshal ? &placeholderSize : &target->size;
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(sizeTarget, buffer, size, marshal));
+    // In the case of unmarshalling, check that the contents aren't missing.
+    if(!marshal && target->size == 0)
+    {
+        return TPM_RC_SIZE;
+    }
+
+    // Compute the (un)marshalled size of the field by subtracting the old value
+    // of size after (un)marshalling.
+    INT32 startSize = *size;
+    RETURN_IF_NOT_SUCCESS(TPMS_SENSITIVE_CREATE_MarshalUnmarshal(
+        &(target->sensitive), buffer, size, marshal));
+    // In the case of unmarshalling, check that the unmarshalled size matches
+    // what was given earlier.
+    if(!marshal && target->size != (startSize - *size))
+    {
+        return TPM_RC_SIZE;
+    }
+
+    if(marshal)
+    {
+        // In the case of marshalling, we need to go back and marshal the
+        // (now known) size at the beginning of the buffer.
+        // We know that the buffer is at least 2 bytes long (because we didn't
+        // bail out after marshalling the placeholder before).
+        INT32 sizeForSize = 2;
+        placeholderSize   = startSize - *size;
+        RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
+            &placeholderSize, &startBuffer, &sizeForSize, TRUE));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_SCHEME_HASH Structure" (Part 2: Structures)
+TPM_RC
+TPMS_SCHEME_HASH_MarshalUnmarshal(
+    TPMS_SCHEME_HASH* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_HASH_FlaggedMarshalUnmarshal(
+        &(target->hashAlg), buffer, size, marshal, FALSE));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_SCHEME_ECDAA Structure" (Part 2: Structures)
+TPM_RC
+TPMS_SCHEME_ECDAA_MarshalUnmarshal(
+    TPMS_SCHEME_ECDAA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_HASH_FlaggedMarshalUnmarshal(
+        &(target->hashAlg), buffer, size, marshal, FALSE));
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->count), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+const TPM_ALG_ID TPMI_ALG_KEYEDHASH_SCHEME_VALUES[] = {
+#if ALG_HMAC
+    TPM_ALG_HMAC,
+#endif  // ALG_HMAC
+#if ALG_XOR
+    TPM_ALG_XOR,
+#endif  // ALG_XOR
+    // By convention, TPM_ALG_NULL is the last one, so we can just decrement the
+    // size of the value list when flag is FALSE.
+    TPM_ALG_NULL,
+};
+
+// Table "Definition of TPMI_ALG_KEYEDHASH_SCHEME Type" (Part 2: Structures)
+TPM_RC
+TPMI_ALG_KEYEDHASH_SCHEME_Plus_MarshalUnmarshal(
+    TPMI_ALG_KEYEDHASH_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_KEYEDHASH_SCHEME_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_KEYEDHASH_SCHEME_VALUES),
+                                       TPM_RC_VALUE);
+}
+TPM_RC
+TPMI_ALG_KEYEDHASH_SCHEME_MarshalUnmarshal(
+    TPMI_ALG_KEYEDHASH_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_ALG_ID_MarshalUnmarshal(
+        target,
+        buffer,
+        size,
+        marshal,
+        TPMI_ALG_KEYEDHASH_SCHEME_VALUES,
+        ARRAYSIZE(TPMI_ALG_KEYEDHASH_SCHEME_VALUES) - 1,
+        TPM_RC_VALUE);
+}
+
+// Table "Definition of TPMS_SCHEME_XOR Structure" (Part 2: Structures)
+TPM_RC
+TPMS_SCHEME_XOR_MarshalUnmarshal(
+    TPMS_SCHEME_XOR* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_HASH_FlaggedMarshalUnmarshal(
+        &(target->hashAlg), buffer, size, marshal, FALSE));
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_KDF_FlaggedMarshalUnmarshal(
+        &(target->kdf), buffer, size, marshal, TRUE));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMU_SCHEME_KEYEDHASH Union" (Part 2: Structures)
+TPM_RC
+TPMU_SCHEME_KEYEDHASH_MarshalUnmarshal(TPMU_SCHEME_KEYEDHASH* target,
+                                       BYTE**                 buffer,
+                                       INT32*                 size,
+                                       BOOL                   marshal,
+                                       TPM_ALG_ID             selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    UNUSED_PARAMETER(target);
+    UNUSED_PARAMETER(buffer);
+    UNUSED_PARAMETER(size);
+    UNUSED_PARAMETER(marshal);
+    switch(selector)
+    {
+#if ALG_HMAC
+        case TPM_ALG_HMAC:
+            return TPMS_SCHEME_HMAC_MarshalUnmarshal(
+                &(target->hmac), buffer, size, marshal);
+#endif  // ALG_HMAC
+#if ALG_XOR
+        case TPM_ALG_XOR:
+            return TPMS_SCHEME_XOR_MarshalUnmarshal(
+                &(target->xor_), buffer, size, marshal);
+#endif  // ALG_XOR
+        case TPM_ALG_NULL:
+            return TPM_RC_SUCCESS;
+    }
+
+    return TPM_RC_SELECTOR;
+}
+
+// Table "Definition of TPMT_KEYEDHASH_SCHEME Structure" (Part 2: Structures)
+TPM_RC
+TPMT_KEYEDHASH_SCHEME_Plus_MarshalUnmarshal(
+    TPMT_KEYEDHASH_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_KEYEDHASH_SCHEME_Plus_MarshalUnmarshal(
+        &(target->scheme), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_SCHEME_KEYEDHASH_MarshalUnmarshal(
+        &(target->details), buffer, size, marshal, (UINT32)target->scheme));
+
+    return TPM_RC_SUCCESS;
+}
+TPM_RC
+TPMT_KEYEDHASH_SCHEME_MarshalUnmarshal(
+    TPMT_KEYEDHASH_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_KEYEDHASH_SCHEME_MarshalUnmarshal(
+        &(target->scheme), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_SCHEME_KEYEDHASH_MarshalUnmarshal(
+        &(target->details), buffer, size, marshal, (UINT32)target->scheme));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMU_SIG_SCHEME Union" (Part 2: Structures)
+TPM_RC
+TPMU_SIG_SCHEME_MarshalUnmarshal(TPMU_SIG_SCHEME* target,
+                                 BYTE**           buffer,
+                                 INT32*           size,
+                                 BOOL             marshal,
+                                 TPM_ALG_ID       selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    if (!marshal &&				// libtpms added begin
+        !RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm, selector)) {
+        return TPM_RC_SELECTOR;
+    }						// libtpms added end
+
+    switch(selector)
+    {
+#if ALG_HMAC
+        case TPM_ALG_HMAC:
+            return TPMS_SCHEME_HMAC_MarshalUnmarshal(
+                &(target->hmac), buffer, size, marshal);
+#endif  // ALG_HMAC
+#if ALG_RSASSA
+        case TPM_ALG_RSASSA:
+            return TPMS_SIG_SCHEME_RSASSA_MarshalUnmarshal(
+                &(target->rsassa), buffer, size, marshal);
+#endif  // ALG_RSASSA
+#if ALG_RSAPSS
+        case TPM_ALG_RSAPSS:
+            return TPMS_SIG_SCHEME_RSAPSS_MarshalUnmarshal(
+                &(target->rsapss), buffer, size, marshal);
+#endif  // ALG_RSAPSS
+#if ALG_ECDSA
+        case TPM_ALG_ECDSA:
+            return TPMS_SIG_SCHEME_ECDSA_MarshalUnmarshal(
+                &(target->ecdsa), buffer, size, marshal);
+#endif  // ALG_ECDSA
+#if ALG_ECDAA
+        case TPM_ALG_ECDAA:
+            return TPMS_SIG_SCHEME_ECDAA_MarshalUnmarshal(
+                &(target->ecdaa), buffer, size, marshal);
+#endif  // ALG_ECDAA
+#if ALG_SM2
+        case TPM_ALG_SM2:
+            return TPMS_SIG_SCHEME_SM2_MarshalUnmarshal(
+                &(target->sm2), buffer, size, marshal);
+#endif  // ALG_SM2
+#if ALG_ECSCHNORR
+        case TPM_ALG_ECSCHNORR:
+            return TPMS_SIG_SCHEME_ECSCHNORR_MarshalUnmarshal(
+                &(target->ecschnorr), buffer, size, marshal);
+#endif  // ALG_ECSCHNORR
+#if ALG_EDDSA
+        case TPM_ALG_EDDSA:
+            return TPMS_SIG_SCHEME_EDDSA_MarshalUnmarshal(
+                &(target->eddsa), buffer, size, marshal);
+#endif  // ALG_EDDSA
+#if ALG_EDDSA_PH
+        case TPM_ALG_EDDSA_PH:
+            return TPMS_SIG_SCHEME_EDDSA_PH_MarshalUnmarshal(
+                &(target->eddsa_ph), buffer, size, marshal);
+#endif  // ALG_EDDSA_PH
+#if ALG_LMS
+        case TPM_ALG_LMS:
+            return TPMS_SIG_SCHEME_LMS_MarshalUnmarshal(
+                &(target->lms), buffer, size, marshal);
+#endif  // ALG_LMS
+#if ALG_XMSS
+        case TPM_ALG_XMSS:
+            return TPMS_SIG_SCHEME_XMSS_MarshalUnmarshal(
+                &(target->xmss), buffer, size, marshal);
+#endif  // ALG_XMSS
+        case TPM_ALG_NULL:
+            return TPM_RC_SUCCESS;
+    }
+
+    return TPM_RC_SELECTOR;
+}
+UNION_UNMARSHAL(TPMU_SIG_SCHEME)
+
+// Table "Definition of TPMT_SIG_SCHEME Structure" (Part 2: Structures)
+TPM_RC
+TPMT_SIG_SCHEME_Plus_MarshalUnmarshal(
+    TPMT_SIG_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_SIG_SCHEME_Plus_MarshalUnmarshal(
+        &(target->scheme), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_SIG_SCHEME_MarshalUnmarshal(
+        &(target->details), buffer, size, marshal, (UINT32)target->scheme));
+
+    return TPM_RC_SUCCESS;
+}
+TPM_RC
+TPMT_SIG_SCHEME_MarshalUnmarshal(
+    TPMT_SIG_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_SIG_SCHEME_MarshalUnmarshal(
+        &(target->scheme), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_SIG_SCHEME_MarshalUnmarshal(
+        &(target->details), buffer, size, marshal, (UINT32)target->scheme));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMU_KDF_SCHEME Union" (Part 2: Structures)
+TPM_RC
+TPMU_KDF_SCHEME_MarshalUnmarshal(TPMU_KDF_SCHEME* target,
+                                 BYTE**           buffer,
+                                 INT32*           size,
+                                 BOOL             marshal,
+                                 TPM_ALG_ID       selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    switch(selector)
+    {
+#if ALG_MGF1
+        case TPM_ALG_MGF1:
+            return TPMS_KDF_SCHEME_MGF1_MarshalUnmarshal(
+                &(target->mgf1), buffer, size, marshal);
+#endif  // ALG_MGF1
+#if ALG_KDF1_SP800_56A
+        case TPM_ALG_KDF1_SP800_56A:
+            return TPMS_KDF_SCHEME_KDF1_SP800_56A_MarshalUnmarshal(
+                &(target->kdf1_sp800_56a), buffer, size, marshal);
+#endif  // ALG_KDF1_SP800_56A
+#if ALG_KDF2
+        case TPM_ALG_KDF2:
+            return TPMS_KDF_SCHEME_KDF2_MarshalUnmarshal(
+                &(target->kdf2), buffer, size, marshal);
+#endif  // ALG_KDF2
+#if ALG_KDF1_SP800_108
+        case TPM_ALG_KDF1_SP800_108:
+            return TPMS_KDF_SCHEME_KDF1_SP800_108_MarshalUnmarshal(
+                &(target->kdf1_sp800_108), buffer, size, marshal);
+#endif  // ALG_KDF1_SP800_108
+        case TPM_ALG_NULL:
+            return TPM_RC_SUCCESS;
+    }
+
+    return TPM_RC_SELECTOR;
+}
+
+// Table "Definition of TPMT_KDF_SCHEME Structure" (Part 2: Structures)
+TPM_RC
+TPMT_KDF_SCHEME_Plus_MarshalUnmarshal(
+    TPMT_KDF_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPMI_ALG_KDF_Plus_MarshalUnmarshal(&(target->scheme), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_KDF_SCHEME_MarshalUnmarshal(
+        &(target->details), buffer, size, marshal, (UINT32)target->scheme));
+
+    return TPM_RC_SUCCESS;
+}
+TPM_RC
+TPMT_KDF_SCHEME_MarshalUnmarshal(
+    TPMT_KDF_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPMI_ALG_KDF_MarshalUnmarshal(&(target->scheme), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_KDF_SCHEME_MarshalUnmarshal(
+        &(target->details), buffer, size, marshal, (UINT32)target->scheme));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMU_RSA_SCHEME Union" (Part 2: Structures)
+TPM_RC
+TPMU_RSA_SCHEME_MarshalUnmarshal(TPMU_RSA_SCHEME* target,
+                                 BYTE**           buffer,
+                                 INT32*           size,
+                                 BOOL             marshal,
+                                 TPM_ALG_ID       selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    if (!marshal &&				// libtpms added begin
+        !RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm, selector)) {
+        return TPM_RC_SELECTOR;
+    }						// libtpms added end
+
+    switch(selector)
+    {
+#if ALG_RSASSA
+        case TPM_ALG_RSASSA:
+            return TPMS_SIG_SCHEME_RSASSA_MarshalUnmarshal(
+                &(target->rsassa), buffer, size, marshal);
+#endif  // ALG_RSASSA
+#if ALG_RSAES
+        case TPM_ALG_RSAES:
+            return TPMS_ENC_SCHEME_RSAES_MarshalUnmarshal(
+                &(target->rsaes), buffer, size, marshal);
+#endif  // ALG_RSAES
+#if ALG_RSAPSS
+        case TPM_ALG_RSAPSS:
+            return TPMS_SIG_SCHEME_RSAPSS_MarshalUnmarshal(
+                &(target->rsapss), buffer, size, marshal);
+#endif  // ALG_RSAPSS
+#if ALG_OAEP
+        case TPM_ALG_OAEP:
+            return TPMS_ENC_SCHEME_OAEP_MarshalUnmarshal(
+                &(target->oaep), buffer, size, marshal);
+#endif  // ALG_OAEP
+        case TPM_ALG_NULL:
+            return TPM_RC_SUCCESS;
+    }
+
+    return TPM_RC_SELECTOR;
+}
+UNION_UNMARSHAL(TPMU_RSA_SCHEME)
+
+// Table "Definition of TPMU_ECC_SCHEME Union" (Part 2: Structures)
+TPM_RC
+TPMU_ECC_SCHEME_MarshalUnmarshal(TPMU_ECC_SCHEME* target,
+                                 BYTE**           buffer,
+                                 INT32*           size,
+                                 BOOL             marshal,
+                                 TPM_ALG_ID       selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    if (!marshal &&				// libtpms added begin
+        !RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm, selector)) {
+        return TPM_RC_SELECTOR;
+    }						// libtpms added end
+
+    switch(selector)
+    {
+#if ALG_ECDSA
+        case TPM_ALG_ECDSA:
+            return TPMS_SIG_SCHEME_ECDSA_MarshalUnmarshal(
+                &(target->ecdsa), buffer, size, marshal);
+#endif  // ALG_ECDSA
+#if ALG_ECDH
+        case TPM_ALG_ECDH:
+            return TPMS_KEY_SCHEME_ECDH_MarshalUnmarshal(
+                &(target->ecdh), buffer, size, marshal);
+#endif  // ALG_ECDH
+#if ALG_ECDAA
+        case TPM_ALG_ECDAA:
+            return TPMS_SIG_SCHEME_ECDAA_MarshalUnmarshal(
+                &(target->ecdaa), buffer, size, marshal);
+#endif  // ALG_ECDAA
+#if ALG_SM2
+        case TPM_ALG_SM2:
+            return TPMS_KEY_SCHEME_SM2_MarshalUnmarshal(
+                &(target->sm2), buffer, size, marshal);
+#endif  // ALG_SM2
+#if ALG_ECSCHNORR
+        case TPM_ALG_ECSCHNORR:
+            return TPMS_SIG_SCHEME_ECSCHNORR_MarshalUnmarshal(
+                &(target->ecschnorr), buffer, size, marshal);
+#endif  // ALG_ECSCHNORR
+#if ALG_ECMQV
+        case TPM_ALG_ECMQV:
+            return TPMS_KEY_SCHEME_ECMQV_MarshalUnmarshal(
+                &(target->ecmqv), buffer, size, marshal);
+#endif  // ALG_ECMQV
+        case TPM_ALG_NULL:
+            return TPM_RC_SUCCESS;
+    }
+
+    return TPM_RC_SELECTOR;
+}
+UNION_UNMARSHAL(TPMU_ECC_SCHEME)
+
+const TPM_ALG_ID TPMI_ALG_RSA_SCHEME_VALUES[] = {
+#if ALG_RSASSA
+    TPM_ALG_RSASSA,
+#endif  // ALG_RSASSA
+#if ALG_RSAES
+    TPM_ALG_RSAES,
+#endif  // ALG_RSAES
+#if ALG_RSAPSS
+    TPM_ALG_RSAPSS,
+#endif  // ALG_RSAPSS
+#if ALG_OAEP
+    TPM_ALG_OAEP,
+#endif  // ALG_OAEP
+    // By convention, TPM_ALG_NULL is the last one, so we can just decrement the
+    // size of the value list when flag is FALSE.
+    TPM_ALG_NULL,
+};
+
+// Table "Definition of TPMI_ALG_RSA_SCHEME Type" (Part 2: Structures)
+TPM_RC
+TPMI_ALG_RSA_SCHEME_Plus_MarshalUnmarshal(
+    TPMI_ALG_RSA_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_RSA_SCHEME_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_RSA_SCHEME_VALUES),
+                                       TPM_RC_VALUE);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+            result = TPM_RC_VALUE;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+TPM_RC
+TPMI_ALG_RSA_SCHEME_MarshalUnmarshal(
+    TPMI_ALG_RSA_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_RSA_SCHEME_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_RSA_SCHEME_VALUES) - 1,
+                                       TPM_RC_VALUE);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                          *target)) {
+            result = TPM_RC_VALUE;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+FLAGGED_UNMARSHAL(TPMI_ALG_RSA_SCHEME,)
+
+// Table "Definition of TPMT_RSA_SCHEME Structure" (Part 2: Structures)
+TPM_RC
+TPMT_RSA_SCHEME_Plus_MarshalUnmarshal(
+    TPMT_RSA_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_RSA_SCHEME_Plus_MarshalUnmarshal(
+        &(target->scheme), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_RSA_SCHEME_MarshalUnmarshal(
+        &(target->details), buffer, size, marshal, (UINT32)target->scheme));
+
+    return TPM_RC_SUCCESS;
+}
+TPM_RC
+TPMT_RSA_SCHEME_MarshalUnmarshal(
+    TPMT_RSA_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_RSA_SCHEME_MarshalUnmarshal(
+        &(target->scheme), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_RSA_SCHEME_MarshalUnmarshal(
+        &(target->details), buffer, size, marshal, (UINT32)target->scheme));
+
+    return TPM_RC_SUCCESS;
+}
+
+const TPM_ALG_ID TPMI_ALG_RSA_DECRYPT_VALUES[] = {
+#if ALG_RSAES
+    TPM_ALG_RSAES,
+#endif  // ALG_RSAES
+#if ALG_OAEP
+    TPM_ALG_OAEP,
+#endif  // ALG_OAEP
+    // By convention, TPM_ALG_NULL is the last one, so we can just decrement the
+    // size of the value list when flag is FALSE.
+    TPM_ALG_NULL,
+};
+
+// Table "Definition of TPMI_ALG_RSA_DECRYPT Type" (Part 2: Structures)
+TPM_RC
+TPMI_ALG_RSA_DECRYPT_Plus_MarshalUnmarshal(
+    TPMI_ALG_RSA_DECRYPT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_RSA_DECRYPT_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_RSA_DECRYPT_VALUES),
+                                       TPM_RC_VALUE);
+}
+TPM_RC
+TPMI_ALG_RSA_DECRYPT_MarshalUnmarshal(
+    TPMI_ALG_RSA_DECRYPT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_RSA_DECRYPT_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_RSA_DECRYPT_VALUES) - 1,
+                                       TPM_RC_VALUE);
+}
+
+// Table "Definition of TPMT_RSA_DECRYPT Structure" (Part 2: Structures)
+TPM_RC
+TPMT_RSA_DECRYPT_Plus_MarshalUnmarshal(
+    TPMT_RSA_DECRYPT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_RSA_DECRYPT_Plus_MarshalUnmarshal(
+        &(target->scheme), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_RSA_SCHEME_MarshalUnmarshal(
+        &(target->details), buffer, size, marshal, (UINT32)target->scheme));
+
+    return TPM_RC_SUCCESS;
+}
+TPM_RC
+TPMT_RSA_DECRYPT_MarshalUnmarshal(
+    TPMT_RSA_DECRYPT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_RSA_DECRYPT_MarshalUnmarshal(
+        &(target->scheme), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_RSA_SCHEME_MarshalUnmarshal(
+        &(target->details), buffer, size, marshal, (UINT32)target->scheme));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM2B_PUBLIC_KEY_RSA Structure" (Part 2: Structures)
+TPM_RC TPM2B_PUBLIC_KEY_RSA_MarshalUnmarshal(
+    TPM2B_PUBLIC_KEY_RSA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(
+        &target->b, buffer, size, marshal, MAX_RSA_KEY_BYTES);
+}
+
+// Table "Definition of TPMI_RSA_KEY_BITS Type" (Part 2: Structures)
+TPM_RC
+TPMI_RSA_KEY_BITS_MarshalUnmarshal(
+    TPMI_RSA_KEY_BITS* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(target, buffer, size, marshal));
+    switch(*target)
+    {
+#if RSA_1024
+        case 1024:
+#endif  // RSA_1024
+#if RSA_2048
+        case 2048:
+#endif  // RSA_2048
+#if RSA_3072
+        case 3072:
+#endif  // RSA_3072
+#if RSA_4096
+        case 4096:
+#endif  // RSA_4096
+#if RSA_16384
+        case 16384:
+#endif  // RSA_16384
+            break;
+        default:
+            return TPM_RC_VALUE;
+    }
+					// libtpms added begin
+    if (!marshal &&
+        !RuntimeAlgorithmKeySizeCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                             TPM_ALG_RSA,
+                                             *target,
+                                             g_RuntimeProfile.stateFormatLevel)) {
+       *target = orig_target;
+       return TPM_RC_VALUE;
+    }					// libtpms added end
+
+    return TPM_RC_SUCCESS;
+}
+UNMARSHAL(TPMI_RSA_KEY_BITS)
+
+// Table "Definition of TPM2B_ECC_PARAMETER Structure" (Part 2: Structures)
+TPM_RC TPM2B_ECC_PARAMETER_MarshalUnmarshal(
+    TPM2B_ECC_PARAMETER* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(
+        &target->b, buffer, size, marshal, MAX_ECC_KEY_BYTES);
+}
+
+// Table "Definition of TPMS_ECC_POINT Structure" (Part 2: Structures)
+TPM_RC
+TPMS_ECC_POINT_MarshalUnmarshal(
+    TPMS_ECC_POINT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_ECC_PARAMETER_MarshalUnmarshal(&(target->x), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_ECC_PARAMETER_MarshalUnmarshal(&(target->y), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM2B_ECC_POINT Structure" (Part 2: Structures)
+TPM_RC
+TPM2B_ECC_POINT_MarshalUnmarshal(
+    TPM2B_ECC_POINT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    BYTE*  startBuffer     = *buffer;
+    UINT16 placeholderSize = 0;
+
+    // NOTE: Unlike many TPM2B structures (which are just a buffer), this
+    // structure wraps another with a size ("size=" in Part 2 of the spec).
+    // We need to save space for the size field, but in the case of marshalling,
+    // we don't actually know the size yet, so we marshal a placeholder.
+    UINT16* sizeTarget = marshal ? &placeholderSize : &target->size;
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(sizeTarget, buffer, size, marshal));
+    // In the case of unmarshalling, check that the contents aren't missing.
+    if(!marshal && target->size == 0)
+    {
+        return TPM_RC_SIZE;
+    }
+
+    // Compute the (un)marshalled size of the field by subtracting the old value
+    // of size after (un)marshalling.
+    INT32 startSize = *size;
+    RETURN_IF_NOT_SUCCESS(
+        TPMS_ECC_POINT_MarshalUnmarshal(&(target->point), buffer, size, marshal));
+    // In the case of unmarshalling, check that the unmarshalled size matches
+    // what was given earlier.
+    if(!marshal && target->size != (startSize - *size))
+    {
+        return TPM_RC_SIZE;
+    }
+
+    if(marshal)
+    {
+        // In the case of marshalling, we need to go back and marshal the
+        // (now known) size at the beginning of the buffer.
+        // We know that the buffer is at least 2 bytes long (because we didn't
+        // bail out after marshalling the placeholder before).
+        INT32 sizeForSize = 2;
+        placeholderSize   = startSize - *size;
+        RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
+            &placeholderSize, &startBuffer, &sizeForSize, TRUE));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+const TPM_ALG_ID TPMI_ALG_ECC_SCHEME_VALUES[] = {
+#if ALG_ECDSA
+    TPM_ALG_ECDSA,
+#endif  // ALG_ECDSA
+#if ALG_ECDH
+    TPM_ALG_ECDH,
+#endif  // ALG_ECDH
+#if ALG_ECDAA
+    TPM_ALG_ECDAA,
+#endif  // ALG_ECDAA
+#if ALG_SM2
+    TPM_ALG_SM2,
+#endif  // ALG_SM2
+#if ALG_ECSCHNORR
+    TPM_ALG_ECSCHNORR,
+#endif  // ALG_ECSCHNORR
+#if ALG_ECMQV
+    TPM_ALG_ECMQV,
+#endif  // ALG_ECMQV
+#if ALG_EDDSA
+    TPM_ALG_EDDSA,
+#endif  // ALG_EDDSA
+#if ALG_EDDSA_PH
+    TPM_ALG_EDDSA_PH,
+#endif  // ALG_EDDSA_PH
+    // By convention, TPM_ALG_NULL is the last one, so we can just decrement the
+    // size of the value list when flag is FALSE.
+    TPM_ALG_NULL,
+};
+
+// Table "Definition of TPMI_ALG_ECC_SCHEME Type" (Part 2: Structures)
+TPM_RC
+TPMI_ALG_ECC_SCHEME_Plus_MarshalUnmarshal(
+    TPMI_ALG_ECC_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_ECC_SCHEME_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_ECC_SCHEME_VALUES),
+                                       TPM_RC_SCHEME);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm, *target)) {
+            result = TPM_RC_SCHEME;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+TPM_RC
+TPMI_ALG_ECC_SCHEME_MarshalUnmarshal(
+    TPMI_ALG_ECC_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_ECC_SCHEME_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_ECC_SCHEME_VALUES) - 1,
+                                       TPM_RC_SCHEME);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm, *target)) {
+            result = TPM_RC_SCHEME;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+FLAGGED_UNMARSHAL(TPMI_ALG_ECC_SCHEME,)
+
+const TPM_ECC_CURVE TPMI_ECC_CURVE_VALUES[] = {
+#if ECC_NIST_P192
+    TPM_ECC_NIST_P192,
+#endif  // ECC_NIST_P192
+#if ECC_NIST_P224
+    TPM_ECC_NIST_P224,
+#endif  // ECC_NIST_P224
+#if ECC_NIST_P256
+    TPM_ECC_NIST_P256,
+#endif  // ECC_NIST_P256
+#if ECC_NIST_P384
+    TPM_ECC_NIST_P384,
+#endif  // ECC_NIST_P384
+#if ECC_NIST_P521
+    TPM_ECC_NIST_P521,
+#endif  // ECC_NIST_P521
+#if ECC_BN_P256
+    TPM_ECC_BN_P256,
+#endif  // ECC_BN_P256
+#if ECC_BN_P638
+    TPM_ECC_BN_P638,
+#endif  // ECC_BN_P638
+#if ECC_SM2_P256
+    TPM_ECC_SM2_P256,
+#endif  // ECC_SM2_P256
+#if ECC_BP_P256_R1
+    TPM_ECC_BP_P256_R1,
+#endif  // ECC_BP_P256_R1
+#if ECC_BP_P384_R1
+    TPM_ECC_BP_P384_R1,
+#endif  // ECC_BP_P384_R1
+#if ECC_BP_P512_R1
+    TPM_ECC_BP_P512_R1,
+#endif  // ECC_BP_P512_R1
+#if ECC_CURVE_25519
+    TPM_ECC_CURVE_25519,
+#endif  // ECC_CURVE_25519
+#if ECC_CURVE_448
+    TPM_ECC_CURVE_448,
+#endif  // ECC_CURVE_448
+    // By convention, TPM_ECC_NONE is the last one, so we can just decrement the
+    // size of the value list when flag is FALSE.
+    TPM_ECC_NONE,
+};
+
+// Table "Definition of TPMI_ECC_CURVE Type" (Part 2: Structures)
+TPM_RC
+TPMI_ECC_CURVE_Plus_MarshalUnmarshal(
+    TPMI_ECC_CURVE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ECC_CURVE_VALUES,
+                                       ARRAYSIZE(TPMI_ECC_CURVE_VALUES),
+                                       TPM_RC_CURVE);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmEccKeySizeCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                                    TPM_ALG_ECC,
+                                                    CryptoEcc_GetKeySizeForCurve(*target),
+                                                    *target,
+                                                    g_RuntimeProfile.stateFormatLevel)) {
+            result = TPM_RC_CURVE;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+TPM_RC
+TPMI_ECC_CURVE_MarshalUnmarshal(
+    TPMI_ECC_CURVE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    STORE_TARGET(target);			// libtpms added
+    TPM_RC result;				// libtpms added
+
+    result = TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ECC_CURVE_VALUES,
+                                       ARRAYSIZE(TPMI_ECC_CURVE_VALUES) - 1,
+                                       TPM_RC_CURVE);
+    if (!marshal && result == TPM_RC_SUCCESS)	// libtpms added begin
+    {
+        if (!RuntimeAlgorithmEccKeySizeCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm,
+                                                    TPM_ALG_ECC,
+                                                    CryptoEcc_GetKeySizeForCurve(*target),
+                                                    *target,
+                                                    g_RuntimeProfile.stateFormatLevel)) {
+            result = TPM_RC_CURVE;
+        }
+        RESTORE_TARGET(result, target);
+    }
+    return result;				// libtpms added end
+}
+FLAGGED_UNMARSHAL(TPMI_ECC_CURVE,)
+
+// Table "Definition of TPMT_ECC_SCHEME Structure" (Part 2: Structures)
+TPM_RC
+TPMT_ECC_SCHEME_Plus_MarshalUnmarshal(
+    TPMT_ECC_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_ECC_SCHEME_Plus_MarshalUnmarshal(
+        &(target->scheme), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_ECC_SCHEME_MarshalUnmarshal(
+        &(target->details), buffer, size, marshal, (UINT32)target->scheme));
+
+    return TPM_RC_SUCCESS;
+}
+TPM_RC
+TPMT_ECC_SCHEME_MarshalUnmarshal(
+    TPMT_ECC_SCHEME* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_ECC_SCHEME_MarshalUnmarshal(
+        &(target->scheme), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_ECC_SCHEME_MarshalUnmarshal(
+        &(target->details), buffer, size, marshal, (UINT32)target->scheme));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_ALGORITHM_DETAIL_ECC Structure" (Part 2: Structures)
+TPM_RC TPMS_ALGORITHM_DETAIL_ECC_MarshalUnmarshal(
+    TPMS_ALGORITHM_DETAIL_ECC* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPM_ECC_CURVE_MarshalUnmarshal(&(target->curveID), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->keySize), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMT_KDF_SCHEME_FlaggedMarshalUnmarshal(
+        &(target->kdf), buffer, size, marshal, TRUE));
+    RETURN_IF_NOT_SUCCESS(TPMT_ECC_SCHEME_FlaggedMarshalUnmarshal(
+        &(target->sign), buffer, size, marshal, TRUE));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_ECC_PARAMETER_MarshalUnmarshal(&(target->p), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_ECC_PARAMETER_MarshalUnmarshal(&(target->a), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_ECC_PARAMETER_MarshalUnmarshal(&(target->b), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_ECC_PARAMETER_MarshalUnmarshal(&(target->gX), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_ECC_PARAMETER_MarshalUnmarshal(&(target->gY), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_ECC_PARAMETER_MarshalUnmarshal(&(target->n), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_ECC_PARAMETER_MarshalUnmarshal(&(target->h), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_SIGNATURE_RSA Structure" (Part 2: Structures)
+TPM_RC
+TPMS_SIGNATURE_RSA_MarshalUnmarshal(
+    TPMS_SIGNATURE_RSA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_HASH_FlaggedMarshalUnmarshal(
+        &(target->hash), buffer, size, marshal, FALSE));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_PUBLIC_KEY_RSA_MarshalUnmarshal(&(target->sig), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_SIGNATURE_ECC Structure" (Part 2: Structures)
+TPM_RC
+TPMS_SIGNATURE_ECC_MarshalUnmarshal(
+    TPMS_SIGNATURE_ECC* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_HASH_FlaggedMarshalUnmarshal(
+        &(target->hash), buffer, size, marshal, FALSE));
+    RETURN_IF_NOT_SUCCESS(TPM2B_ECC_PARAMETER_MarshalUnmarshal(
+        &(target->signatureR), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPM2B_ECC_PARAMETER_MarshalUnmarshal(
+        &(target->signatureS), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMU_SIGNATURE Union" (Part 2: Structures)
+TPM_RC
+TPMU_SIGNATURE_MarshalUnmarshal(TPMU_SIGNATURE* target,
+                                BYTE**          buffer,
+                                INT32*          size,
+                                BOOL            marshal,
+                                TPM_ALG_ID      selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    if (!marshal &&				// libtpms added begin
+        !RuntimeAlgorithmCheckEnabled(&g_RuntimeProfile.RuntimeAlgorithm, selector)) {
+        return TPM_RC_SELECTOR;
+    }						// libtpms added end
+
+    switch(selector)
+    {
+#if ALG_HMAC
+        case TPM_ALG_HMAC:
+            return TPMT_HA_FlaggedMarshalUnmarshal(
+                &(target->hmac), buffer, size, marshal, FALSE);
+#endif  // ALG_HMAC
+#if ALG_RSASSA
+        case TPM_ALG_RSASSA:
+            return TPMS_SIGNATURE_RSASSA_MarshalUnmarshal(
+                &(target->rsassa), buffer, size, marshal);
+#endif  // ALG_RSASSA
+#if ALG_RSAPSS
+        case TPM_ALG_RSAPSS:
+            return TPMS_SIGNATURE_RSAPSS_MarshalUnmarshal(
+                &(target->rsapss), buffer, size, marshal);
+#endif  // ALG_RSAPSS
+#if ALG_ECDSA
+        case TPM_ALG_ECDSA:
+            return TPMS_SIGNATURE_ECDSA_MarshalUnmarshal(
+                &(target->ecdsa), buffer, size, marshal);
+#endif  // ALG_ECDSA
+#if ALG_ECDAA
+        case TPM_ALG_ECDAA:
+            return TPMS_SIGNATURE_ECDAA_MarshalUnmarshal(
+                &(target->ecdaa), buffer, size, marshal);
+#endif  // ALG_ECDAA
+#if ALG_SM2
+        case TPM_ALG_SM2:
+            return TPMS_SIGNATURE_SM2_MarshalUnmarshal(
+                &(target->sm2), buffer, size, marshal);
+#endif  // ALG_SM2
+#if ALG_ECSCHNORR
+        case TPM_ALG_ECSCHNORR:
+            return TPMS_SIGNATURE_ECSCHNORR_MarshalUnmarshal(
+                &(target->ecschnorr), buffer, size, marshal);
+#endif  // ALG_ECSCHNORR
+#if ALG_EDDSA
+        case TPM_ALG_EDDSA:
+            return TPMS_SIGNATURE_EDDSA_MarshalUnmarshal(
+                &(target->eddsa), buffer, size, marshal);
+#endif  // ALG_EDDSA
+#if ALG_EDDSA_PH
+        case TPM_ALG_EDDSA_PH:
+            return TPMS_SIGNATURE_EDDSA_PH_MarshalUnmarshal(
+                &(target->eddsa_ph), buffer, size, marshal);
+#endif  // ALG_EDDSA_PH
+#if ALG_LMS
+        case TPM_ALG_LMS:
+            return TPMS_SIGNATURE_LMS_MarshalUnmarshal(
+                &(target->lms), buffer, size, marshal);
+#endif  // ALG_LMS
+#if ALG_XMSS
+        case TPM_ALG_XMSS:
+            return TPMS_SIGNATURE_XMSS_MarshalUnmarshal(
+                &(target->xmss), buffer, size, marshal);
+#endif  // ALG_XMSS
+        case TPM_ALG_NULL:
+            return TPM_RC_SUCCESS;
+    }
+
+    return TPM_RC_SELECTOR;
+}
+UNION_UNMARSHAL(TPMU_SIGNATURE)
+
+// Table "Definition of TPMT_SIGNATURE Structure" (Part 2: Structures)
+TPM_RC
+TPMT_SIGNATURE_Plus_MarshalUnmarshal(
+    TPMT_SIGNATURE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_SIG_SCHEME_Plus_MarshalUnmarshal(
+        &(target->sigAlg), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_SIGNATURE_MarshalUnmarshal(
+        &(target->signature), buffer, size, marshal, (UINT32)target->sigAlg));
+
+    return TPM_RC_SUCCESS;
+}
+TPM_RC
+TPMT_SIGNATURE_MarshalUnmarshal(
+    TPMT_SIGNATURE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_SIG_SCHEME_MarshalUnmarshal(
+        &(target->sigAlg), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_SIGNATURE_MarshalUnmarshal(
+        &(target->signature), buffer, size, marshal, (UINT32)target->sigAlg));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMU_ENCRYPTED_SECRET Union" (Part 2: Structures)
+TPM_RC
+TPMU_ENCRYPTED_SECRET_MarshalUnmarshal(TPMU_ENCRYPTED_SECRET* target,
+                                       BYTE**                 buffer,
+                                       INT32*                 size,
+                                       BOOL                   marshal,
+                                       TPM_ALG_ID             selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    switch(selector)
+    {
+#if ALG_ECC
+        case TPM_ALG_ECC:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->ecc),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)sizeof(TPMS_ECC_POINT));
+#endif  // ALG_ECC
+#if ALG_RSA
+        case TPM_ALG_RSA:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->rsa),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)MAX_RSA_KEY_BYTES);
+#endif  // ALG_RSA
+#if ALG_SYMCIPHER
+        case TPM_ALG_SYMCIPHER:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->symmetric),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)sizeof(TPM2B_DIGEST));
+#endif  // ALG_SYMCIPHER
+#if ALG_KEYEDHASH
+        case TPM_ALG_KEYEDHASH:
+            return BYTE_Array_MarshalUnmarshal((BYTE*)&(target->keyedHash),
+                                               buffer,
+                                               size,
+                                               marshal,
+                                               (INT32)sizeof(TPM2B_DIGEST));
+#endif  // ALG_KEYEDHASH
+    }
+
+    return TPM_RC_SELECTOR;
+}
+
+// Table "Definition of TPM2B_ENCRYPTED_SECRET Structure" (Part 2: Structures)
+TPM_RC TPM2B_ENCRYPTED_SECRET_MarshalUnmarshal(
+    TPM2B_ENCRYPTED_SECRET* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(
+        &target->b, buffer, size, marshal, sizeof(TPMU_ENCRYPTED_SECRET));
+}
+
+const TPM_ALG_ID TPMI_ALG_PUBLIC_VALUES[] = {
+#if ALG_RSA
+    TPM_ALG_RSA,
+#endif  // ALG_RSA
+#if ALG_KEYEDHASH
+    TPM_ALG_KEYEDHASH,
+#endif  // ALG_KEYEDHASH
+#if ALG_ECC
+    TPM_ALG_ECC,
+#endif  // ALG_ECC
+#if ALG_SYMCIPHER
+    TPM_ALG_SYMCIPHER,
+#endif  // ALG_SYMCIPHER
+};
+
+// Table "Definition of TPMI_ALG_PUBLIC Type" (Part 2: Structures)
+TPM_RC
+TPMI_ALG_PUBLIC_MarshalUnmarshal(
+    TPMI_ALG_PUBLIC* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM_ALG_ID_MarshalUnmarshal(target,
+                                       buffer,
+                                       size,
+                                       marshal,
+                                       TPMI_ALG_PUBLIC_VALUES,
+                                       ARRAYSIZE(TPMI_ALG_PUBLIC_VALUES),
+                                       TPM_RC_TYPE);
+}
+
+// Table "Definition of TPMU_PUBLIC_ID Union" (Part 2: Structures)
+TPM_RC
+TPMU_PUBLIC_ID_MarshalUnmarshal(TPMU_PUBLIC_ID* target,
+                                BYTE**          buffer,
+                                INT32*          size,
+                                BOOL            marshal,
+                                TPM_ALG_ID      selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    switch(selector)
+    {
+#if ALG_KEYEDHASH
+        case TPM_ALG_KEYEDHASH:
+            return TPM2B_DIGEST_MarshalUnmarshal(
+                &(target->keyedHash), buffer, size, marshal);
+#endif  // ALG_KEYEDHASH
+#if ALG_SYMCIPHER
+        case TPM_ALG_SYMCIPHER:
+            return TPM2B_DIGEST_MarshalUnmarshal(
+                &(target->sym), buffer, size, marshal);
+#endif  // ALG_SYMCIPHER
+#if ALG_RSA
+        case TPM_ALG_RSA:
+            return TPM2B_PUBLIC_KEY_RSA_MarshalUnmarshal(
+                &(target->rsa), buffer, size, marshal);
+#endif  // ALG_RSA
+#if ALG_ECC
+        case TPM_ALG_ECC:
+            return TPMS_ECC_POINT_MarshalUnmarshal(
+                &(target->ecc), buffer, size, marshal);
+#endif  // ALG_ECC
+    }
+
+    return TPM_RC_SELECTOR;
+}
+
+// Table "Definition of TPMS_KEYEDHASH_PARMS Structure" (Part 2: Structures)
+TPM_RC
+TPMS_KEYEDHASH_PARMS_MarshalUnmarshal(
+    TPMS_KEYEDHASH_PARMS* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMT_KEYEDHASH_SCHEME_FlaggedMarshalUnmarshal(
+        &(target->scheme), buffer, size, marshal, TRUE));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_RSA_PARMS Structure" (Part 2: Structures)
+TPM_RC
+TPMS_RSA_PARMS_MarshalUnmarshal(
+    TPMS_RSA_PARMS* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMT_SYM_DEF_OBJECT_FlaggedMarshalUnmarshal(
+        &(target->symmetric), buffer, size, marshal, TRUE));
+    RETURN_IF_NOT_SUCCESS(TPMT_RSA_SCHEME_FlaggedMarshalUnmarshal(
+        &(target->scheme), buffer, size, marshal, TRUE));
+    RETURN_IF_NOT_SUCCESS(TPMI_RSA_KEY_BITS_MarshalUnmarshal(
+        &(target->keyBits), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->exponent), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_ECC_PARMS Structure" (Part 2: Structures)
+TPM_RC
+TPMS_ECC_PARMS_MarshalUnmarshal(
+    TPMS_ECC_PARMS* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMT_SYM_DEF_OBJECT_FlaggedMarshalUnmarshal(
+        &(target->symmetric), buffer, size, marshal, TRUE));
+    RETURN_IF_NOT_SUCCESS(TPMT_ECC_SCHEME_FlaggedMarshalUnmarshal(
+        &(target->scheme), buffer, size, marshal, TRUE));
+    RETURN_IF_NOT_SUCCESS(TPMI_ECC_CURVE_FlaggedMarshalUnmarshal(
+        &(target->curveID), buffer, size, marshal, FALSE));
+    RETURN_IF_NOT_SUCCESS(TPMT_KDF_SCHEME_FlaggedMarshalUnmarshal(
+        &(target->kdf), buffer, size, marshal, TRUE));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMU_PUBLIC_PARMS Union" (Part 2: Structures)
+TPM_RC
+TPMU_PUBLIC_PARMS_MarshalUnmarshal(TPMU_PUBLIC_PARMS* target,
+                                   BYTE**             buffer,
+                                   INT32*             size,
+                                   BOOL               marshal,
+                                   TPM_ALG_ID         selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    switch(selector)
+    {
+#if ALG_KEYEDHASH
+        case TPM_ALG_KEYEDHASH:
+            return TPMS_KEYEDHASH_PARMS_MarshalUnmarshal(
+                &(target->keyedHashDetail), buffer, size, marshal);
+#endif  // ALG_KEYEDHASH
+#if ALG_SYMCIPHER
+        case TPM_ALG_SYMCIPHER:
+            return TPMS_SYMCIPHER_PARMS_MarshalUnmarshal(
+                &(target->symDetail), buffer, size, marshal);
+#endif  // ALG_SYMCIPHER
+#if ALG_RSA
+        case TPM_ALG_RSA:
+            return TPMS_RSA_PARMS_MarshalUnmarshal(
+                &(target->rsaDetail), buffer, size, marshal);
+#endif  // ALG_RSA
+#if ALG_ECC
+        case TPM_ALG_ECC:
+            return TPMS_ECC_PARMS_MarshalUnmarshal(
+                &(target->eccDetail), buffer, size, marshal);
+#endif  // ALG_ECC
+    }
+
+    return TPM_RC_SELECTOR;
+}
+
+// Table "Definition of TPMT_PUBLIC_PARMS Structure" (Part 2: Structures)
+TPM_RC
+TPMT_PUBLIC_PARMS_MarshalUnmarshal(
+    TPMT_PUBLIC_PARMS* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPMI_ALG_PUBLIC_MarshalUnmarshal(&(target->type), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_PUBLIC_PARMS_MarshalUnmarshal(
+        &(target->parameters), buffer, size, marshal, target->type));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMT_PUBLIC Structure" (Part 2: Structures)
+TPM_RC
+TPMT_PUBLIC_Plus_MarshalUnmarshal(
+    TPMT_PUBLIC* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPMI_ALG_PUBLIC_MarshalUnmarshal(&(target->type), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_HASH_Plus_MarshalUnmarshal(
+        &(target->nameAlg), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMA_OBJECT_MarshalUnmarshal(
+        &(target->objectAttributes), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_MarshalUnmarshal(&(target->authPolicy), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_PUBLIC_PARMS_MarshalUnmarshal(
+        &(target->parameters), buffer, size, marshal, target->type));
+    RETURN_IF_NOT_SUCCESS(TPMU_PUBLIC_ID_MarshalUnmarshal(
+        &(target->unique), buffer, size, marshal, target->type));
+
+    return TPM_RC_SUCCESS;
+}
+TPM_RC
+TPMT_PUBLIC_MarshalUnmarshal(
+    TPMT_PUBLIC* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPMI_ALG_PUBLIC_MarshalUnmarshal(&(target->type), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPMI_ALG_HASH_MarshalUnmarshal(&(target->nameAlg), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMA_OBJECT_MarshalUnmarshal(
+        &(target->objectAttributes), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_MarshalUnmarshal(&(target->authPolicy), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_PUBLIC_PARMS_MarshalUnmarshal(
+        &(target->parameters), buffer, size, marshal, target->type));
+    RETURN_IF_NOT_SUCCESS(TPMU_PUBLIC_ID_MarshalUnmarshal(
+        &(target->unique), buffer, size, marshal, target->type));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM2B_PUBLIC Structure" (Part 2: Structures)
+TPM_RC
+TPM2B_PUBLIC_Plus_MarshalUnmarshal(
+    TPM2B_PUBLIC* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    BYTE*  startBuffer     = *buffer;
+    UINT16 placeholderSize = 0;
+
+    // NOTE: Unlike many TPM2B structures (which are just a buffer), this
+    // structure wraps another with a size ("size=" in Part 2 of the spec).
+    // We need to save space for the size field, but in the case of marshalling,
+    // we don't actually know the size yet, so we marshal a placeholder.
+    UINT16* sizeTarget = marshal ? &placeholderSize : &target->size;
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(sizeTarget, buffer, size, marshal));
+    // In the case of unmarshalling, check that the contents aren't missing.
+    if(!marshal && target->size == 0)
+    {
+        return TPM_RC_SIZE;
+    }
+
+    // Compute the (un)marshalled size of the field by subtracting the old value
+    // of size after (un)marshalling.
+    INT32 startSize = *size;
+    RETURN_IF_NOT_SUCCESS(TPMT_PUBLIC_Plus_MarshalUnmarshal(
+        &(target->publicArea), buffer, size, marshal));
+    // In the case of unmarshalling, check that the unmarshalled size matches
+    // what was given earlier.
+    if(!marshal && target->size != (startSize - *size))
+    {
+        return TPM_RC_SIZE;
+    }
+
+    if(marshal)
+    {
+        // In the case of marshalling, we need to go back and marshal the
+        // (now known) size at the beginning of the buffer.
+        // We know that the buffer is at least 2 bytes long (because we didn't
+        // bail out after marshalling the placeholder before).
+        INT32 sizeForSize = 2;
+        placeholderSize   = startSize - *size;
+        RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
+            &placeholderSize, &startBuffer, &sizeForSize, TRUE));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+TPM_RC
+TPM2B_PUBLIC_MarshalUnmarshal(
+    TPM2B_PUBLIC* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    BYTE*  startBuffer     = *buffer;
+    UINT16 placeholderSize = 0;
+
+    // NOTE: Unlike many TPM2B structures (which are just a buffer), this
+    // structure wraps another with a size ("size=" in Part 2 of the spec).
+    // We need to save space for the size field, but in the case of marshalling,
+    // we don't actually know the size yet, so we marshal a placeholder.
+    UINT16* sizeTarget = marshal ? &placeholderSize : &target->size;
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(sizeTarget, buffer, size, marshal));
+    // In the case of unmarshalling, check that the contents aren't missing.
+    if(!marshal && target->size == 0)
+    {
+        return TPM_RC_SIZE;
+    }
+
+    // Compute the (un)marshalled size of the field by subtracting the old value
+    // of size after (un)marshalling.
+    INT32 startSize = *size;
+    RETURN_IF_NOT_SUCCESS(
+        TPMT_PUBLIC_MarshalUnmarshal(&(target->publicArea), buffer, size, marshal));
+    // In the case of unmarshalling, check that the unmarshalled size matches
+    // what was given earlier.
+    if(!marshal && target->size != (startSize - *size))
+    {
+        return TPM_RC_SIZE;
+    }
+
+    if(marshal)
+    {
+        // In the case of marshalling, we need to go back and marshal the
+        // (now known) size at the beginning of the buffer.
+        // We know that the buffer is at least 2 bytes long (because we didn't
+        // bail out after marshalling the placeholder before).
+        INT32 sizeForSize = 2;
+        placeholderSize   = startSize - *size;
+        RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
+            &placeholderSize, &startBuffer, &sizeForSize, TRUE));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM2B_TEMPLATE Structure" (Part 2: Structures)
+TPM_RC TPM2B_TEMPLATE_MarshalUnmarshal(
+    TPM2B_TEMPLATE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(
+        &target->b, buffer, size, marshal, sizeof(TPMT_PUBLIC));
+}
+
+// Table "Definition of TPMU_SENSITIVE_COMPOSITE Union" (Part 2: Structures)
+TPM_RC
+TPMU_SENSITIVE_COMPOSITE_MarshalUnmarshal(TPMU_SENSITIVE_COMPOSITE* target,
+                                          BYTE**                    buffer,
+                                          INT32*                    size,
+                                          BOOL                      marshal,
+                                          TPM_ALG_ID                selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    switch(selector)
+    {
+#if ALG_RSA
+        case TPM_ALG_RSA:
+            return TPM2B_PRIVATE_KEY_RSA_MarshalUnmarshal(
+                &(target->rsa), buffer, size, marshal);
+#endif  // ALG_RSA
+#if ALG_ECC
+        case TPM_ALG_ECC:
+            return TPM2B_ECC_PARAMETER_MarshalUnmarshal(
+                &(target->ecc), buffer, size, marshal);
+#endif  // ALG_ECC
+#if ALG_KEYEDHASH
+        case TPM_ALG_KEYEDHASH:
+            return TPM2B_SENSITIVE_DATA_MarshalUnmarshal(
+                &(target->bits), buffer, size, marshal);
+#endif  // ALG_KEYEDHASH
+#if ALG_SYMCIPHER
+        case TPM_ALG_SYMCIPHER:
+            return TPM2B_SYM_KEY_MarshalUnmarshal(
+                &(target->sym), buffer, size, marshal);
+#endif  // ALG_SYMCIPHER
+    }
+
+    return TPM_RC_SELECTOR;
+}
+
+// Table "Definition of TPMT_SENSITIVE Structure" (Part 2: Structures)
+TPM_RC
+TPMT_SENSITIVE_MarshalUnmarshal(
+    TPMT_SENSITIVE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_PUBLIC_MarshalUnmarshal(
+        &(target->sensitiveType), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_AUTH_MarshalUnmarshal(&(target->authValue), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_MarshalUnmarshal(&(target->seedValue), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_SENSITIVE_COMPOSITE_MarshalUnmarshal(
+        &(target->sensitive), buffer, size, marshal, target->sensitiveType));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM2B_SENSITIVE Structure" (Part 2: Structures)
+TPM_RC
+TPM2B_SENSITIVE_MarshalUnmarshal(
+    TPM2B_SENSITIVE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    BYTE*  startBuffer     = *buffer;
+    UINT16 placeholderSize = 0;
+
+    // NOTE: Unlike many TPM2B structures (which are just a buffer), this
+    // structure wraps another with a size ("size=" in Part 2 of the spec).
+    // We need to save space for the size field, but in the case of marshalling,
+    // we don't actually know the size yet, so we marshal a placeholder.
+    UINT16* sizeTarget = marshal ? &placeholderSize : &target->size;
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(sizeTarget, buffer, size, marshal));
+    // In the case of unmarshalling, skip unmarshalling contents if size is 0.
+    if(!marshal && target->size == 0)
+    {
+        return TPM_RC_SUCCESS;
+    }
+
+    // Compute the (un)marshalled size of the field by subtracting the old value
+    // of size after (un)marshalling.
+    INT32 startSize = *size;
+    RETURN_IF_NOT_SUCCESS(TPMT_SENSITIVE_MarshalUnmarshal(
+        &(target->sensitiveArea), buffer, size, marshal));
+    // In the case of unmarshalling, check that the unmarshalled size matches
+    // what was given earlier.
+    if(!marshal && target->size != (startSize - *size))
+    {
+        return TPM_RC_SIZE;
+    }
+
+    if(marshal)
+    {
+        // In the case of marshalling, we need to go back and marshal the
+        // (now known) size at the beginning of the buffer.
+        // We know that the buffer is at least 2 bytes long (because we didn't
+        // bail out after marshalling the placeholder before).
+        INT32 sizeForSize = 2;
+        placeholderSize   = startSize - *size;
+        RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
+            &placeholderSize, &startBuffer, &sizeForSize, TRUE));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM2B_PRIVATE Structure" (Part 2: Structures)
+TPM_RC TPM2B_PRIVATE_MarshalUnmarshal(
+    TPM2B_PRIVATE* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(
+        &target->b, buffer, size, marshal, sizeof(_PRIVATE));
+}
+
+// Table "Definition of TPM2B_ID_OBJECT Structure" (Part 2: Structures)
+TPM_RC TPM2B_ID_OBJECT_MarshalUnmarshal(
+    TPM2B_ID_OBJECT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    return TPM2B_MarshalUnmarshal(
+        &target->b, buffer, size, marshal, sizeof(TPMS_ID_OBJECT));
+}
+
+// Table "Definition of TPMS_NV_PIN_COUNTER_PARAMETERS Structure" (Part 2: Structures)
+TPM_RC
+TPMS_NV_PIN_COUNTER_PARAMETERS_MarshalUnmarshal(
+    TPMS_NV_PIN_COUNTER_PARAMETERS* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->pinCount), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        UINT32_MarshalUnmarshal(&(target->pinLimit), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMA_NV Bits" (Part 2: Structures)
+TPM_RC
+TPMA_NV_MarshalUnmarshal(TPMA_NV* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT32_MarshalUnmarshal(target, buffer, size, marshal));
+    // check that no reserved bits are set
+    if(*((UINT32*)target) & (UINT32)0x01f00300)
+    {
+        return TPM_RC_RESERVED_BITS;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMA_NV_EXP Bits" (Part 2: Structures)
+TPM_RC
+TPMA_NV_EXP_MarshalUnmarshal(
+    TPMA_NV_EXP* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(UINT64_MarshalUnmarshal(target, buffer, size, marshal));
+    // check that no reserved bits are set
+    if(*((UINT64*)target) & (UINT64)0xfffffff801f00300)
+    {
+        return TPM_RC_RESERVED_BITS;
+    }
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_NV_PUBLIC Structure" (Part 2: Structures)
+TPM_RC
+TPMS_NV_PUBLIC_MarshalUnmarshal(
+    TPMS_NV_PUBLIC* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_RH_NV_LEGACY_INDEX_MarshalUnmarshal(
+        &(target->nvIndex), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_HASH_FlaggedMarshalUnmarshal(
+        &(target->nameAlg), buffer, size, marshal, FALSE));
+    RETURN_IF_NOT_SUCCESS(
+        TPMA_NV_MarshalUnmarshal(&(target->attributes), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_MarshalUnmarshal(&(target->authPolicy), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->dataSize), buffer, size, marshal));
+    if(target->dataSize > MAX_NV_INDEX_SIZE)
+    {
+        return TPM_RC_SIZE;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM2B_NV_PUBLIC Structure" (Part 2: Structures)
+TPM_RC
+TPM2B_NV_PUBLIC_MarshalUnmarshal(
+    TPM2B_NV_PUBLIC* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    BYTE*  startBuffer     = *buffer;
+    UINT16 placeholderSize = 0;
+
+    // NOTE: Unlike many TPM2B structures (which are just a buffer), this
+    // structure wraps another with a size ("size=" in Part 2 of the spec).
+    // We need to save space for the size field, but in the case of marshalling,
+    // we don't actually know the size yet, so we marshal a placeholder.
+    UINT16* sizeTarget = marshal ? &placeholderSize : &target->size;
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(sizeTarget, buffer, size, marshal));
+    // In the case of unmarshalling, check that the contents aren't missing.
+    if(!marshal && target->size == 0)
+    {
+        return TPM_RC_SIZE;
+    }
+
+    // Compute the (un)marshalled size of the field by subtracting the old value
+    // of size after (un)marshalling.
+    INT32 startSize = *size;
+    RETURN_IF_NOT_SUCCESS(
+        TPMS_NV_PUBLIC_MarshalUnmarshal(&(target->nvPublic), buffer, size, marshal));
+    // In the case of unmarshalling, check that the unmarshalled size matches
+    // what was given earlier.
+    if(!marshal && target->size != (startSize - *size))
+    {
+        return TPM_RC_SIZE;
+    }
+
+    if(marshal)
+    {
+        // In the case of marshalling, we need to go back and marshal the
+        // (now known) size at the beginning of the buffer.
+        // We know that the buffer is at least 2 bytes long (because we didn't
+        // bail out after marshalling the placeholder before).
+        INT32 sizeForSize = 2;
+        placeholderSize   = startSize - *size;
+        RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
+            &placeholderSize, &startBuffer, &sizeForSize, TRUE));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_NV_PUBLIC_EXP_ATTR Structure" (Part 2: Structures)
+TPM_RC
+TPMS_NV_PUBLIC_EXP_ATTR_MarshalUnmarshal(
+    TPMS_NV_PUBLIC_EXP_ATTR* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(TPMI_RH_NV_EXP_INDEX_MarshalUnmarshal(
+        &(target->nvIndex), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMI_ALG_HASH_FlaggedMarshalUnmarshal(
+        &(target->nameAlg), buffer, size, marshal, FALSE));
+    RETURN_IF_NOT_SUCCESS(
+        TPMA_NV_EXP_MarshalUnmarshal(&(target->attributes), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_MarshalUnmarshal(&(target->authPolicy), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->dataSize), buffer, size, marshal));
+    if(target->dataSize > MAX_NV_INDEX_SIZE)
+    {
+        return TPM_RC_SIZE;
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMU_NV_PUBLIC_2 Union" (Part 2: Structures)
+TPM_RC
+TPMU_NV_PUBLIC_2_MarshalUnmarshal(TPMU_NV_PUBLIC_2* target,
+                                  BYTE**            buffer,
+                                  INT32*            size,
+                                  BOOL              marshal,
+                                  TPM_HT            selector)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    switch(selector)
+    {
+        case TPM_HT_NV_INDEX:
+            return TPMS_NV_PUBLIC_MarshalUnmarshal(
+                &(target->nvIndex), buffer, size, marshal);
+        case TPM_HT_EXTERNAL_NV:
+            return TPMS_NV_PUBLIC_EXP_ATTR_MarshalUnmarshal(
+                &(target->externalNV), buffer, size, marshal);
+        case TPM_HT_PERMANENT_NV:
+            return TPMS_NV_PUBLIC_MarshalUnmarshal(
+                &(target->permanentNV), buffer, size, marshal);
+    }
+
+    return TPM_RC_SELECTOR;
+}
+
+// Table "Definition of TPMT_NV_PUBLIC_2 Structure" (Part 2: Structures)
+TPM_RC
+TPMT_NV_PUBLIC_2_MarshalUnmarshal(
+    TPMT_NV_PUBLIC_2* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT8_MarshalUnmarshal(&(target->handleType), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMU_NV_PUBLIC_2_MarshalUnmarshal(
+        &(target->nvPublic2), buffer, size, marshal, (UINT32)target->handleType));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM2B_NV_PUBLIC_2 Structure" (Part 2: Structures)
+TPM_RC
+TPM2B_NV_PUBLIC_2_MarshalUnmarshal(
+    TPM2B_NV_PUBLIC_2* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    BYTE*  startBuffer     = *buffer;
+    UINT16 placeholderSize = 0;
+
+    // NOTE: Unlike many TPM2B structures (which are just a buffer), this
+    // structure wraps another with a size ("size=" in Part 2 of the spec).
+    // We need to save space for the size field, but in the case of marshalling,
+    // we don't actually know the size yet, so we marshal a placeholder.
+    UINT16* sizeTarget = marshal ? &placeholderSize : &target->size;
+
+    RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(sizeTarget, buffer, size, marshal));
+    // In the case of unmarshalling, check that the contents aren't missing.
+    if(!marshal && target->size == 0)
+    {
+        return TPM_RC_SIZE;
+    }
+
+    // Compute the (un)marshalled size of the field by subtracting the old value
+    // of size after (un)marshalling.
+    INT32 startSize = *size;
+    RETURN_IF_NOT_SUCCESS(TPMT_NV_PUBLIC_2_MarshalUnmarshal(
+        &(target->nvPublic2), buffer, size, marshal));
+    // In the case of unmarshalling, check that the unmarshalled size matches
+    // what was given earlier.
+    if(!marshal && target->size != (startSize - *size))
+    {
+        return TPM_RC_SIZE;
+    }
+
+    if(marshal)
+    {
+        // In the case of marshalling, we need to go back and marshal the
+        // (now known) size at the beginning of the buffer.
+        // We know that the buffer is at least 2 bytes long (because we didn't
+        // bail out after marshalling the placeholder before).
+        INT32 sizeForSize = 2;
+        placeholderSize   = startSize - *size;
+        RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
+            &placeholderSize, &startBuffer, &sizeForSize, TRUE));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_CONTEXT_DATA Structure" (Part 2: Structures)
+TPM_RC
+TPMS_CONTEXT_DATA_MarshalUnmarshal(
+    TPMS_CONTEXT_DATA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_MarshalUnmarshal(&(target->integrity), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPM2B_CONTEXT_SENSITIVE_MarshalUnmarshal(
+        &(target->encrypted), buffer, size, marshal));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_CONTEXT Structure" (Part 2: Structures)
+TPM_RC
+TPMS_CONTEXT_MarshalUnmarshal(
+    TPMS_CONTEXT* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    INT32 orig_size = *size;					// libtpms added
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    RETURN_IF_NOT_SUCCESS(
+        UINT64_MarshalUnmarshal(&(target->sequence), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMI_DH_SAVED_MarshalUnmarshal(
+        &(target->savedHandle), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPMI_RH_HIERARCHY_MarshalUnmarshal(
+        &(target->hierarchy), buffer, size, marshal));
+    RETURN_IF_NOT_SUCCESS(TPM2B_CONTEXT_DATA_MarshalUnmarshal(
+        &(target->contextBlob), buffer, size, marshal));
+
+    if (!marshal) {						// libtpms added begin
+        if (*size > 0) {
+            /* Windows 2019 server pads the command TPM_ContextLoad up to the value of
+             * TPM_PT_MAX_OBJECT_CONTENT for the TPMS_CONTEXT part and we end up with
+             * left-over padding bytes here that will make the TPM2_ContextLoad command
+             * fail. This is because we don't just write an OBJECT as the context but use
+             * ANY_OBJECT_Marshal to write it, which consumes less bytes. We had to do
+             * this due to a Linux TPM resource manager bug that couldn't deal with the
+             * larger context sizes once RSA 3072 was enabled and it ran out of memory
+             * when receiving contexts.
+             * Luckily only one command needs TPMS_CONTEXT unmarshalled, so we can adjust
+             * for the left-over padding here but also ONLY do this if
+             * 'orig_size' == value(TPM_PT_MAX_OBJECT_CONTENT).
+             */
+            static UINT32 tpm_pt_max_object_context;
+
+            if (tpm_pt_max_object_context == 0) {
+                TPML_TAGGED_TPM_PROPERTY tttp;
+
+                TPMCapGetProperties(TPM_PT_MAX_OBJECT_CONTEXT, 1, &tttp);
+                if (tttp.count == 1)
+                    tpm_pt_max_object_context = tttp.tpmProperty[0].value;
+            }
+            if ((UINT32)orig_size == tpm_pt_max_object_context)
+                *size = 0; /* consume the padding bytes */
+        }
+    }								// libtpms added end
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPMS_CREATION_DATA Structure" (Part 2: Structures)
+TPM_RC TPMS_CREATION_DATA_MarshalUnmarshal(
+    TPMS_CREATION_DATA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    // This function does not support unmarshalling, only marshalling.
+    pAssert_RC(marshal);
+    UNUSED_PARAMETER(marshal);
+
+    RETURN_IF_NOT_SUCCESS(TPML_PCR_SELECTION_MarshalUnmarshal(
+        &(target->pcrSelect), buffer, size, TRUE));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DIGEST_MarshalUnmarshal(&(target->pcrDigest), buffer, size, TRUE));
+    RETURN_IF_NOT_SUCCESS(
+        TPMA_LOCALITY_MarshalUnmarshal(&(target->locality), buffer, size, TRUE));
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&(target->parentNameAlg), buffer, size, TRUE));
+    // algorithm ID validation is not needed because this function does not
+    // support unmarshalling.
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_NAME_MarshalUnmarshal(&(target->parentName), buffer, size, TRUE));
+    RETURN_IF_NOT_SUCCESS(TPM2B_NAME_MarshalUnmarshal(
+        &(target->parentQualifiedName), buffer, size, TRUE));
+    RETURN_IF_NOT_SUCCESS(
+        TPM2B_DATA_MarshalUnmarshal(&(target->outsideInfo), buffer, size, TRUE));
+
+    return TPM_RC_SUCCESS;
+}
+
+// Table "Definition of TPM2B_CREATION_DATA Structure" (Part 2: Structures)
+TPM_RC TPM2B_CREATION_DATA_MarshalUnmarshal(
+    TPM2B_CREATION_DATA* target, BYTE** buffer, INT32* size, BOOL marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    // This function does not support unmarshalling, only marshalling.
+    pAssert_RC(marshal);
+    UNUSED_PARAMETER(marshal);
+
+    BYTE*  startBuffer     = *buffer;
+    UINT16 placeholderSize = 0;
+
+    // NOTE: Unlike many TPM2B structures (which are just a buffer), this
+    // structure wraps another with a size ("size=" in Part 2 of the spec).
+    // We need to save space for the size field, but in the case of marshalling,
+    // we don't actually know the size yet, so we marshal a placeholder.
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&placeholderSize, buffer, size, TRUE));
+
+    // Compute the (un)marshalled size of the field by subtracting the old value
+    // of size after (un)marshalling.
+    INT32 startSize = *size;
+    RETURN_IF_NOT_SUCCESS(TPMS_CREATION_DATA_MarshalUnmarshal(
+        &(target->creationData), buffer, size, TRUE));
+
+    // In the case of marshalling, we need to go back and marshal the
+    // (now known) size at the beginning of the buffer.
+    // We know that the buffer is at least 2 bytes long (because we didn't
+    // bail out after marshalling the placeholder before).
+    INT32 sizeForSize = 2;
+    placeholderSize   = startSize - *size;
+    RETURN_IF_NOT_SUCCESS(
+        UINT16_MarshalUnmarshal(&placeholderSize, &startBuffer, &sizeForSize, TRUE));
+
+    return TPM_RC_SUCCESS;
+}
+
+// For structures that unmarshals/marshals an array, the code calls an
+// un/marshalling function to process the array of the defined type.
+// This section contains the functions that perform that operation
+// Array Unmarshal/Marshal for BYTE
+TPM_RC
+BYTE_Array_MarshalUnmarshal(
+    BYTE* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    if(*size < count)
+    {
+        return TPM_RC_INSUFFICIENT;
+    }
+    if(marshal)
+    {
+        memcpy(*buffer, target, count);
+    }
+    else
+    {
+        memcpy(target, *buffer, count);
+    }
+    *size -= count;
+    *buffer += count;
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Unmarshal and Marshal for TPM_ALG_ID
+TPM_RC
+TPM_ALG_ID_Array_MarshalUnmarshal(
+    TPM_ALG_ID* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            UINT16_MarshalUnmarshal(&target[i], buffer, size, marshal));
+        // algorithm ID validation is not needed because the only function that
+        // uses TPM_ALG_ID_Array_Unmarshal or TPML_ALG_ID_Unmarshal is
+        // TPM2_IncrementalSelfTest, which validates algorithm IDs on its own.
+        //
+        // TODO: Perform alg ID validation here instead of wherever IncrementalSelfTest is doing it.
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Unmarshal and Marshal for TPM_CC
+TPM_RC
+TPM_CC_Array_MarshalUnmarshal(
+    TPM_CC* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            TPM_CC_MarshalUnmarshal(&target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Marshal for TPM_ECC_CURVE
+TPM_RC TPM_ECC_CURVE_Array_MarshalUnmarshal(
+    TPM_ECC_CURVE* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            TPM_ECC_CURVE_MarshalUnmarshal(&target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Marshal for TPM_HANDLE
+TPM_RC TPM_HANDLE_Array_MarshalUnmarshal(
+    TPM_HANDLE* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+    // This function does not support unmarshalling, only marshalling.
+    pAssert_RC(marshal);
+    UNUSED_PARAMETER(marshal);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            UINT32_MarshalUnmarshal(&target[i], buffer, size, TRUE));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Unmarshal and Marshal for TPM2B_DIGEST
+TPM_RC
+TPM2B_DIGEST_Array_MarshalUnmarshal(
+    TPM2B_DIGEST* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            TPM2B_DIGEST_MarshalUnmarshal(&target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Unmarshal and Marshal for TPM2B_VENDOR_PROPERTY
+TPM_RC
+TPM2B_VENDOR_PROPERTY_Array_MarshalUnmarshal(TPM2B_VENDOR_PROPERTY* target,
+                                             BYTE**                 buffer,
+                                             INT32*                 size,
+                                             INT32                  count,
+                                             BOOL                   marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(TPM2B_VENDOR_PROPERTY_MarshalUnmarshal(
+            &target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Marshal for TPMA_CC
+TPM_RC TPMA_CC_Array_MarshalUnmarshal(
+    TPMA_CC* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            TPMA_CC_MarshalUnmarshal(&target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Marshal for TPMS_ACT_DATA
+TPM_RC TPMS_ACT_DATA_Array_MarshalUnmarshal(
+    TPMS_ACT_DATA* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            TPMS_ACT_DATA_MarshalUnmarshal(&target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Marshal for TPMS_ALG_PROPERTY
+TPM_RC TPMS_ALG_PROPERTY_Array_MarshalUnmarshal(
+    TPMS_ALG_PROPERTY* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            TPMS_ALG_PROPERTY_MarshalUnmarshal(&target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Unmarshal and Marshal for TPMS_PCR_SELECTION
+TPM_RC
+TPMS_PCR_SELECTION_Array_MarshalUnmarshal(
+    TPMS_PCR_SELECTION* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            TPMS_PCR_SELECTION_MarshalUnmarshal(&target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Marshal for TPMS_TAGGED_PCR_SELECT
+TPM_RC TPMS_TAGGED_PCR_SELECT_Array_MarshalUnmarshal(TPMS_TAGGED_PCR_SELECT* target,
+                                                     BYTE**                  buffer,
+                                                     INT32*                  size,
+                                                     BOOL                    marshal,
+                                                     INT32                   count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(TPMS_TAGGED_PCR_SELECT_MarshalUnmarshal(
+            &target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Marshal for TPMS_TAGGED_POLICY
+TPM_RC TPMS_TAGGED_POLICY_Array_MarshalUnmarshal(
+    TPMS_TAGGED_POLICY* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            TPMS_TAGGED_POLICY_MarshalUnmarshal(&target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Marshal for TPMS_TAGGED_PROPERTY
+TPM_RC TPMS_TAGGED_PROPERTY_Array_MarshalUnmarshal(TPMS_TAGGED_PROPERTY* target,
+                                                   BYTE**                buffer,
+                                                   INT32*                size,
+                                                   BOOL                  marshal, // libtpms: fixed order
+                                                   INT32                 count)   // libtpms: fixed order
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            TPMS_TAGGED_PROPERTY_MarshalUnmarshal(&target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Unmarshal and Marshal for TPMT_HA
+TPM_RC
+TPMT_HA_Array_Plus_MarshalUnmarshal(
+    TPMT_HA* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            TPMT_HA_Plus_MarshalUnmarshal(&target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+TPM_RC
+TPMT_HA_Array_MarshalUnmarshal(
+    TPMT_HA* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            TPMT_HA_MarshalUnmarshal(&target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Marshal for TPM2B_PUBLIC
+#if 0
+TPM_RC TPM2B_PUBLIC_Array_Plus_MarshalUnmarshal(
+    TPM2B_PUBLIC* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            TPM2B_PUBLIC_Plus_MarshalUnmarshal(&target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+TPM_RC TPM2B_PUBLIC_Array_MarshalUnmarshal(
+    TPM2B_PUBLIC* target, BYTE** buffer, INT32* size, BOOL marshal, INT32 count)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(
+            TPM2B_PUBLIC_MarshalUnmarshal(&target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+
+// Array Marshal for TPMS_SPDM_SESSION_INFO
+TPM_RC TPMS_SPDM_SESSION_INFO_Array_MarshalUnmarshal(TPMS_SPDM_SESSION_INFO* target,
+                                                     BYTE**                  buffer,
+                                                     INT32*                  size,
+                                                     INT32                   count,
+                                                     BOOL                    marshal)
+{
+    pAssert_RC(target != NULL && buffer != NULL && size != NULL);
+
+    for(INT32 i = 0; i < count; i++)
+    {
+        RETURN_IF_NOT_SUCCESS(TPMS_SPDM_SESSION_INFO_MarshalUnmarshal(
+            &target[i], buffer, size, marshal));
+    }
+
+    return TPM_RC_SUCCESS;
+}
+#endif
+						// libtpms added begin
+
+MARSHAL(UINT8)
+MARSHAL(UINT16)
+MARSHAL(UINT32)
+MARSHAL(UINT64)
+UNMARSHAL(TPM_CLOCK_ADJUST)
+UNMARSHAL(TPM_EO)
+UNMARSHAL(TPM_SU)
+UNMARSHAL(TPM_SE)
+UNMARSHAL(TPM_CAP)
+UNMARSHAL(TPMA_ALGORITHM)
+UNMARSHAL(TPMA_OBJECT)
+UNMARSHAL(TPMA_SESSION)
+UNMARSHAL(TPMA_ACT)
+UNMARSHAL(TPMI_YES_NO)
+FLAGGED_UNMARSHAL(TPMI_DH_OBJECT,a)
+UNMARSHAL(TPMI_DH_PERSISTENT)
+FLAGGED_UNMARSHAL(TPMI_DH_ENTITY, )
+FLAGGED_UNMARSHAL(TPMI_DH_PCR,)
+FLAGGED_UNMARSHAL(TPMI_SH_AUTH_SESSION,)
+UNMARSHAL(TPMI_SH_HMAC)
+UNMARSHAL(TPMI_SH_POLICY)
+UNMARSHAL(TPMI_DH_CONTEXT)
+UNMARSHAL(TPMI_DH_SAVED)
+UNMARSHAL(TPMI_RH_HIERARCHY)
+FLAGGED_UNMARSHAL(TPMI_RH_ENABLES,)
+UNMARSHAL(TPMI_RH_HIERARCHY_AUTH)
+UNMARSHAL(TPMI_RH_HIERARCHY_POLICY)
+UNMARSHAL(TPMI_RH_BASE_HIERARCHY)
+UNMARSHAL(TPMI_RH_PLATFORM)
+FLAGGED_UNMARSHAL(TPMI_RH_OWNER,)
+FLAGGED_UNMARSHAL(TPMI_RH_ENDORSEMENT,)
+UNMARSHAL(TPMI_RH_PROVISION)
+UNMARSHAL(TPMI_RH_CLEAR)
+UNMARSHAL(TPMI_RH_NV_AUTH)
+UNMARSHAL(TPMI_RH_LOCKOUT)
+UNMARSHAL(TPMI_RH_NV_INDEX)
+UNMARSHAL(TPMI_RH_NV_DEFINED_INDEX)
+UNMARSHAL(TPMI_RH_NV_LEGACY_INDEX)
+UNMARSHAL(TPMI_RH_NV_EXP_INDEX)
+MARSHAL(TPMI_RH_NV_EXP_INDEX)
+UNMARSHAL(TPMI_RH_ACT)
+MARSHAL(TPMI_RH_ACT)
+FLAGGED_UNMARSHAL(TPMI_ALG_KDF,)
+UNMARSHAL(TPMI_ST_COMMAND_TAG)
+MARSHAL_FLAGGED(TPMI_ALG_CIPHER_MODE, TRUE)
+UNMARSHAL(TPMS_EMPTY)
+MARSHAL(TPMS_EMPTY)
+FLAGGED_UNMARSHAL(TPMT_HA,)
+MARSHAL_FLAGGED(TPMT_HA, TRUE)
+UNMARSHAL_CLEAR(TPM2B_DIGEST, target->t.size)
+MARSHAL(TPM2B_DIGEST)
+UNMARSHAL_CLEAR(TPM2B_DATA, target->t.size)
+MARSHAL(TPM2B_DATA)
+UNMARSHAL_CLEAR(TPM2B_EVENT, target->t.size)
+UNMARSHAL_CLEAR(TPM2B_MAX_BUFFER, target->t.size)
+MARSHAL(TPM2B_MAX_BUFFER)
+UNMARSHAL_CLEAR(TPM2B_MAX_NV_BUFFER, target->t.size)
+MARSHAL(TPM2B_MAX_NV_BUFFER)
+UNMARSHAL_CLEAR(TPM2B_TIMEOUT, target->t.size)
+MARSHAL(TPM2B_TIMEOUT)
+UNMARSHAL_CLEAR(TPM2B_IV, target->t.size)
+MARSHAL(TPM2B_IV)
+UNMARSHAL_CLEAR(TPM2B_VENDOR_PROPERTY, target->t.size)
+MARSHAL(TPM2B_VENDOR_PROPERTY)
+UNMARSHAL_CLEAR(TPM2B_NAME, target->t.size)
+MARSHAL(TPM2B_NAME)
+UNMARSHAL_CLEAR(TPMS_PCR_SELECT, target->sizeofSelect)
+MARSHAL(TPMS_PCR_SELECT)
+UNMARSHAL_CLEAR(TPMS_PCR_SELECTION, target->sizeofSelect)
+MARSHAL(TPMS_PCR_SELECTION)
+UNMARSHAL(TPMT_TK_CREATION)
+MARSHAL(TPMT_TK_CREATION)
+UNMARSHAL(TPMT_TK_VERIFIED)
+MARSHAL(TPMT_TK_VERIFIED)
+UNMARSHAL(TPMT_TK_AUTH)
+MARSHAL(TPMT_TK_AUTH)
+UNMARSHAL(TPMT_TK_HASHCHECK)
+MARSHAL(TPMT_TK_HASHCHECK)
+MARSHAL(TPMS_ALG_PROPERTY)
+MARSHAL(TPMS_TAGGED_PROPERTY)
+MARSHAL(TPMS_TAGGED_PCR_SELECT)
+MARSHAL(TPMS_TAGGED_POLICY)
+MARSHAL(TPMS_ACT_DATA)
+UNMARSHAL_CLEAR(TPML_CC, target->count)
+MARSHAL(TPML_CC);
+MARSHAL(TPML_CCA);
+UNMARSHAL_CLEAR(TPML_ALG, target->count);
+MARSHAL(TPML_ALG)
+MARSHAL(TPML_HANDLE)
+UNMARSHAL_CLEAR(TPML_DIGEST, target->count)
+MARSHAL(TPML_DIGEST)
+UNMARSHAL_CLEAR(TPML_DIGEST_VALUES, target->count)
+MARSHAL(TPML_DIGEST_VALUES)
+UNMARSHAL_CLEAR(TPML_PCR_SELECTION, target->count)
+MARSHAL(TPML_PCR_SELECTION)
+MARSHAL(TPML_ALG_PROPERTY);
+MARSHAL(TPML_TAGGED_TPM_PROPERTY);
+MARSHAL(TPML_TAGGED_PCR_PROPERTY)
+MARSHAL(TPML_ECC_CURVE)
+MARSHAL(TPML_TAGGED_POLICY)
+MARSHAL(TPML_ACT_DATA)
+UNION_MARSHAL(TPMU_CAPABILITIES)
+MARSHAL(TPMS_CAPABILITY_DATA)
+UNION_UNMARSHAL(TPMU_SET_CAPABILITIES)
+UNMARSHAL_CLEAR(TPM2B_SET_CAPABILITY_DATA, target->size)
+UNMARSHAL(TPMS_CLOCK_INFO)
+MARSHAL(TPMS_CLOCK_INFO)
+MARSHAL(TPMS_TIME_INFO)
+MARSHAL(TPMS_TIME_ATTEST_INFO)
+MARSHAL(TPMS_CERTIFY_INFO)
+MARSHAL(TPMS_QUOTE_INFO)
+MARSHAL(TPMS_COMMAND_AUDIT_INFO)
+MARSHAL(TPMS_SESSION_AUDIT_INFO)
+MARSHAL(TPMS_CREATION_INFO)
+MARSHAL(TPMS_NV_CERTIFY_INFO)
+MARSHAL(TPMS_NV_DIGEST_CERTIFY_INFO)
+UNION_MARSHAL(TPMU_ATTEST)
+MARSHAL(TPMS_ATTEST)
+MARSHAL(TPM2B_ATTEST)
+UNMARSHAL(TPMS_AUTH_COMMAND)
+UNION_MARSHAL(TPMU_SYM_KEY_BITS)
+UNION_MARSHAL(TPMU_SYM_MODE)
+FLAGGED_UNMARSHAL(TPMT_SYM_DEF,)
+FLAGGED_UNMARSHAL(TPMT_SYM_DEF_OBJECT,)
+MARSHAL_FLAGGED(TPMT_SYM_DEF_OBJECT,TRUE)
+UNMARSHAL(TPMS_SYMCIPHER_PARMS)
+MARSHAL(TPMS_SYMCIPHER_PARMS)
+UNMARSHAL(TPMS_DERIVE)
+UNMARSHAL_CLEAR(TPM2B_SENSITIVE_DATA, target->t.size)
+MARSHAL(TPM2B_SENSITIVE_DATA)
+UNMARSHAL(TPMS_SENSITIVE_CREATE)
+UNMARSHAL_CLEAR(TPM2B_SENSITIVE_CREATE, target->size);
+UNMARSHAL(TPMS_SCHEME_HASH)
+MARSHAL(TPMS_SCHEME_HASH)
+UNMARSHAL(TPMS_SCHEME_ECDAA)
+MARSHAL(TPMS_SCHEME_ECDAA)
+FLAGGED_UNMARSHAL(TPMI_ALG_KEYEDHASH_SCHEME,)
+MARSHAL(TPMS_SCHEME_XOR)
+UNION_UNMARSHAL(TPMU_SCHEME_KEYEDHASH)
+UNION_MARSHAL(TPMU_SCHEME_KEYEDHASH)
+FLAGGED_UNMARSHAL(TPMT_KEYEDHASH_SCHEME,)
+MARSHAL_FLAGGED(TPMT_KEYEDHASH_SCHEME, TRUE)
+UNION_MARSHAL(TPMU_SIG_SCHEME)
+FLAGGED_UNMARSHAL(TPMT_SIG_SCHEME,)
+MARSHAL_FLAGGED(TPMT_SIG_SCHEME, TRUE)
+UNION_UNMARSHAL(TPMU_KDF_SCHEME)
+UNION_MARSHAL(TPMU_KDF_SCHEME)
+FLAGGED_UNMARSHAL(TPMT_KDF_SCHEME,)
+MARSHAL_FLAGGED(TPMT_KDF_SCHEME, TRUE)
+UNION_MARSHAL(TPMU_RSA_SCHEME)
+UNION_MARSHAL(TPMU_ECC_SCHEME)
+FLAGGED_UNMARSHAL(TPMT_RSA_SCHEME,)
+MARSHAL_FLAGGED(TPMT_RSA_SCHEME, TRUE)
+FLAGGED_UNMARSHAL(TPMI_ALG_RSA_DECRYPT,)
+FLAGGED_UNMARSHAL(TPMT_RSA_DECRYPT,)
+UNMARSHAL_CLEAR(TPM2B_PUBLIC_KEY_RSA, target->t.size)
+MARSHAL(TPM2B_PUBLIC_KEY_RSA)
+UNMARSHAL_CLEAR(TPM2B_ECC_PARAMETER, target->t.size)
+MARSHAL(TPM2B_ECC_PARAMETER)
+UNMARSHAL(TPMS_ECC_POINT)
+MARSHAL(TPMS_ECC_POINT)
+UNMARSHAL_CLEAR(TPM2B_ECC_POINT, target->size)
+MARSHAL(TPM2B_ECC_POINT)
+FLAGGED_UNMARSHAL(TPMT_ECC_SCHEME,)
+MARSHAL_FLAGGED(TPMT_ECC_SCHEME,TRUE)
+MARSHAL(TPMS_ALGORITHM_DETAIL_ECC)
+UNMARSHAL(TPMS_SIGNATURE_RSA)
+MARSHAL(TPMS_SIGNATURE_RSA)
+UNMARSHAL(TPMS_SIGNATURE_ECC)
+MARSHAL(TPMS_SIGNATURE_ECC)
+UNION_MARSHAL(TPMU_SIGNATURE)
+FLAGGED_UNMARSHAL(TPMT_SIGNATURE,)
+MARSHAL_FLAGGED(TPMT_SIGNATURE, TRUE)
+UNION_UNMARSHAL(TPMU_ENCRYPTED_SECRET)
+UNMARSHAL_CLEAR(TPM2B_ENCRYPTED_SECRET, target->t.size)
+MARSHAL(TPM2B_ENCRYPTED_SECRET)
+UNMARSHAL(TPMI_ALG_PUBLIC)
+UNION_UNMARSHAL(TPMU_PUBLIC_ID)
+UNION_MARSHAL(TPMU_PUBLIC_ID)
+UNMARSHAL(TPMS_KEYEDHASH_PARMS)
+MARSHAL(TPMS_KEYEDHASH_PARMS)
+UNMARSHAL(TPMS_RSA_PARMS)
+MARSHAL(TPMS_RSA_PARMS)
+UNMARSHAL(TPMS_ECC_PARMS)
+MARSHAL(TPMS_ECC_PARMS)
+UNION_UNMARSHAL(TPMU_PUBLIC_PARMS)
+UNION_MARSHAL(TPMU_PUBLIC_PARMS)
+UNMARSHAL(TPMT_PUBLIC_PARMS)
+FLAGGED_UNMARSHAL(TPMT_PUBLIC,)
+MARSHAL_FLAGGED(TPMT_PUBLIC, TRUE)
+FLAGGED_UNMARSHAL_CLEAR(TPM2B_PUBLIC, target->size)
+MARSHAL_FLAGGED(TPM2B_PUBLIC, TRUE)
+UNMARSHAL_CLEAR(TPM2B_TEMPLATE, target->t.size)
+UNION_UNMARSHAL(TPMU_SENSITIVE_COMPOSITE)
+UNION_MARSHAL(TPMU_SENSITIVE_COMPOSITE)
+UNMARSHAL(TPMT_SENSITIVE)
+MARSHAL(TPMT_SENSITIVE)
+UNMARSHAL_CLEAR(TPM2B_SENSITIVE, target->size)
+UNMARSHAL_CLEAR(TPM2B_PRIVATE, target->t.size)
+MARSHAL(TPM2B_PRIVATE)
+UNMARSHAL_CLEAR(TPM2B_ID_OBJECT, target->t.size)
+MARSHAL(TPM2B_ID_OBJECT)
+UNMARSHAL(TPMA_NV)
+UNMARSHAL(TPMA_NV_EXP)
+UNMARSHAL(TPMS_NV_PUBLIC)
+MARSHAL(TPMS_NV_PUBLIC)
+UNMARSHAL_CLEAR(TPM2B_NV_PUBLIC, target->size)
+MARSHAL(TPM2B_NV_PUBLIC)
+UNMARSHAL(TPMS_NV_PUBLIC_EXP_ATTR)
+MARSHAL(TPMS_NV_PUBLIC_EXP_ATTR)
+UNION_UNMARSHAL(TPMU_NV_PUBLIC_2)
+UNION_MARSHAL(TPMU_NV_PUBLIC_2)
+UNMARSHAL(TPMT_NV_PUBLIC_2)
+MARSHAL(TPMT_NV_PUBLIC_2)
+UNMARSHAL_CLEAR(TPM2B_NV_PUBLIC_2, target->size)
+MARSHAL(TPM2B_NV_PUBLIC_2)
+UNMARSHAL_CLEAR(TPM2B_CONTEXT_DATA, target->t.size)
+MARSHAL(TPM2B_CONTEXT_DATA)
+MARSHAL(TPMS_CONTEXT)
+MARSHAL(TPMS_CREATION_DATA)
+MARSHAL(TPM2B_CREATION_DATA)
+
+TPM_RC
+BYTE_Array_Unmarshal(BYTE* target, BYTE** buffer, INT32* size, INT32 count)
+{
+    return BYTE_Array_MarshalUnmarshal(target, buffer, size, FALSE, count);
+}
+TPM_RC BYTE_Array_Marshal(BYTE* source, BYTE** buffer, INT32* size, INT32 count)
+{
+    INT32 osize = *size;
+    BYTE_Array_MarshalUnmarshal(source, buffer, size, TRUE, count);
+    return osize - *size;
+}
+
+TPM_RC
+Array_Unmarshal(BYTE *target, UINT16 targetSize, BYTE **buffer, INT32 *size)
+{
+    return BYTE_Array_Unmarshal(target, buffer, size, targetSize);
+}
+
+TPM_RC Array_Marshal(BYTE *source, UINT16 sourceSize, BYTE **buffer, INT32 *size)
+{
+    return BYTE_Array_Marshal(source, buffer, size, sourceSize);
+}
+
+TPM_RC
+TPM2B_Unmarshal(TPM2B *target, UINT16 targetSize, BYTE **buffer, INT32 *size)
+{
+    TPM_RC result = TPM2B_MarshalUnmarshal(target, buffer, size, FALSE, targetSize);
+    if (result)
+        target->size = 0;
+    return result;
 }
 
 TPM_RC TPM2B_Marshal(TPM2B *source, UINT32 maxSize, BYTE **buffer, INT32 *size)
 {
-    UINT16 written = 0;
-    assert(source->size <= maxSize); // libtpms added
-    written += UINT16_Marshal(&(source->size), buffer, size);
-    written += Array_Marshal(source->buffer, source->size, buffer, size);
-    return written;
+    INT32 o_size = *size;
+    TPM2B_MarshalUnmarshal(source, buffer, size, TRUE, maxSize);
+    return o_size - *size;
 }
+						// libtpms added end
 
-/* Table 2:5 - Definition of Types for Documentation Clarity (TypedefTable()) */
-
-TPM_RC TPM_KEY_BITS_Marshal(TPM_KEY_BITS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT16_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:7 - Definition of TPM_CONSTANTS32 Constants (EnumTable()) */
-TPM_RC TPM_CONSTANTS32_Marshal(TPM_CONSTANTS32 *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT32_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 9 - Definition of (UINT16) TPM_ALG_ID Constants <IN/OUT, S> */
-
-TPM_RC TPM_ALG_ID_Marshal(TPM_ALG_ID *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT16_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 10 - Definition of (UINT16) {ECC} TPM_ECC_CURVE Constants <IN/OUT, S> */
-
-#if ALG_ECC
-TPM_RC TPM_ECC_CURVE_Marshal(TPM_ECC_CURVE *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT16_Marshal(source, buffer, size);
-    return written;
-}
-#endif
-
-/* Table 12 - Definition of TPM_CC Constants */
-
-TPM_RC TPM_CC_Marshal(TPM_CC *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT32_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:16 - Definition of TPM_RC Constants (EnumTable()) */
-
-TPM_RC TPM_RC_Marshal(TPM_RC *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT32_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:19 - Definition of TPM_ST Constants (EnumTable()) */
-
-TPM_RC TPM_ST_Marshal(TPM_ST *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT16_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:22 - Definition of TPM_CAP Constants (EnumTable()) */
-
-TPM_RC TPM_CAP_Marshal(TPM_CAP *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT32_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:23 - Definition of TPM_PT Constants (EnumTable()) */
-
-TPM_RC TPM_PT_Marshal(TPM_PT *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT32_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:24 - Definition of TPM_PT_PCR Constants (EnumTable()) */
-
-TPM_RC TPM_PT_PCR_Marshal(TPM_PT_PCR *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT32_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:26 - Definition of Types for Handles (TypedefTable()) */
-
-TPM_RC TPM_HANDLE_Marshal(TPM_HANDLE *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT32_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:30 - Definition of TPMA_ALGORITHM Bits (BitsTable()) */
-
-TPM_RC TPMA_ALGORITHM_Marshal(TPMA_ALGORITHM *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT32_Marshal((UINT32 *)source, buffer, size);
-    return written;
-}
-
-/* Table 2:31 - Definition of TPMA_OBJECT Bits (BitsTable()) */
-
-TPM_RC TPMA_OBJECT_Marshal(TPMA_OBJECT *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT32_Marshal((UINT32 *)source, buffer, size);
-    return written;
-}
-
-/* Table 2:32 - Definition of TPMA_SESSION Bits (BitsTable()) */
-
-TPM_RC TPMA_SESSION_Marshal(TPMA_SESSION *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT8_Marshal((UINT8 *)source, buffer, size); /* libtpms changed */
-    return written;
-}
-
-/* Table 2:33 - Definition of TPMA_LOCALITY Bits (BitsTable()) */
-
-TPM_RC TPMA_LOCALITY_Marshal(TPMA_LOCALITY *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT8_Marshal((UINT8 *)source, buffer, size); /* libtpms changed */
-    return written;
-}
-
-/* Table 2:37 - Definition of TPMA_CC Bits (BitsTable()) */
-
-TPM_RC TPMA_CC_Marshal(TPMA_CC *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT32_Marshal((UINT32 *)source, buffer, size);
-    return written;
-}
-
-/* Table 2:39 - Definition of TPMI_YES_NO Type (InterfaceTable()) */
-
-TPM_RC TPMI_YES_NO_Marshal(TPMI_YES_NO *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT8_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 40 - Definition of (UINT32) TPMA_ACT Bits */
-
-TPM_RC TPMA_ACT_Marshal(TPMA_ACT *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT32_Marshal((UINT32 *)source, buffer, size);
-    return written;
-}
-
-/* Table 2:49 - Definition of TPMI_DH_SAVED Type (InterfaceTable()) */
-
-TPM_RC TPMI_DH_SAVED_Marshal(TPMI_DH_CONTEXT *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_HANDLE_Marshal(source, buffer, size);
-    return written;
-}
-
-//* Table 2:49 - Definition of TPMI_RH_HIERARCHY Type (InterfaceTable()) */
-
-TPM_RC TPMI_RH_HIERARCHY_Marshal(TPMI_RH_HIERARCHY *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_HANDLE_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:59 - Definition of TPMI_RH_NV_INDEX Type (InterfaceTable()) */
-
-TPM_RC TPMI_RH_NV_INDEX_Marshal(TPMI_RH_NV_INDEX *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_HANDLE_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 69 - Definition of (TPM_HANDLE) TPMI_RH_NV_ EXP_INDEX Type <IN/OUT> */
-
-TPM_RC TPMI_RH_NV_EXP_INDEX_Marshal(TPMI_RH_NV_INDEX *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_HANDLE_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:60 - Definition of TPMI_ALG_HASH Type (InterfaceTable()) */
-
-TPM_RC TPMI_ALG_HASH_Marshal(TPMI_ALG_HASH *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ALG_ID_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:63 - Definition of TPMI_ALG_SYM_OBJECT Type (InterfaceTable()) */
-
-TPM_RC TPMI_ALG_SYM_OBJECT_Marshal(TPMI_ALG_SYM_OBJECT *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ALG_ID_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:64 - Definition of TPMI_ALG_SYM_MODE Type (InterfaceTable()) */
-
-TPM_RC TPMI_ALG_SYM_MODE_Marshal(TPMI_ALG_SYM_MODE *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ALG_ID_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:65 - Definition of TPMI_ALG_KDF Type (InterfaceTable()) */
-
-TPM_RC TPMI_ALG_KDF_Marshal(TPMI_ALG_KDF *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ALG_ID_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:66 - Definition of TPMI_ALG_SIG_SCHEME Type (InterfaceTable()) */
-
-TPM_RC TPMI_ALG_SIG_SCHEME_Marshal(TPMI_ALG_SIG_SCHEME *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ALG_ID_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:71 - Definition of TPMU_HA Union (StructuresTable()) */
-
-TPM_RC TPMU_HA_Marshal(TPMU_HA *source, BYTE **buffer, INT32 *size, UINT32 selector)
-{
-    UINT16 written = 0;
-
-    switch (selector) {
-#if ALG_SHA1
-      case TPM_ALG_SHA1:
-	written += Array_Marshal(&source->sha1[0], SHA1_DIGEST_SIZE, buffer, size);
-	break;
-#endif
-#if ALG_SHA256
-      case TPM_ALG_SHA256:
-	written += Array_Marshal(&source->sha256[0], SHA256_DIGEST_SIZE, buffer, size);
-	break;
-#endif
-#if ALG_SHA384
-      case TPM_ALG_SHA384:
-	written += Array_Marshal(&source->sha384[0], SHA384_DIGEST_SIZE, buffer, size);
-	break;
-#endif
-#if ALG_SHA512
-      case TPM_ALG_SHA512:
-	written += Array_Marshal(&source->sha512[0], SHA512_DIGEST_SIZE, buffer, size);
-	break;
-#endif
-#if ALG_SM3_256
-      case TPM_ALG_SM3_256:
-	written += Array_Marshal(&source->sm3_256[0], SM3_256_DIGEST_SIZE, buffer, size);
-	break;
-#endif
-      case TPM_ALG_NULL:
-	break;
-      default:
-	pAssert(FALSE);
-    }
-    return written;
-}
-
-/* Table 2:72 - Definition of TPMT_HA Structure (StructuresTable()) */
-
-TPM_RC TPMT_HA_Marshal(TPMT_HA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMI_ALG_HASH_Marshal(&source->hashAlg, buffer, size);
-    written += TPMU_HA_Marshal(&source->digest, buffer, size, source->hashAlg);
-    return written;
-}
-
-/* Table 2:73 - Definition of TPM2B_DIGEST Structure (StructuresTable()) */
-
-TPM_RC TPM2B_DIGEST_Marshal(TPM2B_DIGEST *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:74 - Definition of TPM2B_DATA Structure (StructuresTable()) */
-
-TPM_RC TPM2B_DATA_Marshal(TPM2B_DATA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:75 - Definition of Types for TPM2B_NONCE (TypedefTable()) */
-
-TPM_RC TPM2B_NONCE_Marshal(TPM2B_NONCE *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_DIGEST_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:76 - Definition of Types for TPM2B_AUTH (TypedefTable()) */
-
-TPM_RC TPM2B_AUTH_Marshal(TPM2B_AUTH *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_DIGEST_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:79 - Definition of TPM2B_MAX_BUFFER Structure (StructuresTable()) */
-
-TPM_RC TPM2B_MAX_BUFFER_Marshal(TPM2B_MAX_BUFFER *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:80 - Definition of TPM2B_MAX_NV_BUFFER Structure (StructuresTable()) */
-
-TPM_RC TPM2B_MAX_NV_BUFFER_Marshal(TPM2B_MAX_NV_BUFFER *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 80 - Definition of TPM2B_TIMEOUT Structure <IN/OUT> */
-TPM_RC TPM2B_TIMEOUT_Marshal(TPM2B_TIMEOUT *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:82 - Definition of TPM2B_IV Structure (StructuresTable()) */
-
-TPM_RC TPM2B_IV_Marshal(TPM2B_IV *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:84 - Definition of TPM2B_NAME Structure (StructuresTable()) */
-
-TPM_RC TPM2B_NAME_Marshal(TPM2B_NAME *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.name), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:86 - Definition of TPMS_PCR_SELECTION Structure (StructuresTable()) */
-
-TPM_RC TPMS_PCR_SELECTION_Marshal(TPMS_PCR_SELECTION *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_ALG_HASH_Marshal(&source->hash, buffer, size);
-    written += UINT8_Marshal(&source->sizeofSelect, buffer, size);
-    written += Array_Marshal(&source->pcrSelect[0], source->sizeofSelect, buffer, size);
-    return written;
-}
-
-/* Table 2:89 - Definition of TPMT_TK_CREATION Structure (StructuresTable()) */
-
-TPM_RC TPMT_TK_CREATION_Marshal(TPMT_TK_CREATION *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM_ST_Marshal(&source->tag, buffer, size);
-    written += TPMI_RH_HIERARCHY_Marshal(&source->hierarchy, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->digest, buffer, size);
-    return written;
-}
-
-/* Table 2:90 - Definition of TPMT_TK_VERIFIED Structure (StructuresTable()) */
-
-TPM_RC TPMT_TK_VERIFIED_Marshal(TPMT_TK_VERIFIED *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM_ST_Marshal(&source->tag, buffer, size);
-    written += TPMI_RH_HIERARCHY_Marshal(&source->hierarchy, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->digest, buffer, size);
-    return written;
-}
-
-/* Table 2:91 - Definition of TPMT_TK_AUTH Structure (StructuresTable()) */
-
-TPM_RC TPMT_TK_AUTH_Marshal(TPMT_TK_AUTH *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM_ST_Marshal(&source->tag, buffer, size);
-    written += TPMI_RH_HIERARCHY_Marshal(&source->hierarchy, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->digest, buffer, size);
-    return written;
-}
-
-/* Table 2:92 - Definition of TPMT_TK_HASHCHECK Structure (StructuresTable()) */
-
-TPM_RC TPMT_TK_HASHCHECK_Marshal(TPMT_TK_HASHCHECK *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM_ST_Marshal(&source->tag, buffer, size);
-    written += TPMI_RH_HIERARCHY_Marshal(&source->hierarchy, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->digest, buffer, size);
-    return written;
-}
-
-/* Table 2:93 - Definition of TPMS_ALG_PROPERTY Structure (StructuresTable()) */
-
-TPM_RC TPMS_ALG_PROPERTY_Marshal(TPMS_ALG_PROPERTY *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM_ALG_ID_Marshal(&source->alg, buffer, size);
-    written += TPMA_ALGORITHM_Marshal(&source->algProperties, buffer, size);
-    return written;
-}
-
-/* Table 2:95 - Definition of TPMS_TAGGED_PCR_SELECT Structure (StructuresTable()) */
-
-TPM_RC TPMS_TAGGED_PCR_SELECT_Marshal(TPMS_TAGGED_PCR_SELECT *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM_PT_PCR_Marshal(&source->tag, buffer, size);
-    written += UINT8_Marshal(&source->sizeofSelect, buffer, size);
-    written += Array_Marshal(&source->pcrSelect[0], source->sizeofSelect, buffer, size);
-    return written;
-}
-
-/* Table 2:96 - Definition of TPMS_TAGGED_POLICY Structure (StructuresTable()) */
-
-TPM_RC TPMS_TAGGED_POLICY_Marshal(TPMS_TAGGED_POLICY *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM_HANDLE_Marshal(&source->handle, buffer, size);
-    written += TPMT_HA_Marshal(&source->policyHash, buffer, size);
-    return written;
-}
-
-/* Table 105 - Definition of TPMS_ACT_DATA Structure <OUT> */
-
-TPM_RC TPMS_ACT_DATA_Marshal(TPMS_ACT_DATA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM_HANDLE_Marshal(&source->handle, buffer, size);
-    written += UINT32_Marshal(&source->timeout, buffer, size);
-    written += TPMA_ACT_Marshal(&source->attributes, buffer, size);
-    return written;
-}
-
-# if SEC_CHANNEL_SUPPORT
-// Table "Definition of TPMS_SPDM_SESSION_INFO Structure" (Part 2: Structures)
-
-TPM_RC TPMS_SPDM_SESSION_INFO_Marshal(TPMS_SPDM_SESSION_INFO* source, BYTE** buffer, INT32* size)
-{
-    UINT16 written = 0;
-
-    written += TPM2B_NAME_Marshal((TPM2B_NAME*)&(source->reqKeyName), buffer, size);
-    written += TPM2B_NAME_Marshal((TPM2B_NAME*)&(source->tpmKeyName), buffer, size);
-    return written;
-}
-#  endif  // SEC_CHANNEL_SUPPORT
-
-/* Table 2:94 - Definition of TPMS_TAGGED_PROPERTY Structure (StructuresTable()) */
-
-TPM_RC TPMS_TAGGED_PROPERTY_Marshal(TPMS_TAGGED_PROPERTY *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM_PT_Marshal(&source->property, buffer, size);
-    written += UINT32_Marshal(&source->value, buffer, size);
-    return written;
-}
-
-/* Table 2:97 - Definition of TPML_CC Structure (StructuresTable()) */
-
-TPM_RC TPML_CC_Marshal(TPML_CC *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    UINT32 i;
-
-    written += UINT32_Marshal(&source->count, buffer, size);
-    for (i = 0 ; i < source->count ; i++) {
-	written += TPM_CC_Marshal(&source->commandCodes[i], buffer, size);
-    }
-    return written;
-}
-
-/* Table 2:98 - Definition of TPML_CCA Structure (StructuresTable()) */
-
-TPM_RC TPML_CCA_Marshal(TPML_CCA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    UINT32 i;
-
-    written += UINT32_Marshal(&source->count, buffer, size);
-    for (i = 0 ; i < source->count ; i++) {
-	written += TPMA_CC_Marshal(&source->commandAttributes[i], buffer, size);
-    }
-    return written;
-}
-
-/* Table 2:99 - Definition of TPML_ALG Structure (StructuresTable()) */
-
-TPM_RC TPML_ALG_Marshal(TPML_ALG *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    UINT32 i;
-
-    written += UINT32_Marshal(&source->count, buffer, size);
-    for (i = 0 ; i < source->count ; i++) {
-	written += TPM_ALG_ID_Marshal(&source->algorithms[i], buffer, size);
-    }
-    return written;
-}
-
-/* Table 2:100 - Definition of TPML_HANDLE Structure (StructuresTable()) */
-
-TPM_RC TPML_HANDLE_Marshal(TPML_HANDLE *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    UINT32 i;
-
-    written += UINT32_Marshal(&source->count, buffer, size);
-    for (i = 0 ; i < source->count ; i++) {
-	written += TPM_HANDLE_Marshal(&source->handle[i], buffer, size);
-    }
-    return written;
-}
-
-/* Table 2:101 - Definition of TPML_DIGEST Structure (StructuresTable()) */
-
-TPM_RC TPML_DIGEST_Marshal(TPML_DIGEST *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    UINT32 i;
-
-    written += UINT32_Marshal(&source->count, buffer, size);
-    for (i = 0 ; i < source->count ; i++) {
-	written += TPM2B_DIGEST_Marshal(&source->digests[i], buffer, size);
-    }
-    return written;
-}
-
-/* Table 2:102 - Definition of TPML_DIGEST_VALUES Structure (StructuresTable()) */
-
-TPM_RC TPML_DIGEST_VALUES_Marshal(TPML_DIGEST_VALUES *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    UINT32 i;
-
-    written += UINT32_Marshal(&source->count, buffer, size);
-    for (i = 0 ; i < source->count ; i++) {
-	written += TPMT_HA_Marshal(&source->digests[i], buffer, size);
-    }
-    return written;
-}
-
-/* Table 2:104 - Definition of TPML_PCR_SELECTION Structure (StructuresTable()) */
-
-TPM_RC TPML_PCR_SELECTION_Marshal(TPML_PCR_SELECTION *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    UINT32 i;
-
-    written += UINT32_Marshal(&source->count, buffer, size);
-    for (i = 0 ; i < source->count ; i++) {
-	written += TPMS_PCR_SELECTION_Marshal(&source->pcrSelections[i], buffer, size);
-    }
-    return written;
-}
-
-/* Table 2:105 - Definition of TPML_ALG_PROPERTY Structure (StructuresTable()) */
-
-
-TPM_RC TPML_ALG_PROPERTY_Marshal(TPML_ALG_PROPERTY *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    UINT32 i;
-
-    written += UINT32_Marshal(&source->count, buffer, size);
-    for (i = 0 ; i < source->count ; i++) {
-	written += TPMS_ALG_PROPERTY_Marshal(&source->algProperties[i], buffer, size);
-    }
-    return written;
-}
-
-//* Table 2:106 - Definition of TPML_TAGGED_TPM_PROPERTY Structure (StructuresTable()) */
-
-TPM_RC TPML_TAGGED_TPM_PROPERTY_Marshal(TPML_TAGGED_TPM_PROPERTY *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    UINT32 i;
-
-    written += UINT32_Marshal(&source->count, buffer, size);
-    for (i = 0 ; i < source->count ; i++) {
-	written += TPMS_TAGGED_PROPERTY_Marshal(&source->tpmProperty[i], buffer, size);
-    }
-    return written;
-}
-
-/* Table 2:107 - Definition of TPML_TAGGED_PCR_PROPERTY Structure (StructuresTable()) */
-
-TPM_RC TPML_TAGGED_PCR_PROPERTY_Marshal(TPML_TAGGED_PCR_PROPERTY *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    UINT32 i;
-
-    written += UINT32_Marshal(&source->count, buffer, size);
-    for (i = 0 ; i < source->count ; i++) {
-	written += TPMS_TAGGED_PCR_SELECT_Marshal(&source->pcrProperty[i], buffer, size);
-    }
-    return written;
-}
-
-/* Table 2:108 - Definition of TPML_ECC_CURVE Structure (StructuresTable()) */
-
-TPM_RC TPML_ECC_CURVE_Marshal(TPML_ECC_CURVE *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    UINT32 i;
-
-    written += UINT32_Marshal(&source->count, buffer, size);
-    for (i = 0 ; i < source->count ; i++) {
-	written += TPM_ECC_CURVE_Marshal(&source->eccCurves[i], buffer, size);
-    }
-    return written;
-}
-
-/* Table 2:109 - Definition of TPML_TAGGED_POLICY Structure (StructuresTable()) */
-
-TPM_RC TPML_TAGGED_POLICY_Marshal(TPML_TAGGED_POLICY *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    UINT32 i;
-
-    written += UINT32_Marshal(&source->count, buffer, size);
-    for (i = 0 ; i < source->count ; i++) {
-	written += TPMS_TAGGED_POLICY_Marshal(&source->policies[i], buffer, size);
-    }
-    return written;
-}
-
-/* Table 2:118 - Definition of TPML_ACT_DATA Structure (StructuresTable()) */
-
-TPM_RC TPML_ACT_DATA_Marshal(TPML_ACT_DATA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    UINT32 i;
-
-    written += UINT32_Marshal(&source->count, buffer, size);
-    for (i = 0 ; i < source->count ; i++) {
-	written += TPMS_ACT_DATA_Marshal(&source->actData[i], buffer, size);
-    }
-    return written;
-}
-
-#  if SEC_CHANNEL_SUPPORT
-// Table "Definition of TPML_PUB_KEY Structure" (Part 2: Structures)
-TPM_RC TPML_PUB_KEY_Marshal(TPML_PUB_KEY* source, BYTE** buffer, INT32* size)
-{
-    UINT16 written = 0;
-
-    written += UINT32_Marshal((UINT32*)&(source->count), buffer, size);
-    written += TPM2B_PUBLIC_Array_Marshal((TPM2B_PUBLIC*)&(source->pubKeys),
-                                          buffer,
-                                          size,
-                                          (INT32)source->count);
-    return written;
-}
-
-// Table "Definition of TPML_SPDM_SESSION_INFO Structure" (Part 2: Structures)
-
-TPM_RC TPML_SPDM_SESSION_INFO_Marshal(TPML_SPDM_SESSION_INFO* source, BYTE** buffer, INT32* size)
-{
-    UINT16 written = 0;
-
-    written += UINT32_Marshal((UINT32*)&(source->count), buffer, size);
-    written += TPMS_SPDM_SESSION_INFO_Array_Marshal(
-                          (TPMS_SPDM_SESSION_INFO*)&(source->spdmSessionInfo),
-                          buffer,
-                          size,
-                          (INT32)source->count);
-    return written;
-}
-#  endif  // SEC_CHANNEL_SUPPORT
-
-/* Table 2:110 - Definition of TPMU_CAPABILITIES Union (StructuresTable()) */
-
-TPM_RC TPMU_CAPABILITIES_Marshal(TPMU_CAPABILITIES *source, BYTE **buffer, INT32 *size, UINT32 selector)
-{
-    UINT16 written = 0;
-
-    switch (selector) {
-      case TPM_CAP_ALGS:
-	written += TPML_ALG_PROPERTY_Marshal(&source->algorithms, buffer, size);
-	break;
-      case TPM_CAP_HANDLES:
-	written += TPML_HANDLE_Marshal(&source->handles, buffer, size);
-	break;
-      case TPM_CAP_COMMANDS:
-	written += TPML_CCA_Marshal(&source->command, buffer, size);
-	break;
-      case TPM_CAP_PP_COMMANDS:
-	written += TPML_CC_Marshal(&source->ppCommands, buffer, size);
-	break;
-      case TPM_CAP_AUDIT_COMMANDS:
-	written += TPML_CC_Marshal(&source->auditCommands, buffer, size);
-	break;
-      case TPM_CAP_PCRS:
-	written += TPML_PCR_SELECTION_Marshal(&source->assignedPCR, buffer, size);
-	break;
-      case TPM_CAP_TPM_PROPERTIES:
-	written += TPML_TAGGED_TPM_PROPERTY_Marshal(&source->tpmProperties, buffer, size);
-	break;
-      case TPM_CAP_PCR_PROPERTIES:
-	written += TPML_TAGGED_PCR_PROPERTY_Marshal(&source->pcrProperties, buffer, size);
-	break;
-      case TPM_CAP_ECC_CURVES:
-	written += TPML_ECC_CURVE_Marshal(&source->eccCurves, buffer, size);
-	break;
-      case TPM_CAP_AUTH_POLICIES:
-	written += TPML_TAGGED_POLICY_Marshal(&source->authPolicies, buffer, size);
-	break;
-      case TPM_CAP_ACT:
-	written += TPML_ACT_DATA_Marshal(&source->actData, buffer, size);
-	break;
-#  if SEC_CHANNEL_SUPPORT
-      case TPM_CAP_PUB_KEYS:
-        written += TPML_PUB_KEY_Marshal((TPML_PUB_KEY*)&(source->pubKeys), buffer, size);
-        break;
-      case TPM_CAP_SPDM_SESSION_INFO:
-        written += TPML_SPDM_SESSION_INFO_Marshal(
-                (TPML_SPDM_SESSION_INFO*)&(source->spdmSessionInfo), buffer, size);      
-        break;
-#  endif  // SEC_CHANNEL_SUPPORT
-      default:
-	pAssert(FALSE);
-    }
-    return written;
-}
-
-/* Table 2:111 - Definition of TPMS_CAPABILITY_DATA Structure (StructuresTable()) */
-
-TPM_RC TPMS_CAPABILITY_DATA_Marshal(TPMS_CAPABILITY_DATA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM_CAP_Marshal(&source->capability, buffer, size);
-    written += TPMU_CAPABILITIES_Marshal(&source->data, buffer, size, source->capability);
-    return written;
-}
-
-/* Table 2:112 - Definition of TPMS_CLOCK_INFO Structure (StructuresTable()) */
-
-TPM_RC TPMS_CLOCK_INFO_Marshal(TPMS_CLOCK_INFO *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += UINT64_Marshal(&source->clock, buffer, size);
-    written += UINT32_Marshal(&source->resetCount, buffer, size);
-    written += UINT32_Marshal(&source->restartCount, buffer, size);
-    written += TPMI_YES_NO_Marshal(&source->safe, buffer, size);
-    return written;
-}
-
-/* Table 2:113 - Definition of TPMS_TIME_INFO Structure (StructuresTable()) */
-
-TPM_RC TPMS_TIME_INFO_Marshal(TPMS_TIME_INFO *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += UINT64_Marshal(&source->time, buffer, size);
-    written += TPMS_CLOCK_INFO_Marshal(&source->clockInfo, buffer, size);
-    return written;
-}
-
-/* Table 2:114 - Definition of TPMS_TIME_ATTEST_INFO Structure (StructuresTable()) */
-
-TPM_RC TPMS_TIME_ATTEST_INFO_Marshal(TPMS_TIME_ATTEST_INFO *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMS_TIME_INFO_Marshal(&source->time, buffer, size);
-    written += UINT64_Marshal(&source->firmwareVersion, buffer, size);
-    return written;
-}
-
-/* Table 2:115 - Definition of TPMS_CERTIFY_INFO Structure (StructuresTable()) */
-
-TPM_RC TPMS_CERTIFY_INFO_Marshal(TPMS_CERTIFY_INFO *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM2B_NAME_Marshal(&source->name, buffer, size);
-    written += TPM2B_NAME_Marshal(&source->qualifiedName, buffer, size);
-    return written;
-}
-
-/* Table 2:116 - Definition of TPMS_QUOTE_INFO Structure (StructuresTable()) */
-
-TPM_RC TPMS_QUOTE_INFO_Marshal(TPMS_QUOTE_INFO *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPML_PCR_SELECTION_Marshal(&source->pcrSelect, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->pcrDigest, buffer, size);
-    return written;
-}
-
-/* Table 2:117 - Definition of TPMS_COMMAND_AUDIT_INFO Structure (StructuresTable()) */
-
-TPM_RC TPMS_COMMAND_AUDIT_INFO_Marshal(TPMS_COMMAND_AUDIT_INFO *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += UINT64_Marshal(&source->auditCounter, buffer, size);
-    written += TPM_ALG_ID_Marshal(&source->digestAlg, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->auditDigest, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->commandDigest, buffer, size);
-    return written;
-}
-
-/* Table 2:118 - Definition of TPMS_SESSION_AUDIT_INFO Structure (StructuresTable()) */
-
-TPM_RC TPMS_SESSION_AUDIT_INFO_Marshal(TPMS_SESSION_AUDIT_INFO *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_YES_NO_Marshal(&source->exclusiveSession, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->sessionDigest, buffer, size);
-    return written;
-}
-
-/* Table 2:119 - Definition of TPMS_CREATION_INFO Structure (StructuresTable()) */
-
-TPM_RC TPMS_CREATION_INFO_Marshal(TPMS_CREATION_INFO *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM2B_NAME_Marshal(&source->objectName, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->creationHash, buffer, size);
-    return written;
-}
-
-/* Table 2:120 - Definition of TPMS_NV_CERTIFY_INFO Structure (StructuresTable()) */
-
-TPM_RC TPMS_NV_CERTIFY_INFO_Marshal(TPMS_NV_CERTIFY_INFO *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM2B_NAME_Marshal(&source->indexName, buffer, size);
-    written += UINT16_Marshal(&source->offset, buffer, size);
-    written += TPM2B_MAX_NV_BUFFER_Marshal(&source->nvContents, buffer, size);
-    return written;
-}
-
-/* Table 125 - Definition of TPMS_NV_DIGEST_CERTIFY_INFO Structure <OUT> */
-TPM_RC TPMS_NV_DIGEST_CERTIFY_INFO_Marshal(TPMS_NV_DIGEST_CERTIFY_INFO *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_NAME_Marshal(&source->indexName, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->nvDigest, buffer, size);
-    return written;
-}
-
-/* Table 2:121 - Definition of TPMI_ST_ATTEST Type (InterfaceTable()) */
-
-TPM_RC TPMI_ST_ATTEST_Marshal(TPMI_ST_ATTEST *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ST_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:122 - Definition of TPMU_ATTEST Union (StructuresTable()) */
-
-TPM_RC TPMU_ATTEST_Marshal(TPMU_ATTEST  *source, BYTE **buffer, INT32 *size, UINT32 selector)
-{
-    UINT16 written = 0;
-
-    switch (selector) {
-      case TPM_ST_ATTEST_CERTIFY:
-	written += TPMS_CERTIFY_INFO_Marshal(&source->certify, buffer, size);
-	break;
-      case TPM_ST_ATTEST_CREATION:
-	written += TPMS_CREATION_INFO_Marshal(&source->creation, buffer, size);
-	break;
-      case TPM_ST_ATTEST_QUOTE:
-	written += TPMS_QUOTE_INFO_Marshal(&source->quote, buffer, size);
-	break;
-      case TPM_ST_ATTEST_COMMAND_AUDIT:
-	written += TPMS_COMMAND_AUDIT_INFO_Marshal(&source->commandAudit, buffer, size);
-	break;
-      case TPM_ST_ATTEST_SESSION_AUDIT:
-	written += TPMS_SESSION_AUDIT_INFO_Marshal(&source->sessionAudit, buffer, size);
-	break;
-      case TPM_ST_ATTEST_TIME:
-	written += TPMS_TIME_ATTEST_INFO_Marshal(&source->time, buffer, size);
-	break;
-      case TPM_ST_ATTEST_NV:
-	written += TPMS_NV_CERTIFY_INFO_Marshal(&source->nv, buffer, size);
-	break;
-      case TPM_ST_ATTEST_NV_DIGEST:
-	written += TPMS_NV_DIGEST_CERTIFY_INFO_Marshal(&source->nvDigest, buffer, size);
-	break;
-      default:
-	pAssert(FALSE);
-    }
-    return written;
-}
-
-/* Table 2:123 - Definition of TPMS_ATTEST Structure (StructuresTable()) */
-
-TPM_RC TPMS_ATTEST_Marshal(TPMS_ATTEST  *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM_CONSTANTS32_Marshal(&source->magic, buffer, size);
-    written += TPMI_ST_ATTEST_Marshal(&source->type, buffer, size);
-    written += TPM2B_NAME_Marshal(&source->qualifiedSigner, buffer, size);
-    written += TPM2B_DATA_Marshal(&source->extraData, buffer, size);
-    written += TPMS_CLOCK_INFO_Marshal(&source->clockInfo, buffer, size);
-    written += UINT64_Marshal(&source->firmwareVersion, buffer, size);
-    written += TPMU_ATTEST_Marshal(&source->attested, buffer, size,source->type);
-    return written;
-}
-
-/* Table 2:124 - Definition of TPM2B_ATTEST Structure (StructuresTable()) */
-
-TPM_RC TPM2B_ATTEST_Marshal(TPM2B_ATTEST *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.attestationData), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:127 - Definition of TPMI_AES_KEY_BITS Type (InterfaceTable()) */
-
-TPM_RC TPMI_AES_KEY_BITS_Marshal(TPMI_AES_KEY_BITS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_KEY_BITS_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMI_TDES_KEY_BITS_Marshal(TPMI_TDES_KEY_BITS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_KEY_BITS_Marshal(source, buffer, size);
-    return written;
-}
-
-#if ALG_CAMELLIA
-TPM_RC TPMI_CAMELLIA_KEY_BITS_Marshal(TPMI_CAMELLIA_KEY_BITS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_KEY_BITS_Marshal(source, buffer, size);
-    return written;
-}
-#endif         // libtpms added end
-
-/* Table 2:128 - Definition of TPMU_SYM_KEY_BITS Union (StructuresTable()) */
-
-TPM_RC TPMU_SYM_KEY_BITS_Marshal(TPMU_SYM_KEY_BITS *source, BYTE **buffer, INT32 *size, UINT32 selector)
-{
-    UINT16 written = 0;
-
-    switch(selector) {
-#if ALG_AES
-      case TPM_ALG_AES:
-	written += TPMI_AES_KEY_BITS_Marshal(&source->aes, buffer, size);
-	break;
-#endif
-#if ALG_SM4
-      case TPM_ALG_SM4:
-	written += TPMI_SM4_KEY_BITS_Marshal(&source->sm4, buffer, size);
-	break;
-#endif
-#if ALG_CAMELLIA
-      case TPM_ALG_CAMELLIA:
-	written += TPMI_CAMELLIA_KEY_BITS_Marshal(&source->camellia, buffer, size);
-	break;
-#endif
-#if ALG_TDES	// libtpms added begin
-      case TPM_ALG_TDES:
-	written += TPMI_TDES_KEY_BITS_Marshal(&source->tdes, buffer, size);
-	break;
-#endif		// libtpms added end
-#if ALG_XOR
-      case TPM_ALG_XOR:
-	written += TPMI_ALG_HASH_Marshal(&source->xor_, buffer, size);
-	break;
-#endif
-      case TPM_ALG_NULL:
-	break;
-      default:
-	pAssert(FALSE);
-    }
-    return written;
-}
-
-/* Table 2:129 - Definition of TPMU_SYM_MODE Union (StructuresTable()) */
-
-TPM_RC TPMU_SYM_MODE_Marshal(TPMU_SYM_MODE *source, BYTE **buffer, INT32 *size, UINT32 selector)
-{
-    UINT16 written = 0;
-
-    switch (selector) {
-#if ALG_AES
-      case TPM_ALG_AES:
-	written += TPMI_ALG_SYM_MODE_Marshal(&source->aes, buffer, size);
-	break;
-#endif
-#if ALG_SM4
-      case TPM_ALG_SM4:
-	written += TPMI_ALG_SYM_MODE_Marshal(&source->sm4, buffer, size);
-	break;
-#endif
-#if ALG_CAMELLIA
-      case TPM_ALG_CAMELLIA:
-	written += TPMI_ALG_SYM_MODE_Marshal(&source->camellia, buffer, size);
-	break;
-#endif
-#if ALG_TDES		// libtpms added begin
-      case TPM_ALG_TDES:
-	written += TPMI_ALG_SYM_MODE_Marshal(&source->tdes, buffer, size);
-	break;
-#endif			// libtpms added end
-#if ALG_XOR
-      case TPM_ALG_XOR:
-#endif
-      case TPM_ALG_NULL:
-	break;
-      default:
-	pAssert(FALSE);
-    }
-    return written;
-}
-
-/* Table 2:132 - Definition of TPMT_SYM_DEF_OBJECT Structure (StructuresTable()) */
-
-TPM_RC TPMT_SYM_DEF_OBJECT_Marshal(TPMT_SYM_DEF_OBJECT *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_ALG_SYM_OBJECT_Marshal(&source->algorithm, buffer, size);
-    written += TPMU_SYM_KEY_BITS_Marshal(&source->keyBits, buffer, size, source->algorithm);
-    written += TPMU_SYM_MODE_Marshal(&source->mode, buffer, size, source->algorithm);
-    return written;
-}
-
-/* Table 2:133 - Definition of TPM2B_SYM_KEY Structure (StructuresTable()) */
-
-TPM_RC TPM2B_SYM_KEY_Marshal(TPM2B_SYM_KEY *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:134 - Definition of TPMS_SYMCIPHER_PARMS Structure (StructuresTable()) */
-
-TPM_RC TPMS_SYMCIPHER_PARMS_Marshal(TPMS_SYMCIPHER_PARMS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMT_SYM_DEF_OBJECT_Marshal(&source->sym, buffer, size);
-    return written;
-}
-
-/* Table 2:139 - Definition of TPM2B_SENSITIVE_DATA Structure (StructuresTable()) */
-
-TPM_RC TPM2B_SENSITIVE_DATA_Marshal(TPM2B_SENSITIVE_DATA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:142 - Definition of TPMS_SCHEME_HASH Structure (StructuresTable()) */
-
-TPM_RC TPMS_SCHEME_HASH_Marshal(TPMS_SCHEME_HASH *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_ALG_HASH_Marshal(&source->hashAlg, buffer, size);
-    return written;
-}
-
-/* Table 2:143 - Definition of TPMS_SCHEME_ECDAA Structure (StructuresTable()) */
-
-TPM_RC TPMS_SCHEME_ECDAA_Marshal(TPMS_SCHEME_ECDAA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_ALG_HASH_Marshal(&source->hashAlg, buffer, size);
-    written += UINT16_Marshal(&source->count, buffer, size);
-    return written;
-}
-
-/* Table 2:144 - Definition of TPMI_ALG_KEYEDHASH_SCHEME Type (InterfaceTable()) */
-
-TPM_RC TPMI_ALG_KEYEDHASH_SCHEME_Marshal(TPMI_ALG_KEYEDHASH_SCHEME *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ALG_ID_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:145 - Definition of Types for HMAC_SIG_SCHEME (TypedefTable()) */
-
-TPM_RC TPMS_SCHEME_HMAC_Marshal(TPMS_SCHEME_HMAC *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:146 - Definition of TPMS_SCHEME_XOR Structure (StructuresTable()) */
-
-TPM_RC TPMS_SCHEME_XOR_Marshal(TPMS_SCHEME_XOR *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_ALG_HASH_Marshal(&source->hashAlg, buffer, size);
-    written += TPMI_ALG_KDF_Marshal(&source->kdf, buffer, size);
-    return written;
-}
-
-/* Table 2:148 - Definition of TPMT_KEYEDHASH_SCHEME Structure (StructuresTable()) */
-
-TPM_RC TPMT_KEYEDHASH_SCHEME_Marshal(TPMT_KEYEDHASH_SCHEME *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_ALG_KEYEDHASH_SCHEME_Marshal(&source->scheme, buffer, size);
-    written += TPMU_SCHEME_KEYEDHASH_Marshal(&source->details, buffer, size, source->scheme);
-    return written;
-}
-
-/* Table 2:149 - Definition of Types for RSA Signature Schemes (TypedefTable()) */
-
-TPM_RC TPMS_SIG_SCHEME_RSASSA_Marshal(TPMS_SIG_SCHEME_RSASSA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-
-TPM_RC TPMS_SIG_SCHEME_RSAPSS_Marshal(TPMS_SIG_SCHEME_RSAPSS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:150 - Definition of Types for ECC Signature Schemes (TypedefTable()) */
-
-TPM_RC TPMS_SIG_SCHEME_ECDSA_Marshal(TPMS_SIG_SCHEME_ECDSA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMS_SIG_SCHEME_SM2_Marshal(TPMS_SIG_SCHEME_SM2 *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMS_SIG_SCHEME_ECSCHNORR_Marshal(TPMS_SIG_SCHEME_ECSCHNORR *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMS_SIG_SCHEME_ECDAA_Marshal(TPMS_SIG_SCHEME_ECDAA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_ECDAA_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:153 - Definition of Types for Encryption Schemes (TypedefTable()) */
-
-TPM_RC TPMS_ENC_SCHEME_OAEP_Marshal(TPMS_ENC_SCHEME_OAEP *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 146 - Definition of Types for {RSA} Encryption Schemes */
-
-TPM_RC TPMS_ENC_SCHEME_RSAES_Marshal(TPMS_ENC_SCHEME_RSAES *source, BYTE **buffer, INT32 *size)
-{
-    source = source;
-    buffer = buffer;
-    size = size;
-    return 0;
-}
-
-/* Table 2:147 - Definition of TPMU_SCHEME_KEYEDHASH Union (StructuresTable()) */
-
-TPM_RC TPMU_SCHEME_KEYEDHASH_Marshal(TPMU_SCHEME_KEYEDHASH *source, BYTE **buffer, INT32 *size, UINT32 selector)
-{
-    UINT16 written = 0;
-
-    switch (selector) {
-#if ALG_HMAC
-      case TPM_ALG_HMAC:
-	written += TPMS_SCHEME_HMAC_Marshal(&source->hmac, buffer, size);
-	break;
-#endif
-#if ALG_XOR
-      case TPM_ALG_XOR:
-	written += TPMS_SCHEME_XOR_Marshal(&source->xor_, buffer, size);
-	break;
-#endif
-      case TPM_ALG_NULL:
-	break;
-      default:
-	pAssert(FALSE);
-    }
-    return written;
-}
-
-/* Table 2:154 - Definition of Types for ECC Key Exchange (TypedefTable()) */
-
-TPM_RC TPMS_KEY_SCHEME_ECDH_Marshal(TPMS_KEY_SCHEME_ECDH *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-
-TPM_RC TPMS_KEY_SCHEME_ECMQV_Marshal(TPMS_KEY_SCHEME_ECMQV*source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:155 - Definition of Types for KDF Schemes (TypedefTable()) */
-TPM_RC TPMS_KDF_SCHEME_MGF1_Marshal(TPMS_KDF_SCHEME_MGF1 *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMS_KDF_SCHEME_KDF1_SP800_56A_Marshal(TPMS_KDF_SCHEME_KDF1_SP800_56A *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMS_KDF_SCHEME_KDF2_Marshal(TPMS_KDF_SCHEME_KDF2 *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMS_KDF_SCHEME_KDF1_SP800_108_Marshal(TPMS_KDF_SCHEME_KDF1_SP800_108 *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SCHEME_HASH_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:156 - Definition of TPMU_KDF_SCHEME Union (StructuresTable()) */
-
-TPM_RC TPMU_KDF_SCHEME_Marshal(TPMU_KDF_SCHEME *source, BYTE **buffer, INT32 *size, UINT32 selector)
-{
-    UINT16 written = 0;
-
-
-    switch (selector) {
-#if ALG_MGF1
-      case TPM_ALG_MGF1:
-	written += TPMS_KDF_SCHEME_MGF1_Marshal(&source->mgf1, buffer, size);
-	break;
-#endif
-#if ALG_KDF1_SP800_56A
-      case TPM_ALG_KDF1_SP800_56A:
-	written += TPMS_KDF_SCHEME_KDF1_SP800_56A_Marshal(&source->kdf1_sp800_56a, buffer, size);
-	break;
-#endif
-#if ALG_KDF2
-      case TPM_ALG_KDF2:
-	written += TPMS_KDF_SCHEME_KDF2_Marshal(&source->kdf2, buffer, size);
-	break;
-#endif
-#if ALG_KDF1_SP800_108
-      case TPM_ALG_KDF1_SP800_108:
-	written += TPMS_KDF_SCHEME_KDF1_SP800_108_Marshal(&source->kdf1_sp800_108, buffer, size);
-	break;
-#endif
-      case TPM_ALG_NULL:
-	break;
-      default:
-	pAssert(FALSE);
-    }
-    return written;
-}
-
-/* Table 2:157 - Definition of TPMT_KDF_SCHEME Structure (StructuresTable()) */
-
-TPM_RC TPMT_KDF_SCHEME_Marshal(TPMT_KDF_SCHEME *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_ALG_KDF_Marshal(&source->scheme, buffer, size);
-    written += TPMU_KDF_SCHEME_Marshal(&source->details, buffer, size, source->scheme);
-    return written;
-}
-
-/* Table 2:159 - Definition of TPMU_ASYM_SCHEME Union (StructuresTable()) */
-
-TPM_RC TPMU_RSA_SCHEME_Marshal(TPMU_RSA_SCHEME *source, BYTE **buffer, INT32 *size, UINT32 selector)
-{
-    UINT16 written = 0;
-
-    switch (selector) {
-#if ALG_RSASSA
-      case TPM_ALG_RSASSA:
-	written += TPMS_SIG_SCHEME_RSASSA_Marshal(&source->rsassa, buffer, size);
-	break;
-#endif
-#if ALG_RSAPSS
-      case TPM_ALG_RSAPSS:
-	written += TPMS_SIG_SCHEME_RSAPSS_Marshal(&source->rsapss, buffer, size);
-	break;
-#endif
-#if ALG_RSAES
-      case TPM_ALG_RSAES:
-	written += TPMS_ENC_SCHEME_RSAES_Marshal(&source->rsaes, buffer, size);
-	break;
-#endif
-#if ALG_OAEP
-      case TPM_ALG_OAEP:
-	written += TPMS_ENC_SCHEME_OAEP_Marshal(&source->oaep, buffer, size);
-	break;
-#endif
-      case TPM_ALG_NULL:
-	break;
-      default:
-	pAssert(FALSE);
-    }
-    return written;
-}
-
-TPM_RC TPMU_ECC_SCHEME_Marshal(TPMU_ECC_SCHEME *source, BYTE **buffer, INT32 *size, UINT32 selector)
-{
-    UINT16 written = 0;
-
-    switch (selector) {
-#if ALG_ECDH
-      case TPM_ALG_ECDH:
-	written += TPMS_KEY_SCHEME_ECDH_Marshal(&source->ecdh, buffer, size);
-	break;
-#endif
-#if ALG_ECMQV
-      case TPM_ALG_ECMQV:
-	written += TPMS_KEY_SCHEME_ECMQV_Marshal(&source->ecmqv, buffer, size);
-	break;
-#endif
-#if ALG_ECDSA
-      case TPM_ALG_ECDSA:
-	written += TPMS_SIG_SCHEME_ECDSA_Marshal(&source->ecdsa, buffer, size);
-	break;
-#endif
-#if ALG_ECDAA
-      case TPM_ALG_ECDAA:
-	written += TPMS_SIG_SCHEME_ECDAA_Marshal(&source->ecdaa, buffer, size);
-	break;
-#endif
-#if ALG_SM2
-      case TPM_ALG_SM2:
-	written += TPMS_SIG_SCHEME_SM2_Marshal(&source->sm2, buffer, size);
-	break;
-#endif
-#if ALG_ECSCHNORR
-      case TPM_ALG_ECSCHNORR:
-	written += TPMS_SIG_SCHEME_ECSCHNORR_Marshal(&source->ecschnorr, buffer, size);
-	break;
-#endif
-      case TPM_ALG_NULL:
-	break;
-      default:
-	pAssert(FALSE);
-    }
-    return written;
-}
-
-/* Table 2:161 - Definition of TPMI_ALG_RSA_SCHEME Type (InterfaceTable()) */
-
-TPM_RC TPMI_ALG_RSA_SCHEME_Marshal(TPMI_ALG_RSA_SCHEME *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ALG_ID_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:162 - Definition of TPMT_RSA_SCHEME Structure (StructuresTable()) */
-
-TPM_RC TPMT_RSA_SCHEME_Marshal(TPMT_RSA_SCHEME *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_ALG_RSA_SCHEME_Marshal(&source->scheme, buffer, size);
-    written += TPMU_RSA_SCHEME_Marshal(&source->details, buffer, size, source->scheme);
-    return written;
-}
-
-/* Table 2:165 - Definition of TPM2B_PUBLIC_KEY_RSA Structure (StructuresTable()) */
-
-TPM_RC TPM2B_PUBLIC_KEY_RSA_Marshal(TPM2B_PUBLIC_KEY_RSA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:166 - Definition of TPMI_RSA_KEY_BITS Type (InterfaceTable()) */
-
-TPM_RC TPMI_RSA_KEY_BITS_Marshal(TPMI_RSA_KEY_BITS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_KEY_BITS_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:167 - Definition of TPM2B_PRIVATE_KEY_RSA Structure (StructuresTable()) */
-
-TPM_RC TPM2B_PRIVATE_KEY_RSA_Marshal(TPM2B_PRIVATE_KEY_RSA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:168 - Definition of TPM2B_ECC_PARAMETER Structure (StructuresTable()) */
-
-TPM_RC TPM2B_ECC_PARAMETER_Marshal(TPM2B_ECC_PARAMETER *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:169 - Definition of TPMS_ECC_POINT Structure (StructuresTable()) */
-
-TPM_RC TPMS_ECC_POINT_Marshal(TPMS_ECC_POINT *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM2B_ECC_PARAMETER_Marshal(&source->x, buffer, size);
-    written += TPM2B_ECC_PARAMETER_Marshal(&source->y, buffer, size);
-    return written;
-}
-
-/* Table 2:170 - Definition of TPM2B_ECC_POINT Structure (StructuresTable()) */
-
-TPM_RC TPM2B_ECC_POINT_Marshal(TPM2B_ECC_POINT *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    BYTE *sizePtr;
-
-    if (buffer != NULL) {
-	sizePtr = *buffer;
-    	*buffer += sizeof(UINT16);
-    }
-    written += TPMS_ECC_POINT_Marshal(&source->point, buffer, size);
-    if (buffer != NULL) {
-	written += UINT16_Marshal(&written, &sizePtr, size);
-    }
-    else {
-	written += sizeof(UINT16);
-    }
-    return written;
-}
-
-/* Table 2:171 - Definition of TPMI_ALG_ECC_SCHEME Type (InterfaceTable()) */
-
-TPM_RC TPMI_ALG_ECC_SCHEME_Marshal(TPMI_ALG_ECC_SCHEME *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ALG_ID_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:172 - Definition of TPMI_ECC_CURVE Type (InterfaceTable()) */
-
-TPM_RC TPMI_ECC_CURVE_Marshal(TPMI_ECC_CURVE *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ECC_CURVE_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:173 - Definition of TPMT_ECC_SCHEME Structure (StructuresTable()) */
-
-TPM_RC TPMT_ECC_SCHEME_Marshal(TPMT_ECC_SCHEME *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_ALG_ECC_SCHEME_Marshal(&source->scheme, buffer, size);
-    written += TPMU_ECC_SCHEME_Marshal(&source->details, buffer, size, source->scheme);
-    return written;
-}
-
-/* Table 2:174 - Definition of TPMS_ALGORITHM_DETAIL_ECC Structure (StructuresTable()) */
-
-TPM_RC TPMS_ALGORITHM_DETAIL_ECC_Marshal(TPMS_ALGORITHM_DETAIL_ECC *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPM_ECC_CURVE_Marshal(&source->curveID, buffer, size);
-    written += UINT16_Marshal(&source->keySize, buffer, size);
-    written += TPMT_KDF_SCHEME_Marshal(&source->kdf, buffer, size);
-    written += TPMT_ECC_SCHEME_Marshal(&source->sign, buffer, size);
-    written += TPM2B_ECC_PARAMETER_Marshal(&source->p, buffer, size);
-    written += TPM2B_ECC_PARAMETER_Marshal(&source->a, buffer, size);
-    written += TPM2B_ECC_PARAMETER_Marshal(&source->b, buffer, size);
-    written += TPM2B_ECC_PARAMETER_Marshal(&source->gX, buffer, size);
-    written += TPM2B_ECC_PARAMETER_Marshal(&source->gY, buffer, size);
-    written += TPM2B_ECC_PARAMETER_Marshal(&source->n, buffer, size);
-    written += TPM2B_ECC_PARAMETER_Marshal(&source->h, buffer, size);
-    return written;
-}
-
-/* Table 2:175 - Definition of TPMS_SIGNATURE_RSA Structure (StructuresTable()) */
-
-TPM_RC TPMS_SIGNATURE_RSA_Marshal(TPMS_SIGNATURE_RSA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_ALG_HASH_Marshal(&source->hash, buffer, size);
-    written += TPM2B_PUBLIC_KEY_RSA_Marshal(&source->sig, buffer, size);
-    return written;
-}
-
-/* Table 2:176 - Definition of Types for Signature (TypedefTable()) */
-TPM_RC TPMS_SIGNATURE_RSASSA_Marshal(TPMS_SIGNATURE_RSASSA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SIGNATURE_RSA_Marshal(source, buffer, size);
-    return written;
-}
-TPM_RC TPMS_SIGNATURE_RSAPSS_Marshal(TPMS_SIGNATURE_RSAPSS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SIGNATURE_RSA_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:177 - Definition of TPMS_SIGNATURE_ECC Structure (StructuresTable()) */
-
-TPM_RC TPMS_SIGNATURE_ECC_Marshal(TPMS_SIGNATURE_ECC *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_ALG_HASH_Marshal(&source->hash, buffer, size);
-    written += TPM2B_ECC_PARAMETER_Marshal(&source->signatureR, buffer, size);
-    written += TPM2B_ECC_PARAMETER_Marshal(&source->signatureS, buffer, size);
-    return written;
-}
-
-/* Table 2:178 - Definition of Types for TPMS_SIGNATURE_ECC (TypedefTable()) */
-
-TPM_RC TPMS_SIGNATURE_ECDSA_Marshal(TPMS_SIGNATURE_ECDSA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SIGNATURE_ECC_Marshal(source, buffer, size);
-    return written;
-}
-
-TPM_RC TPMS_SIGNATURE_ECDAA_Marshal(TPMS_SIGNATURE_ECDAA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SIGNATURE_ECC_Marshal(source, buffer, size);
-    return written;
-}
-
-TPM_RC TPMS_SIGNATURE_SM2_Marshal(TPMS_SIGNATURE_SM2 *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SIGNATURE_ECC_Marshal(source, buffer, size);
-    return written;
-}
-
-TPM_RC TPMS_SIGNATURE_ECSCHNORR_Marshal(TPMS_SIGNATURE_ECSCHNORR *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMS_SIGNATURE_ECC_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:179 - Definition of TPMU_SIGNATURE Union (StructuresTable()) */
-TPM_RC TPMU_SIGNATURE_Marshal(TPMU_SIGNATURE *source, BYTE **buffer, INT32 *size, UINT32 selector)
-{
-    UINT16 written = 0;
-
-    switch (selector) {
-#if ALG_RSASSA
-      case TPM_ALG_RSASSA:
-	written += TPMS_SIGNATURE_RSASSA_Marshal(&source->rsassa, buffer, size);
-	break;
-#endif
-#if ALG_RSAPSS
-      case TPM_ALG_RSAPSS:
-	written += TPMS_SIGNATURE_RSAPSS_Marshal(&source->rsapss, buffer, size);
-	break;
-#endif
-#if ALG_ECDSA
-      case TPM_ALG_ECDSA:
-	written += TPMS_SIGNATURE_ECDSA_Marshal(&source->ecdsa, buffer, size);
-	break;
-#endif
-#if ALG_ECDAA
-      case TPM_ALG_ECDAA:
-	written += TPMS_SIGNATURE_ECDAA_Marshal(&source->ecdaa, buffer, size);
-	break;
-#endif
-#if ALG_SM2
-      case TPM_ALG_SM2:
-	written += TPMS_SIGNATURE_SM2_Marshal(&source->sm2, buffer, size);
-	break;
-#endif
-#if ALG_ECSCHNORR
-      case TPM_ALG_ECSCHNORR:
-	written += TPMS_SIGNATURE_ECSCHNORR_Marshal(&source->ecschnorr, buffer, size);
-	break;
-#endif
-#if ALG_HMAC
-      case TPM_ALG_HMAC:
-	written += TPMT_HA_Marshal(&source->hmac, buffer, size);
-	break;
-#endif
-      case TPM_ALG_NULL:
-	break;
-      default:
-	pAssert(FALSE);
-    }
-    return written;
-}
-
-/* Table 2:180 - Definition of TPMT_SIGNATURE Structure (StructuresTable()) */
-
-TPM_RC TPMT_SIGNATURE_Marshal(TPMT_SIGNATURE *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_ALG_SIG_SCHEME_Marshal(&source->sigAlg, buffer, size);
-    written += TPMU_SIGNATURE_Marshal(&source->signature, buffer, size, source->sigAlg);
-    return written;
-}
-
-/* Table 2:182 - Definition of TPM2B_ENCRYPTED_SECRET Structure (StructuresTable()) */
-
-TPM_RC TPM2B_ENCRYPTED_SECRET_Marshal(TPM2B_ENCRYPTED_SECRET *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.secret), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:183 - Definition of TPMI_ALG_PUBLIC Type (InterfaceTable()) */
-
-
-TPM_RC TPMI_ALG_PUBLIC_Marshal(TPMI_ALG_PUBLIC *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM_ALG_ID_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:184 - Definition of TPMU_PUBLIC_ID Union (StructuresTable()) */
-TPM_RC TPMU_PUBLIC_ID_Marshal(TPMU_PUBLIC_ID *source, BYTE **buffer, INT32 *size, UINT32 selector)
-{
-    UINT16 written = 0;
-
-    switch (selector) {
-#if ALG_KEYEDHASH
-      case TPM_ALG_KEYEDHASH:
-	written += TPM2B_DIGEST_Marshal(&source->keyedHash, buffer, size);
-	break;
-#endif
-#if ALG_SYMCIPHER
-      case TPM_ALG_SYMCIPHER:
-	written += TPM2B_DIGEST_Marshal(&source->sym, buffer, size);
-	break;
-#endif
-#if ALG_RSA
-      case TPM_ALG_RSA:
-	written += TPM2B_PUBLIC_KEY_RSA_Marshal(&source->rsa, buffer, size);
-	break;
-#endif
-#if ALG_ECC
-      case TPM_ALG_ECC:
-	written += TPMS_ECC_POINT_Marshal(&source->ecc, buffer, size);
-	break;
-#endif
-      default:
-	pAssert(FALSE);
-    }
-    return written;
-}
-
-/* Table 2:185 - Definition of TPMS_KEYEDHASH_PARMS Structure (StructuresTable()) */
-
-TPM_RC TPMS_KEYEDHASH_PARMS_Marshal(TPMS_KEYEDHASH_PARMS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMT_KEYEDHASH_SCHEME_Marshal(&source->scheme, buffer, size);
-    return written;
-}
-
-/* Table 2:187 - Definition of TPMS_RSA_PARMS Structure (StructuresTable()) */
-
-TPM_RC TPMS_RSA_PARMS_Marshal(TPMS_RSA_PARMS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMT_SYM_DEF_OBJECT_Marshal(&source->symmetric, buffer, size);
-    written += TPMT_RSA_SCHEME_Marshal(&source->scheme, buffer, size);
-    written += TPMI_RSA_KEY_BITS_Marshal(&source->keyBits, buffer, size);
-    written += UINT32_Marshal(&source->exponent, buffer, size);
-    return written;
-}
-
-/* Table 2:188 - Definition of TPMS_ECC_PARMS Structure (StructuresTable()) */
-
-TPM_RC TPMS_ECC_PARMS_Marshal(TPMS_ECC_PARMS *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMT_SYM_DEF_OBJECT_Marshal(&source->symmetric, buffer, size);
-    written += TPMT_ECC_SCHEME_Marshal(&source->scheme, buffer, size);
-    written += TPMI_ECC_CURVE_Marshal(&source->curveID, buffer, size);
-    written += TPMT_KDF_SCHEME_Marshal(&source->kdf, buffer, size);
-    return written;
-}
-
-/* Table 2:189 - Definition of TPMU_PUBLIC_PARMS Union (StructuresTable()) */
-
-TPM_RC TPMU_PUBLIC_PARMS_Marshal(TPMU_PUBLIC_PARMS *source, BYTE **buffer, INT32 *size, UINT32 selector)
-{
-    UINT16 written = 0;
-
-    switch (selector) {
-#if ALG_KEYEDHASH
-      case TPM_ALG_KEYEDHASH:
-	written += TPMS_KEYEDHASH_PARMS_Marshal(&source->keyedHashDetail, buffer, size);
-	break;
-#endif
-#if ALG_SYMCIPHER
-      case TPM_ALG_SYMCIPHER:
-	written += TPMS_SYMCIPHER_PARMS_Marshal(&source->symDetail, buffer, size);
-	break;
-#endif
-#if ALG_RSA
-      case TPM_ALG_RSA:
-	written += TPMS_RSA_PARMS_Marshal(&source->rsaDetail, buffer, size);
-	break;
-#endif
-#if ALG_ECC
-      case TPM_ALG_ECC:
-	written += TPMS_ECC_PARMS_Marshal(&source->eccDetail, buffer, size);
-	break;
-#endif
-      default:
-	pAssert(FALSE);
-    }
-    return written;
-}
-
-/* Table 2:191 - Definition of TPMT_PUBLIC Structure (StructuresTable()) */
-
-TPM_RC TPMT_PUBLIC_Marshal(TPMT_PUBLIC *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPMI_ALG_PUBLIC_Marshal(&source->type, buffer, size);
-    written += TPMI_ALG_HASH_Marshal(&source->nameAlg, buffer, size);
-    written += TPMA_OBJECT_Marshal(&source->objectAttributes, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->authPolicy, buffer, size);
-    written += TPMU_PUBLIC_PARMS_Marshal(&source->parameters, buffer, size, source->type);
-    written += TPMU_PUBLIC_ID_Marshal(&source->unique, buffer, size, source->type);
-    return written;
-}
-
-/* Table 2:192 - Definition of TPM2B_PUBLIC Structure (StructuresTable()) */
-
-TPM_RC TPM2B_PUBLIC_Marshal(TPM2B_PUBLIC *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    BYTE *sizePtr = NULL; // libtpms changes for ppc64el gcc-5 -O3
-
-    if (buffer != NULL) {
-	sizePtr = *buffer;
-   	*buffer += sizeof(UINT16);
-    }
-    written += TPMT_PUBLIC_Marshal(&source->publicArea, buffer, size);
-    if (buffer != NULL) {
-        written += UINT16_Marshal(&written, &sizePtr, size);
-    }
-    else {
-	written += sizeof(UINT16);
-    }
-    return written;
-}
-
-/* Table 2:195 - Definition of TPMU_SENSITIVE_COMPOSITE Union (StructuresTable()) */
-
-TPM_RC TPMU_SENSITIVE_COMPOSITE_Marshal(TPMU_SENSITIVE_COMPOSITE *source, BYTE **buffer, INT32 *size, UINT32 selector)
-{
-    UINT16 written = 0;
-
-    switch (selector) {
-#if ALG_RSA
-      case TPM_ALG_RSA:
-	written += TPM2B_PRIVATE_KEY_RSA_Marshal(&source->rsa, buffer, size);
-	break;
-#endif
-#if ALG_ECC
-      case TPM_ALG_ECC:
-	written += TPM2B_ECC_PARAMETER_Marshal(&source->ecc, buffer, size);
-	break;
-#endif
-#if ALG_KEYEDHASH
-      case TPM_ALG_KEYEDHASH:
-	written += TPM2B_SENSITIVE_DATA_Marshal(&source->bits, buffer, size);
-	break;
-#endif
-#if ALG_SYMCIPHER
-      case TPM_ALG_SYMCIPHER:
-	written += TPM2B_SYM_KEY_Marshal(&source->sym, buffer, size);
-	break;
-#endif
-      default:
-	pAssert(FALSE);
-    }
-    return written;
-}
-
-/* Table 2:196 - Definition of TPMT_SENSITIVE Structure (StructuresTable()) */
-
-TPM_RC TPMT_SENSITIVE_Marshal(TPMT_SENSITIVE *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_ALG_PUBLIC_Marshal(&source->sensitiveType, buffer, size);
-    written += TPM2B_AUTH_Marshal(&source->authValue, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->seedValue, buffer, size);
-    written += TPMU_SENSITIVE_COMPOSITE_Marshal(&source->sensitive, buffer, size, source->sensitiveType);
-    return written;
-}
-
-/* Table 2:199 - Definition of TPM2B_PRIVATE Structure (StructuresTable()) */
-
-TPM_RC TPM2B_PRIVATE_Marshal(TPM2B_PRIVATE *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:201 - Definition of TPM2B_ID_OBJECT Structure (StructuresTable()) */
-
-TPM_RC TPM2B_ID_OBJECT_Marshal(TPM2B_ID_OBJECT *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.credential), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:205 - Definition of TPMA_NV Bits (BitsTable()) */
-
-TPM_RC TPMA_NV_Marshal(TPMA_NV *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT32_Marshal((UINT32 *)source, buffer, size); /* libtpms changed */
-    return written;
-}
-
-/* Table 226 - Definition of (UINT64) TPMA_NV_EXP Bits */
-TPM_RC TPMA_NV_EXP_Marshal(TPMA_NV_EXP *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += UINT64_Marshal(source, buffer, size);
-    return written;
-}
-
-/* Table 2:206 - Definition of TPMS_NV_PUBLIC Structure (StructuresTable()) */
-
-TPM_RC TPMS_NV_PUBLIC_Marshal(TPMS_NV_PUBLIC *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_RH_NV_INDEX_Marshal(&source->nvIndex, buffer, size);
-    written += TPMI_ALG_HASH_Marshal(&source->nameAlg, buffer, size);
-    written += TPMA_NV_Marshal(&source->attributes, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->authPolicy, buffer, size);
-    written += UINT16_Marshal(&source->dataSize, buffer, size);
-    return written;
-}
-
-/* Table 2:207 - Definition of TPM2B_NV_PUBLIC Structure (StructuresTable()) */
-
-TPM_RC TPM2B_NV_PUBLIC_Marshal(TPM2B_NV_PUBLIC *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    BYTE *sizePtr = NULL;		// libtpms changed
-
-    if (buffer != NULL) {
-	sizePtr = *buffer;
-    	*buffer += sizeof(UINT16);
-    }
-    written += TPMS_NV_PUBLIC_Marshal(&source->nvPublic, buffer, size);
-    if (buffer != NULL) {
-	written += UINT16_Marshal(&written, &sizePtr, size);
-    }
-    else {
-	written += sizeof(UINT16);
-    }
-    return written;
-}
-
-/* Table 229 - Definition of TPMS_NV_PUBLIC_EXP_ATTR Structure */
-TPM_RC TPMS_NV_PUBLIC_EXP_ATTR_Marshal(TPMS_NV_PUBLIC_EXP_ATTR *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPMI_RH_NV_EXP_INDEX_Marshal(&source->nvIndex, buffer, size);
-    written += TPMI_ALG_HASH_Marshal(&source->nameAlg, buffer, size);
-    written += TPMA_NV_EXP_Marshal(&source->attributes, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->authPolicy, buffer, size);
-    written += UINT16_Marshal(&source->dataSize, buffer, size);
-    return written;
-}
-
-/* Table 230 - Definition of TPMU_NV_PUBLIC_2 Union */
-
-TPM_RC TPMU_NV_PUBLIC_2_Marshal(TPMU_NV_PUBLIC_2 *source, BYTE **buffer, INT32 *size, UINT8 selector)
-{
-    UINT16 written = 0;
-
-    switch (selector) {
-
-      case TPM_HT_NV_INDEX:
-	written += TPMS_NV_PUBLIC_Marshal(&source->nvIndex, buffer, size);
-	break;
-      case TPM_HT_EXTERNAL_NV:
-	written += TPMS_NV_PUBLIC_EXP_ATTR_Marshal(&source->externalNV, buffer, size);
-	break;
-      case TPM_HT_PERMANENT_NV:
-	written +=  TPMS_NV_PUBLIC_Marshal(&source->permanentNV, buffer, size);
-	break;
-      default:
-	pAssert(FALSE);
-    }
-    return written;
-}
-
-/* Table 231 - Definition of TPMT_NV_PUBLIC_2 Structure */
-
-TPM_RC TPMT_NV_PUBLIC_2_Marshal(TPMT_NV_PUBLIC_2 *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += UINT8_Marshal(&source->handleType, buffer, size);
-    written += TPMU_NV_PUBLIC_2_Marshal(&source->nvPublic2, buffer, size, source->handleType);
-    return written;
-}
-
-/* Table 232 - Definition of TPM2B_NV_PUBLIC_2 Structure */
-
-TPM_RC TPM2B_NV_PUBLIC_2_Marshal(TPM2B_NV_PUBLIC_2 *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    BYTE *sizePtr;
-
-    if (buffer != NULL) {
-	sizePtr = *buffer;
-	*buffer += sizeof(UINT16);
-    }
-    written += TPMT_NV_PUBLIC_2_Marshal(&source->nvPublic2, buffer, size);
-    if (buffer != NULL) {
-	written += UINT16_Marshal(&written, &sizePtr, size);
-    }
-    else {
-	written += sizeof(UINT16);
-    }
-    return written;
-}
-
-/* Table 2:210 - Definition of TPM2B_CONTEXT_DATA Structure (StructuresTable()) */
-
-TPM_RC TPM2B_CONTEXT_DATA_Marshal(TPM2B_CONTEXT_DATA  *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size); // libtpms changed
-    return written;
-}
-
-/* Table 2:211 - Definition of TPMS_CONTEXT Structure (StructuresTable()) */
-
-TPM_RC TPMS_CONTEXT_Marshal(TPMS_CONTEXT *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += UINT64_Marshal(&source->sequence, buffer, size);
-    written += TPMI_DH_SAVED_Marshal(&source->savedHandle, buffer, size);
-    written += TPMI_RH_HIERARCHY_Marshal(&source->hierarchy, buffer, size);
-    written += TPM2B_CONTEXT_DATA_Marshal(&source->contextBlob, buffer, size);
-    return written;
-}
-
-/* Table 2:213 - Definition of TPMS_CREATION_DATA Structure (StructuresTable()) */
-
-TPM_RC TPMS_CREATION_DATA_Marshal(TPMS_CREATION_DATA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-
-    written += TPML_PCR_SELECTION_Marshal(&source->pcrSelect, buffer, size);
-    written += TPM2B_DIGEST_Marshal(&source->pcrDigest, buffer, size);
-    written += TPMA_LOCALITY_Marshal(&source->locality, buffer, size);
-    written += TPM_ALG_ID_Marshal(&source->parentNameAlg, buffer, size);
-    written += TPM2B_NAME_Marshal(&source->parentName, buffer, size);
-    written += TPM2B_NAME_Marshal(&source->parentQualifiedName, buffer, size);
-    written += TPM2B_DATA_Marshal(&source->outsideInfo, buffer, size);
-    return written;
-}
-
-/* Table 2:214 - Definition of TPM2B_CREATION_DATA Structure (StructuresTable()) */
-
-TPM_RC TPM2B_CREATION_DATA_Marshal(TPM2B_CREATION_DATA *source, BYTE **buffer, INT32 *size)
-{
-    UINT16 written = 0;
-    BYTE *sizePtr = NULL; // libtpms added for s390x on Fedora 32
-
-    if (buffer != NULL) {
-	sizePtr = *buffer;
-    	*buffer += sizeof(UINT16);
-    }
-    written += TPMS_CREATION_DATA_Marshal(&source->creationData, buffer, size);
-    if (buffer != NULL) {
-	written += UINT16_Marshal(&written, &sizePtr, size);
-    }
-    else {
-	written += sizeof(UINT16);
-    }
-    return written;
-}
-
-#  if SEC_CHANNEL_SUPPORT
-// Array Marshal for TPM2B_PUBLIC
-TPM_RC TPM2B_PUBLIC_Array_Marshal(
-    TPM2B_PUBLIC* source, BYTE** buffer, INT32* size, INT32 count)
-{
-    UINT16 written = 0;
-    INT32  i;
-
-    for(i = 0; i < count; i++)
-    {
-        written += TPM2B_PUBLIC_Marshal(&source[i], buffer, size);
-    }
-    return written;
-}
-
-// Array Marshal for TPMS_SPDM_SESSION_INFO
-TPM_RC TPMS_SPDM_SESSION_INFO_Array_Marshal(
-    TPMS_SPDM_SESSION_INFO* source, BYTE** buffer, INT32* size, INT32 count)
-{
-    UINT16 written = 0;
-    INT32  i;
-
-    for(i = 0; i < count; i++)
-    {
-        written += TPMS_SPDM_SESSION_INFO_Marshal(&source[i], buffer, size);
-    }
-    return written;
-}
-
-#  endif  // SEC_CHANNEL_SUPPORT

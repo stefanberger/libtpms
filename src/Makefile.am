@@ -396,6 +396,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/support/AlgorithmCap.c \
 	tpm2/TPMCmd/tpm/src/support/Bits.c \
 	tpm2/TPMCmd/tpm/src/support/CommandCodeAttributes.c \
+	tpm2/TPMCmd/tpm/src/support/DispatchID.c \
 	tpm2/TPMCmd/tpm/src/support/Endian.c \
 	tpm2/TPMCmd/tpm/src/support/Entity.c \
 	tpm2/TPMCmd/tpm/src/support/Global.c \
@@ -404,6 +405,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/support/Locality.c \
 	tpm2/TPMCmd/tpm/src/support/Manufacture.c \
 	tpm2/TPMCmd/tpm/src/support/Marshal.c \
+	tpm2/TPMCmd/tpm/src/support/MarshalID.c \
 	tpm2/TPMCmd/tpm/src/support/MathOnByteBuffers.c \
 	tpm2/TPMCmd/tpm/src/support/Memory.c \
 	tpm2/TPMCmd/tpm/src/support/Power.c \
@@ -418,7 +420,6 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/src/X509/X509_RSA.c \
 	tpm2/TPMCmd/tpm/src/X509/X509_spt.c \
 	tpm2/TPMCmd/TpmConfiguration/TpmVendorCommandHandlers/Vendor_TCG_Test.c \
-	tpm2/Unmarshal.c \
 	\
 	tpm_tpm2_interface.c \
 	tpm_tpm2_tis.c \
@@ -455,22 +456,20 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/TpmProfile_Misc.h \
 	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/CommandAttributeData_s_ccAttr.inl \
 	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/CommandAttributeData_s_commandAttributes.inl \
-	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/CommandDispatchData_CommandStructures.inl \
-	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/CommandDispatchData_s_CommandDataArray.inl \
 	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/prototypes/Vendor_TCG_Test_fp.h \
 	tpm2/TPMCmd/TpmConfiguration/TpmConfiguration/VendorCommands/VendorCommandList.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/CryptoInterface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/CryptoUtil.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/CryptTest.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/EccConstantData.inl \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/CryptCmac_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/EccTestData.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/HashTestData.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/KdfTestData.h \
-	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/CryptCmac_fp.h \
-	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/TestAlgorithm.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/RsaTestData.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/SymmetricTestData.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/SymmetricTest.h \
+	tpm2/TPMCmd/tpm/cryptolibs/common/include/private/TestAlgorithm.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/PRNG_TestVectors.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/SelfTest.h \
 	tpm2/TPMCmd/tpm/cryptolibs/common/include/tpm_radix.h \
@@ -538,12 +537,16 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/platform_interface/tpm_to_platform_interface.h \
 	tpm2/TPMCmd/tpm/include/private/CommandAttributeData.h \
 	tpm2/TPMCmd/tpm/include/private/CommandAttributes.h \
-	tpm2/TPMCmd/tpm/include/private/CommandDispatchData.h \
+	tpm2/TPMCmd/tpm/include/private/CommandDispatch.inl \
+	tpm2/TPMCmd/tpm/include/private/CommandDispatcher.h \
+	tpm2/TPMCmd/tpm/include/private/Commands.h \
+	tpm2/TPMCmd/tpm/include/private/DispatchID.h \
 	tpm2/TPMCmd/tpm/include/private/Global.h \
 	tpm2/TPMCmd/tpm/include/private/InternalRoutines.h \
 	tpm2/TPMCmd/tpm/include/private/LibSupportFunctions.h \
 	tpm2/TPMCmd/tpm/include/private/LibSupportTypes.h \
 	tpm2/TPMCmd/tpm/include/private/Marshal.h \
+	tpm2/TPMCmd/tpm/include/private/MarshalID.h \
 	tpm2/TPMCmd/tpm/include/private/NV.h \
 	tpm2/TPMCmd/tpm/include/private/OIDs.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/ActivateCredential_fp.h \
@@ -612,6 +615,7 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/private/prototypes/MAC_Start_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/MakeCredential_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Marshal_fp.h \
+	tpm2/TPMCmd/tpm/include/private/prototypes/Marshal_Inner.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/Memory_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/NV_Certify_fp.h \
 	tpm2/TPMCmd/tpm/include/private/prototypes/NV_ChangeAuth_fp.h \
@@ -727,7 +731,6 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/include/tpm_public/tpm_public.h \
 	tpm2/TPMCmd/tpm/include/tpm_public/TpmTypes.h \
 	tpm2/TPMCmd/tpm/include/tpm_public/VerifyConfiguration.h \
-	tpm2/Unmarshal_fp.h \
 	\
 	tpm2/TPMCmd/tpm/include/tpm_public/ArchSpecifics.h \
 	tpm2/BackwardsCompatibility.h \

@@ -16,7 +16,6 @@
 #include "Platform.h"
 #include "NVMarshal.h"
 #include "Marshal_fp.h"
-#include "Unmarshal_fp.h"
 #include "Global.h"
 #include "TpmTcpProtocol.h"
 #include "Simulator_fp.h"
@@ -281,6 +280,25 @@ TPM2B_PROOF_Marshal(TPM2B_PROOF *source, BYTE **buffer, INT32 *size)
 
 static TPM_RC
 TPM2B_PROOF_Unmarshal(TPM2B_PROOF *target, BYTE **buffer, INT32 *size)
+{
+    TPM_RC rc = TPM_RC_SUCCESS;
+
+    if (rc == TPM_RC_SUCCESS) {
+	rc = TPM2B_Unmarshal(&target->b, sizeof(target->t.buffer), buffer, size);
+    }
+    return rc;
+}
+
+TPM_RC
+TPM2B_SYM_KEY_Marshal(TPM2B_SYM_KEY *source, BYTE **buffer, INT32 *size)
+{
+    UINT16 written = 0;
+    written += TPM2B_Marshal(&source->b, sizeof(source->t.buffer), buffer, size);
+    return written;
+}
+
+TPM_RC
+TPM2B_SYM_KEY_Unmarshal(TPM2B_SYM_KEY *target, BYTE **buffer, INT32 *size)
 {
     TPM_RC rc = TPM_RC_SUCCESS;
 
@@ -2971,7 +2989,7 @@ skip_alg_rsa:
         }
 
         if (rc == TPM_RC_SUCCESS) {
-            rc = TPMI_RH_HIERARCHY_Unmarshal(&data->hierarchy, buffer, size, TRUE);
+            rc = TPMI_RH_HIERARCHY_Unmarshal(&data->hierarchy, buffer, size);
         }
     }
 

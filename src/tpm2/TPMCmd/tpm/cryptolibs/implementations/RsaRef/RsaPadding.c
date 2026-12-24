@@ -287,9 +287,7 @@ TPM_RC TpmRsa_RSAES_Decode(TPM2B* message,  // OUT: the recovered message
 #endif
 
 //*** CryptoRsa_GetPssSaltSize()
-// This function computes the salt size used in PSS. It is broken out so that
-// the X509 code can get the same value that is used by the encoding function in this
-// module.
+// This function computes the salt size used in PSS.
 INT16 CryptoRsa_GetPssSaltSize(INT16 hashSize, INT16 outSize)
 {
     INT16 saltSize;
