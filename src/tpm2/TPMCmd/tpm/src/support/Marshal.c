@@ -5412,6 +5412,7 @@ TPM_RC
 TPMS_CONTEXT_MarshalUnmarshal(
     TPMS_CONTEXT* target, BYTE** buffer, INT32* size, BOOL marshal)
 {
+    INT32 orig_size = *size;					// libtpms added
     pAssert_RC(target != NULL && buffer != NULL && size != NULL);
 
     RETURN_IF_NOT_SUCCESS(
@@ -5423,14 +5424,7 @@ TPMS_CONTEXT_MarshalUnmarshal(
     RETURN_IF_NOT_SUCCESS(TPM2B_CONTEXT_DATA_MarshalUnmarshal(
         &(target->contextBlob), buffer, size, marshal));
 
-    return TPM_RC_SUCCESS;
-}
-TPM_RC
-TPMS_CONTEXT_Unmarshal(TPMS_CONTEXT* target, BYTE** buffer, INT32* size)
-{
-    INT32 orig_size = *size;
-    TPM_RC result = TPMS_CONTEXT_MarshalUnmarshal(target, buffer, size, FALSE);
-    if (result == TPM_RC_SUCCESS) {
+    if (!marshal) {						// libtpms added begin
         if (*size > 0) {
             /* Windows 2019 server pads the command TPM_ContextLoad up to the value of
              * TPM_PT_MAX_OBJECT_CONTENT for the TPMS_CONTEXT part and we end up with
@@ -5456,8 +5450,8 @@ TPMS_CONTEXT_Unmarshal(TPMS_CONTEXT* target, BYTE** buffer, INT32* size)
             if ((UINT32)orig_size == tpm_pt_max_object_context)
                 *size = 0; /* consume the padding bytes */
         }
-    }
-    return result;
+    }								// libtpms added end
+    return TPM_RC_SUCCESS;
 }
 
 // Table "Definition of TPMS_CREATION_DATA Structure" (Part 2: Structures)
