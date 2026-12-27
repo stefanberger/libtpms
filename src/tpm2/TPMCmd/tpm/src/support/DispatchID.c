@@ -17,6 +17,7 @@ TPM_RC DispatchByID(void* in, void* out, DISPATCH_ID id)
         DISPATCH_ID_VALUES
         // TODO: Explore whether telling the compiler that this is not possible
         // can make the code even smaller. "Unchecked Unreachable"
+        case DISPATCH_ID_INVALID:
         default:
             TPM_DEBUG_PRINTF(
                 "DispatchByID was given unsupported DISPATCH_ID value %d\n", id);
@@ -95,6 +96,7 @@ void GetDispatchEntry(DISPATCH_ID id, DispatchEntry* entry)
     switch(id)
     {
         DISPATCH_ID_VALUES
+        case DISPATCH_ID_INVALID:
         default:
             TPM_DEBUG_PRINTF(
                 "GetDispatchEntry was given unsupported DISPATCH_ID value %d\n", id);
