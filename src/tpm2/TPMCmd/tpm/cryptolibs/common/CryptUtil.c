@@ -612,7 +612,7 @@ CryptoCommon_SecretEncrypt(OBJECT*      encryptKey,  // IN: encryption key objec
                 // Marshal ECC public to secret structure. This will be used by the
                 // recipient to decrypt the secret with their private key.
                 TPMS_ECC_POINT_Marshal(&eccPublic, &buffer, &bufferSize);
-                secret->t.size = sizeof(secret->t.secret) - bufferSize;
+                secret->t.size = (UINT16)(sizeof(secret->t.secret) - bufferSize);
 
                 // Compute ECDH shared secret which is R = [d]Q where d is the
                 // private part of the ephemeral key and Q is the public part of a

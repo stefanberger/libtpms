@@ -813,7 +813,7 @@ TPM2B_NAME* PublicMarshalAndComputeName(
     {
         // Marshal the public area into its canonical form
         TPMT_PUBLIC_Marshal(publicArea, &buffer, &bufferSize);
-        marshaled.t.size = sizeof(marshaled.t.buffer) - bufferSize;
+        marshaled.t.size = (UINT16)(sizeof(marshaled.t.buffer) - bufferSize);
         // and compute the name
         ObjectComputeName(
             marshaled.t.size, marshaled.t.buffer, publicArea->nameAlg, name);

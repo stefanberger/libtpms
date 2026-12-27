@@ -209,7 +209,7 @@ TimeGetMarshaled(TIME_INFO* dataBuffer  // OUT: result buffer
 
     // Marshal TPMS_TIME_INFO to canonical form
     TPMS_TIME_INFO_Marshal(&timeInfo, (BYTE**)&dataBuffer, &bufferSize);
-    return sizeof(TIME_INFO) - bufferSize;
+    return (UINT16)(sizeof(TIME_INFO) - bufferSize);
 }
 
 //*** TimeFillInfo

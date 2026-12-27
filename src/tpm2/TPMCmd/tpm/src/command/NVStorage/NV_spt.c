@@ -217,7 +217,7 @@ TPM2B_NAME* NvGetIndexName(
                              &buffer,
                              &bufferSize,
                              (UINT32)HandleGetType(nvIndex->publicArea.nvIndex));
-    dataSize = sizeof(marshalBuffer) - bufferSize;
+    dataSize = (UINT16)(sizeof(marshalBuffer) - bufferSize);
 
     // hash public area
     digestSize = CryptoHash_HashStart(&hashState, nvIndex->publicArea.nameAlg);
