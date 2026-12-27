@@ -87,6 +87,8 @@ typedef UINT16 TPM_ALG_ID;
 #define TPM_ALG_ECSCHNORR        (TPM_ALG_ID)(ALG_ECSCHNORR_VALUE)
 #define ALG_ECMQV_VALUE          0x001D
 #define TPM_ALG_ECMQV            (TPM_ALG_ID)(ALG_ECMQV_VALUE)
+#define ALG_HKDF_VALUE           0x001F
+#define TPM_ALG_HKDF             (TPM_ALG_ID)(ALG_HKDF_VALUE)
 #define ALG_KDF1_SP800_56A_VALUE 0x0020
 #define TPM_ALG_KDF1_SP800_56A   (TPM_ALG_ID)(ALG_KDF1_SP800_56A_VALUE)
 #define ALG_KDF2_VALUE           0x0021
@@ -145,6 +147,12 @@ typedef UINT16 TPM_ALG_ID;
 #define TPM_ALG_LMS              (TPM_ALG_ID)(ALG_LMS_VALUE)
 #define ALG_XMSS_VALUE           0x0071
 #define TPM_ALG_XMSS             (TPM_ALG_ID)(ALG_XMSS_VALUE)
+#define ALG_MLKEM_VALUE          0x00A0
+#define TPM_ALG_MLKEM            (TPM_ALG_ID)(ALG_MLKEM_VALUE)
+#define ALG_MLDSA_VALUE          0x00A1
+#define TPM_ALG_MLDSA            (TPM_ALG_ID)(ALG_MLDSA_VALUE)
+#define ALG_HASH_MLDSA_VALUE     0x00A2
+#define TPM_ALG_HASH_MLDSA       (TPM_ALG_ID)(ALG_HASH_MLDSA_VALUE)
 //        Values derived from Table "Definition of TPM_ALG_ID Constants" (Part 2: Structures)
 #define ALG_FIRST_VALUE 0x0001
 #define TPM_ALG_FIRST   (TPM_ALG_ID)(ALG_FIRST_VALUE)
