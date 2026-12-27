@@ -1663,7 +1663,7 @@ TPM_RC TPMU_ATTEST_Marshal(
 TPM_INLINE TPM_RC xTPMU_ATTEST_Marshal(
     TPMU_ATTEST* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_ATTEST_MarshalUnmarshal(target, buffer, size, TRUE, selector);
+    return TPMU_ATTEST_MarshalUnmarshal(target, buffer, size, TRUE, (TPM_ST)selector);
 }
 
 TPM_RC TPMS_ATTEST_Marshal(TPMS_ATTEST* source, BYTE** buffer, INT32* size);
@@ -1761,12 +1761,12 @@ TPM_RC TPMU_SYM_KEY_BITS_Marshal(
 TPM_INLINE TPM_RC xTPMU_SYM_KEY_BITS_Unmarshal(
     TPMU_SYM_KEY_BITS* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_SYM_KEY_BITS_MarshalUnmarshal(target, buffer, size, FALSE, selector);
+    return TPMU_SYM_KEY_BITS_MarshalUnmarshal(target, buffer, size, FALSE, (TPM_ALG_ID)selector);
 }
 TPM_INLINE TPM_RC xTPMU_SYM_KEY_BITS_Marshal(
     TPMU_SYM_KEY_BITS* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_SYM_KEY_BITS_MarshalUnmarshal(target, buffer, size, TRUE, selector);
+    return TPMU_SYM_KEY_BITS_MarshalUnmarshal(target, buffer, size, TRUE, (TPM_ALG_ID)selector);
 }
 
 TPM_RC
@@ -1778,12 +1778,12 @@ TPM_RC TPMU_SYM_MODE_Marshal(
 TPM_INLINE TPM_RC xTPMU_SYM_MODE_Unmarshal(
     TPMU_SYM_MODE* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_SYM_MODE_MarshalUnmarshal(target, buffer, size, FALSE, selector);
+    return TPMU_SYM_MODE_MarshalUnmarshal(target, buffer, size, FALSE, (TPM_ALG_ID)selector);
 }
 TPM_INLINE TPM_RC xTPMU_SYM_MODE_Marshal(
     TPMU_SYM_MODE* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_SYM_MODE_MarshalUnmarshal(target, buffer, size, TRUE, selector);
+    return TPMU_SYM_MODE_MarshalUnmarshal(target, buffer, size, TRUE, (TPM_ALG_ID)selector);
 }
 
 TPM_RC
@@ -2016,13 +2016,13 @@ TPM_INLINE TPM_RC xTPMU_SCHEME_KEYEDHASH_Unmarshal(
     TPMU_SCHEME_KEYEDHASH* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
     return TPMU_SCHEME_KEYEDHASH_MarshalUnmarshal(
-        target, buffer, size, FALSE, selector);
+        target, buffer, size, FALSE, (TPM_ALG_ID)selector);
 }
 TPM_INLINE TPM_RC xTPMU_SCHEME_KEYEDHASH_Marshal(
     TPMU_SCHEME_KEYEDHASH* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
     return TPMU_SCHEME_KEYEDHASH_MarshalUnmarshal(
-        target, buffer, size, TRUE, selector);
+        target, buffer, size, TRUE, (TPM_ALG_ID)selector);
 }
 
 TPM_RC
@@ -2137,12 +2137,12 @@ TPM_RC TPMU_SIG_SCHEME_Marshal(
 TPM_INLINE TPM_RC xTPMU_SIG_SCHEME_Unmarshal(
     TPMU_SIG_SCHEME* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_SIG_SCHEME_MarshalUnmarshal(target, buffer, size, FALSE, selector);
+    return TPMU_SIG_SCHEME_MarshalUnmarshal(target, buffer, size, FALSE, (TPM_ALG_ID)selector);
 }
 TPM_INLINE TPM_RC xTPMU_SIG_SCHEME_Marshal(
     TPMU_SIG_SCHEME* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_SIG_SCHEME_MarshalUnmarshal(target, buffer, size, TRUE, selector);
+    return TPMU_SIG_SCHEME_MarshalUnmarshal(target, buffer, size, TRUE, (TPM_ALG_ID)selector);
 }
 
 TPM_RC
@@ -2266,12 +2266,12 @@ TPM_RC TPMU_KDF_SCHEME_Marshal(
 TPM_INLINE TPM_RC xTPMU_KDF_SCHEME_Unmarshal(
     TPMU_KDF_SCHEME* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_KDF_SCHEME_MarshalUnmarshal(target, buffer, size, FALSE, selector);
+    return TPMU_KDF_SCHEME_MarshalUnmarshal(target, buffer, size, FALSE, (TPM_ALG_ID)selector);
 }
 TPM_INLINE TPM_RC xTPMU_KDF_SCHEME_Marshal(
     TPMU_KDF_SCHEME* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_KDF_SCHEME_MarshalUnmarshal(target, buffer, size, TRUE, selector);
+    return TPMU_KDF_SCHEME_MarshalUnmarshal(target, buffer, size, TRUE, (TPM_ALG_ID)selector);
 }
 
 TPM_RC
@@ -2299,12 +2299,12 @@ TPM_RC TPMU_RSA_SCHEME_Marshal(
 TPM_INLINE TPM_RC xTPMU_RSA_SCHEME_Unmarshal(
     TPMU_RSA_SCHEME* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_RSA_SCHEME_MarshalUnmarshal(target, buffer, size, FALSE, selector);
+    return TPMU_RSA_SCHEME_MarshalUnmarshal(target, buffer, size, FALSE, (TPM_ALG_ID)selector);
 }
 TPM_INLINE TPM_RC xTPMU_RSA_SCHEME_Marshal(
     TPMU_RSA_SCHEME* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_RSA_SCHEME_MarshalUnmarshal(target, buffer, size, TRUE, selector);
+    return TPMU_RSA_SCHEME_MarshalUnmarshal(target, buffer, size, TRUE, (TPM_ALG_ID)selector);
 }
 
 TPM_RC
@@ -2316,12 +2316,12 @@ TPM_RC TPMU_ECC_SCHEME_Marshal(
 TPM_INLINE TPM_RC xTPMU_ECC_SCHEME_Unmarshal(
     TPMU_ECC_SCHEME* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_ECC_SCHEME_MarshalUnmarshal(target, buffer, size, FALSE, selector);
+    return TPMU_ECC_SCHEME_MarshalUnmarshal(target, buffer, size, FALSE, (TPM_ALG_ID)selector);
 }
 TPM_INLINE TPM_RC xTPMU_ECC_SCHEME_Marshal(
     TPMU_ECC_SCHEME* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_ECC_SCHEME_MarshalUnmarshal(target, buffer, size, TRUE, selector);
+    return TPMU_ECC_SCHEME_MarshalUnmarshal(target, buffer, size, TRUE, (TPM_ALG_ID)selector);
 }
 
 TPM_RC
@@ -2665,12 +2665,12 @@ TPM_RC TPMU_SIGNATURE_Marshal(
 TPM_INLINE TPM_RC xTPMU_SIGNATURE_Unmarshal(
     TPMU_SIGNATURE* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_SIGNATURE_MarshalUnmarshal(target, buffer, size, FALSE, selector);
+    return TPMU_SIGNATURE_MarshalUnmarshal(target, buffer, size, FALSE, (TPM_ALG_ID)selector);
 }
 TPM_INLINE TPM_RC xTPMU_SIGNATURE_Marshal(
     TPMU_SIGNATURE* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_SIGNATURE_MarshalUnmarshal(target, buffer, size, TRUE, selector);
+    return TPMU_SIGNATURE_MarshalUnmarshal(target, buffer, size, TRUE, (TPM_ALG_ID)selector);
 }
 
 TPM_RC
@@ -2699,13 +2699,13 @@ TPM_INLINE TPM_RC xTPMU_ENCRYPTED_SECRET_Unmarshal(
     TPMU_ENCRYPTED_SECRET* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
     return TPMU_ENCRYPTED_SECRET_MarshalUnmarshal(
-        target, buffer, size, FALSE, selector);
+        target, buffer, size, FALSE, (TPM_ALG_ID)selector);
 }
 TPM_INLINE TPM_RC xTPMU_ENCRYPTED_SECRET_Marshal(
     TPMU_ENCRYPTED_SECRET* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
     return TPMU_ENCRYPTED_SECRET_MarshalUnmarshal(
-        target, buffer, size, TRUE, selector);
+        target, buffer, size, TRUE, (TPM_ALG_ID)selector);
 }
 
 TPM_RC
@@ -2748,12 +2748,12 @@ TPM_RC TPMU_PUBLIC_ID_Marshal(
 TPM_INLINE TPM_RC xTPMU_PUBLIC_ID_Unmarshal(
     TPMU_PUBLIC_ID* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_PUBLIC_ID_MarshalUnmarshal(target, buffer, size, FALSE, selector);
+    return TPMU_PUBLIC_ID_MarshalUnmarshal(target, buffer, size, FALSE, (TPM_ALG_ID)selector);
 }
 TPM_INLINE TPM_RC xTPMU_PUBLIC_ID_Marshal(
     TPMU_PUBLIC_ID* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_PUBLIC_ID_MarshalUnmarshal(target, buffer, size, TRUE, selector);
+    return TPMU_PUBLIC_ID_MarshalUnmarshal(target, buffer, size, TRUE, (TPM_ALG_ID)selector);
 }
 
 TPM_RC
@@ -2812,12 +2812,12 @@ TPM_RC TPMU_PUBLIC_PARMS_Marshal(
 TPM_INLINE TPM_RC xTPMU_PUBLIC_PARMS_Unmarshal(
     TPMU_PUBLIC_PARMS* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_PUBLIC_PARMS_MarshalUnmarshal(target, buffer, size, FALSE, selector);
+    return TPMU_PUBLIC_PARMS_MarshalUnmarshal(target, buffer, size, FALSE, (TPM_ALG_ID)selector);
 }
 TPM_INLINE TPM_RC xTPMU_PUBLIC_PARMS_Marshal(
     TPMU_PUBLIC_PARMS* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_PUBLIC_PARMS_MarshalUnmarshal(target, buffer, size, TRUE, selector);
+    return TPMU_PUBLIC_PARMS_MarshalUnmarshal(target, buffer, size, TRUE, (TPM_ALG_ID)selector);
 }
 
 TPM_RC
@@ -2908,13 +2908,13 @@ TPM_INLINE TPM_RC xTPMU_SENSITIVE_COMPOSITE_Unmarshal(
     TPMU_SENSITIVE_COMPOSITE* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
     return TPMU_SENSITIVE_COMPOSITE_MarshalUnmarshal(
-        target, buffer, size, FALSE, selector);
+        target, buffer, size, FALSE, (TPM_ALG_ID)selector);
 }
 TPM_INLINE TPM_RC xTPMU_SENSITIVE_COMPOSITE_Marshal(
     TPMU_SENSITIVE_COMPOSITE* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
     return TPMU_SENSITIVE_COMPOSITE_MarshalUnmarshal(
-        target, buffer, size, TRUE, selector);
+        target, buffer, size, TRUE, (TPM_ALG_ID)selector);
 }
 
 TPM_RC
@@ -3077,12 +3077,12 @@ TPM_RC TPMU_NV_PUBLIC_2_Marshal(
 TPM_INLINE TPM_RC xTPMU_NV_PUBLIC_2_Unmarshal(
     TPMU_NV_PUBLIC_2* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_NV_PUBLIC_2_MarshalUnmarshal(target, buffer, size, FALSE, selector);
+    return TPMU_NV_PUBLIC_2_MarshalUnmarshal(target, buffer, size, FALSE, (TPM_HT)selector);
 }
 TPM_INLINE TPM_RC xTPMU_NV_PUBLIC_2_Marshal(
     TPMU_NV_PUBLIC_2* target, BYTE** buffer, INT32* size, UINT32 selector)
 {
-    return TPMU_NV_PUBLIC_2_MarshalUnmarshal(target, buffer, size, TRUE, selector);
+    return TPMU_NV_PUBLIC_2_MarshalUnmarshal(target, buffer, size, TRUE, (TPM_HT)selector);
 }
 
 TPM_RC

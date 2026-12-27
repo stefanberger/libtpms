@@ -959,7 +959,8 @@ TPM_RC FillInCreationData(
         bufferSize = sizeof(outCreation->creationData.parentName.t.name);
         TPM_HANDLE_Marshal(&parentHandle, &buffer, &bufferSize);
         outCreation->creationData.parentName.t.size =
-            sizeof(outCreation->creationData.parentName.t.name) - bufferSize;
+            (UINT16)(sizeof(outCreation->creationData.parentName.t.name)
+                     - bufferSize);
         // For a primary or temporary object, the parent name (a handle) and the
         // parent's QN are the same
         outCreation->creationData.parentQualifiedName =
@@ -986,9 +987,9 @@ TPM_RC FillInCreationData(
     bufferSize = sizeof(creationBuffer);
 
     TPMS_CREATION_DATA_Marshal(&outCreation->creationData, &buffer, &bufferSize);
-    outCreation->size =
-        sizeof(creationBuffer)
-        - bufferSize;  // Compute hash for creation field in public template
+    outCreation->size = (UINT16)(sizeof(creationBuffer) - bufferSize);
+    
+    // Compute hash for creation field in public template
     creationDigest->t.size = CryptoHash_HashStart(&hashState, nameHashAlg);
     CryptoHash_DigestUpdate(&hashState, outCreation->size, creationBuffer);
     CryptoCommon_HashEnd2B(&hashState, &creationDigest->b);
@@ -1274,7 +1275,7 @@ static UINT16 MarshalSensitive(
     {
         TPMT_SENSITIVE_Marshal(sensitive, &buffer, &bufferSize);
     }
-    retVal     = sizeof(TPMT_SENSITIVE) - bufferSize;
+    retVal     = (UINT16)(sizeof(TPMT_SENSITIVE) - bufferSize);
 
     bufferSize = sizeof(UINT16);
     // Marshal the size
@@ -1695,8 +1696,9 @@ TPM_RC SecretToCredential(TPM2B_DIGEST*    secret,      // IN: secret informatio
     bufferSize = sizeof(outIDObject->t.credential) - sizeof(UINT16)
                  - CryptoCommon_HashGetDigestSize(outerHash);
     TPM2B_DIGEST_Marshal(secret, &buffer, &bufferSize);
-    dataSize = sizeof(outIDObject->t.credential) - sizeof(UINT16)
-               - CryptoCommon_HashGetDigestSize(outerHash) - bufferSize;
+    dataSize = (UINT16)(sizeof(outIDObject->t.credential) - sizeof(UINT16)
+                        - CryptoCommon_HashGetDigestSize(outerHash)
+                        - bufferSize);
 
     // Apply outer wrap
     outIDObject->t.size = ProduceOuterWrap(

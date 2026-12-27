@@ -114,7 +114,7 @@ SignAttestInfo(OBJECT*          signKey,         // IN: sign object
     buffer     = attest->t.attestationData;
     bufferSize = sizeof(attest->t.attestationData);
     TPMS_ATTEST_Marshal(certifyInfo, &buffer, &bufferSize);
-    attest->t.size = sizeof(attest->t.attestationData) - bufferSize;
+    attest->t.size = (UINT16)(sizeof(attest->t.attestationData) - bufferSize);
 
     if(signKey == NULL)
     {

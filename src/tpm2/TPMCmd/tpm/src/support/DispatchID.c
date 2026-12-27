@@ -76,9 +76,9 @@ void PopulateDispatchEntry(DispatchEntry*            entry,
             }
         }
     }
-    entry->outParametersCount = dispatchTableSize - entry->inHandlesCount
+    entry->outParametersCount = (UINT8)(dispatchTableSize - entry->inHandlesCount
                                 - entry->inParametersCount - entry->outHandlesCount
-                                - 3;
+                                - 3);
 }
 
 void GetDispatchEntry(DISPATCH_ID id, DispatchEntry* entry)

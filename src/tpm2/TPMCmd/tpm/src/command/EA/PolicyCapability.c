@@ -74,7 +74,7 @@ TPM2_PolicyCapability(PolicyCapability_In* in,   // IN: input parameter list
                 {
                     TPMS_ALG_PROPERTY_Marshal(
                         &propertyUnion.alg, &buffer, &bufferSize);
-                    propertySize = sizeof(propertyData) - bufferSize;
+                    propertySize = (UINT16)(sizeof(propertyData) - bufferSize);
                 }
                 break;
             case TPM_CAP_HANDLES:
@@ -114,7 +114,7 @@ TPM2_PolicyCapability(PolicyCapability_In* in,   // IN: input parameter list
                 {
                     TPM_HANDLE handle = (TPM_HANDLE)in->property;
                     TPM_HANDLE_Marshal(&handle, &buffer, &bufferSize);
-                    propertySize = sizeof(propertyData) - bufferSize;
+                    propertySize = (UINT16)(sizeof(propertyData) - bufferSize);
                 }
                 break;
             }
@@ -124,7 +124,7 @@ TPM2_PolicyCapability(PolicyCapability_In* in,   // IN: input parameter list
                 {
                     TPMA_CC_Marshal(
                         &propertyUnion.commandAttributes, &buffer, &bufferSize);
-                    propertySize = sizeof(propertyData) - bufferSize;
+                    propertySize = (UINT16)(sizeof(propertyData) - bufferSize);
                 }
                 break;
             case TPM_CAP_PP_COMMANDS:
@@ -132,7 +132,7 @@ TPM2_PolicyCapability(PolicyCapability_In* in,   // IN: input parameter list
                 {
                     TPM_CC cc = (TPM_CC)in->property;
                     TPM_CC_Marshal(&cc, &buffer, &bufferSize);
-                    propertySize = sizeof(propertyData) - bufferSize;
+                    propertySize = (UINT16)(sizeof(propertyData) - bufferSize);
                 }
                 break;
             case TPM_CAP_AUDIT_COMMANDS:
@@ -140,7 +140,7 @@ TPM2_PolicyCapability(PolicyCapability_In* in,   // IN: input parameter list
                 {
                     TPM_CC cc = (TPM_CC)in->property;
                     TPM_CC_Marshal(&cc, &buffer, &bufferSize);
-                    propertySize = sizeof(propertyData) - bufferSize;
+                    propertySize = (UINT16)(sizeof(propertyData) - bufferSize);
                 }
                 break;
             // NOTE: TPM_CAP_PCRS can't work for PolicyCapability since CAP_PCRS
@@ -150,7 +150,7 @@ TPM2_PolicyCapability(PolicyCapability_In* in,   // IN: input parameter list
                 {
                     TPMS_TAGGED_PCR_SELECT_Marshal(
                         &propertyUnion.pcrSelect, &buffer, &bufferSize);
-                    propertySize = sizeof(propertyData) - bufferSize;
+                    propertySize = (UINT16)(sizeof(propertyData) - bufferSize);
                 }
                 break;
             case TPM_CAP_TPM_PROPERTIES:
@@ -159,7 +159,7 @@ TPM2_PolicyCapability(PolicyCapability_In* in,   // IN: input parameter list
                 {
                     TPMS_TAGGED_PROPERTY_Marshal(
                         &propertyUnion.tpmProperty, &buffer, &bufferSize);
-                    propertySize = sizeof(propertyData) - bufferSize;
+                    propertySize = (UINT16)(sizeof(propertyData) - bufferSize);
                 }
                 break;
 #  if ALG_ECC
@@ -169,7 +169,7 @@ TPM2_PolicyCapability(PolicyCapability_In* in,   // IN: input parameter list
                 if(CryptoEcc_CapGetOneECCCurve(curve))
                 {
                     TPM_ECC_CURVE_Marshal(&curve, &buffer, &bufferSize);
-                    propertySize = sizeof(propertyData) - bufferSize;
+                    propertySize = (UINT16)(sizeof(propertyData) - bufferSize);
                 }
                 break;
             }
@@ -182,7 +182,7 @@ TPM2_PolicyCapability(PolicyCapability_In* in,   // IN: input parameter list
                 {
                     TPMS_TAGGED_POLICY_Marshal(
                         &propertyUnion.policy, &buffer, &bufferSize);
-                    propertySize = sizeof(propertyData) - bufferSize;
+                    propertySize = (UINT16)(sizeof(propertyData) - bufferSize);
                 }
                 break;
 #  ifndef __ACT_DISABLED		// libtpms: added
@@ -194,7 +194,7 @@ TPM2_PolicyCapability(PolicyCapability_In* in,   // IN: input parameter list
                 if(ActGetOneCapability((TPM_HANDLE)in->property, &propertyUnion.act))
                 {
                     TPMS_ACT_DATA_Marshal(&propertyUnion.act, &buffer, &bufferSize);
-                    propertySize = sizeof(propertyData) - bufferSize;
+                    propertySize = (UINT16)(sizeof(propertyData) - bufferSize);
                 }
                 break;
 #  endif  // ACT_SUPPORT

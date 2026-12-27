@@ -2913,7 +2913,7 @@ TPM2B_SET_CAPABILITY_DATA_MarshalUnmarshal(
         // We know that the buffer is at least 2 bytes long (because we didn't
         // bail out after marshalling the placeholder before).
         INT32 sizeForSize = 2;
-        placeholderSize   = startSize - *size;
+        placeholderSize   = (UINT16)(startSize - *size);
         RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
             &placeholderSize, &startBuffer, &sizeForSize, TRUE));
     }
@@ -3604,7 +3604,7 @@ TPM2B_SENSITIVE_CREATE_MarshalUnmarshal(
         // We know that the buffer is at least 2 bytes long (because we didn't
         // bail out after marshalling the placeholder before).
         INT32 sizeForSize = 2;
-        placeholderSize   = startSize - *size;
+        placeholderSize   = (UINT16)(startSize - *size);
         RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
             &placeholderSize, &startBuffer, &sizeForSize, TRUE));
     }
@@ -4311,7 +4311,7 @@ TPM2B_ECC_POINT_MarshalUnmarshal(
         // We know that the buffer is at least 2 bytes long (because we didn't
         // bail out after marshalling the placeholder before).
         INT32 sizeForSize = 2;
-        placeholderSize   = startSize - *size;
+        placeholderSize   = (UINT16)(startSize - *size);
         RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
             &placeholderSize, &startBuffer, &sizeForSize, TRUE));
     }
@@ -5020,7 +5020,7 @@ TPM2B_PUBLIC_Plus_MarshalUnmarshal(
         // We know that the buffer is at least 2 bytes long (because we didn't
         // bail out after marshalling the placeholder before).
         INT32 sizeForSize = 2;
-        placeholderSize   = startSize - *size;
+        placeholderSize   = (UINT16)(startSize - *size);
         RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
             &placeholderSize, &startBuffer, &sizeForSize, TRUE));
     }
@@ -5068,7 +5068,7 @@ TPM2B_PUBLIC_MarshalUnmarshal(
         // We know that the buffer is at least 2 bytes long (because we didn't
         // bail out after marshalling the placeholder before).
         INT32 sizeForSize = 2;
-        placeholderSize   = startSize - *size;
+        placeholderSize   = (UINT16)(startSize - *size);
         RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
             &placeholderSize, &startBuffer, &sizeForSize, TRUE));
     }
@@ -5182,7 +5182,7 @@ TPM2B_SENSITIVE_MarshalUnmarshal(
         // We know that the buffer is at least 2 bytes long (because we didn't
         // bail out after marshalling the placeholder before).
         INT32 sizeForSize = 2;
-        placeholderSize   = startSize - *size;
+        placeholderSize   = (UINT16)(startSize - *size);
         RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
             &placeholderSize, &startBuffer, &sizeForSize, TRUE));
     }
@@ -5320,7 +5320,7 @@ TPM2B_NV_PUBLIC_MarshalUnmarshal(
         // We know that the buffer is at least 2 bytes long (because we didn't
         // bail out after marshalling the placeholder before).
         INT32 sizeForSize = 2;
-        placeholderSize   = startSize - *size;
+        placeholderSize   = (UINT16)(startSize - *size);
         RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
             &placeholderSize, &startBuffer, &sizeForSize, TRUE));
     }
@@ -5436,7 +5436,7 @@ TPM2B_NV_PUBLIC_2_MarshalUnmarshal(
         // We know that the buffer is at least 2 bytes long (because we didn't
         // bail out after marshalling the placeholder before).
         INT32 sizeForSize = 2;
-        placeholderSize   = startSize - *size;
+        placeholderSize   = (UINT16)(startSize - *size);
         RETURN_IF_NOT_SUCCESS(UINT16_MarshalUnmarshal(
             &placeholderSize, &startBuffer, &sizeForSize, TRUE));
     }
@@ -5565,7 +5565,7 @@ TPM_RC TPM2B_CREATION_DATA_MarshalUnmarshal(
     // We know that the buffer is at least 2 bytes long (because we didn't
     // bail out after marshalling the placeholder before).
     INT32 sizeForSize = 2;
-    placeholderSize   = startSize - *size;
+    placeholderSize   = (UINT16)(startSize - *size);
     RETURN_IF_NOT_SUCCESS(
         UINT16_MarshalUnmarshal(&placeholderSize, &startBuffer, &sizeForSize, TRUE));
 
