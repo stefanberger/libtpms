@@ -6,10 +6,11 @@
 #ifndef SIMULATOR_PRIVATE_H
 #define SIMULATOR_PRIVATE_H
 
+// Included first to avoid multiply defined symbols
+#include "simulator_sysheaders.h"
+
 //** Includes, Locals, Defines and Function Prototypes
 #include <tpm_public/tpm_public.h>
-
-#include "simulator_sysheaders.h"
 
 // TODO_RENAME_INC_FOLDER:prototypes refers to the platform library
 #include <prototypes/platform_public_interface.h>
