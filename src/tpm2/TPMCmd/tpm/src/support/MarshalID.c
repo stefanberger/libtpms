@@ -4,7 +4,6 @@
 #include "private/MarshalID.h"
 #include "private/DispatchID.h" // libtpms added
 
-
 TPM_RC MarshalUnmarshalByID(
     void* target, BYTE** buffer, INT32* size, BOOL marshal, MARSHAL_ID id)
 {
@@ -17,6 +16,7 @@ TPM_RC MarshalUnmarshalByID(
     switch(id)
     {
         MARSHAL_ID_VALUES
+        case MARSHAL_ID_DISPATCH_TABLE_SEPARATOR:
         default:
             TPM_DEBUG_PRINTF("MarshalUnmarshalByID was given unsupported MARSHAL_ID "
                              "value %d\n",
