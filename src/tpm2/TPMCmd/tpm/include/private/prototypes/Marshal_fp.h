@@ -2117,13 +2117,13 @@ TPM_INLINE TPM_RC TPMS_SIG_SCHEME_EDDSA_Marshal(
 {
     return TPMS_SCHEME_HASH_Marshal(target, buffer, size);
 }
-TPM_INLINE TPM_RC TPMS_SIG_SCHEME_EDDSA_PH_Unmarshal(
-    TPMS_SIG_SCHEME_EDDSA_PH* target, BYTE** buffer, INT32* size)
+TPM_INLINE TPM_RC TPMS_SIG_SCHEME_HASH_EDDSA_Unmarshal(
+    TPMS_SIG_SCHEME_HASH_EDDSA* target, BYTE** buffer, INT32* size)
 {
     return TPMS_SCHEME_HASH_Unmarshal(target, buffer, size);
 }
-TPM_INLINE TPM_RC TPMS_SIG_SCHEME_EDDSA_PH_Marshal(
-    TPMS_SIG_SCHEME_EDDSA_PH* target, BYTE** buffer, INT32* size)
+TPM_INLINE TPM_RC TPMS_SIG_SCHEME_HASH_EDDSA_Marshal(
+    TPMS_SIG_SCHEME_HASH_EDDSA* target, BYTE** buffer, INT32* size)
 {
     return TPMS_SCHEME_HASH_Marshal(target, buffer, size);
 }
