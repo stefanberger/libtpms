@@ -12,9 +12,12 @@
 //      TPM_RC_VALUE                invalid new clock
 
 TPM_RC
-TPM2_ClockSet(ClockSet_In* in,  // IN: input parameter list
-              ClockSet_Out*)    // OUT: Empty
+TPM2_ClockSet(ClockSet_In* in,    // IN: input parameter list
+              ClockSet_Out* out)  // OUT: Empty
 {
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
+    
     // Input Validation
     // new time can not be bigger than 0xFFFF000000000000 or smaller than
     // current clock

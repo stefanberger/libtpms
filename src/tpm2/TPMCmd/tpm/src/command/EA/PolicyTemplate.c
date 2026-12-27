@@ -15,12 +15,15 @@
 //                              by the hash algorithm associated with
 //                              'policySession'
 TPM_RC
-TPM2_PolicyTemplate(PolicyTemplate_In* in,  // IN: input parameter list
-                    PolicyTemplate_Out*)    // OUT: Empty
+TPM2_PolicyTemplate(PolicyTemplate_In* in,    // IN: input parameter list
+                    PolicyTemplate_Out* out)  // OUT: Empty
 {
     SESSION*   session;
     TPM_CC     commandCode = TPM_CC_PolicyTemplate;
     HASH_STATE hashState;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

@@ -24,12 +24,15 @@
 //                                      beyond the limits of the Index
 //
 TPM_RC
-TPM2_NV_Write(NV_Write_In* in,  // IN: input parameter list
-              NV_Write_Out*)    // OUT: Empty
+TPM2_NV_Write(NV_Write_In* in,    // IN: input parameter list
+              NV_Write_Out* out)  // OUT: Empty
 {
     NV_INDEX* nvIndex    = NvGetIndexInfo(in->nvIndex, NULL);
     TPMA_NV   attributes = nvIndex->publicArea.attributes;
     TPM_RC    result;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

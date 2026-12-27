@@ -17,11 +17,14 @@
 //                                      created by the platform
 //
 TPM_RC
-TPM2_NV_UndefineSpace(NV_UndefineSpace_In* in,  // IN: input parameter list
-                      NV_UndefineSpace_Out*)    // OUT: Empty
+TPM2_NV_UndefineSpace(NV_UndefineSpace_In* in,    // IN: input parameter list
+                      NV_UndefineSpace_Out* out)  // OUT: Empty
 {
     NV_REF    locator;
     NV_INDEX* nvIndex = NvGetIndexInfo(in->nvIndex, &locator);
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
     // This command can't be used to delete an index with TPMA_NV_POLICY_DELETE SET

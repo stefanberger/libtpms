@@ -18,8 +18,8 @@
 //      TPM_RC_SIZE             'timeout' or 'cpHash' has invalid size for the
 //      TPM_RC_TICKET           'ticket' is not valid
 TPM_RC
-TPM2_PolicyTicket(PolicyTicket_In* in,  // IN: input parameter list
-                  PolicyTicket_Out*)    // OUT: Empty
+TPM2_PolicyTicket(PolicyTicket_In* in,    // IN: input parameter list
+                  PolicyTicket_Out* out)  // OUT: Empty
 {
     TPM_RC       result;
     SESSION*     session;
@@ -27,6 +27,9 @@ TPM2_PolicyTicket(PolicyTicket_In* in,  // IN: input parameter list
     TPMT_TK_AUTH ticketToCompare;
     TPM_CC       commandCode = TPM_CC_PolicySecret;
     BOOL         expiresOnReset;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

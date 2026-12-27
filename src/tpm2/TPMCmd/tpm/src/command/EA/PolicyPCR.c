@@ -16,8 +16,8 @@
 //      TPM_RC_PCR_CHANGED    a previous TPM2_PolicyPCR() set
 //                            pcrCounter and it has changed
 TPM_RC
-TPM2_PolicyPCR(PolicyPCR_In* in,  // IN: input parameter list
-               PolicyPCR_Out*)    // OUT: Empty
+TPM2_PolicyPCR(PolicyPCR_In* in,    // IN: input parameter list
+               PolicyPCR_Out* out)  // OUT: Empty
 {
     SESSION*     session;
     TPM2B_DIGEST pcrDigest;
@@ -27,6 +27,9 @@ TPM2_PolicyPCR(PolicyPCR_In* in,  // IN: input parameter list
     INT32        bufferSize;
     TPM_CC       commandCode = TPM_CC_PolicyPCR;
     HASH_STATE   hashState;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

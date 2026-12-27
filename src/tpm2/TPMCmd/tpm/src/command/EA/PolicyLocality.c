@@ -10,8 +10,8 @@
 //                            'locality' have been disabled
 //                            by previous TPM2_PolicyLocality() calls.
 TPM_RC
-TPM2_PolicyLocality(PolicyLocality_In* in,  // IN: input parameter list
-                    PolicyLocality_Out*)    // OUT: Empty
+TPM2_PolicyLocality(PolicyLocality_In* in,    // IN: input parameter list
+                    PolicyLocality_Out* out)  // OUT: Empty
 {
     SESSION*   session;
     BYTE       marshalBuffer[sizeof(TPMA_LOCALITY)];
@@ -22,6 +22,9 @@ TPM2_PolicyLocality(PolicyLocality_In* in,  // IN: input parameter list
     BYTE*      buffer;
     TPM_CC     commandCode = TPM_CC_PolicyLocality;
     HASH_STATE hashState;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

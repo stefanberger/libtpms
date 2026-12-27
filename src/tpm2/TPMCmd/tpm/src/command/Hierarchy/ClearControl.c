@@ -11,11 +11,14 @@
 //  Return Type: TPM_RC
 //      TPM_RC_AUTH_FAIL            authorization is not properly given
 TPM_RC
-TPM2_ClearControl(ClearControl_In* in,  // IN: input parameter list
-                  ClearControl_Out*)    // OUT: Empty
+TPM2_ClearControl(ClearControl_In* in,    // IN: input parameter list
+                  ClearControl_Out* out)  // OUT: Empty
 {
     // The command needs NV update.
     RETURN_IF_NV_IS_NOT_AVAILABLE;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

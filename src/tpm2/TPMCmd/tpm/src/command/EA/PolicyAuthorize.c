@@ -17,8 +17,8 @@
 //                          match 'approvedPolicy'; or 'checkTicket' doesn't match
 //                          the provided values
 TPM_RC
-TPM2_PolicyAuthorize(PolicyAuthorize_In* in,  // IN: input parameter list
-                     PolicyAuthorize_Out*)    // OUT: Empty
+TPM2_PolicyAuthorize(PolicyAuthorize_In* in,   // IN: input parameter list
+                     PolicyAuthorize_Out* out) // OUT: Empty
 {
     TPM_RC           result = TPM_RC_SUCCESS;
     SESSION*         session;
@@ -27,6 +27,9 @@ TPM2_PolicyAuthorize(PolicyAuthorize_In* in,  // IN: input parameter list
     TPMT_TK_VERIFIED ticket;
     TPM_ALG_ID       hashAlg;
     UINT16           digestSize;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

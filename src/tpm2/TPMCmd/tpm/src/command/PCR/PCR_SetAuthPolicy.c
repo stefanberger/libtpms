@@ -14,10 +14,13 @@
 //      TPM_RC_VALUE                PCR referenced by 'pcrNum' is not a member
 //                                  of a PCR policy group
 TPM_RC
-TPM2_PCR_SetAuthPolicy(PCR_SetAuthPolicy_In* in,  // IN: input parameter list
-                       PCR_SetAuthPolicy_Out*)    // OUT: Empty
+TPM2_PCR_SetAuthPolicy(PCR_SetAuthPolicy_In* in,    // IN: input parameter list
+                       PCR_SetAuthPolicy_Out* out)  // OUT: Empty
 {
     UINT32 groupIndex;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // The command needs NV update.  Check if NV is available.
     // A TPM_RC_NV_UNAVAILABLE or TPM_RC_NV_RATE error may be returned at

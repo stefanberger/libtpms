@@ -12,10 +12,14 @@
 //      TPM_RC_VALUE                PCR referenced by 'pcrHandle' is not a member
 //                                  of a PCR authorization group
 TPM_RC
-TPM2_PCR_SetAuthValue(PCR_SetAuthValue_In* in,  // IN: input parameter list
-                      PCR_SetAuthValue_Out*)    // OUT: Empty
+TPM2_PCR_SetAuthValue(PCR_SetAuthValue_In* in,    // IN: input parameter list
+                      PCR_SetAuthValue_Out* out)  // OUT: Empty
 {
     UINT32 groupIndex;
+    
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
+
     // Input Validation:
 
     // If PCR does not belong to an auth group, return TPM_RC_VALUE

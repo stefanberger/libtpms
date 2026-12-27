@@ -10,10 +10,13 @@
 // Physical Presence in addition to platformAuth/platformPolicy.
 */
 TPM_RC
-TPM2_PP_Commands(PP_Commands_In* in,  // IN: input parameter list
-                 PP_Commands_Out*)    // OUT: Empty
+TPM2_PP_Commands(PP_Commands_In* in,    // IN: input parameter list
+                 PP_Commands_Out* out)  // OUT: Empty
 {
     UINT32 i;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // The command needs NV update.  Check if NV is available.
     // A TPM_RC_NV_UNAVAILABLE or TPM_RC_NV_RATE error may be returned at

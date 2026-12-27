@@ -12,12 +12,15 @@
 // object
 */
 TPM_RC
-TPM2_PolicyAuthValue(PolicyAuthValue_In* in,  // IN: input parameter list
-                     PolicyAuthValue_Out*)    // OUT: Empty
+TPM2_PolicyAuthValue(PolicyAuthValue_In* in,   // IN: input parameter list
+                     PolicyAuthValue_Out* out) // OUT: Empty
 {
     SESSION*   session;
     TPM_CC     commandCode = TPM_CC_PolicyAuthValue;
     HASH_STATE hashState;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Internal Data Update
 

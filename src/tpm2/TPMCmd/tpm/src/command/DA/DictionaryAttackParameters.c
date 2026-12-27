@@ -11,11 +11,14 @@
 TPM_RC
 TPM2_DictionaryAttackParameters(
     DictionaryAttackParameters_In* in,  // IN: input parameter list
-    DictionaryAttackParameters_Out*     // OUT: Empty
+    DictionaryAttackParameters_Out* out // OUT: Empty
 )
 {
     // The command needs NV update.
     RETURN_IF_NV_IS_NOT_AVAILABLE;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Internal Data Update
 

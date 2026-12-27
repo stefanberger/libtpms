@@ -18,12 +18,16 @@
 //                                  shutdown sequence
 
 TPM_RC
-TPM2_Startup(Startup_In* in,  // IN: input parameter list
-             Startup_Out*)    // OUT: Empty
+TPM2_Startup(Startup_In* in,    // IN: input parameter list
+             Startup_Out* out)  // OUT: Empty
 {
     STARTUP_TYPE startup;
     BYTE         locality = _plat__LocalityGet();
     BOOL         OK       = TRUE;
+    
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
+
     //
     // The command needs NV update.
     RETURN_IF_NV_IS_NOT_AVAILABLE;

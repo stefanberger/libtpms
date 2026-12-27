@@ -9,11 +9,12 @@
 // TestParms
 */
 TPM_RC
-TPM2_TestParms(TestParms_In* in,  // IN: input parameter list
-               TestParms_Out*)    // OUT: Empty
+TPM2_TestParms(TestParms_In* in,   // IN: input parameter list
+               TestParms_Out* out) // OUT: Empty
 {
-    // Input parameter is not reference in command action
+    // Neither parameter is referenced in command action
     NOT_REFERENCED(in);
+    NOT_REFERENCED(out);
 
     // The parameters are tested at unmarshal process.  We do nothing in command
     // action

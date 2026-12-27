@@ -12,11 +12,15 @@
 //      TPM_RC_LOCALITY             current command locality is not allowed to
 //                                  reset the PCR referenced by 'pcrHandle'
 TPM_RC
-TPM2_PCR_Reset(PCR_Reset_In* in,  // IN: input parameter list
-               PCR_Reset_Out*)    // OUT: Empty
+TPM2_PCR_Reset(PCR_Reset_In* in,    // IN: input parameter list
+               PCR_Reset_Out* out)  // OUT: Empty
 {
+    
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
+ 
     // Input Validation
-
+    
     // Check if the reset operation is allowed by the current command locality
     if(!PCRIsResetAllowed(in->pcrHandle))
         return TPM_RC_LOCALITY;

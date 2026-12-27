@@ -29,9 +29,12 @@
 //      TPM_RC_SIZE         'operandB' is larger than the size of the capability
 //                          data minus 'offset'.
 TPM_RC
-TPM2_PolicyCapability(PolicyCapability_In* in,  // IN: input parameter list
-                      PolicyCapability_Out*)    // OUT: Empty
+TPM2_PolicyCapability(PolicyCapability_In* in,   // IN: input parameter list
+                      PolicyCapability_Out* out) // OUT: Empty
 {
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
+
     union
     {
         TPMS_ALG_PROPERTY      alg;

@@ -13,11 +13,14 @@
 //                                      size of the Name algorithm for the Index
 //                                      referenced by 'nvIndex'
 TPM_RC
-TPM2_NV_ChangeAuth(NV_ChangeAuth_In* in,  // IN: input parameter list
-                   NV_ChangeAuth_Out*)    // OUT: Empty
+TPM2_NV_ChangeAuth(NV_ChangeAuth_In* in,    // IN: input parameter list
+                   NV_ChangeAuth_Out* out)  // OUT: Empty
 {
     NV_REF    locator;
     NV_INDEX* nvIndex = NvGetIndexInfo(in->nvIndex, &locator);
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

@@ -11,11 +11,14 @@
 //  Return Type: TPM_RC
 //      TPM_RC_HANDLE      'flushHandle' does not reference a loaded object or session
 TPM_RC
-TPM2_FlushContext(FlushContext_In* in,  // IN: input parameter list
-                  FlushContext_Out*)    // OUT: Empty
+TPM2_FlushContext(FlushContext_In* in,    // IN: input parameter list
+                  FlushContext_Out* out)  // OUT: Empty
 {
-    // Internal Data Update
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
+    // Internal Data Update
+    
     // Call object or session specific routine to flush
     switch(HandleGetType(in->flushHandle))
     {

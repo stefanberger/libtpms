@@ -9,9 +9,12 @@
 // add entropy to the RNG state
 */
 TPM_RC
-TPM2_StirRandom(StirRandom_In* in,  // IN: input parameter list
-                StirRandom_Out*)    // OUT: Empty
+TPM2_StirRandom(StirRandom_In* in,    // IN: input parameter list
+                StirRandom_Out* out)  // OUT: Empty
 {
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
+    
     // Internal Data Update
     CryptoRand_Stir(in->inData.t.size, in->inData.t.buffer);
 

@@ -13,12 +13,15 @@
 //                          a different value
 
 TPM_RC
-TPM2_PolicyCommandCode(PolicyCommandCode_In* in,  // IN: input parameter list
-                       PolicyCommandCode_Out*)    // OUT: Empty
+TPM2_PolicyCommandCode(PolicyCommandCode_In* in,    // IN: input parameter list
+                       PolicyCommandCode_Out* out)  // OUT: Empty
 {
     SESSION*   session;
     TPM_CC     commandCode = TPM_CC_PolicyCommandCode;
     HASH_STATE hashState;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input validation
 

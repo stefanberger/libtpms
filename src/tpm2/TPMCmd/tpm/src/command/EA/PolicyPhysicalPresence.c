@@ -11,12 +11,15 @@
 */
 TPM_RC
 TPM2_PolicyPhysicalPresence(
-    PolicyPhysicalPresence_In* in,  // IN: input parameter list
-    PolicyPhysicalPresence_Out*)    // OUT: Empty
+    PolicyPhysicalPresence_In* in,    // IN: input parameter list
+    PolicyPhysicalPresence_Out* out)  // OUT: Empty
 {
     SESSION*   session;
     TPM_CC     commandCode = TPM_CC_PolicyPhysicalPresence;
     HASH_STATE hashState;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Internal Data Update
 

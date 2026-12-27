@@ -14,10 +14,13 @@
 //                          for the TPM_CAP_HANDLES 'capability' value
 //      TPM_RC_VALUE        invalid 'capability'
 TPM_RC
-TPM2_SetCapability(SetCapability_In* in, // IN: input parameter list
-                   SetCapability_Out*)   // OUT: Empty
+TPM2_SetCapability(SetCapability_In* in,   // IN: input parameter list
+                   SetCapability_Out* out) // OUT: Empty
 {
+    // Neither parameter is referenced in command action
     NOT_REFERENCED(in);
+    NOT_REFERENCED(out);
+
     // This reference implementation does not implement any settable capabilities.
     return TPM_RCS_VALUE + SetCapability_setCapabilityData;
 }
