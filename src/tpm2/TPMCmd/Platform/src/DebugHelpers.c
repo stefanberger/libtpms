@@ -97,13 +97,14 @@ LIB_EXPORT void _plat_debug_print(const char* str)
 
 LIB_EXPORT void _plat_debug_print_buffer(const void* buf, const size_t size)
 {
+    const UINT8* bytes = (const UINT8*)buf;
     for(size_t i = 0; i < size; i++)
     {
         if(i != 0 && i % 16 == 0)
         {
             printf("\n");
         }
-        printf("%02x", *(UINT8*)(buf + i));
+        printf("%02x", bytes[i]);
     }
     printf("\n");
 }
