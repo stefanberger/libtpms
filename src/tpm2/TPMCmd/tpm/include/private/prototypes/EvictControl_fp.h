@@ -15,9 +15,7 @@ typedef struct
     TPMI_DH_PERSISTENT persistentHandle;
 } EvictControl_In;
 
-typedef struct
-{
-} EvictControl_Out;
+typedef TPMS_EMPTY EvictControl_Out;
 
 // Response code modifiers
 #    define RC_EvictControl_auth             (TPM_RC_H + TPM_RC_1)

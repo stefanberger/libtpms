@@ -14,9 +14,7 @@ typedef struct
     TPMI_YES_NO      state;
 } ReadOnlyControl_In;
 
-typedef struct
-{
-} ReadOnlyControl_Out;
+typedef TPMS_EMPTY ReadOnlyControl_Out;
 
 // Response code modifiers
 #    define ReadOnlyControl_authHandle (TPM_RC_H + TPM_RC_1)

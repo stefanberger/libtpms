@@ -14,9 +14,7 @@ typedef struct
     TPMI_RH_NV_DEFINED_INDEX nvIndex;
 } NV_UndefineSpace_In;
 
-typedef struct
-{
-} NV_UndefineSpace_Out;
+typedef TPMS_EMPTY NV_UndefineSpace_Out;
 
 // Response code modifiers
 #    define RC_NV_UndefineSpace_authHandle (TPM_RC_H + TPM_RC_1)

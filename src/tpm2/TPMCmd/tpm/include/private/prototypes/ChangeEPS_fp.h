@@ -13,9 +13,7 @@ typedef struct
     TPMI_RH_PLATFORM authHandle;
 } ChangeEPS_In;
 
-typedef struct
-{
-} ChangeEPS_Out;
+typedef TPMS_EMPTY ChangeEPS_Out;
 
 // Response code modifiers
 #    define RC_ChangeEPS_authHandle (TPM_RC_H + TPM_RC_1)

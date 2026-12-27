@@ -13,9 +13,7 @@ typedef struct
     TPMI_SH_POLICY sessionHandle;
 } PolicyRestart_In;
 
-typedef struct
-{
-} PolicyRestart_Out;
+typedef TPMS_EMPTY PolicyRestart_Out;
 
 // Response code modifiers
 #    define RC_PolicyRestart_sessionHandle (TPM_RC_H + TPM_RC_1)

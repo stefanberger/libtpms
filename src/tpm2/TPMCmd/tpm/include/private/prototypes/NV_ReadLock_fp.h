@@ -14,9 +14,7 @@ typedef struct
     TPMI_RH_NV_INDEX nvIndex;
 } NV_ReadLock_In;
 
-typedef struct
-{
-} NV_ReadLock_Out;
+typedef TPMS_EMPTY NV_ReadLock_Out;
 
 // Response code modifiers
 #    define RC_NV_ReadLock_authHandle (TPM_RC_H + TPM_RC_1)

@@ -13,9 +13,7 @@ typedef struct
     TPMI_SH_POLICY policySession;
 } PolicyAuthValue_In;
 
-typedef struct
-{
-} PolicyAuthValue_Out;
+typedef TPMS_EMPTY PolicyAuthValue_Out;
 
 // Response code modifiers
 #    define RC_PolicyAuthValue_policySession (TPM_RC_H + TPM_RC_1)

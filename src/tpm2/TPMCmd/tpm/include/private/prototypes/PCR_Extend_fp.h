@@ -14,9 +14,7 @@ typedef struct
     TPML_DIGEST_VALUES digests;
 } PCR_Extend_In;
 
-typedef struct
-{
-} PCR_Extend_Out;
+typedef TPMS_EMPTY PCR_Extend_Out;
 
 // Response code modifiers
 #    define RC_PCR_Extend_pcrHandle (TPM_RC_H + TPM_RC_1)

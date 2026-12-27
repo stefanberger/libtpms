@@ -15,9 +15,7 @@ typedef struct
     UINT64           bits;
 } NV_SetBits_In;
 
-typedef struct
-{
-} NV_SetBits_Out;
+typedef TPMS_EMPTY NV_SetBits_Out;
 
 // Response code modifiers
 #    define RC_NV_SetBits_authHandle (TPM_RC_H + TPM_RC_1)

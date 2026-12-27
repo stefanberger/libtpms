@@ -14,9 +14,7 @@ typedef struct
     TPM2B_AUTH       newAuth;
 } NV_ChangeAuth_In;
 
-typedef struct
-{
-} NV_ChangeAuth_Out;
+typedef TPMS_EMPTY NV_ChangeAuth_Out;
 
 // Response code modifiers
 #    define RC_NV_ChangeAuth_nvIndex (TPM_RC_H + TPM_RC_1)

@@ -12,9 +12,7 @@ typedef struct
     TPM_SU startupType;
 } Startup_In;
 
-typedef struct
-{
-} Startup_Out;
+typedef TPMS_EMPTY Startup_Out;
 
 // Response code modifiers
 #    define RC_Startup_startupType (TPM_RC_P + TPM_RC_1)

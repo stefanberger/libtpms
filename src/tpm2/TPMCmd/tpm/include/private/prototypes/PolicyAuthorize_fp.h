@@ -17,9 +17,7 @@ typedef struct
     TPMT_TK_VERIFIED checkTicket;
 } PolicyAuthorize_In;
 
-typedef struct
-{
-} PolicyAuthorize_Out;
+typedef TPMS_EMPTY PolicyAuthorize_Out;
 
 // Response code modifiers
 #    define RC_PolicyAuthorize_policySession  (TPM_RC_H + TPM_RC_1)

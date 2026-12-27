@@ -15,9 +15,7 @@ typedef struct
     TPMI_YES_NO            state;
 } HierarchyControl_In;
 
-typedef struct
-{
-} HierarchyControl_Out;
+typedef TPMS_EMPTY HierarchyControl_Out;
 
 // Response code modifiers
 #    define RC_HierarchyControl_authHandle (TPM_RC_H + TPM_RC_1)

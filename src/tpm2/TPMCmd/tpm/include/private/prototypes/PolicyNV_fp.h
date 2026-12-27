@@ -18,9 +18,7 @@ typedef struct
     TPM_EO           operation;
 } PolicyNV_In;
 
-typedef struct
-{
-} PolicyNV_Out;
+typedef TPMS_EMPTY PolicyNV_Out;
 
 // Response code modifiers
 #    define RC_PolicyNV_authHandle    (TPM_RC_H + TPM_RC_1)

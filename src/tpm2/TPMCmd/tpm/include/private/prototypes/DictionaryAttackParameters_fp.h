@@ -16,9 +16,7 @@ typedef struct
     UINT32          lockoutRecovery;
 } DictionaryAttackParameters_In;
 
-typedef struct
-{
-} DictionaryAttackParameters_Out;
+typedef TPMS_EMPTY DictionaryAttackParameters_Out;
 
 // Response code modifiers
 #    define RC_DictionaryAttackParameters_lockHandle      (TPM_RC_H + TPM_RC_1)

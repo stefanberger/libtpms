@@ -13,9 +13,7 @@ typedef struct
     TPMI_DH_PCR pcrHandle;
 } PCR_Reset_In;
 
-typedef struct
-{
-} PCR_Reset_Out;
+typedef TPMS_EMPTY PCR_Reset_Out;
 
 // Response code modifiers
 #    define RC_PCR_Reset_pcrHandle (TPM_RC_H + TPM_RC_1)

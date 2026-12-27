@@ -14,9 +14,7 @@ typedef struct
     UINT64            newTime;
 } ClockSet_In;
 
-typedef struct
-{
-} ClockSet_Out;
+typedef TPMS_EMPTY ClockSet_Out;
 
 // Response code modifiers
 #    define RC_ClockSet_auth    (TPM_RC_H + TPM_RC_1)

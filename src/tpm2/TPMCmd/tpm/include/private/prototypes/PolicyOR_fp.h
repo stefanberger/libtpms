@@ -14,9 +14,7 @@ typedef struct
     TPML_DIGEST    pHashList;
 } PolicyOR_In;
 
-typedef struct
-{
-} PolicyOR_Out;
+typedef TPMS_EMPTY PolicyOR_Out;
 
 // Response code modifiers
 #    define RC_PolicyOR_policySession (TPM_RC_H + TPM_RC_1)

@@ -16,9 +16,7 @@ typedef struct
     TPM_EO         operation;
 } PolicyCounterTimer_In;
 
-typedef struct
-{
-} PolicyCounterTimer_Out;
+typedef TPMS_EMPTY PolicyCounterTimer_Out;
 
 // Response code modifiers
 #    define RC_PolicyCounterTimer_policySession (TPM_RC_H + TPM_RC_1)

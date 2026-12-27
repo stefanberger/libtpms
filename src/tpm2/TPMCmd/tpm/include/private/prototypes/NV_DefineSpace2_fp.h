@@ -15,9 +15,7 @@ typedef struct
     TPM2B_NV_PUBLIC_2 publicInfo;
 } NV_DefineSpace2_In;
 
-typedef struct
-{
-} NV_DefineSpace2_Out;
+typedef TPMS_EMPTY NV_DefineSpace2_Out;
 
 // Response code modifiers
 #    define RC_NV_DefineSpace2_authHandle (TPM_RC_H + TPM_RC_1)

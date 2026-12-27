@@ -13,9 +13,7 @@ typedef struct
     TPMI_SH_POLICY policySession;
 } PolicyPhysicalPresence_In;
 
-typedef struct
-{
-} PolicyPhysicalPresence_Out;
+typedef TPMS_EMPTY PolicyPhysicalPresence_Out;
 
 // Response code modifiers
 #    define RC_PolicyPhysicalPresence_policySession (TPM_RC_H + TPM_RC_1)

@@ -14,9 +14,7 @@ typedef struct
     UINT32           algorithmSet;
 } SetAlgorithmSet_In;
 
-typedef struct
-{
-} SetAlgorithmSet_Out;
+typedef TPMS_EMPTY SetAlgorithmSet_Out;
 
 // Response code modifiers
 #    define RC_SetAlgorithmSet_authHandle   (TPM_RC_H + TPM_RC_1)

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
+
 #if CC_PolicyTransportSPDM  // Command must be enabled
 
 #  ifndef _TPM_INCLUDE_PRIVATE_PROTOTYPES_POLICYTRANSPORTSPDM_FP_H_
@@ -14,9 +15,7 @@ typedef struct
     TPM2B_NAME     tpmKeyName;
 } PolicyTransportSPDM_In;
 
-typedef struct
-{
-} PolicyTransportSPDM_Out;
+typedef TPMS_EMPTY PolicyTransportSPDM_Out;
 
 // Response code modifiers
 #    define RC_PolicyTransportSPDM_policySession (TPM_RC_H + TPM_RC_1)

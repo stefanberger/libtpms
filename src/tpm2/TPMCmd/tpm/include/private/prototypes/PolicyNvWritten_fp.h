@@ -14,9 +14,7 @@ typedef struct
     TPMI_YES_NO    writtenSet;
 } PolicyNvWritten_In;
 
-typedef struct
-{
-} PolicyNvWritten_Out;
+typedef TPMS_EMPTY PolicyNvWritten_Out;
 
 // Response code modifiers
 #    define RC_PolicyNvWritten_policySession (TPM_RC_H + TPM_RC_1)

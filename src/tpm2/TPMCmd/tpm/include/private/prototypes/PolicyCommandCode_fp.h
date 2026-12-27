@@ -14,9 +14,7 @@ typedef struct
     TPM_CC         code;
 } PolicyCommandCode_In;
 
-typedef struct
-{
-} PolicyCommandCode_Out;
+typedef TPMS_EMPTY PolicyCommandCode_Out;
 
 // Response code modifiers
 #    define RC_PolicyCommandCode_policySession (TPM_RC_H + TPM_RC_1)

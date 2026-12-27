@@ -15,9 +15,7 @@ typedef struct
     TPML_CC          clearList;
 } PP_Commands_In;
 
-typedef struct
-{
-} PP_Commands_Out;
+typedef TPMS_EMPTY PP_Commands_Out;
 
 // Response code modifiers
 #    define RC_PP_Commands_auth      (TPM_RC_H + TPM_RC_1)

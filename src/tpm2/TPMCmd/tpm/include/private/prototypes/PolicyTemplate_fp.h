@@ -14,9 +14,7 @@ typedef struct
     TPM2B_DIGEST   templateHash;
 } PolicyTemplate_In;
 
-typedef struct
-{
-} PolicyTemplate_Out;
+typedef TPMS_EMPTY PolicyTemplate_Out;
 
 // Response code modifiers
 #    define RC_PolicyTemplate_policySession (TPM_RC_H + TPM_RC_1)

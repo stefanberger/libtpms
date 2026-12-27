@@ -15,9 +15,7 @@ typedef struct
     TPML_PCR_SELECTION pcrs;
 } PolicyPCR_In;
 
-typedef struct
-{
-} PolicyPCR_Out;
+typedef TPMS_EMPTY PolicyPCR_Out;
 
 // Response code modifiers
 #    define RC_PolicyPCR_policySession (TPM_RC_H + TPM_RC_1)

@@ -18,9 +18,7 @@ typedef struct
     UINT32         property;
 } PolicyCapability_In;
 
-typedef struct
-{
-} PolicyCapability_Out;
+typedef TPMS_EMPTY PolicyCapability_Out;
 
 // Response code modifiers
 #    define RC_PolicyCapability_policySession (TPM_RC_H + TPM_RC_1)

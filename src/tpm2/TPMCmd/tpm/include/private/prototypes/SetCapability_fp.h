@@ -14,7 +14,7 @@ typedef struct
     TPM2B_SET_CAPABILITY_DATA setCapabilityData;
 } SetCapability_In;
 
-typedef struct {} SetCapability_Out;
+typedef TPMS_EMPTY SetCapability_Out;
 
 // Response code modifiers
 #    define SetCapability_authHandle        (TPM_RC_H + TPM_RC_1)
