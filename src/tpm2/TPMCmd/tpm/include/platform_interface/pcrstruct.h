@@ -22,22 +22,22 @@ typedef struct
     BYTE Sha256Pcr[SHA256_DIGEST_SIZE];
 #endif
 #if ALG_SHA384
-    BYTE Sha384Pcr[SHA384_DIGEST_SIZE];	// libtpms: appended 'pcr'
+    BYTE Sha384Pcr[SHA384_DIGEST_SIZE];
 #endif
 #if ALG_SHA512
-    BYTE Sha512Pcr[SHA512_DIGEST_SIZE];	// libtpms: appended 'pcr'
+    BYTE Sha512Pcr[SHA512_DIGEST_SIZE];
 #endif
 #if ALG_SM3_256
-    BYTE Sm3_256[SM3_256_DIGEST_SIZE];
+    BYTE Sm3_256Pcr[SM3_256_DIGEST_SIZE];
 #endif
 #if ALG_SHA3_256
-    BYTE Sha3_256[SHA3_256_DIGEST_SIZE];
+    BYTE Sha3_256Pcr[SHA3_256_DIGEST_SIZE];
 #endif
 #if ALG_SHA3_384
-    BYTE Sha3_384[SHA3_384_DIGEST_SIZE];
+    BYTE Sha3_384Pcr[SHA3_384_DIGEST_SIZE];
 #endif
 #if ALG_SHA3_512
-    BYTE Sha3_512[SHA3_512_DIGEST_SIZE];
+    BYTE Sha3_512Pcr[SHA3_512_DIGEST_SIZE];
 #endif
 } PCR;
 
