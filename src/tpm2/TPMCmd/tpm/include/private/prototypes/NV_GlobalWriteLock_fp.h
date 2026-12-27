@@ -13,9 +13,7 @@ typedef struct
     TPMI_RH_PROVISION authHandle;
 } NV_GlobalWriteLock_In;
 
-typedef struct
-{
-} NV_GlobalWriteLock_Out;
+typedef TPMS_EMPTY NV_GlobalWriteLock_Out;
 
 // Response code modifiers
 #    define RC_NV_GlobalWriteLock_authHandle (TPM_RC_H + TPM_RC_1)

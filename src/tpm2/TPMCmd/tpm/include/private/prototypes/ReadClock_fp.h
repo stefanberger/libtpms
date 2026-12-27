@@ -8,9 +8,7 @@
 
 // Input/output structure definitions
 
-typedef struct
-{
-} ReadClock_In;
+typedef TPMS_EMPTY ReadClock_In;
 
 typedef struct
 {

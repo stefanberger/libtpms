@@ -15,9 +15,7 @@ typedef struct
     TPMI_SH_POLICY   policySession;
 } PolicyAuthorizeNV_In;
 
-typedef struct
-{
-} PolicyAuthorizeNV_Out;
+typedef TPMS_EMPTY PolicyAuthorizeNV_Out;
 
 // Response code modifiers
 #    define RC_PolicyAuthorizeNV_authHandle    (TPM_RC_H + TPM_RC_1)

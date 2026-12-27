@@ -14,9 +14,7 @@ typedef struct
     TPM2B_DIGEST   nameHash;
 } PolicyNameHash_In;
 
-typedef struct
-{
-} PolicyNameHash_Out;
+typedef TPMS_EMPTY PolicyNameHash_Out;
 
 // Response code modifiers
 #    define RC_PolicyNameHash_policySession (TPM_RC_H + TPM_RC_1)

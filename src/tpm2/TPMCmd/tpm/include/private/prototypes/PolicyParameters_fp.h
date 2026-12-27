@@ -14,9 +14,7 @@ typedef struct
     TPM2B_DIGEST   pHash;
 } PolicyParameters_In;
 
-typedef struct
-{
-} PolicyParameters_Out;
+typedef TPMS_EMPTY PolicyParameters_Out;
 
 // Response code modifiers
 #    define RC_PolicyParameters_policySession (TPM_RC_H + TPM_RC_1)

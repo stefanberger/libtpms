@@ -8,9 +8,7 @@
 
 // Input/output structure definitions
 
-typedef struct
-{
-} GetTestResult_In;
+typedef TPMS_EMPTY GetTestResult_In;
 
 typedef struct
 {

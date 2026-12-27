@@ -18,9 +18,7 @@ typedef struct
     TPMT_TK_AUTH   ticket;
 } PolicyTicket_In;
 
-typedef struct
-{
-} PolicyTicket_Out;
+typedef TPMS_EMPTY PolicyTicket_Out;
 
 // Response code modifiers
 #    define RC_PolicyTicket_policySession (TPM_RC_H + TPM_RC_1)

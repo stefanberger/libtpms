@@ -14,9 +14,7 @@ typedef struct
     TPMI_YES_NO   disable;
 } ClearControl_In;
 
-typedef struct
-{
-} ClearControl_Out;
+typedef TPMS_EMPTY ClearControl_Out;
 
 // Response code modifiers
 #    define RC_ClearControl_auth    (TPM_RC_H + TPM_RC_1)

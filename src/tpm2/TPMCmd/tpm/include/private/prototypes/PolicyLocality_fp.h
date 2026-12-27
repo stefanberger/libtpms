@@ -14,9 +14,7 @@ typedef struct
     TPMA_LOCALITY  locality;
 } PolicyLocality_In;
 
-typedef struct
-{
-} PolicyLocality_Out;
+typedef TPMS_EMPTY PolicyLocality_Out;
 
 // Response code modifiers
 #    define RC_PolicyLocality_policySession (TPM_RC_H + TPM_RC_1)

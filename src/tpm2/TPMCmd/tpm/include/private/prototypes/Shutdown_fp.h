@@ -13,9 +13,7 @@ typedef struct
     TPM_SU shutdownType;
 } Shutdown_In;
 
-typedef struct
-{
-} Shutdown_Out;
+typedef TPMS_EMPTY Shutdown_Out;
 
 // Response code modifiers
 #    define RC_Shutdown_shutdownType (TPM_RC_P + TPM_RC_1)

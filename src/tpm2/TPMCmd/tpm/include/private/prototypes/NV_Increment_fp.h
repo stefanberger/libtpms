@@ -14,9 +14,7 @@ typedef struct
     TPMI_RH_NV_INDEX nvIndex;
 } NV_Increment_In;
 
-typedef struct
-{
-} NV_Increment_Out;
+typedef TPMS_EMPTY NV_Increment_Out;
 
 // Response code modifiers
 #    define RC_NV_Increment_authHandle (TPM_RC_H + TPM_RC_1)

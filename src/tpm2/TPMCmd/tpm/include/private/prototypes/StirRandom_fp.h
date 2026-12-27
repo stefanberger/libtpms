@@ -13,9 +13,7 @@ typedef struct
     TPM2B_SENSITIVE_DATA inData;
 } StirRandom_In;
 
-typedef struct
-{
-} StirRandom_Out;
+typedef TPMS_EMPTY StirRandom_Out;
 
 // Response code modifiers
 #    define RC_StirRandom_inData (TPM_RC_P + TPM_RC_1)

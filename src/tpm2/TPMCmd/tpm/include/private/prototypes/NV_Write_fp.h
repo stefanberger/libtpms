@@ -16,9 +16,7 @@ typedef struct
     UINT16              offset;
 } NV_Write_In;
 
-typedef struct
-{
-} NV_Write_Out;
+typedef TPMS_EMPTY NV_Write_Out;
 
 // Response code modifiers
 #    define RC_NV_Write_authHandle (TPM_RC_H + TPM_RC_1)

@@ -14,9 +14,7 @@ typedef struct
     TPM2B_DIGEST   cpHashA;
 } PolicyCpHash_In;
 
-typedef struct
-{
-} PolicyCpHash_Out;
+typedef TPMS_EMPTY PolicyCpHash_Out;
 
 // Response code modifiers
 #    define RC_PolicyCpHash_policySession (TPM_RC_H + TPM_RC_1)

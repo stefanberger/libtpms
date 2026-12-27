@@ -14,9 +14,7 @@ typedef struct
     TPM2B_DIGEST auth;
 } PCR_SetAuthValue_In;
 
-typedef struct
-{
-} PCR_SetAuthValue_Out;
+typedef TPMS_EMPTY PCR_SetAuthValue_Out;
 
 // Response code modifiers
 #    define RC_PCR_SetAuthValue_pcrHandle (TPM_RC_H + TPM_RC_1)

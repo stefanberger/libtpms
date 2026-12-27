@@ -14,9 +14,7 @@ typedef struct
     TPM_CLOCK_ADJUST  rateAdjust;
 } ClockRateAdjust_In;
 
-typedef struct
-{
-} ClockRateAdjust_Out;
+typedef TPMS_EMPTY ClockRateAdjust_Out;
 
 // Response code modifiers
 #    define RC_ClockRateAdjust_auth       (TPM_RC_H + TPM_RC_1)

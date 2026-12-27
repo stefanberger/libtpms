@@ -16,9 +16,7 @@ typedef struct
     TPML_CC           clearList;
 } SetCommandCodeAuditStatus_In;
 
-typedef struct
-{
-} SetCommandCodeAuditStatus_Out;
+typedef TPMS_EMPTY SetCommandCodeAuditStatus_Out;
 
 // Response code modifiers
 #    define RC_SetCommandCodeAuditStatus_auth      (TPM_RC_H + TPM_RC_1)

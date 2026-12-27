@@ -13,9 +13,7 @@ typedef struct
     TPMI_RH_CLEAR authHandle;
 } Clear_In;
 
-typedef struct
-{
-} Clear_Out;
+typedef TPMS_EMPTY Clear_Out;
 
 // Response code modifiers
 #    define RC_Clear_authHandle (TPM_RC_H + TPM_RC_1)

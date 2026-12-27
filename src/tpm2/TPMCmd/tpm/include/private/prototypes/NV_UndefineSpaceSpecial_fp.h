@@ -14,9 +14,7 @@ typedef struct
     TPMI_RH_PLATFORM         platform;
 } NV_UndefineSpaceSpecial_In;
 
-typedef struct
-{
-} NV_UndefineSpaceSpecial_Out;
+typedef TPMS_EMPTY NV_UndefineSpaceSpecial_Out;
 
 // Response code modifiers
 #    define RC_NV_UndefineSpaceSpecial_nvIndex  (TPM_RC_H + TPM_RC_1)

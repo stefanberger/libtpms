@@ -14,9 +14,7 @@ typedef struct
     TPM2B_AUTH             newAuth;
 } HierarchyChangeAuth_In;
 
-typedef struct
-{
-} HierarchyChangeAuth_Out;
+typedef TPMS_EMPTY HierarchyChangeAuth_Out;
 
 // Response code modifiers
 #    define RC_HierarchyChangeAuth_authHandle (TPM_RC_H + TPM_RC_1)

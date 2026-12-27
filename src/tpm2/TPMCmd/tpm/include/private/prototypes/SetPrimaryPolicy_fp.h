@@ -15,9 +15,7 @@ typedef struct
     TPMI_ALG_HASH            hashAlg;
 } SetPrimaryPolicy_In;
 
-typedef struct
-{
-} SetPrimaryPolicy_Out;
+typedef TPMS_EMPTY SetPrimaryPolicy_Out;
 
 // Response code modifiers
 #    define RC_SetPrimaryPolicy_authHandle (TPM_RC_H + TPM_RC_1)

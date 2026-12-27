@@ -13,9 +13,7 @@ typedef struct
     TPMT_PUBLIC_PARMS parameters;
 } TestParms_In;
 
-typedef struct
-{
-} TestParms_Out;
+typedef TPMS_EMPTY TestParms_Out;
 
 // Response code modifiers
 #    define RC_TestParms_parameters (TPM_RC_P + TPM_RC_1)

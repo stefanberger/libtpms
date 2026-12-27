@@ -16,9 +16,7 @@ typedef struct
     TPMI_YES_NO    includeObject;
 } PolicyDuplicationSelect_In;
 
-typedef struct
-{
-} PolicyDuplicationSelect_Out;
+typedef TPMS_EMPTY PolicyDuplicationSelect_Out;
 
 // Response code modifiers
 #    define RC_PolicyDuplicationSelect_policySession (TPM_RC_H + TPM_RC_1)

@@ -15,9 +15,7 @@ typedef struct
     TPM2B_MAX_NV_BUFFER data;
 } NV_Extend_In;
 
-typedef struct
-{
-} NV_Extend_Out;
+typedef TPMS_EMPTY NV_Extend_Out;
 
 // Response code modifiers
 #    define RC_NV_Extend_authHandle (TPM_RC_H + TPM_RC_1)

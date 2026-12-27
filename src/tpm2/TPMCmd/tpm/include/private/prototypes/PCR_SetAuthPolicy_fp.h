@@ -16,9 +16,7 @@ typedef struct
     TPMI_DH_PCR      pcrNum;
 } PCR_SetAuthPolicy_In;
 
-typedef struct
-{
-} PCR_SetAuthPolicy_Out;
+typedef TPMS_EMPTY PCR_SetAuthPolicy_Out;
 
 // Response code modifiers
 #    define RC_PCR_SetAuthPolicy_authHandle (TPM_RC_H + TPM_RC_1)

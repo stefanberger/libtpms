@@ -13,9 +13,7 @@ typedef struct
     TPMI_DH_CONTEXT flushHandle;
 } FlushContext_In;
 
-typedef struct
-{
-} FlushContext_Out;
+typedef TPMS_EMPTY FlushContext_Out;
 
 // Response code modifiers
 #    define RC_FlushContext_flushHandle (TPM_RC_P + TPM_RC_1)

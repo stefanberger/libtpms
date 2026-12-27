@@ -14,9 +14,7 @@ typedef struct
     TPM2B_MAX_BUFFER buffer;
 } SequenceUpdate_In;
 
-typedef struct
-{
-} SequenceUpdate_Out;
+typedef TPMS_EMPTY SequenceUpdate_Out;
 
 // Response code modifiers
 #    define RC_SequenceUpdate_sequenceHandle (TPM_RC_H + TPM_RC_1)

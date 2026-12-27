@@ -13,9 +13,7 @@ typedef struct
     TPMI_YES_NO fullTest;
 } SelfTest_In;
 
-typedef struct
-{
-} SelfTest_Out;
+typedef TPMS_EMPTY SelfTest_Out;
 
 // Response code modifiers
 #    define RC_SelfTest_fullTest (TPM_RC_P + TPM_RC_1)

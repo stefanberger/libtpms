@@ -13,9 +13,7 @@ typedef struct
     TPMI_RH_LOCKOUT lockHandle;
 } DictionaryAttackLockReset_In;
 
-typedef struct
-{
-} DictionaryAttackLockReset_Out;
+typedef TPMS_EMPTY DictionaryAttackLockReset_Out;
 
 // Response code modifiers
 #    define RC_DictionaryAttackLockReset_lockHandle (TPM_RC_H + TPM_RC_1)

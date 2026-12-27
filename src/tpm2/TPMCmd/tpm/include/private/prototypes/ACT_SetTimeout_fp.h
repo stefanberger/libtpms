@@ -14,9 +14,7 @@ typedef struct
     UINT32      startTimeout;
 } ACT_SetTimeout_In;
 
-typedef struct
-{
-} ACT_SetTimeout_Out;
+typedef TPMS_EMPTY ACT_SetTimeout_Out;
 
 // Response code modifiers
 #    define RC_ACT_SetTimeout_actHandle    (TPM_RC_H + TPM_RC_1)
