@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: BSD-2-Clause
 
 #include "Tpm.h"
 #include "PolicyLocality_fp.h"
