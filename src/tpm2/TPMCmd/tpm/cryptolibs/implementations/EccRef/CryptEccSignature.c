@@ -116,7 +116,7 @@ LIB_EXPORT TPM_RC CryptoEcc_ValidateSignature(
     CRYPT_ECC_NUM(bnS);
     CRYPT_POINT_INITIALIZED(ecQ, &signKey->publicArea.unique.ecc);
     const Crypt_Int* order;
-    TPM_RC           retVal;
+    TPM_RC           retVal = TPM_RC_VALUE; // libtpms changed: set initial value
 
     if(E == NULL)
         ERROR_EXIT(TPM_RC_VALUE);
