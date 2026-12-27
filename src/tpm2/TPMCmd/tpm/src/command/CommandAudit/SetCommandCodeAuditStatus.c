@@ -11,9 +11,11 @@
 */
 TPM_RC
 TPM2_SetCommandCodeAuditStatus(
-    SetCommandCodeAuditStatus_In* in,  // IN: input parameter list
-    SetCommandCodeAuditStatus_Out*)    // OUT: Empty
+    SetCommandCodeAuditStatus_In* in,    // IN: input parameter list
+    SetCommandCodeAuditStatus_Out* out)  // OUT: Empty
 {
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // The command needs NV update.  Check if NV is available.
     // A TPM_RC_NV_UNAVAILABLE or TPM_RC_NV_RATE error may be returned at

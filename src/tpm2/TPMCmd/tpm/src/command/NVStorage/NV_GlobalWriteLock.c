@@ -9,11 +9,12 @@
 // Set global write lock for NV index
 */
 TPM_RC
-TPM2_NV_GlobalWriteLock(NV_GlobalWriteLock_In* in,  // IN: input parameter list
-                        NV_GlobalWriteLock_Out*)    // OUT: Empty
+TPM2_NV_GlobalWriteLock(NV_GlobalWriteLock_In* in,    // IN: input parameter list
+                        NV_GlobalWriteLock_Out* out)  // OUT: Empty
 {
-    // Input parameter (the authorization handle) is not reference in command action.
+    // Neither parameter is referenced in command action
     NOT_REFERENCED(in);
+    NOT_REFERENCED(out);
 
     // Internal Data Update
 

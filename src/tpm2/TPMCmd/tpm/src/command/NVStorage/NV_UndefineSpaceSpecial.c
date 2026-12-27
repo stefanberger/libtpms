@@ -14,13 +14,17 @@
 //                                      Index referenced by 'nvIndex'
 TPM_RC
 TPM2_NV_UndefineSpaceSpecial(
-    NV_UndefineSpaceSpecial_In* in,  // IN: input parameter list
-    NV_UndefineSpaceSpecial_Out*     // OUT: Empty
+    NV_UndefineSpaceSpecial_In* in,    // IN: input parameter list
+    NV_UndefineSpaceSpecial_Out* out   // OUT: Empty
 )
 {
     TPM_RC    result;
     NV_REF    locator;
     NV_INDEX* nvIndex = NvGetIndexInfo(in->nvIndex, &locator);
+    
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
+
     // Input Validation
     // This operation only applies when the TPMA_NV_POLICY_DELETE attribute is SET
     if(!IS_ATTRIBUTE(nvIndex->publicArea.attributes, TPMA_NV, POLICY_DELETE))

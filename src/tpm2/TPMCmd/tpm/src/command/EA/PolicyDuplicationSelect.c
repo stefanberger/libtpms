@@ -14,13 +14,16 @@
 //      TPM_RC_CPHASH         'nameHash' of 'policySession' is not empty
 TPM_RC
 TPM2_PolicyDuplicationSelect(
-    PolicyDuplicationSelect_In* in,  // IN: input parameter list
-    PolicyDuplicationSelect_Out*     // OUT: Empty
+    PolicyDuplicationSelect_In* in,   // IN: input parameter list
+    PolicyDuplicationSelect_Out* out  // OUT: Empty
 )
 {
     SESSION*   session;
     HASH_STATE hashState;
     TPM_CC     commandCode = TPM_CC_PolicyDuplicationSelect;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

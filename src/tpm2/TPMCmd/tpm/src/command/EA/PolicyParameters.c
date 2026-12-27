@@ -14,12 +14,15 @@
 //      TPM_RC_SIZE       'pHash' is not the size of the digest produced by the
 //                        hash algorithm associated with 'policySession'
 TPM_RC
-TPM2_PolicyParameters(PolicyParameters_In* in,  // IN: input parameter list
-                      PolicyParameters_Out*)    // OUT: Empty
+TPM2_PolicyParameters(PolicyParameters_In* in,    // IN: input parameter list
+                      PolicyParameters_Out* out)  // OUT: Empty
 {
     SESSION*   session;
     TPM_CC     commandCode = TPM_CC_PolicyParameters;
     HASH_STATE hashState;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

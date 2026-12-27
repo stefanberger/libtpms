@@ -11,12 +11,15 @@
 //      TPM_RC_VALUE         a conflicting request for the attribute has
 //                           already been processed
 TPM_RC
-TPM2_PolicyNvWritten(PolicyNvWritten_In* in,  // IN: input parameter list
-                     PolicyNvWritten_Out*)    // OUT: Empty
+TPM2_PolicyNvWritten(PolicyNvWritten_In* in,    // IN: input parameter list
+                     PolicyNvWritten_Out* out)  // OUT: Empty
 {
     SESSION*   session;
     TPM_CC     commandCode = TPM_CC_PolicyNvWritten;
     HASH_STATE hashState;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

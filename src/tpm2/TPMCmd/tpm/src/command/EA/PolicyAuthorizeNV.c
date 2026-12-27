@@ -19,7 +19,7 @@
 //                          match 'approvedPolicy'; or 'checkTicket' doesn't match
 //                          the provided values
 TPM_RC
-TPM2_PolicyAuthorizeNV(PolicyAuthorizeNV_In* in, PolicyAuthorizeNV_Out*)
+TPM2_PolicyAuthorizeNV(PolicyAuthorizeNV_In* in, PolicyAuthorizeNV_Out* out)
 {
     SESSION*   session;
     TPM_RC     result;
@@ -32,6 +32,9 @@ TPM2_PolicyAuthorizeNV(PolicyAuthorizeNV_In* in, PolicyAuthorizeNV_Out*)
     BYTE       nvTemp[sizeof(TPMT_HA)];
     BYTE*      buffer = nvTemp;
     INT32      size;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
     // Get pointer to the session structure

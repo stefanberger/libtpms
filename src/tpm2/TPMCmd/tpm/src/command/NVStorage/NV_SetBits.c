@@ -18,14 +18,17 @@
 //      TPM_RC_NV_LOCKED                the Index referenced by 'nvIndex' is locked
 //                                      for writing
 TPM_RC
-TPM2_NV_SetBits(NV_SetBits_In* in,  // IN: input parameter list
-                NV_SetBits_Out*)    // OUT: Empty
+TPM2_NV_SetBits(NV_SetBits_In* in,    // IN: input parameter list
+                NV_SetBits_Out* out)  // OUT: Empty
 {
     TPM_RC    result;
     NV_REF    locator;
     NV_INDEX* nvIndex = NvGetIndexInfo(in->nvIndex, &locator);
     UINT64    oldValue;
     UINT64    newValue;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

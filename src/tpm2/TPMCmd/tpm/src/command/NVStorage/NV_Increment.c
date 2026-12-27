@@ -13,13 +13,16 @@
 //      TPM_RC_NV_AUTHORIZATION         authorization failure
 //      TPM_RC_NV_LOCKED                Index is write locked
 TPM_RC
-TPM2_NV_Increment(NV_Increment_In* in,  // IN: input parameter list
-                  NV_Increment_Out*)    // OUT: Empty
+TPM2_NV_Increment(NV_Increment_In* in,    // IN: input parameter list
+                  NV_Increment_Out* out)  // OUT: Empty
 {
     TPM_RC    result;
     NV_REF    locator;
     NV_INDEX* nvIndex = NvGetIndexInfo(in->nvIndex, &locator);
     UINT64    countValue;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

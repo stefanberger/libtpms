@@ -17,11 +17,15 @@
 //                                      is not allowed to read from the Index
 //                                      referenced by 'nvIndex'
 TPM_RC
-TPM2_NV_ReadLock(NV_ReadLock_In* in,  // IN: input parameter list
-                 NV_ReadLock_Out*)    // OUT: Empty
+TPM2_NV_ReadLock(NV_ReadLock_In* in,    // IN: input parameter list
+                 NV_ReadLock_Out* out)  // OUT: Empty
 {
     TPM_RC result;
     NV_REF locator;
+    
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
+
     // The referenced index has been checked multiple times before this is called
     // so it must be present and will be loaded into cache
     NV_INDEX* nvIndex      = NvGetIndexInfo(in->nvIndex, &locator);

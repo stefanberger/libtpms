@@ -23,9 +23,12 @@
 //                                   larger than a MAX_NV_BUFFER_SIZE but the
 //                                   TPMA_NV_WRITEALL attribute is SET)
 TPM_RC
-TPM2_NV_DefineSpace(NV_DefineSpace_In* in,  // IN: input parameter list
-                    NV_DefineSpace_Out*)    // OUT: Empty
+TPM2_NV_DefineSpace(NV_DefineSpace_In* in,    // IN: input parameter list
+                    NV_DefineSpace_Out* out)  // OUT: Empty
 {
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
+    
     // This command only supports TPM_HT_NV_INDEX-typed NV indices.
     if(HandleGetType(in->publicInfo.nvPublic.nvIndex) != TPM_HT_NV_INDEX)
     {

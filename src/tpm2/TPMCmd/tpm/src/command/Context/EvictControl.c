@@ -22,11 +22,14 @@
 //      TPM_RC_RANGE        'persistentHandle' is not in the range corresponding to
 //                          the hierarchy of 'evictObject'
 TPM_RC
-TPM2_EvictControl(EvictControl_In* in,  // IN: input parameter list
-                  EvictControl_Out*)    // OUT: Empty
+TPM2_EvictControl(EvictControl_In* in,    // IN: input parameter list
+                  EvictControl_Out* out)  // OUT: Empty
 {
     TPM_RC  result;
     OBJECT* evictObject;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

@@ -12,11 +12,14 @@
 //      TPM_RC_AUTH_TYPE        'authHandle' is not applicable to 'hierarchy' in its
 //                              current state
 TPM_RC
-TPM2_HierarchyControl(HierarchyControl_In* in,  // IN: input parameter list
-                      HierarchyControl_Out*)    // OUT: Empty
+TPM2_HierarchyControl(HierarchyControl_In* in,    // IN: input parameter list
+                      HierarchyControl_Out* out)  // OUT: Empty
 {
     BOOL  select   = (in->state == YES);
     BOOL* selected = NULL;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
     switch(in->enable)

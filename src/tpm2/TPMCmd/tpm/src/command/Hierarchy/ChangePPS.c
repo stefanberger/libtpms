@@ -9,8 +9,8 @@
 // Reset current PPS value
 */
 TPM_RC
-TPM2_ChangePPS(ChangePPS_In* in,  // IN: input parameter list
-               ChangePPS_Out*)    // OUT: Empty
+TPM2_ChangePPS(ChangePPS_In* in,    // IN: input parameter list
+               ChangePPS_Out* out)  // OUT: Empty
 {
     UINT32 i;
 
@@ -18,8 +18,9 @@ TPM2_ChangePPS(ChangePPS_In* in,  // IN: input parameter list
     // error may be returned at this point
     RETURN_IF_NV_IS_NOT_AVAILABLE;
 
-    // Input parameter is not reference in command action
+    // Neither parameter is referenced in command action
     NOT_REFERENCED(in);
+    NOT_REFERENCED(out);
 
     // Internal Data Update
 

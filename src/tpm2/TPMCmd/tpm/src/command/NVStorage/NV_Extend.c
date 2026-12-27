@@ -18,8 +18,8 @@
 //      TPM_RC_NV_LOCKED                the Index referenced by 'nvIndex' is locked
 //                                      for writing
 TPM_RC
-TPM2_NV_Extend(NV_Extend_In* in,  // IN: input parameter list
-               NV_Extend_Out*)    // OUT: Empty
+TPM2_NV_Extend(NV_Extend_In* in,    // IN: input parameter list
+               NV_Extend_Out* out)  // OUT: Empty
 {
     TPM_RC       result;
     NV_REF       locator;
@@ -28,6 +28,9 @@ TPM2_NV_Extend(NV_Extend_In* in,  // IN: input parameter list
     TPM2B_DIGEST oldDigest;
     TPM2B_DIGEST newDigest;
     HASH_STATE   hashState;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

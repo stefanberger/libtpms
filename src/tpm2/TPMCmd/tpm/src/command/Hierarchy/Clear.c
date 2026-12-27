@@ -11,11 +11,12 @@
 //  Return Type: TPM_RC
 //      TPM_RC_DISABLED             Clear command has been disabled
 TPM_RC
-TPM2_Clear(Clear_In* in,  // IN: input parameter list
-           Clear_Out*)    // OUT: Empty
+TPM2_Clear(Clear_In* in,    // IN: input parameter list
+           Clear_Out* out)  // OUT: Empty
 {
-    // Input parameter is not reference in command action
+    // Neither parameter is referenced in command action
     NOT_REFERENCED(in);
+    NOT_REFERENCED(out);
 
     // The command needs NV update.  Check if NV is available.
     // A TPM_RC_NV_UNAVAILABLE or TPM_RC_NV_RATE error may be returned at

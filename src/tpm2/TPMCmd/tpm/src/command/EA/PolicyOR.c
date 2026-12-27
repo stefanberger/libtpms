@@ -14,11 +14,14 @@
 //      TPM_RC_VALUE            no digest in 'pHashList' matched the current
 //                              value of policyDigest for 'policySession'
 TPM_RC
-TPM2_PolicyOR(PolicyOR_In* in,  // IN: input parameter list
-              PolicyOR_Out*)    // OUT: Empty
+TPM2_PolicyOR(PolicyOR_In* in,    // IN: input parameter list
+              PolicyOR_Out* out)  // OUT: Empty
 {
     SESSION* session;
     UINT32   i;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation and Update
 

@@ -12,13 +12,16 @@
 //      TPM_RC_TYPE             if PCR bank has been re-configured, a
 //                              Shutdown(CLEAR) is required
 TPM_RC
-TPM2_Shutdown(Shutdown_In* in,  // IN: input parameter list
-              Shutdown_Out*)    // OUT: empty
+TPM2_Shutdown(Shutdown_In* in,    // IN: input parameter list
+              Shutdown_Out* out)  // OUT: empty
 {
     // The command needs NV update.  Check if NV is available.
     // A TPM_RC_NV_UNAVAILABLE or TPM_RC_NV_RATE error may be returned at
     // this point
     RETURN_IF_NV_IS_NOT_AVAILABLE;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
     // If PCR bank has been reconfigured, a CLEAR state save is required

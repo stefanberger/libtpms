@@ -12,11 +12,12 @@
 */
 TPM_RC
 TPM2_DictionaryAttackLockReset(
-    DictionaryAttackLockReset_In* in,  // IN: input parameter list
-    DictionaryAttackLockReset_Out*)    // OUT: Empty
+    DictionaryAttackLockReset_In* in,   // IN: input parameter list
+    DictionaryAttackLockReset_Out* out) // OUT: Empty
 {
-    // Input parameter is not reference in command action
+    // Neither parameter is referenced in command action
     NOT_REFERENCED(in);
+    NOT_REFERENCED(out);
 
     // The command needs NV update.
     RETURN_IF_NV_IS_NOT_AVAILABLE;

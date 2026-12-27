@@ -9,9 +9,12 @@
 // Enable or disable read-only mode of operation
 */
 TPM_RC
-TPM2_ReadOnlyControl(ReadOnlyControl_In* in,  // IN: input parameter list
-                     ReadOnlyControl_Out*)    // OUT: Empty
+TPM2_ReadOnlyControl(ReadOnlyControl_In* in,    // IN: input parameter list
+                     ReadOnlyControl_Out* out)  // OUT: Empty
 {
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
+
     if(in->state != gc.readOnly)
     {
         // Before changing the internal state, make sure that NV is available.

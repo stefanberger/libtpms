@@ -14,11 +14,14 @@
 //      TPM_RC_SIZE        'newAuth' size is greater than that of integrity hash
 //                          digest
 TPM_RC
-TPM2_HierarchyChangeAuth(HierarchyChangeAuth_In* in,  // IN: input parameter list
-                         HierarchyChangeAuth_Out*)    // OUT: Empty
+TPM2_HierarchyChangeAuth(HierarchyChangeAuth_In* in,    // IN: input parameter list
+                         HierarchyChangeAuth_Out* out)  // OUT: Empty
 {
     // The command needs NV update.
     RETURN_IF_NV_IS_NOT_AVAILABLE;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Make sure that the authorization value is a reasonable size (not larger than
     // the size of the digest produced by the integrity hash. The integrity

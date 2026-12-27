@@ -10,9 +10,12 @@
 // approximation to real time.
 */
 TPM_RC
-TPM2_ClockRateAdjust(ClockRateAdjust_In* in,  // IN: input parameter list
-                     ClockRateAdjust_Out*)    // OUT: Empty
+TPM2_ClockRateAdjust(ClockRateAdjust_In* in,   // IN: input parameter list
+                     ClockRateAdjust_Out* out) // OUT: Empty
 {
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
+
     // Internal Data Update
     TimeSetAdjustRate(in->rateAdjust);
 

@@ -17,8 +17,8 @@
 //      TPM_RC_RANGE            'offset' + 'size' exceed size of TPMS_TIME_INFO
 //                              structure
 TPM_RC
-TPM2_PolicyCounterTimer(PolicyCounterTimer_In* in,  // IN: input parameter list
-                        PolicyCounterTimer_Out*)    // OUT: Empty
+TPM2_PolicyCounterTimer(PolicyCounterTimer_In* in,    // IN: input parameter list
+                        PolicyCounterTimer_Out* out)  // OUT: Empty
 {
     SESSION*     session;
     TIME_INFO    infoData;  // data buffer of  TPMS_TIME_INFO
@@ -27,6 +27,9 @@ TPM2_PolicyCounterTimer(PolicyCounterTimer_In* in,  // IN: input parameter list
     TPM_CC       commandCode = TPM_CC_PolicyCounterTimer;
     HASH_STATE   hashState;
     TPM2B_DIGEST argHash;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
     // Get a marshaled time structure

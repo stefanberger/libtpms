@@ -9,13 +9,16 @@
 // This command allows the platform to change the algorithm set setting of the TPM
 */
 TPM_RC
-TPM2_SetAlgorithmSet(SetAlgorithmSet_In* in,  // IN: input parameter list
-                     SetAlgorithmSet_Out*)    // OUT: Empty
+TPM2_SetAlgorithmSet(SetAlgorithmSet_In* in,    // IN: input parameter list
+                     SetAlgorithmSet_Out* out)  // OUT: Empty
 {
     // The command needs NV update.  Check if NV is available.
     // A TPM_RC_NV_UNAVAILABLE or TPM_RC_NV_RATE error may be returned at
     // this point
     RETURN_IF_NV_IS_NOT_AVAILABLE;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Internal Data Update
     gp.algorithmSet = in->algorithmSet;

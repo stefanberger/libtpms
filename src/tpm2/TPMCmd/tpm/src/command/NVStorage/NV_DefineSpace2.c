@@ -23,11 +23,14 @@
 //                                   larger than a MAX_NV_BUFFER_SIZE but the
 //                                   TPMA_NV_WRITEALL attribute is SET)
 TPM_RC
-TPM2_NV_DefineSpace2(NV_DefineSpace2_In* in,  // IN: input parameter list
-                     NV_DefineSpace2_Out*)    // OUT: Empty
+TPM2_NV_DefineSpace2(NV_DefineSpace2_In* in,    // IN: input parameter list
+                     NV_DefineSpace2_Out* out)  // OUT: Empty
 {
     TPM_RC         result;
     TPMS_NV_PUBLIC legacyPublic;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

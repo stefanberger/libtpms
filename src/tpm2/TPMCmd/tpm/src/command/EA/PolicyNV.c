@@ -19,8 +19,8 @@
 //                                  is less than the size of 'operandB'
 //      TPM_RC_VALUE                'offset' is too large
 TPM_RC
-TPM2_PolicyNV(PolicyNV_In* in,  // IN: input parameter list
-              PolicyNV_Out*)    // OUT: Empty
+TPM2_PolicyNV(PolicyNV_In* in,    // IN: input parameter list
+              PolicyNV_Out* out)  // OUT: Empty
 {
     TPM_RC       result;
     SESSION*     session;
@@ -31,6 +31,9 @@ TPM2_PolicyNV(PolicyNV_In* in,  // IN: input parameter list
     TPM_CC       commandCode = TPM_CC_PolicyNV;
     HASH_STATE   hashState;
     TPM2B_DIGEST argHash;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 

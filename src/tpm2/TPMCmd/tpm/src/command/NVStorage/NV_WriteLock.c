@@ -18,13 +18,16 @@
 //                                      referenced by 'nvIndex'
 //
 TPM_RC
-TPM2_NV_WriteLock(NV_WriteLock_In* in,  // IN: input parameter list
-                  NV_WriteLock_Out*)    // OUT: Empty
+TPM2_NV_WriteLock(NV_WriteLock_In* in,    // IN: input parameter list
+                  NV_WriteLock_Out* out)  // OUT: Empty
 {
     TPM_RC    result;
     NV_REF    locator;
     NV_INDEX* nvIndex      = NvGetIndexInfo(in->nvIndex, &locator);
     TPMA_NV   nvAttributes = nvIndex->publicArea.attributes;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation:
 

@@ -12,11 +12,14 @@
 //      TPM_RC_MODE             'sequenceHandle' does not reference a hash or HMAC
 //                              sequence object
 TPM_RC
-TPM2_SequenceUpdate(SequenceUpdate_In* in,  // IN: input parameter list
-                    SequenceUpdate_Out*)    // OUT: Empty
+TPM2_SequenceUpdate(SequenceUpdate_In* in,    // IN: input parameter list
+                    SequenceUpdate_Out* out)  // OUT: Empty
 {
     OBJECT*      object;
     HASH_OBJECT* hashObject;
+
+    // Out parameter is not referenced in command action
+    NOT_REFERENCED(out);
 
     // Input Validation
 
