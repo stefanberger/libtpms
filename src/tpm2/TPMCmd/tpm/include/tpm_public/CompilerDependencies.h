@@ -46,12 +46,15 @@
 typedef int SOCKET;
 #endif
 
-#if !defined(TPM_STATIC_ASSERT) || !defined(COMPILER_CHECKS)
-#  error Expect definitions of COMPILER_CHECKS and TPM_STATIC_ASSERT
-#elif COMPILER_CHECKS
+#ifdef __cplusplus
+#  define TPM_STATIC_ASSERT(e) static_assert(e, "static assert")
+#else
+#  define TPM_STATIC_ASSERT(e) _Static_assert(e, "static assert")
+#endif
+
+#if COMPILER_CHECKS
 // pre static_assert static_assert
 #  define MUST_BE(e) TPM_STATIC_ASSERT(e)
-
 #else
 // intentionally disabled, fine.
 #  define MUST_BE(e)

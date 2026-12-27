@@ -56,11 +56,4 @@
 // Restore the compiler warning level
 #define _NORMAL_WARNING_LEVEL_ __pragma(warning(pop))
 
-#ifdef TPM_STATIC_ASSERT
-#  error TPM_STATIC_ASSERT already defined
-#endif
-
-// MSVC: failure results in error C2118: negative subscript error
-#define TPM_STATIC_ASSERT(e) typedef char __C_ASSERT__[(e) ? 1 : -1]
-
 #endif  // _COMPILER_DEPENDENCIES_MSVC_H_
