@@ -13,9 +13,6 @@
 
 // silence specific GCC errors
 #pragma GCC diagnostic push
-// don't warn on unused local typedefs, they are used as a
-// cross-compiler static_assert
-#pragma GCC diagnostic ignored "-Wunused-local-typedefs"
 
 // This is needed when compiling against OpenSSL 3.0, as the Ossl bindings use:
 //  - EC_POINT_set_affine_coordinates_GFp / EC_POINTs_mul
@@ -70,10 +67,4 @@
 
 #define TPM_INLINE inline __attribute__((always_inline))
 
-#ifdef __cplusplus
-// c++ needed for google test
-#  define TPM_STATIC_ASSERT(e) static_assert(e, "static assert")
-#else
-#  define TPM_STATIC_ASSERT(e) _Static_assert(e, "static assert")
-#endif
 #endif  // _COMPILER_DEPENDENCIES_H_
