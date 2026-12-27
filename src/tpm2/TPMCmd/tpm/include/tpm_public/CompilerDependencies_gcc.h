@@ -11,15 +11,6 @@
 #  error CompilerDependencies_gcc.h included for wrong compiler
 #endif
 
-// silence specific GCC errors
-#pragma GCC diagnostic push
-
-// This is needed when compiling against OpenSSL 3.0, as the Ossl bindings use:
-//  - EC_POINT_set_affine_coordinates_GFp / EC_POINTs_mul
-//  - AES_set_encrypt_key / AES_encrypt
-//  - Camellia_set_key / Camellia_encrypt
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-
 #undef _MSC_VER
 #undef WIN32
 
