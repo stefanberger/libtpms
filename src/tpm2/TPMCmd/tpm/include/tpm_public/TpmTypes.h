@@ -909,44 +909,44 @@ typedef TPM_HANDLE TPM_HC;
 #define HR_HANDLE_MASK        (TPM_HC)(0x00FFFFFF)
 #define HR_RANGE_MASK         (TPM_HC)(0xFF000000)
 #define HR_SHIFT              (TPM_HC)(24)
-#define HR_PCR                (TPM_HC)((TPM_HT_PCR << HR_SHIFT))
-#define HR_HMAC_SESSION       (TPM_HC)((TPM_HT_HMAC_SESSION << HR_SHIFT))
-#define HR_POLICY_SESSION     (TPM_HC)((TPM_HT_POLICY_SESSION << HR_SHIFT))
-#define HR_TRANSIENT          (TPM_HC)(((UINT32)TPM_HT_TRANSIENT << HR_SHIFT))	// libtpms changed: UBSAN
-#define HR_PERSISTENT         (TPM_HC)(((UINT32)TPM_HT_PERSISTENT << HR_SHIFT))	// libtpms changed: UBSAN
-#define HR_NV_INDEX           (TPM_HC)((TPM_HT_NV_INDEX << HR_SHIFT))
-#define HR_EXTERNAL_NV        (TPM_HC)((TPM_HT_EXTERNAL_NV << HR_SHIFT))
-#define HR_PERMANENT_NV       (TPM_HC)((TPM_HT_PERMANENT_NV << HR_SHIFT))
-#define HR_PERMANENT          (TPM_HC)((TPM_HT_PERMANENT << HR_SHIFT))
-#define PCR_FIRST             (TPM_HC)((HR_PCR + 0))
-#define PCR_LAST              (TPM_HC)((PCR_FIRST + IMPLEMENTATION_PCR - 1))
-#define HMAC_SESSION_FIRST    (TPM_HC)((HR_HMAC_SESSION + 0))
-#define HMAC_SESSION_LAST     (TPM_HC)((HMAC_SESSION_FIRST + MAX_ACTIVE_SESSIONS - 1))
-#define LOADED_SESSION_FIRST  (TPM_HC)(HMAC_SESSION_FIRST)
-#define LOADED_SESSION_LAST   (TPM_HC)(HMAC_SESSION_LAST)
-#define POLICY_SESSION_FIRST  (TPM_HC)((HR_POLICY_SESSION + 0))
-#define POLICY_SESSION_LAST   (TPM_HC)((POLICY_SESSION_FIRST + MAX_ACTIVE_SESSIONS - 1))
-#define TRANSIENT_FIRST       (TPM_HC)((HR_TRANSIENT + 0))
-#define ACTIVE_SESSION_FIRST  (TPM_HC)(POLICY_SESSION_FIRST)
-#define ACTIVE_SESSION_LAST   (TPM_HC)(POLICY_SESSION_LAST)
-#define TRANSIENT_LAST        (TPM_HC)((TRANSIENT_FIRST + MAX_LOADED_OBJECTS - 1))
-#define PERSISTENT_FIRST      (TPM_HC)((HR_PERSISTENT + 0))
-#define PERSISTENT_LAST       (TPM_HC)((PERSISTENT_FIRST + 0x00FFFFFF))
-#define SVN_OWNER_FIRST       (TPM_HC)((TPM_RH_SVN_OWNER_BASE + 0x0000))
-#define SVN_OWNER_LAST        (TPM_HC)((TPM_RH_SVN_OWNER_BASE + 0xFFFF))
-#define SVN_ENDORSEMENT_FIRST (TPM_HC)((TPM_RH_SVN_ENDORSEMENT_BASE + 0x0000))
-#define SVN_ENDORSEMENT_LAST  (TPM_HC)((TPM_RH_SVN_ENDORSEMENT_BASE + 0xFFFF))
-#define SVN_PLATFORM_FIRST    (TPM_HC)((TPM_RH_SVN_PLATFORM_BASE + 0x0000))
-#define SVN_PLATFORM_LAST     (TPM_HC)((TPM_RH_SVN_PLATFORM_BASE + 0xFFFF))
-#define SVN_NULL_FIRST        (TPM_HC)((TPM_RH_SVN_NULL_BASE + 0x0000))
-#define SVN_NULL_LAST         (TPM_HC)((TPM_RH_SVN_NULL_BASE + 0xFFFF))
-#define PLATFORM_PERSISTENT   (TPM_HC)((PERSISTENT_FIRST + 0x00800000))
-#define NV_INDEX_FIRST        (TPM_HC)((HR_NV_INDEX + 0))
-#define NV_INDEX_LAST         (TPM_HC)((NV_INDEX_FIRST + 0x00FFFFFF))
-#define EXTERNAL_NV_FIRST     (TPM_HC)((HR_EXTERNAL_NV + 0))
-#define EXTERNAL_NV_LAST      (TPM_HC)((EXTERNAL_NV_FIRST + 0x00FFFFFF))
-#define PERMANENT_NV_FIRST    (TPM_HC)((HR_PERMANENT_NV + 0))
-#define PERMANENT_NV_LAST     (TPM_HC)((PERMANENT_NV_FIRST + 0x00FFFFFF))
+#define HR_PCR                ((TPM_HC)TPM_HT_PCR << HR_SHIFT)
+#define HR_HMAC_SESSION       ((TPM_HC)TPM_HT_HMAC_SESSION << HR_SHIFT)
+#define HR_POLICY_SESSION     ((TPM_HC)TPM_HT_POLICY_SESSION << HR_SHIFT)
+#define HR_TRANSIENT          ((TPM_HC)TPM_HT_TRANSIENT << HR_SHIFT)
+#define HR_PERSISTENT         ((TPM_HC)TPM_HT_PERSISTENT << HR_SHIFT)
+#define HR_NV_INDEX           ((TPM_HC)TPM_HT_NV_INDEX << HR_SHIFT)
+#define HR_EXTERNAL_NV        ((TPM_HC)TPM_HT_EXTERNAL_NV << HR_SHIFT)
+#define HR_PERMANENT_NV       ((TPM_HC)TPM_HT_PERMANENT_NV << HR_SHIFT)
+#define HR_PERMANENT          ((TPM_HC)TPM_HT_PERMANENT << HR_SHIFT)
+#define PCR_FIRST             ((HR_PCR + 0))
+#define PCR_LAST              ((PCR_FIRST + IMPLEMENTATION_PCR - 1))
+#define HMAC_SESSION_FIRST    ((HR_HMAC_SESSION + 0))
+#define HMAC_SESSION_LAST     ((HMAC_SESSION_FIRST + MAX_ACTIVE_SESSIONS - 1))
+#define LOADED_SESSION_FIRST  (HMAC_SESSION_FIRST)
+#define LOADED_SESSION_LAST   (HMAC_SESSION_LAST)
+#define POLICY_SESSION_FIRST  ((HR_POLICY_SESSION + 0))
+#define POLICY_SESSION_LAST   ((POLICY_SESSION_FIRST + MAX_ACTIVE_SESSIONS - 1))
+#define TRANSIENT_FIRST       ((HR_TRANSIENT + 0))
+#define ACTIVE_SESSION_FIRST  (POLICY_SESSION_FIRST)
+#define ACTIVE_SESSION_LAST   (POLICY_SESSION_LAST)
+#define TRANSIENT_LAST        ((TRANSIENT_FIRST + MAX_LOADED_OBJECTS - 1))
+#define PERSISTENT_FIRST      ((HR_PERSISTENT + 0))
+#define PERSISTENT_LAST       ((PERSISTENT_FIRST + 0x00FFFFFF))
+#define SVN_OWNER_FIRST       ((TPM_RH_SVN_OWNER_BASE + 0x0000))
+#define SVN_OWNER_LAST        ((TPM_RH_SVN_OWNER_BASE + 0xFFFF))
+#define SVN_ENDORSEMENT_FIRST ((TPM_RH_SVN_ENDORSEMENT_BASE + 0x0000))
+#define SVN_ENDORSEMENT_LAST  ((TPM_RH_SVN_ENDORSEMENT_BASE + 0xFFFF))
+#define SVN_PLATFORM_FIRST    ((TPM_RH_SVN_PLATFORM_BASE + 0x0000))
+#define SVN_PLATFORM_LAST     ((TPM_RH_SVN_PLATFORM_BASE + 0xFFFF))
+#define SVN_NULL_FIRST        ((TPM_RH_SVN_NULL_BASE + 0x0000))
+#define SVN_NULL_LAST         ((TPM_RH_SVN_NULL_BASE + 0xFFFF))
+#define PLATFORM_PERSISTENT   ((PERSISTENT_FIRST + 0x00800000))
+#define NV_INDEX_FIRST        ((HR_NV_INDEX + 0))
+#define NV_INDEX_LAST         ((NV_INDEX_FIRST + 0x00FFFFFF))
+#define EXTERNAL_NV_FIRST     ((HR_EXTERNAL_NV + 0))
+#define EXTERNAL_NV_LAST      ((EXTERNAL_NV_FIRST + 0x00FFFFFF))
+#define PERMANENT_NV_FIRST    ((HR_PERMANENT_NV + 0))
+#define PERMANENT_NV_LAST     ((PERMANENT_NV_FIRST + 0x00FFFFFF))
 #define PERMANENT_FIRST       (TPM_HC)(TPM_RH_FIRST)
 #define PERMANENT_LAST        (TPM_HC)(TPM_RH_LAST)
 
@@ -969,13 +969,13 @@ typedef UINT32 TPM_PUB_KEY;
 
 // This implements Table "Definition of TPMA_ALGORITHM Bits" (Part 2: Structures) using bit masking
 typedef UINT32 TPMA_ALGORITHM;
-#define TPMA_ALGORITHM_asymmetric (TPMA_ALGORITHM)(1 << 0)
-#define TPMA_ALGORITHM_symmetric  (TPMA_ALGORITHM)(1 << 1)
-#define TPMA_ALGORITHM_hash       (TPMA_ALGORITHM)(1 << 2)
-#define TPMA_ALGORITHM_object     (TPMA_ALGORITHM)(1 << 3)
-#define TPMA_ALGORITHM_signing    (TPMA_ALGORITHM)(1 << 8)
-#define TPMA_ALGORITHM_encrypting (TPMA_ALGORITHM)(1 << 9)
-#define TPMA_ALGORITHM_method     (TPMA_ALGORITHM)(1 << 10)
+#define TPMA_ALGORITHM_asymmetric ((TPMA_ALGORITHM)1 << 0)
+#define TPMA_ALGORITHM_symmetric  ((TPMA_ALGORITHM)1 << 1)
+#define TPMA_ALGORITHM_hash       ((TPMA_ALGORITHM)1 << 2)
+#define TPMA_ALGORITHM_object     ((TPMA_ALGORITHM)1 << 3)
+#define TPMA_ALGORITHM_signing    ((TPMA_ALGORITHM)1 << 8)
+#define TPMA_ALGORITHM_encrypting ((TPMA_ALGORITHM)1 << 9)
+#define TPMA_ALGORITHM_method     ((TPMA_ALGORITHM)1 << 10)
 #define TPMA_ALGORITHM_RESERVED_BITS                                                \
     (~(TPMA_ALGORITHM_asymmetric | TPMA_ALGORITHM_symmetric | TPMA_ALGORITHM_hash   \
        | TPMA_ALGORITHM_object | TPMA_ALGORITHM_signing | TPMA_ALGORITHM_encrypting \
@@ -991,9 +991,10 @@ typedef UINT32 TPMA_ALGORITHM;
                                    encrypting,                            \
                                    method,                                \
                                    bits_at_11)                            \
-    (TPMA_ALGORITHM)((asymmetric << 0) + (symmetric << 1) + (hash << 2)   \
-                     + (object << 3) + (signing << 8) + (encrypting << 9) \
-                     + (method << 10))
+    (((TPMA_ALGORITHM)asymmetric << 0) + ((TPMA_ALGORITHM)symmetric << 1) \
+     + ((TPMA_ALGORITHM)hash << 2) + ((TPMA_ALGORITHM)object << 3)        \
+     + ((TPMA_ALGORITHM)signing << 8) + ((TPMA_ALGORITHM)encrypting << 9) \
+     + ((TPMA_ALGORITHM)method << 10))
 
 // Table "Definition of TPMA_OBJECT Bits" (Part 2: Structures)
 #define TYPE_OF_TPMA_OBJECT      UINT32
@@ -1009,21 +1010,21 @@ typedef UINT32 TPMA_ALGORITHM;
 
 // This implements Table "Definition of TPMA_OBJECT Bits" (Part 2: Structures) using bit masking
 typedef UINT32 TPMA_OBJECT;
-#define TPMA_OBJECT_fixedTPM             (TPMA_OBJECT)(1 << 1)
-#define TPMA_OBJECT_stClear              (TPMA_OBJECT)(1 << 2)
-#define TPMA_OBJECT_fixedFirmware        (TPMA_OBJECT)(1 << 3)
-#define TPMA_OBJECT_fixedParent          (TPMA_OBJECT)(1 << 4)
-#define TPMA_OBJECT_sensitiveDataOrigin  (TPMA_OBJECT)(1 << 5)
-#define TPMA_OBJECT_userWithAuth         (TPMA_OBJECT)(1 << 6)
-#define TPMA_OBJECT_adminWithPolicy      (TPMA_OBJECT)(1 << 7)
-#define TPMA_OBJECT_firmwareLimited      (TPMA_OBJECT)(1 << 8)
-#define TPMA_OBJECT_svnLimited           (TPMA_OBJECT)(1 << 9)
-#define TPMA_OBJECT_noDA                 (TPMA_OBJECT)(1 << 10)
-#define TPMA_OBJECT_encryptedDuplication (TPMA_OBJECT)(1 << 11)
-#define TPMA_OBJECT_restricted           (TPMA_OBJECT)(1 << 16)
-#define TPMA_OBJECT_decrypt              (TPMA_OBJECT)(1 << 17)
-#define TPMA_OBJECT_sign                 (TPMA_OBJECT)(1 << 18)
-#define TPMA_OBJECT_x509sign             (TPMA_OBJECT)(1 << 19)
+#define TPMA_OBJECT_fixedTPM             ((TPMA_OBJECT)1 << 1)
+#define TPMA_OBJECT_stClear              ((TPMA_OBJECT)1 << 2)
+#define TPMA_OBJECT_fixedFirmware        ((TPMA_OBJECT)1 << 3)
+#define TPMA_OBJECT_fixedParent          ((TPMA_OBJECT)1 << 4)
+#define TPMA_OBJECT_sensitiveDataOrigin  ((TPMA_OBJECT)1 << 5)
+#define TPMA_OBJECT_userWithAuth         ((TPMA_OBJECT)1 << 6)
+#define TPMA_OBJECT_adminWithPolicy      ((TPMA_OBJECT)1 << 7)
+#define TPMA_OBJECT_firmwareLimited      ((TPMA_OBJECT)1 << 8)
+#define TPMA_OBJECT_svnLimited           ((TPMA_OBJECT)1 << 9)
+#define TPMA_OBJECT_noDA                 ((TPMA_OBJECT)1 << 10)
+#define TPMA_OBJECT_encryptedDuplication ((TPMA_OBJECT)1 << 11)
+#define TPMA_OBJECT_restricted           ((TPMA_OBJECT)1 << 16)
+#define TPMA_OBJECT_decrypt              ((TPMA_OBJECT)1 << 17)
+#define TPMA_OBJECT_sign                 ((TPMA_OBJECT)1 << 18)
+#define TPMA_OBJECT_x509sign             ((TPMA_OBJECT)1 << 19)
 #define TPMA_OBJECT_RESERVED_BITS                                                \
     (~(TPMA_OBJECT_fixedTPM | TPMA_OBJECT_stClear | TPMA_OBJECT_fixedFirmware    \
        | TPMA_OBJECT_fixedParent | TPMA_OBJECT_sensitiveDataOrigin               \
@@ -1046,23 +1047,16 @@ typedef UINT32 TPMA_OBJECT;
 
 // This implements Table "Definition of TPMA_SESSION Bits" (Part 2: Structures) using bit masking
 typedef UINT8 TPMA_SESSION;
-#define TPMA_SESSION_continueSession (TPMA_SESSION)(1 << 0)
-#define TPMA_SESSION_auditExclusive  (TPMA_SESSION)(1 << 1)
-#define TPMA_SESSION_auditReset      (TPMA_SESSION)(1 << 2)
-#define TPMA_SESSION_decrypt         (TPMA_SESSION)(1 << 5)
-#define TPMA_SESSION_encrypt         (TPMA_SESSION)(1 << 6)
-#define TPMA_SESSION_audit           (TPMA_SESSION)(1 << 7)
+#define TPMA_SESSION_continueSession ((TPMA_SESSION)1 << 0)
+#define TPMA_SESSION_auditExclusive  ((TPMA_SESSION)1 << 1)
+#define TPMA_SESSION_auditReset      ((TPMA_SESSION)1 << 2)
+#define TPMA_SESSION_decrypt         ((TPMA_SESSION)1 << 5)
+#define TPMA_SESSION_encrypt         ((TPMA_SESSION)1 << 6)
+#define TPMA_SESSION_audit           ((TPMA_SESSION)1 << 7)
 #define TPMA_SESSION_RESERVED_BITS                                             \
     (~(TPMA_SESSION_continueSession | TPMA_SESSION_auditExclusive              \
        | TPMA_SESSION_auditReset | TPMA_SESSION_decrypt | TPMA_SESSION_encrypt \
        | TPMA_SESSION_audit))
-
-//  This is the initializer for a TPMA_SESSION bit array.
-#define TPMA_SESSION_INITIALIZER(                                                    \
-    continuesession, auditexclusive, auditreset, bits_at_3, decrypt, encrypt, audit) \
-    (TPMA_SESSION)((continuesession << 0) + (auditexclusive << 1)                    \
-                   + (auditreset << 2) + (decrypt << 5) + (encrypt << 6)             \
-                   + (audit << 7))
 
 // Table "Definition of TPMA_LOCALITY Bits" (Part 2: Structures)
 #define TYPE_OF_TPMA_LOCALITY     UINT8
@@ -1078,21 +1072,15 @@ typedef UINT8 TPMA_SESSION;
 
 // This implements Table "Definition of TPMA_LOCALITY Bits" (Part 2: Structures) using bit masking
 typedef UINT8 TPMA_LOCALITY;
-#define TPMA_LOCALITY_TPM_LOC_ZERO   (TPMA_LOCALITY)(1 << 0)
-#define TPMA_LOCALITY_TPM_LOC_ONE    (TPMA_LOCALITY)(1 << 1)
-#define TPMA_LOCALITY_TPM_LOC_TWO    (TPMA_LOCALITY)(1 << 2)
-#define TPMA_LOCALITY_TPM_LOC_THREE  (TPMA_LOCALITY)(1 << 3)
-#define TPMA_LOCALITY_TPM_LOC_FOUR   (TPMA_LOCALITY)(1 << 4)
-#define TPMA_LOCALITY_Extended       (TPMA_LOCALITY)(7 << 5)
+#define TPMA_LOCALITY_TPM_LOC_ZERO   ((TPMA_LOCALITY)1 << 0)
+#define TPMA_LOCALITY_TPM_LOC_ONE    ((TPMA_LOCALITY)1 << 1)
+#define TPMA_LOCALITY_TPM_LOC_TWO    ((TPMA_LOCALITY)1 << 2)
+#define TPMA_LOCALITY_TPM_LOC_THREE  ((TPMA_LOCALITY)1 << 3)
+#define TPMA_LOCALITY_TPM_LOC_FOUR   ((TPMA_LOCALITY)1 << 4)
+#define TPMA_LOCALITY_Extended       ((TPMA_LOCALITY)7 << 5)
 #define TPMA_LOCALITY_Extended_SHIFT 5
 // No bits are reserved in TPMA_LOCALITY.
 #define TPMA_LOCALITY_RESERVED_BITS ((TPMA_LOCALITY)0)
-
-//  This is the initializer for a TPMA_LOCALITY bit array.
-#define TPMA_LOCALITY_INITIALIZER(                                                 \
-    tpm_loc_zero, tpm_loc_one, tpm_loc_two, tpm_loc_three, tpm_loc_four, extended) \
-    (TPMA_LOCALITY)((tpm_loc_zero << 0) + (tpm_loc_one << 1) + (tpm_loc_two << 2)  \
-                    + (tpm_loc_three << 3) + (tpm_loc_four << 4) + (extended << 5))
 
 // Table "Definition of TPMA_PERMANENT Bits" (Part 2: Structures)
 #define TYPE_OF_TPMA_PERMANENT      UINT32
@@ -1108,29 +1096,16 @@ typedef UINT8 TPMA_LOCALITY;
 
 // This implements Table "Definition of TPMA_PERMANENT Bits" (Part 2: Structures) using bit masking
 typedef UINT32 TPMA_PERMANENT;
-#define TPMA_PERMANENT_ownerAuthSet       (TPMA_PERMANENT)(1 << 0)
-#define TPMA_PERMANENT_endorsementAuthSet (TPMA_PERMANENT)(1 << 1)
-#define TPMA_PERMANENT_lockoutAuthSet     (TPMA_PERMANENT)(1 << 2)
-#define TPMA_PERMANENT_disableClear       (TPMA_PERMANENT)(1 << 8)
-#define TPMA_PERMANENT_inLockout          (TPMA_PERMANENT)(1 << 9)
-#define TPMA_PERMANENT_tpmGeneratedEPS    (TPMA_PERMANENT)(1 << 10)
+#define TPMA_PERMANENT_ownerAuthSet       ((TPMA_PERMANENT)1 << 0)
+#define TPMA_PERMANENT_endorsementAuthSet ((TPMA_PERMANENT)1 << 1)
+#define TPMA_PERMANENT_lockoutAuthSet     ((TPMA_PERMANENT)1 << 2)
+#define TPMA_PERMANENT_disableClear       ((TPMA_PERMANENT)1 << 8)
+#define TPMA_PERMANENT_inLockout          ((TPMA_PERMANENT)1 << 9)
+#define TPMA_PERMANENT_tpmGeneratedEPS    ((TPMA_PERMANENT)1 << 10)
 #define TPMA_PERMANENT_RESERVED_BITS                                   \
     (~(TPMA_PERMANENT_ownerAuthSet | TPMA_PERMANENT_endorsementAuthSet \
        | TPMA_PERMANENT_lockoutAuthSet | TPMA_PERMANENT_disableClear   \
        | TPMA_PERMANENT_inLockout | TPMA_PERMANENT_tpmGeneratedEPS))
-
-//  This is the initializer for a TPMA_PERMANENT bit array.
-#define TPMA_PERMANENT_INITIALIZER(ownerauthset,                     \
-                                   endorsementauthset,               \
-                                   lockoutauthset,                   \
-                                   bits_at_3,                        \
-                                   disableclear,                     \
-                                   inlockout,                        \
-                                   tpmgeneratedeps,                  \
-                                   bits_at_11)                       \
-    (TPMA_PERMANENT)((ownerauthset << 0) + (endorsementauthset << 1) \
-                     + (lockoutauthset << 2) + (disableclear << 8)   \
-                     + (inlockout << 9) + (tpmgeneratedeps << 10))
 
 // Table "Definition of TPMA_STARTUP_CLEAR Bits" (Part 2: Structures)
 #define TYPE_OF_TPMA_STARTUP_CLEAR      UINT32
@@ -1146,22 +1121,16 @@ typedef UINT32 TPMA_PERMANENT;
 
 // This implements Table "Definition of TPMA_STARTUP_CLEAR Bits" (Part 2: Structures) using bit masking
 typedef UINT32 TPMA_STARTUP_CLEAR;
-#define TPMA_STARTUP_CLEAR_phEnable   (TPMA_STARTUP_CLEAR)(1 << 0)
-#define TPMA_STARTUP_CLEAR_shEnable   (TPMA_STARTUP_CLEAR)(1 << 1)
-#define TPMA_STARTUP_CLEAR_ehEnable   (TPMA_STARTUP_CLEAR)(1 << 2)
-#define TPMA_STARTUP_CLEAR_phEnableNV (TPMA_STARTUP_CLEAR)(1 << 3)
-#define TPMA_STARTUP_CLEAR_readOnly   (TPMA_STARTUP_CLEAR)(1 << 4)
-#define TPMA_STARTUP_CLEAR_orderly    (TPMA_STARTUP_CLEAR)((UINT32)1 << 31)	// libtpms changed: UBSAN
+#define TPMA_STARTUP_CLEAR_phEnable   ((TPMA_STARTUP_CLEAR)1 << 0)
+#define TPMA_STARTUP_CLEAR_shEnable   ((TPMA_STARTUP_CLEAR)1 << 1)
+#define TPMA_STARTUP_CLEAR_ehEnable   ((TPMA_STARTUP_CLEAR)1 << 2)
+#define TPMA_STARTUP_CLEAR_phEnableNV ((TPMA_STARTUP_CLEAR)1 << 3)
+#define TPMA_STARTUP_CLEAR_readOnly   ((TPMA_STARTUP_CLEAR)1 << 4)
+#define TPMA_STARTUP_CLEAR_orderly    ((TPMA_STARTUP_CLEAR)1 << 31)
 #define TPMA_STARTUP_CLEAR_RESERVED_BITS                             \
     (~(TPMA_STARTUP_CLEAR_phEnable | TPMA_STARTUP_CLEAR_shEnable     \
        | TPMA_STARTUP_CLEAR_ehEnable | TPMA_STARTUP_CLEAR_phEnableNV \
        | TPMA_STARTUP_CLEAR_readOnly | TPMA_STARTUP_CLEAR_orderly))
-
-//  This is the initializer for a TPMA_STARTUP_CLEAR bit array.
-#define TPMA_STARTUP_CLEAR_INITIALIZER(                                      \
-    phenable, shenable, ehenable, phenablenv, readonly, bits_at_5, orderly)  \
-    (TPMA_STARTUP_CLEAR)((phenable << 0) + (shenable << 1) + (ehenable << 2) \
-                         + (phenablenv << 3) + (readonly << 4) + ((UINT32)orderly << 31))	// libtpms changed: UBSAN
 
 // Table "Definition of TPMA_MEMORY Bits" (Part 2: Structures)
 #define TYPE_OF_TPMA_MEMORY      UINT32
@@ -1177,15 +1146,11 @@ typedef UINT32 TPMA_STARTUP_CLEAR;
 
 // This implements Table "Definition of TPMA_MEMORY Bits" (Part 2: Structures) using bit masking
 typedef UINT32 TPMA_MEMORY;
-#define TPMA_MEMORY_sharedRAM         (TPMA_MEMORY)(1 << 0)
-#define TPMA_MEMORY_sharedNV          (TPMA_MEMORY)(1 << 1)
-#define TPMA_MEMORY_objectCopiedToRam (TPMA_MEMORY)(1 << 2)
+#define TPMA_MEMORY_sharedRAM         ((TPMA_MEMORY)1 << 0)
+#define TPMA_MEMORY_sharedNV          ((TPMA_MEMORY)1 << 1)
+#define TPMA_MEMORY_objectCopiedToRam ((TPMA_MEMORY)1 << 2)
 #define TPMA_MEMORY_RESERVED_BITS \
     (~(TPMA_MEMORY_sharedRAM | TPMA_MEMORY_sharedNV | TPMA_MEMORY_objectCopiedToRam))
-
-//  This is the initializer for a TPMA_MEMORY bit array.
-#define TPMA_MEMORY_INITIALIZER(sharedram, sharednv, objectcopiedtoram, bits_at_3) \
-    (TPMA_MEMORY)((sharedram << 0) + (sharednv << 1) + (objectcopiedtoram << 2))
 
 // Table "Definition of TPMA_CC Bits" (Part 2: Structures)
 #define TYPE_OF_TPMA_CC             UINT32
@@ -1200,15 +1165,15 @@ typedef UINT32 TPMA_MEMORY;
 
 // This implements Table "Definition of TPMA_CC Bits" (Part 2: Structures) using bit masking
 typedef TPM_CC TPMA_CC;
-#define TPMA_CC_commandIndex       (TPMA_CC)(0xFFFF << 0)
+#define TPMA_CC_commandIndex       ((TPMA_CC)0xFFFF << 0)
 #define TPMA_CC_commandIndex_SHIFT 0
-#define TPMA_CC_nv                 (TPMA_CC)(1 << 22)
-#define TPMA_CC_extensive          (TPMA_CC)(1 << 23)
-#define TPMA_CC_flushed            (TPMA_CC)(1 << 24)
-#define TPMA_CC_cHandles           (TPMA_CC)(7 << 25)
+#define TPMA_CC_nv                 ((TPMA_CC)1 << 22)
+#define TPMA_CC_extensive          ((TPMA_CC)1 << 23)
+#define TPMA_CC_flushed            ((TPMA_CC)1 << 24)
+#define TPMA_CC_cHandles           ((TPMA_CC)7 << 25)
 #define TPMA_CC_cHandles_SHIFT     25
-#define TPMA_CC_rHandle            (TPMA_CC)(1 << 28)
-#define TPMA_CC_V                  (TPMA_CC)(1 << 29)
+#define TPMA_CC_rHandle            ((TPMA_CC)1 << 28)
+#define TPMA_CC_V                  ((TPMA_CC)1 << 29)
 #define TPMA_CC_RESERVED_BITS                                                  \
     (~(TPMA_CC_commandIndex | TPMA_CC_nv | TPMA_CC_extensive | TPMA_CC_flushed \
        | TPMA_CC_cHandles | TPMA_CC_rHandle | TPMA_CC_V))
@@ -1223,8 +1188,9 @@ typedef TPM_CC TPMA_CC;
                             rhandle,                                                 \
                             v,                                                       \
                             bits_at_30)                                              \
-    (TPMA_CC)((commandindex << 0) + (nv << 22) + (extensive << 23) + (flushed << 24) \
-              + (chandles << 25) + (rhandle << 28) + (v << 29))
+    (((TPMA_CC)commandindex << 0) + ((TPMA_CC)nv << 22) + ((TPMA_CC)extensive << 23) \
+     + ((TPMA_CC)flushed << 24) + ((TPMA_CC)chandles << 25)                          \
+     + ((TPMA_CC)rhandle << 28) + ((TPMA_CC)v << 29))
 
 // Table "Definition of TPMA_MODES Bits" (Part 2: Structures)
 #define TYPE_OF_TPMA_MODES      UINT32
@@ -1240,9 +1206,9 @@ typedef TPM_CC TPMA_CC;
 
 // This implements Table "Definition of TPMA_MODES Bits" (Part 2: Structures) using bit masking
 typedef UINT32 TPMA_MODES;
-#define TPMA_MODES_FIPS_140_2                 (TPMA_MODES)(1 << 0)
-#define TPMA_MODES_FIPS_140_3                 (TPMA_MODES)(1 << 1)
-#define TPMA_MODES_FIPS_140_3_INDICATOR       (TPMA_MODES)(3 << 2)
+#define TPMA_MODES_FIPS_140_2                 ((TPMA_MODES)1 << 0)
+#define TPMA_MODES_FIPS_140_3                 ((TPMA_MODES)1 << 1)
+#define TPMA_MODES_FIPS_140_3_INDICATOR       ((TPMA_MODES)3 << 2)
 #define TPMA_MODES_FIPS_140_3_INDICATOR_SHIFT 2
 #define TPMA_MODES_RESERVED_BITS                     \
     (~(TPMA_MODES_FIPS_140_2 | TPMA_MODES_FIPS_140_3 \
@@ -1268,15 +1234,15 @@ typedef UINT32 TPMA_MODES;
 
 // This implements Table "Definition of TPMA_X509_KEY_USAGE Bits" (Part 2: Structures) using bit masking
 typedef UINT32 TPMA_X509_KEY_USAGE;
-#define TPMA_X509_KEY_USAGE_decipherOnly     (TPMA_X509_KEY_USAGE)(1 << 23)
-#define TPMA_X509_KEY_USAGE_encipherOnly     (TPMA_X509_KEY_USAGE)(1 << 24)
-#define TPMA_X509_KEY_USAGE_cRLSign          (TPMA_X509_KEY_USAGE)(1 << 25)
-#define TPMA_X509_KEY_USAGE_keyCertSign      (TPMA_X509_KEY_USAGE)(1 << 26)
-#define TPMA_X509_KEY_USAGE_keyAgreement     (TPMA_X509_KEY_USAGE)(1 << 27)
-#define TPMA_X509_KEY_USAGE_dataEncipherment (TPMA_X509_KEY_USAGE)(1 << 28)
-#define TPMA_X509_KEY_USAGE_keyEncipherment  (TPMA_X509_KEY_USAGE)(1 << 29)
-#define TPMA_X509_KEY_USAGE_nonrepudiation   (TPMA_X509_KEY_USAGE)(1 << 30)
-#define TPMA_X509_KEY_USAGE_digitalSignature (TPMA_X509_KEY_USAGE)((UINT32)1 << 31)	// libtpms changed: UBSAN
+#define TPMA_X509_KEY_USAGE_decipherOnly     ((TPMA_X509_KEY_USAGE)1 << 23)
+#define TPMA_X509_KEY_USAGE_encipherOnly     ((TPMA_X509_KEY_USAGE)1 << 24)
+#define TPMA_X509_KEY_USAGE_cRLSign          ((TPMA_X509_KEY_USAGE)1 << 25)
+#define TPMA_X509_KEY_USAGE_keyCertSign      ((TPMA_X509_KEY_USAGE)1 << 26)
+#define TPMA_X509_KEY_USAGE_keyAgreement     ((TPMA_X509_KEY_USAGE)1 << 27)
+#define TPMA_X509_KEY_USAGE_dataEncipherment ((TPMA_X509_KEY_USAGE)1 << 28)
+#define TPMA_X509_KEY_USAGE_keyEncipherment  ((TPMA_X509_KEY_USAGE)1 << 29)
+#define TPMA_X509_KEY_USAGE_nonrepudiation   ((TPMA_X509_KEY_USAGE)1 << 30)
+#define TPMA_X509_KEY_USAGE_digitalSignature ((TPMA_X509_KEY_USAGE)1 << 31)
 
 //  This is the initializer for a TPMA_X509_KEY_USAGE bit array.
 #define TPMA_X509_KEY_USAGE_INITIALIZER(bits_at_0,                           \
@@ -1309,8 +1275,8 @@ typedef UINT32 TPMA_X509_KEY_USAGE;
 
 // This implements Table "Definition of TPMA_ACT Bits" (Part 2: Structures) using bit masking
 typedef UINT32 TPMA_ACT;
-#define TPMA_ACT_signaled         (TPMA_ACT)(1 << 0)
-#define TPMA_ACT_preserveSignaled (TPMA_ACT)(1 << 1)
+#define TPMA_ACT_signaled         ((TPMA_ACT)1 << 0)
+#define TPMA_ACT_preserveSignaled ((TPMA_ACT)1 << 1)
 #define TPMA_ACT_RESERVED_BITS    (~(TPMA_ACT_signaled | TPMA_ACT_preserveSignaled))
 
 //  This is the initializer for a TPMA_ACT bit array.
@@ -1318,13 +1284,13 @@ typedef UINT32 TPMA_ACT;
     (TPMA_ACT)((signaled << 0) + (preservesignaled << 1))
 
 typedef UINT32 TPMA_ML_PARAMETER_SET;
-#define TPMA_ML_PARAMETER_SET_mlKem_512  (TPMA_ML_PARAMETER_SET)(1 << 0)
-#define TPMA_ML_PARAMETER_SET_mlKem_768  (TPMA_ML_PARAMETER_SET)(1 << 1)
-#define TPMA_ML_PARAMETER_SET_mlKem_1024 (TPMA_ML_PARAMETER_SET)(1 << 2)
-#define TPMA_ML_PARAMETER_SET_mlDsa_44   (TPMA_ML_PARAMETER_SET)(1 << 3)
-#define TPMA_ML_PARAMETER_SET_mlDsa_65   (TPMA_ML_PARAMETER_SET)(1 << 4)
-#define TPMA_ML_PARAMETER_SET_mlDsa_87   (TPMA_ML_PARAMETER_SET)(1 << 5)
-#define TPMA_ML_PARAMETER_SET_extMu      (TPMA_ML_PARAMETER_SET)(1 << 6)
+#define TPMA_ML_PARAMETER_SET_mlKem_512  ((TPMA_ML_PARAMETER_SET)1 << 0)
+#define TPMA_ML_PARAMETER_SET_mlKem_768  ((TPMA_ML_PARAMETER_SET)1 << 1)
+#define TPMA_ML_PARAMETER_SET_mlKem_1024 ((TPMA_ML_PARAMETER_SET)1 << 2)
+#define TPMA_ML_PARAMETER_SET_mlDsa_44   ((TPMA_ML_PARAMETER_SET)1 << 3)
+#define TPMA_ML_PARAMETER_SET_mlDsa_65   ((TPMA_ML_PARAMETER_SET)1 << 4)
+#define TPMA_ML_PARAMETER_SET_mlDsa_87   ((TPMA_ML_PARAMETER_SET)1 << 5)
+#define TPMA_ML_PARAMETER_SET_extMu      ((TPMA_ML_PARAMETER_SET)1 << 6)
 #define TPMA_ML_PARAMETER_SET_RESERVED_BITS                                \
     (~(TPMA_ML_PARAMETER_SET_mlKem_512 | TPMA_ML_PARAMETER_SET_mlKem_768   \
        | TPMA_ML_PARAMETER_SET_mlKem_1024 | TPMA_ML_PARAMETER_SET_mlDsa_44 \
@@ -2587,63 +2553,29 @@ typedef struct
 
 // This implements Table "Definition of TPMA_NV Bits" (Part 2: Structures) using bit masking
 typedef UINT32 TPMA_NV;
-#define TPMA_NV_PPWRITE        (TPMA_NV)(1 << 0)
-#define TPMA_NV_OWNERWRITE     (TPMA_NV)(1 << 1)
-#define TPMA_NV_AUTHWRITE      (TPMA_NV)(1 << 2)
-#define TPMA_NV_POLICYWRITE    (TPMA_NV)(1 << 3)
-#define TPMA_NV_TPM_NT         (TPMA_NV)(0xF << 4)
+#define TPMA_NV_PPWRITE        ((TPMA_NV)1 << 0)
+#define TPMA_NV_OWNERWRITE     ((TPMA_NV)1 << 1)
+#define TPMA_NV_AUTHWRITE      ((TPMA_NV)1 << 2)
+#define TPMA_NV_POLICYWRITE    ((TPMA_NV)1 << 3)
+#define TPMA_NV_TPM_NT         ((TPMA_NV)0xF << 4)
 #define TPMA_NV_TPM_NT_SHIFT   4
-#define TPMA_NV_POLICY_DELETE  (TPMA_NV)(1 << 10)
-#define TPMA_NV_WRITELOCKED    (TPMA_NV)(1 << 11)
-#define TPMA_NV_WRITEALL       (TPMA_NV)(1 << 12)
-#define TPMA_NV_WRITEDEFINE    (TPMA_NV)(1 << 13)
-#define TPMA_NV_WRITE_STCLEAR  (TPMA_NV)(1 << 14)
-#define TPMA_NV_GLOBALLOCK     (TPMA_NV)(1 << 15)
-#define TPMA_NV_PPREAD         (TPMA_NV)(1 << 16)
-#define TPMA_NV_OWNERREAD      (TPMA_NV)(1 << 17)
-#define TPMA_NV_AUTHREAD       (TPMA_NV)(1 << 18)
-#define TPMA_NV_POLICYREAD     (TPMA_NV)(1 << 19)
-#define TPMA_NV_NO_DA          (TPMA_NV)(1 << 25)
-#define TPMA_NV_ORDERLY        (TPMA_NV)(1 << 26)
-#define TPMA_NV_CLEAR_STCLEAR  (TPMA_NV)(1 << 27)
-#define TPMA_NV_READLOCKED     (TPMA_NV)(1 << 28)
-#define TPMA_NV_WRITTEN        (TPMA_NV)(1 << 29)
-#define TPMA_NV_PLATFORMCREATE (TPMA_NV)(1 << 30)
-#define TPMA_NV_READ_STCLEAR   (TPMA_NV)((UINT32)1 << 31)			// libtpms changed: UBSAN
-
-//  This is the initializer for a TPMA_NV bit array.
-#define TPMA_NV_INITIALIZER(ppwrite,                                          \
-                            ownerwrite,                                       \
-                            authwrite,                                        \
-                            policywrite,                                      \
-                            tpm_nt,                                           \
-                            bits_at_8,                                        \
-                            policy_delete,                                    \
-                            writelocked,                                      \
-                            writeall,                                         \
-                            writedefine,                                      \
-                            write_stclear,                                    \
-                            globallock,                                       \
-                            ppread,                                           \
-                            ownerread,                                        \
-                            authread,                                         \
-                            policyread,                                       \
-                            bits_at_20,                                       \
-                            no_da,                                            \
-                            orderly,                                          \
-                            clear_stclear,                                    \
-                            readlocked,                                       \
-                            written,                                          \
-                            platformcreate,                                   \
-                            read_stclear)                                     \
-    (TPMA_NV)((ppwrite << 0) + (ownerwrite << 1) + (authwrite << 2)           \
-              + (policywrite << 3) + (tpm_nt << 4) + (policy_delete << 10)    \
-              + (writelocked << 11) + (writeall << 12) + (writedefine << 13)  \
-              + (write_stclear << 14) + (globallock << 15) + (ppread << 16)   \
-              + (ownerread << 17) + (authread << 18) + (policyread << 19)     \
-              + (no_da << 25) + (orderly << 26) + (clear_stclear << 27)       \
-              + (readlocked << 28) + (written << 29) + (platformcreate << 30) \
-              + (read_stclear << 31))
+#define TPMA_NV_POLICY_DELETE  ((TPMA_NV)1 << 10)
+#define TPMA_NV_WRITELOCKED    ((TPMA_NV)1 << 11)
+#define TPMA_NV_WRITEALL       ((TPMA_NV)1 << 12)
+#define TPMA_NV_WRITEDEFINE    ((TPMA_NV)1 << 13)
+#define TPMA_NV_WRITE_STCLEAR  ((TPMA_NV)1 << 14)
+#define TPMA_NV_GLOBALLOCK     ((TPMA_NV)1 << 15)
+#define TPMA_NV_PPREAD         ((TPMA_NV)1 << 16)
+#define TPMA_NV_OWNERREAD      ((TPMA_NV)1 << 17)
+#define TPMA_NV_AUTHREAD       ((TPMA_NV)1 << 18)
+#define TPMA_NV_POLICYREAD     ((TPMA_NV)1 << 19)
+#define TPMA_NV_NO_DA          ((TPMA_NV)1 << 25)
+#define TPMA_NV_ORDERLY        ((TPMA_NV)1 << 26)
+#define TPMA_NV_CLEAR_STCLEAR  ((TPMA_NV)1 << 27)
+#define TPMA_NV_READLOCKED     ((TPMA_NV)1 << 28)
+#define TPMA_NV_WRITTEN        ((TPMA_NV)1 << 29)
+#define TPMA_NV_PLATFORMCREATE ((TPMA_NV)1 << 30)
+#define TPMA_NV_READ_STCLEAR   ((TPMA_NV)1 << 31)
 
 // Table "Definition of TPMA_NV_EXP Bits" (Part 2: Structures)
 #define TYPE_OF_TPMA_NV_EXP      UINT64
@@ -2659,76 +2591,32 @@ typedef UINT32 TPMA_NV;
 
 // This implements Table "Definition of TPMA_NV_EXP Bits" (Part 2: Structures) using bit masking
 typedef UINT64 TPMA_NV_EXP;
-#define TPMA_NV_EXP_TPMA_NV_PPWRITE               (TPMA_NV_EXP)(1 << 0)
-#define TPMA_NV_EXP_TPMA_NV_OWNERWRITE            (TPMA_NV_EXP)(1 << 1)
-#define TPMA_NV_EXP_TPMA_NV_AUTHWRITE             (TPMA_NV_EXP)(1 << 2)
-#define TPMA_NV_EXP_TPMA_NV_POLICYWRITE           (TPMA_NV_EXP)(1 << 3)
-#define TPMA_NV_EXP_TPM_NT                        (TPMA_NV_EXP)(0xF << 4)
+#define TPMA_NV_EXP_TPMA_NV_PPWRITE               ((TPMA_NV_EXP)1 << 0)
+#define TPMA_NV_EXP_TPMA_NV_OWNERWRITE            ((TPMA_NV_EXP)1 << 1)
+#define TPMA_NV_EXP_TPMA_NV_AUTHWRITE             ((TPMA_NV_EXP)1 << 2)
+#define TPMA_NV_EXP_TPMA_NV_POLICYWRITE           ((TPMA_NV_EXP)1 << 3)
+#define TPMA_NV_EXP_TPM_NT                        ((TPMA_NV_EXP)0xF << 4)
 #define TPMA_NV_EXP_TPM_NT_SHIFT                  4
-#define TPMA_NV_EXP_TPMA_NV_POLICY_DELETE         (TPMA_NV_EXP)(1 << 10)
-#define TPMA_NV_EXP_TPMA_NV_WRITELOCKED           (TPMA_NV_EXP)(1 << 11)
-#define TPMA_NV_EXP_TPMA_NV_WRITEALL              (TPMA_NV_EXP)(1 << 12)
-#define TPMA_NV_EXP_TPMA_NV_WRITEDEFINE           (TPMA_NV_EXP)(1 << 13)
-#define TPMA_NV_EXP_TPMA_NV_WRITE_STCLEAR         (TPMA_NV_EXP)(1 << 14)
-#define TPMA_NV_EXP_TPMA_NV_GLOBALLOCK            (TPMA_NV_EXP)(1 << 15)
-#define TPMA_NV_EXP_TPMA_NV_PPREAD                (TPMA_NV_EXP)(1 << 16)
-#define TPMA_NV_EXP_TPMA_NV_OWNERREAD             (TPMA_NV_EXP)(1 << 17)
-#define TPMA_NV_EXP_TPMA_NV_AUTHREAD              (TPMA_NV_EXP)(1 << 18)
-#define TPMA_NV_EXP_TPMA_NV_POLICYREAD            (TPMA_NV_EXP)(1 << 19)
-#define TPMA_NV_EXP_TPMA_NV_NO_DA                 (TPMA_NV_EXP)(1 << 25)
-#define TPMA_NV_EXP_TPMA_NV_ORDERLY               (TPMA_NV_EXP)(1 << 26)
-#define TPMA_NV_EXP_TPMA_NV_CLEAR_STCLEAR         (TPMA_NV_EXP)(1 << 27)
-#define TPMA_NV_EXP_TPMA_NV_READLOCKED            (TPMA_NV_EXP)(1 << 28)
-#define TPMA_NV_EXP_TPMA_NV_WRITTEN               (TPMA_NV_EXP)(1 << 29)
-#define TPMA_NV_EXP_TPMA_NV_PLATFORMCREATE        (TPMA_NV_EXP)(1 << 30)
-#define TPMA_NV_EXP_TPMA_NV_READ_STCLEAR          (TPMA_NV_EXP)((UINT64)1 << 31)	// libtpms changed begin: UBSAN
-#define TPMA_NV_EXP_TPMA_EXTERNAL_NV_ENCRYPTION   (TPMA_NV_EXP)((UINT64)1 << 32)
-#define TPMA_NV_EXP_TPMA_EXTERNAL_NV_INTEGRITY    (TPMA_NV_EXP)((UINT64)1 << 33)
-#define TPMA_NV_EXP_TPMA_EXTERNAL_NV_ANTIROLLBACK (TPMA_NV_EXP)((UINT64)1 << 34)	// libtpms changed end
-
-//  This is the initializer for a TPMA_NV_EXP bit array.
-#define TPMA_NV_EXP_INITIALIZER(tpma_nv_ppwrite,                                  \
-                                tpma_nv_ownerwrite,                               \
-                                tpma_nv_authwrite,                                \
-                                tpma_nv_policywrite,                              \
-                                tpm_nt,                                           \
-                                bits_at_8,                                        \
-                                tpma_nv_policy_delete,                            \
-                                tpma_nv_writelocked,                              \
-                                tpma_nv_writeall,                                 \
-                                tpma_nv_writedefine,                              \
-                                tpma_nv_write_stclear,                            \
-                                tpma_nv_globallock,                               \
-                                tpma_nv_ppread,                                   \
-                                tpma_nv_ownerread,                                \
-                                tpma_nv_authread,                                 \
-                                tpma_nv_policyread,                               \
-                                bits_at_20,                                       \
-                                tpma_nv_no_da,                                    \
-                                tpma_nv_orderly,                                  \
-                                tpma_nv_clear_stclear,                            \
-                                tpma_nv_readlocked,                               \
-                                tpma_nv_written,                                  \
-                                tpma_nv_platformcreate,                           \
-                                tpma_nv_read_stclear,                             \
-                                tpma_external_nv_encryption,                      \
-                                tpma_external_nv_integrity,                       \
-                                tpma_external_nv_antirollback,                    \
-                                bits_at_35)                                       \
-    (TPMA_NV_EXP)((tpma_nv_ppwrite << 0) + (tpma_nv_ownerwrite << 1)              \
-                  + (tpma_nv_authwrite << 2) + (tpma_nv_policywrite << 3)         \
-                  + (tpm_nt << 4) + (tpma_nv_policy_delete << 10)                 \
-                  + (tpma_nv_writelocked << 11) + (tpma_nv_writeall << 12)        \
-                  + (tpma_nv_writedefine << 13) + (tpma_nv_write_stclear << 14)   \
-                  + (tpma_nv_globallock << 15) + (tpma_nv_ppread << 16)           \
-                  + (tpma_nv_ownerread << 17) + (tpma_nv_authread << 18)          \
-                  + (tpma_nv_policyread << 19) + (tpma_nv_no_da << 25)            \
-                  + (tpma_nv_orderly << 26) + (tpma_nv_clear_stclear << 27)       \
-                  + (tpma_nv_readlocked << 28) + (tpma_nv_written << 29)          \
-                  + (tpma_nv_platformcreate << 30) + ((UINT64)tpma_nv_read_stclear << 31) /* libtpms changed: UBSAN */ \
-                  + ((UINT64)tpma_external_nv_encryption << 32)     /* libtpms changed: UBSAN */ \
-                  + ((UINT64)tpma_external_nv_integrity << 33)      /* libtpms changed: UBSAN */ \
-                  + ((UINT64)tpma_external_nv_antirollback << 34))  /* libtpms changed: UBSAN */
+#define TPMA_NV_EXP_TPMA_NV_POLICY_DELETE         ((TPMA_NV_EXP)1 << 10)
+#define TPMA_NV_EXP_TPMA_NV_WRITELOCKED           ((TPMA_NV_EXP)1 << 11)
+#define TPMA_NV_EXP_TPMA_NV_WRITEALL              ((TPMA_NV_EXP)1 << 12)
+#define TPMA_NV_EXP_TPMA_NV_WRITEDEFINE           ((TPMA_NV_EXP)1 << 13)
+#define TPMA_NV_EXP_TPMA_NV_WRITE_STCLEAR         ((TPMA_NV_EXP)1 << 14)
+#define TPMA_NV_EXP_TPMA_NV_GLOBALLOCK            ((TPMA_NV_EXP)1 << 15)
+#define TPMA_NV_EXP_TPMA_NV_PPREAD                ((TPMA_NV_EXP)1 << 16)
+#define TPMA_NV_EXP_TPMA_NV_OWNERREAD             ((TPMA_NV_EXP)1 << 17)
+#define TPMA_NV_EXP_TPMA_NV_AUTHREAD              ((TPMA_NV_EXP)1 << 18)
+#define TPMA_NV_EXP_TPMA_NV_POLICYREAD            ((TPMA_NV_EXP)1 << 19)
+#define TPMA_NV_EXP_TPMA_NV_NO_DA                 ((TPMA_NV_EXP)1 << 25)
+#define TPMA_NV_EXP_TPMA_NV_ORDERLY               ((TPMA_NV_EXP)1 << 26)
+#define TPMA_NV_EXP_TPMA_NV_CLEAR_STCLEAR         ((TPMA_NV_EXP)1 << 27)
+#define TPMA_NV_EXP_TPMA_NV_READLOCKED            ((TPMA_NV_EXP)1 << 28)
+#define TPMA_NV_EXP_TPMA_NV_WRITTEN               ((TPMA_NV_EXP)1 << 29)
+#define TPMA_NV_EXP_TPMA_NV_PLATFORMCREATE        ((TPMA_NV_EXP)1 << 30)
+#define TPMA_NV_EXP_TPMA_NV_READ_STCLEAR          ((TPMA_NV_EXP)1 << 31)
+#define TPMA_NV_EXP_TPMA_EXTERNAL_NV_ENCRYPTION   ((TPMA_NV_EXP)1 << 32)
+#define TPMA_NV_EXP_TPMA_EXTERNAL_NV_INTEGRITY    ((TPMA_NV_EXP)1 << 33)
+#define TPMA_NV_EXP_TPMA_EXTERNAL_NV_ANTIROLLBACK ((TPMA_NV_EXP)1 << 34)
 
 typedef struct
 {  // (Part 2: Structures)
