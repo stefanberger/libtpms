@@ -1554,7 +1554,7 @@ const TPM_ALG_ID TPMI_ALG_SIG_SCHEME_VALUES[] = {
     TPM_ALG_EDDSA,
 #endif  // ALG_EDDSA
 #if ALG_EDDSA_PH
-    TPM_ALG_EDDSA_PH,
+    TPM_ALG_HASH_EDDSA,
 #endif  // ALG_EDDSA_PH
 #if ALG_LMS
     TPM_ALG_LMS,
@@ -3813,9 +3813,9 @@ TPMU_SIG_SCHEME_MarshalUnmarshal(TPMU_SIG_SCHEME* target,
                 &(target->eddsa), buffer, size, marshal);
 #endif  // ALG_EDDSA
 #if ALG_EDDSA_PH
-        case TPM_ALG_EDDSA_PH:
-            return TPMS_SIG_SCHEME_EDDSA_PH_MarshalUnmarshal(
-                &(target->eddsa_ph), buffer, size, marshal);
+        case TPM_ALG_HASH_EDDSA:
+            return TPMS_SIG_SCHEME_HASH_EDDSA_MarshalUnmarshal(
+                &(target->hash_eddsa), buffer, size, marshal);
 #endif  // ALG_EDDSA_PH
 #if ALG_LMS
         case TPM_ALG_LMS:
@@ -4342,7 +4342,7 @@ const TPM_ALG_ID TPMI_ALG_ECC_SCHEME_VALUES[] = {
     TPM_ALG_EDDSA,
 #endif  // ALG_EDDSA
 #if ALG_EDDSA_PH
-    TPM_ALG_EDDSA_PH,
+    TPM_ALG_HASH_EDDSA,
 #endif  // ALG_EDDSA_PH
     // By convention, TPM_ALG_NULL is the last one, so we can just decrement the
     // size of the value list when flag is FALSE.
@@ -4658,9 +4658,9 @@ TPMU_SIGNATURE_MarshalUnmarshal(TPMU_SIGNATURE* target,
                 &(target->eddsa), buffer, size, marshal);
 #endif  // ALG_EDDSA
 #if ALG_EDDSA_PH
-        case TPM_ALG_EDDSA_PH:
+        case TPM_ALG_HASH_EDDSA:
             return TPMS_SIGNATURE_EDDSA_PH_MarshalUnmarshal(
-                &(target->eddsa_ph), buffer, size, marshal);
+                &(target->hash_eddsa), buffer, size, marshal);
 #endif  // ALG_EDDSA_PH
 #if ALG_LMS
         case TPM_ALG_LMS:
