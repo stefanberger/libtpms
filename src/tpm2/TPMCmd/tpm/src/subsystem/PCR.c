@@ -315,27 +315,27 @@ static BYTE* GetPcrPointerFromPcrArray(PCR*       pPcrArray,
 #endif
 #if ALG_SHA384
         case TPM_ALG_SHA384:
-            return pPcrArray[pcrNumber].Sha384Pcr;	// libtpms: appended 'Pcr' // NOLINT(clang-analyzer-security.ArrayBound)
+            return pPcrArray[pcrNumber].Sha384Pcr; // NOLINT(clang-analyzer-security.ArrayBound) libtpms: false positive
 #endif
 #if ALG_SHA512
         case TPM_ALG_SHA512:
-            return pPcrArray[pcrNumber].Sha512Pcr;	// libtpms: appended 'Pcr' // NOLINT(clang-analyzer-security.ArrayBound)
+            return pPcrArray[pcrNumber].Sha512Pcr; // NOLINT(clang-analyzer-security.ArrayBound) libtpms: false positive
 #endif
 #if ALG_SM3_256
         case TPM_ALG_SM3_256:
-            return pPcrArray[pcrNumber].Sm3_256;
+            return pPcrArray[pcrNumber].Sm3_256Pcr;
 #endif
 #if ALG_SHA3_256
         case TPM_ALG_SHA3_256:
-            return pPcrArray[pcrNumber].Sha3_256;
+            return pPcrArray[pcrNumber].Sha3_256Pcr;
 #endif
 #if ALG_SHA3_384
         case TPM_ALG_SHA3_384:
-            return pPcrArray[pcrNumber].Sha3_384;
+            return pPcrArray[pcrNumber].Sha3_384Pcr;
 #endif
 #if ALG_SHA3_512
         case TPM_ALG_SHA3_512:
-            return pPcrArray[pcrNumber].Sha3_512;
+            return pPcrArray[pcrNumber].Sha3_512Pcr;
 #endif
         default:
             FAIL(FATAL_ERROR_INTERNAL);
