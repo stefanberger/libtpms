@@ -212,7 +212,10 @@ ConvertFromCompressedBitArray(BYTE         *inAuditCommands,
     return TPM_RC_SUCCESS;
 }
 
-static size_t FindCCInCompressedListIndexArray(TPM_CC cc)
+/* Find the index of a command code in CCToCompressedListIndex. Returns FALSE
+ * if the command code is not in the array.
+ */
+static BOOL FindCCInCompressedListIndexArray(TPM_CC cc, size_t *index_out)
 {
     size_t e_index = ARRAY_SIZE(CCToCompressedListIndex) - 1;
     size_t s_index = 0;
@@ -221,7 +224,8 @@ static size_t FindCCInCompressedListIndexArray(TPM_CC cc)
         size_t index = (e_index + s_index) >> 1;
 
         if (cc == CCToCompressedListIndex[index].cc) {
-            return index;
+            *index_out = index;
+            return TRUE;
         }
         if (e_index == s_index) {
             break;
@@ -235,8 +239,12 @@ static size_t FindCCInCompressedListIndexArray(TPM_CC cc)
                 s_index++;
         }
     }
-    /* entry must have been found */
-    pAssert(false);
+    /* The bit array may come from a state blob and is therefore untrusted.
+     * Do not use pAssert() here: it longjmp()s to s_FailureModeJumpBuffer,
+     * which is not set up while state is written outside of a command
+     * (e.g., by NvCommit() in TPM2_MainInit()).
+     */
+    return FALSE;
 }
 
 /* Convert to a bit array from the time when COMPRESSED_LIST was YES
@@ -262,9 +270,10 @@ ConvertToCompressedBitArray(BYTE         *inAuditCommands,
 	while (bits != 0 && lidx < max_idx) {
 	    if ((bits & mask) != 0) {
 		TPM_CC cc = lidx + TPM_CC_NV_UndefineSpaceSpecial;
-		size_t bit = FindCCInCompressedListIndexArray(cc);
+		size_t bit;
 
-		SetBit(bit, outAuditCommands, outAuditCommandsLen);
+		if (FindCCInCompressedListIndexArray(cc, &bit))
+		    SetBit(bit, outAuditCommands, outAuditCommandsLen);
 		bits ^= mask; /* unset bit */
 	    }
 	    mask <<= 1;
