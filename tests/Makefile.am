@@ -58,7 +58,8 @@ check_PROGRAMS += \
 	tpm2_cve-2023-1018 \
 	tpm2_pcr_read \
 	tpm2_selftest \
-	tpm2_setprofile
+	tpm2_setprofile \
+	tpm2_setstate
 
 TESTS += \
 	fuzz.sh \
@@ -68,7 +69,8 @@ TESTS += \
 	tpm2_cve-2023-1018.sh \
 	tpm2_pcr_read.sh \
 	tpm2_selftest.sh \
-	tpm2_setprofile.sh
+	tpm2_setprofile.sh \
+	tpm2_setstate.sh
 endif
 
 nvram_offsets_SOURCES = nvram_offsets.c
@@ -144,6 +146,8 @@ EXTRA_DIST = \
 	tpm2_selftest.sh \
 	tpm2_setprofile.c \
 	tpm2_setprofile.sh \
+	tpm2_setstate.c \
+	tpm2_setstate.sh \
 	fuzz.sh
 
 CLEANFILES = \
