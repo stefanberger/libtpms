@@ -60,6 +60,7 @@ Makefile
 /tests/tpm2_pcr_read
 /tests/tpm2_selftest
 /tests/tpm2_setprofile
+/tests/tpm2_setstate
 /debian/*debhelper*
 /debian/*substvars
 /debian/autoreconf.*
