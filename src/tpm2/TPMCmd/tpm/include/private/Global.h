@@ -38,17 +38,16 @@ _NORMAL_WARNING_LEVEL_
 #  include "CommandAttributes.h"
 #  include "CryptTest.h"
 
-#  ifndef MATH_LIB
+#  ifndef MATH_LIB					// libtpms added begin
 #    error MATH_LIB required
 #  endif
 #  include LIB_INCLUDE(MATH_LIB, TpmBigNumMath.h)
-#  include LIB_INCLUDE(MATH_LIB, MathTypes.h)
+#  include LIB_INCLUDE(MATH_LIB, MathTypes.h)		// libtpms added end
 
 #  include "CryptoHash_Interface.h"
 #  include "CryptoRand_Interface.h"
 
-#  include "CryptEcc.h"
-#  include "CryptRsa.h"
+#  include "CryptRsa.h"             // libtpms added
 #  include "NV.h"
 #  include "tpm_public/ACT.h"
 #  include "Utils.h"		    // libtpms added
