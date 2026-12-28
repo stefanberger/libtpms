@@ -84,6 +84,9 @@ static TPM_RC C_2_2_MQV(TPMS_ECC_POINT* outZ,   // OUT: the computed point
     //  3. If P = O, output an error indicator.
     //  4. Z=xP, where xP is the x-coordinate of P.
 
+    // Get the order of the curve
+    CryptoMath_Copy(bnN, CryptoMath_CurveGetOrder(curveId));	// libtpms added
+
     // Compute the public ephemeral key pQeA = [de,A]G
     if((retVal = TpmEcc_PointMult(
             pQeA, CryptoMath_CurveGetG(curveId), bnDeA, NULL, NULL, E))
@@ -116,6 +119,7 @@ static TPM_RC C_2_2_MQV(TPMS_ECC_POINT* outZ,   // OUT: the computed point
     // 'outZ' = (tA)(Qe,B + avf(Qe,B)Qs,B).
 
     // first, compute XeB = avf(XeB)
+    CryptoMath_Copy(bnXeB, CryptoMath_PointX(pQeB));		// libtpms added
     avf1(bnXeB, bnN);
 
     // QsB := [XeB]QsB
