@@ -322,7 +322,8 @@ LIB_EXPORT TPM_RC SM2KeyExchange(
     // Ta = avf(XeA);
     // do Ta = de,A * Ta = deA * avf(XeA)
     CryptoMath_Copy(QeA_X, CryptoMath_PointX(QeA));  // create mutable copy
-    if (!CryptoMath_Multiply(Ta, deA, avfSm2(QeA_X, w)))	// libtpms changed
+    if (!CryptoMath_ModMult(Ta, deA, avfSm2(QeA_X, w),	// libtpms changed: product may be too large for Ta
+                            CryptoMath_CurveGetOrder(curveId)))
         goto Exit;						// libtpms added
     // now Ta = dsA + Ta =  dsA + deA * avf(XeA)
     CryptoMath_Add(Ta, dsA, Ta);
