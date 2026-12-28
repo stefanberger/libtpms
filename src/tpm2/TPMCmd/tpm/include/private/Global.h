@@ -1463,6 +1463,8 @@ EXTERN int s_freeSessionSlots;
 
 #  endif  // SESSION_C
 
+#  define ACTION_IO_BUFFER_UINT64_COUNT 768
+
 //*****************************************************************************
 //*** From IoBuffers.c
 //*****************************************************************************
@@ -1473,10 +1475,10 @@ EXTERN int s_freeSessionSlots;
 // s_actionIoBuffer. The value of s_actionIoAllocation is the number of UINT64 values
 // allocated. It is used to set the pointer for the response structure. The command
 // dispatch code will marshal the response values into the final output buffer.
-EXTERN UINT64 s_actionIoBuffer[768];  // action I/O buffer
-EXTERN UINT32 s_actionIoAllocation;   // number of UIN64 allocated for the
-                                      // action input structure
-#  endif                              // IO_BUFFER_C
+EXTERN UINT64 s_actionIoBuffer[ACTION_IO_BUFFER_UINT64_COUNT];  // action I/O buffer
+EXTERN UINT32 s_actionIoAllocation;  // number of UIN64 allocated for the
+                                     // action input structure
+#  endif                             // IO_BUFFER_C
 
 //*****************************************************************************
 //*** From ACT_spt.c
