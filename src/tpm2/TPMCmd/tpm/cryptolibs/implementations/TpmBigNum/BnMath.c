@@ -410,7 +410,8 @@ LIB_EXPORT BOOL BnMaskBits(bigNum        bn,      // IN/OUT: number to mask
     if(retVal && (finalSize > 0))
     {
         crypt_uword_t mask;
-        mask = ~((crypt_uword_t)0) >> RADIX_MOD(maskBit);
+        // keep the lower RADIX_MOD(maskBit) bits, or all bits if this is 0
+        mask = ~((crypt_uword_t)0) >> RADIX_MOD(RADIX_BITS - RADIX_MOD(maskBit));	// libtpms changed
         bn->d[finalSize - 1] &= mask;
     }
     BnSetTop(bn, finalSize);
