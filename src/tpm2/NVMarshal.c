@@ -314,10 +314,9 @@ TPM2B_SYM_KEY_Unmarshal(TPM2B_SYM_KEY *target, BYTE **buffer, INT32 *size)
 static TPM_RC
 String_Marshal(const char *source, BYTE **buffer, INT32 *size)
 {
-    UINT16 written = 0;
     size_t slen = 0;
     UINT16 len = 0;
-    INT32 beforeSize = *size;
+    UINT16 written;
 
     if (source) {
         slen = strlen(source);
@@ -326,7 +325,7 @@ String_Marshal(const char *source, BYTE **buffer, INT32 *size)
     }
     len = slen;
     UINT16_Marshal(&len, buffer, size);
-    written = beforeSize - *size;
+    written = sizeof(UINT16);
 
     if (len > 0 && buffer != NULL) {
         if ((size == NULL) || (*size > 0 && (UINT32)*size >= len)) {
