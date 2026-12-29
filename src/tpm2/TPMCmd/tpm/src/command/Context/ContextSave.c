@@ -74,8 +74,8 @@ TPM2_ContextSave(ContextSave_In*  in,  // IN: input parameter list
             BYTE*              bufptr = &objbuf[0];
             INT32              size = sizeof(objbuf);
             UINT16             objectSize;				// libtpms changed end
-            outObject         = (ANY_OBJECT_BUFFER*)(out->context.contextBlob.t.buffer
-                                             + integritySize + fingerprintSize);
+            outObject         = (void*)(out->context.contextBlob.t.buffer
+                                             + integritySize + fingerprintSize); // libtpms changed: cppcheck
 
             // Set size of the context data.  The contents of context blob is vendor
             // defined.  In this implementation, the size is size of integrity
