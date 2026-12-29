@@ -5647,8 +5647,8 @@ TPM_RC
 TPM2B_VENDOR_PROPERTY_Array_MarshalUnmarshal(TPM2B_VENDOR_PROPERTY* target,
                                              BYTE**                 buffer,
                                              INT32*                 size,
-                                             INT32                  count,
-                                             BOOL                   marshal)
+                                             BOOL                   marshal,
+                                             INT32                  count)
 {
     pAssert_RC(target != NULL && buffer != NULL && size != NULL);
 
