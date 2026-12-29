@@ -368,7 +368,7 @@ String_Unmarshal(char **target, BYTE **buffer, INT32 *size)
         }
     }
     if (rc == TPM_RC_SUCCESS) {
-        if (len > 0) {
+        if (len > 0 && *target != NULL) { // NULL pointer test added for cppcheck
             char *t = *target;
 
             memcpy(t, *buffer, len);
