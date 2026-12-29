@@ -146,7 +146,7 @@ TPM2_ContextLoad(ContextLoad_In*  in,  // IN: input parameter list
             // Restore session.  A TPM_RC_SESSION_MEMORY, TPM_RC_CONTEXT_GAP error
             // may be returned at this point
             result =
-                SessionContextLoad((SESSION_BUF*)buffer, &in->context.savedHandle);
+                SessionContextLoad((void*)buffer, &in->context.savedHandle); // libtpms changed: cppcheck
             if(result != TPM_RC_SUCCESS)
                 return result;
 
