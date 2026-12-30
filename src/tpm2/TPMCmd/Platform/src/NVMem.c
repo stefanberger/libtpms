@@ -93,7 +93,7 @@ static long NvFileSize(int leaveAt)
     {
         case SEEK_SET:
             filePos = 0;
-            /* fall through */
+            FALLTHROUGH;
         case SEEK_CUR:
             fseek_result = fseek(s_NvFile, filePos, SEEK_SET);	// libtpms changed
             NOT_REFERENCED(fseek_result);			// libtpms added
