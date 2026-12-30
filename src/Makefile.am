@@ -829,7 +829,8 @@ check-local:
 # cppcheck: run cppcheck on all TPM 2 .c files, using the -I and -D flags
 # that the TPM 2 library is built with. All findings are shown but the
 # target only fails if cppcheck itself fails or reported findings of
-# severity 'error'; warnings etc. do not cause a failure.
+# severity 'error' or 'warning'; findings of severity 'performance' or
+# 'portability' do not cause a failure.
 #
 CPPCHECK = cppcheck
 CPPCHECK_OPTS = --enable=warning,performance,portability --inline-suppr \
@@ -843,17 +844,18 @@ cppcheck_common = $(CPPCHECK) $(CPPCHECK_OPTS) $(DEFS) -D__GNUC__=12 -D__GNUC_MI
 
 cppcheck:
 if WITH_TPM2
+	@echo "Running cppcheck ..."
 	@log=$$(mktemp) || exit 1; \
 	$(call cppcheck_common) \
 		$(call cppcheck_flags,$(libtpms_tpm2_la_CFLAGS)) \
-		$(addprefix $(srcdir)/,$(filter %.c,$(libtpms_tpm2_la_SOURCES))) 2>$$log; \
+		$(addprefix $(srcdir)/,$(filter %.c,$(libtpms_tpm2_la_SOURCES))) 2>"$$log"; \
 	rc=$$?; \
-	cat $$log; \
-	if [ $$rc -ne 0 ]; then rm -f $$log; exit $$rc; fi; \
-	if grep -q ': error: ' $$log; then \
-		echo "cppcheck: errors found"; rm -f $$log; exit 1; \
+	cat "$$log"; \
+	if [ $$rc -ne 0 ]; then rm -f "$$log"; exit $$rc; fi; \
+	if grep -qE ': (error|warning): ' "$$log"; then \
+		echo "cppcheck: errors or warnings found"; rm -f "$$log"; exit 1; \
 	fi; \
-	rm -f $$log
+	rm -f "$$log"
 endif
 
 .PHONY: cppcheck
@@ -861,9 +863,9 @@ endif
 #
 # clang-analyze: run the clang static analyzer (clang --analyze) on all
 # TPM 2 .c files, using the -I and -D flags that the TPM 2 library is
-# built with. All findings are shown but the target only fails if clang
-# itself fails (for example due to compile errors); analyzer warnings do
-# not cause a failure.
+# built with. All findings are shown. The target fails if clang itself
+# fails (for example due to compile errors) or if it reported findings of
+# severity 'error' or 'warning'.
 #
 CLANG = clang
 CLANG_ANALYZE_OPTS = --analyze -Xclang -analyzer-output=text -o /dev/null
@@ -877,18 +879,29 @@ clang_analyze_common = $(CLANG) $(CLANG_ANALYZE_OPTS) $(DEFS) -I. \
 
 clang-analyze:
 if WITH_TPM2
-	@printf '%s\n' $(addprefix $(srcdir)/,$(filter %.c,$(libtpms_tpm2_la_SOURCES))) | \
+	@echo "Running clang-analyze ..."
+	@log=$$(mktemp) || exit 1; \
+	printf '%s\n' $(addprefix $(srcdir)/,$(filter %.c,$(libtpms_tpm2_la_SOURCES))) | \
 	xargs -n1 -P $(shell nproc 2>/dev/null || echo 1) \
-		$(call clang_analyze_common) $(call clang_analyze_flags,$(libtpms_tpm2_la_CFLAGS)) 2>&1 || \
-	{ echo "clang-analyze: clang failed"; exit 1; }
+		$(call clang_analyze_common) $(call clang_analyze_flags,$(libtpms_tpm2_la_CFLAGS)) >"$$log" 2>&1; \
+	rc=$$?; \
+	cat "$$log"; \
+	if [ $$rc -ne 0 ]; then \
+		echo "clang-analyze: clang failed"; rm -f "$$log"; exit 1; \
+	fi; \
+	if grep -qE ': (error|warning): ' "$$log"; then \
+		echo "clang-analyze: errors or warnings found"; rm -f "$$log"; exit 1; \
+	fi; \
+	rm -f "$$log"
 endif
 
 .PHONY: clang-analyze
 
 #
 # clang-tidy: run clang-tidy on all TPM 2 .c files, using the -I and -D
-# flags that the TPM 2 library is built with. Warnings do not cause a
-# failure; only a failure of clang-tidy itself does.
+# flags that the TPM 2 library is built with. The target fails if
+# clang-tidy itself fails or if it reported findings of severity 'error'
+# or 'warning'.
 #
 # Only clang-analyzer-* is enabled, except for:
 # - security.insecureAPI.*: demands C11 Annex K functions (memset_s() etc.)
@@ -904,13 +917,23 @@ CLANG_TIDY_OPTS = --quiet --checks='$(CLANG_TIDY_CHECKS)'
 
 clang-tidy:
 if WITH_TPM2
-	@printf '%s\n' $(addprefix $(srcdir)/,$(filter %.c,$(libtpms_tpm2_la_SOURCES))) | \
+	@echo "Running clang-tidy ..."
+	@log=$$(mktemp) || exit 1; \
+	printf '%s\n' $(addprefix $(srcdir)/,$(filter %.c,$(libtpms_tpm2_la_SOURCES))) | \
 	xargs -P $(shell nproc 2>/dev/null || echo 1) -I{} \
 		$(CLANG_TIDY) $(CLANG_TIDY_OPTS) {} -- \
 		$(DEFS) -I. $(DEFAULT_INCLUDES) \
 		-include $(srcdir)/tpm_library_conf.h \
-		$(call clang_analyze_flags,$(libtpms_tpm2_la_CFLAGS)) 2>&1 || \
-	{ echo "clang-tidy: clang-tidy failed"; exit 1; }
+		$(call clang_analyze_flags,$(libtpms_tpm2_la_CFLAGS)) >"$$log" 2>&1; \
+	rc=$$?; \
+	cat "$$log"; \
+	if [ $$rc -ne 0 ]; then \
+		echo "clang-tidy: clang-tidy failed"; rm -f "$$log"; exit 1; \
+	fi; \
+	if grep -qE ': (error|warning): ' "$$log"; then \
+		echo "clang-tidy: errors or warnings found"; rm -f "$$log"; exit 1; \
+	fi; \
+	rm -f "$$log"
 endif
 
 .PHONY: clang-tidy
