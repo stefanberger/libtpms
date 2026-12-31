@@ -107,7 +107,7 @@ LIB_EXPORT NORETURN_IF_LONGJMP void _plat__Fail(
             stderr, "Location: %08x:%08x", failureLocation_hi, failureLocation_low);
 
 #  if FAIL_TRACE
-        fprintf(stderr, "function '%s' (line %d)\n", s_failFunctionName, s_failLine);
+        fprintf(stderr, "function '%s' (line %d)\n", function, line);
 #  endif  // FAIL_TRACE
         assert(FALSE);
     }
