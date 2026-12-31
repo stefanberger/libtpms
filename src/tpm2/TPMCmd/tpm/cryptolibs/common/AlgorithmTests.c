@@ -372,7 +372,7 @@ static TPM_RC TestRsaEncryptDecrypt(TPM_ALG_ID        scheme,  // IN: the scheme
     // Don't need to initialize much of the test object
     testObject.attributes.privateExp = CLEAR;			// libtpms: keep
     RsaKeyInitialize(&testObject);
-    rsaScheme.scheme                 = scheme;
+    rsaScheme.scheme = scheme;
     CLEAR_BOTH(scheme);
     CLEAR_BOTH(TPM_ALG_NULL);
     if(scheme == TPM_ALG_NULL)
@@ -629,10 +629,10 @@ static TPM_RC TestEccSignAndVerify(TPM_ALG_ID scheme, ALGORITHM_VECTOR* toTest)
     static TPMT_SIGNATURE  testSig;
     static TPMT_ECC_SCHEME eccScheme;
 
-    testSig.sigAlg                   = scheme;
-    testSig.signature.ecdsa.hash     = DEFAULT_TEST_HASH;
+    testSig.sigAlg               = scheme;
+    testSig.signature.ecdsa.hash = DEFAULT_TEST_HASH;
 
-    eccScheme.scheme                 = scheme;
+    eccScheme.scheme             = scheme;
 
     CLEAR_BOTH(scheme);
     CLEAR_BOTH(TPM_ALG_ECDH);
@@ -736,7 +736,7 @@ static TPM_RC TestEcc(TPM_ALG_ID alg, ALGORITHM_VECTOR* toTest)
             if((toTest == &g_toTest)
                // or this is the only ECC test in the list
                || !(TEST_BIT(TPM_ALG_ECDSA, *toTest)
-                    || TEST_BIT(TPM_ALG_ECSCHNORR, *toTest)   // libtpms: fixed
+                    || TEST_BIT(TPM_ALG_ECSCHNORR, *toTest)
                     || TEST_BIT(TPM_ALG_SM2, *toTest)))
             {
                 result = TestECDH(alg, toTest);
