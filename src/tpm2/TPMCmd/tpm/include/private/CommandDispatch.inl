@@ -63,11 +63,11 @@
 
 #include "CommandDispatcher.h"
 
-#define MAKE_DISPATCH_ENTRY(_struct_, _dispatch_id_, _field_)                    \
-    (FieldDispatchEntry)                                                         \
-    {                                                                            \
-        .targetOffset = offsetof(_struct_, _field_), .marshalID = _dispatch_id_, \
-    }
+#define FIELD_DISPATCH_ENTRY_INIT(_offset_, _dispatch_id_) \
+    { (UINT16)(_offset_), (_dispatch_id_) }
+
+#define MAKE_DISPATCH_ENTRY(_struct_, _dispatch_id_, _field_)                       \
+    FIELD_DISPATCH_ENTRY_INIT(offsetof(_struct_, _field_), (_dispatch_id_))
 
 #define MAKE_INPUT_DISPATCH_ENTRY_Inner2(_cmd_, _dispatch_id_, _field_) \
     MAKE_DISPATCH_ENTRY(_cmd_##_In, _dispatch_id_, _field_)
@@ -87,11 +87,8 @@
 #define MAKE_OUTPUT_DISPATCH_ENTRY(_dispatch_id_, _field_) \
     MAKE_OUTPUT_DISPATCH_ENTRY_Inner1(CURRENT_TPM_COMMAND, _dispatch_id_, _field_)
 
-#define MAKE_DISPATCH_SEPARATOR(_type_)                                          \
-    (FieldDispatchEntry)                                                         \
-    {                                                                            \
-        .targetOffset = _type_, .marshalID = MARSHAL_ID_DISPATCH_TABLE_SEPARATOR \
-    }
+#define MAKE_DISPATCH_SEPARATOR(_type_)                                            \
+    FIELD_DISPATCH_ENTRY_INIT((_type_), MARSHAL_ID_DISPATCH_TABLE_SEPARATOR)
 
 #define MAKE_DISPATCH_TABLE_Inner2(_command_, ...) \
     const FieldDispatchEntry _command_##_DispatchTable[] = {__VA_ARGS__};
