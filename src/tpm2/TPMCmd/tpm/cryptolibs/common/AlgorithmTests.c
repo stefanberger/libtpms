@@ -3,8 +3,8 @@
 //** Introduction
 // This file contains the code to perform the various self-test functions.
 //
-// NOTE: In this implementation, large local variables are made static to minimize
-// stack usage, which is critical for stack-constrained platforms.
+// NOTE: Local variables in test functions use automatic (stack) storage so that
+// memory is reclaimed after tests run and stack space is shared sequentially.
 
 //** Includes and Defines
 #include "Tpm.h"
@@ -60,10 +60,10 @@
 // The hash test function.
 static TPM_RC TestHash(TPM_ALG_ID hashAlg, ALGORITHM_VECTOR* toTest)
 {
-    static TPM2B_DIGEST computed;  // value computed
-    static HMAC_STATE   state;
-    UINT16              digestSize;
-    const TPM2B*        testDigest = NULL;
+    TPM2B_DIGEST computed;  // value computed
+    HMAC_STATE   state;
+    UINT16       digestSize;
+    const TPM2B* testDigest = NULL;
     //    TPM2B_TYPE(HMAC_BLOCK, DEFAULT_TEST_HASH_BLOCK_SIZE);
 
     pAssert_RC(hashAlg != TPM_ALG_NULL);
@@ -140,8 +140,8 @@ TestSMAC(
 
 //*** MakeIv()
 // Internal function to make the appropriate IV depending on the mode.
-static UINT32 MakeIv(TPM_ALG_ID     mode,  // IN: symmetric mode
-                     UINT32         size,  // IN: block size of the algorithm
+static UINT32 MakeIv(TPM_ALG_ID mode,  // IN: symmetric mode
+                     UINT32     size,  // IN: block size of the algorithm
                      volatile BYTE* iv     // OUT: IV to fill in; 'volatile' for gcc15
 )
 {
@@ -169,9 +169,9 @@ static void TestSymmetricAlgorithm(const SYMMETRIC_TEST_VECTOR* test,  //
                                    TPM_ALG_ID                   mode   //
 )
 {
-    static BYTE     encrypted[MAX_SYM_BLOCK_SIZE * 2];
-    static BYTE     decrypted[MAX_SYM_BLOCK_SIZE * 2];
-    static TPM2B_IV iv;
+    BYTE     encrypted[MAX_SYM_BLOCK_SIZE * 2];
+    BYTE     decrypted[MAX_SYM_BLOCK_SIZE * 2];
+    TPM2B_IV iv;
 
     // libtpms added begin
     if (test->dataOut[mode - TPM_ALG_CTR] == NULL)
@@ -361,13 +361,13 @@ static TPM_RC TestRsaEncryptDecrypt(TPM_ALG_ID        scheme,  // IN: the scheme
                                     ALGORITHM_VECTOR* toTest   //
 )
 {
-    static TPM2B_PUBLIC_KEY_RSA testInput;
-    static TPM2B_PUBLIC_KEY_RSA testOutput;
-    static OBJECT               testObject;
-    const TPM2B_RSA_TEST_KEY*   kvtValue  = NULL;
-    TPM_RC                      result    = TPM_RC_SUCCESS;
-    const TPM2B*                testLabel = NULL;
-    TPMT_RSA_DECRYPT            rsaScheme;
+    TPM2B_PUBLIC_KEY_RSA      testInput;
+    TPM2B_PUBLIC_KEY_RSA      testOutput;
+    OBJECT                    testObject;
+    const TPM2B_RSA_TEST_KEY* kvtValue  = NULL;
+    TPM_RC                    result    = TPM_RC_SUCCESS;
+    const TPM2B*              testLabel = NULL;
+    TPMT_RSA_DECRYPT          rsaScheme;
     //
     // Don't need to initialize much of the test object
     testObject.attributes.privateExp = CLEAR;			// libtpms: keep
@@ -464,10 +464,10 @@ static TPM_RC TestRsaEncryptDecrypt(TPM_ALG_ID        scheme,  // IN: the scheme
 // test does a KVT.
 static TPM_RC TestRsaSignAndVerify(TPM_ALG_ID scheme, ALGORITHM_VECTOR* toTest)
 {
-    TPM_RC                result = TPM_RC_SUCCESS;
-    static OBJECT         testObject;
-    static TPM2B_DIGEST   testDigest;
-    static TPMT_SIGNATURE testSig;
+    TPM_RC         result = TPM_RC_SUCCESS;
+    OBJECT         testObject;
+    TPM2B_DIGEST   testDigest;
+    TPMT_SIGNATURE testSig;
 
     // Do a sign and signature verification.
     // RSASSA:
@@ -604,10 +604,10 @@ static TPM_RC TestECDH(TPM_ALG_ID        scheme,  // IN: for consistency
                        ALGORITHM_VECTOR* toTest  // IN/OUT: modified after test is run
 )
 {
-    static TPMS_ECC_POINT      Z;
-    static TPMS_ECC_POINT      Qe;
-    static TPM2B_ECC_PARAMETER ds;
-    TPM_RC                     result = TPM_RC_SUCCESS;
+    TPMS_ECC_POINT      Z;
+    TPMS_ECC_POINT      Qe;
+    TPM2B_ECC_PARAMETER ds;
+    TPM_RC              result = TPM_RC_SUCCESS;
     //
     NOT_REFERENCED(scheme);
     CLEAR_BOTH(TPM_ALG_ECDH);
@@ -625,9 +625,9 @@ static TPM_RC TestECDH(TPM_ALG_ID        scheme,  // IN: for consistency
 //*** TestEccSignAndVerify()
 static TPM_RC TestEccSignAndVerify(TPM_ALG_ID scheme, ALGORITHM_VECTOR* toTest)
 {
-    static OBJECT          testObject;
-    static TPMT_SIGNATURE  testSig;
-    static TPMT_ECC_SCHEME eccScheme;
+    OBJECT          testObject;
+    TPMT_SIGNATURE  testSig;
+    TPMT_ECC_SCHEME eccScheme;
 
     testSig.sigAlg               = scheme;
     testSig.signature.ecdsa.hash = DEFAULT_TEST_HASH;
@@ -700,8 +700,8 @@ static TPM_RC TestEccSignAndVerify(TPM_ALG_ID scheme, ALGORITHM_VECTOR* toTest)
 //*** TestKDFa()
 static TPM_RC TestKDFa(ALGORITHM_VECTOR* toTest)
 {
-    static TPM2B_KDF_TEST_KEY keyOut;
-    UINT32                    counter = 0;
+    TPM2B_KDF_TEST_KEY keyOut;
+    UINT32             counter = 0;
     //
     CLEAR_BOTH(TPM_ALG_KDF1_SP800_108);
 
