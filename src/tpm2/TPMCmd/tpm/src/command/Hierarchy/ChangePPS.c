@@ -12,8 +12,6 @@ TPM_RC
 TPM2_ChangePPS(ChangePPS_In* in,    // IN: input parameter list
                ChangePPS_Out* out)  // OUT: Empty
 {
-    UINT32 i;
-
     // Check if NV is available.  A TPM_RC_NV_UNAVAILABLE or TPM_RC_NV_RATE
     // error may be returned at this point
     RETURN_IF_NV_IS_NOT_AVAILABLE;
@@ -49,7 +47,7 @@ TPM2_ChangePPS(ChangePPS_In* in,    // IN: input parameter list
 
     // Re-initialize PCR policies
 #  if defined NUM_POLICY_PCR_GROUP && NUM_POLICY_PCR_GROUP > 0
-    for(i = 0; i < NUM_POLICY_PCR_GROUP; i++)
+    for(UINT32 i = 0; i < NUM_POLICY_PCR_GROUP; i++)
     {
         gp.pcrPolicies.hashAlg[i]       = TPM_ALG_NULL;
         gp.pcrPolicies.policy[i].t.size = 0;

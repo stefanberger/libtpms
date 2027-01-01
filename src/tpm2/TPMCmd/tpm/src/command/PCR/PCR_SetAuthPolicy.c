@@ -17,6 +17,7 @@ TPM_RC
 TPM2_PCR_SetAuthPolicy(PCR_SetAuthPolicy_In* in,    // IN: input parameter list
                        PCR_SetAuthPolicy_Out* out)  // OUT: Empty
 {
+#  if defined NUM_POLICY_PCR_GROUP && NUM_POLICY_PCR_GROUP > 0
     UINT32 groupIndex;
 
     // Out parameter is not referenced in command action
@@ -47,6 +48,11 @@ TPM2_PCR_SetAuthPolicy(PCR_SetAuthPolicy_In* in,    // IN: input parameter list
     NV_SYNC_PERSISTENT(pcrPolicies);
 
     return TPM_RC_SUCCESS;
+#  else
+    NOT_REFERENCED(in);
+    NOT_REFERENCED(out);
+    return TPM_RCS_VALUE + RC_PCR_SetAuthPolicy_pcrNum;
+#  endif
 }
 
 #endif  // CC_PCR_SetAuthPolicy
