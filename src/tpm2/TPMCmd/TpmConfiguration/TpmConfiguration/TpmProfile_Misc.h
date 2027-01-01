@@ -24,8 +24,8 @@
 #define MAX_SESSION_NUM            3
 #define MAX_LOADED_OBJECTS         3
 #define MIN_EVICT_OBJECTS          7	/* libtpms: for PC client */
-#define NUM_POLICY_PCR_GROUP       1
-#define NUM_AUTHVALUE_PCR_GROUP    1
+#define NUM_POLICY_PCR_GROUP       1    /* libtpms: keep */
+#define NUM_AUTHVALUE_PCR_GROUP    1    /* libtpms: keep */
 //#define MAX_CONTEXT_SIZE           2168
 #define MAX_CONTEXT_SIZE           2680	/* libtpms: changed for RSA-3072 */
 #define MAX_DIGEST_BUFFER          1024
@@ -41,7 +41,7 @@
 #define PRIMARY_SEED_SIZE          64 /* libtpms: 64 per define USE_SPEC_COMPLIANT_PROOFS */
 #define CONTEXT_ENCRYPT_ALGORITHM  AES
 #define NV_CLOCK_UPDATE_INTERVAL   12 /* libtpms: keep old value */
-#define NUM_POLICY_PCR             1
+#define NUM_POLICY_PCR             1  /* libtpms: keep */
 
 #define ORDERLY_BITS               8
 #define MAX_SYM_DATA               128
