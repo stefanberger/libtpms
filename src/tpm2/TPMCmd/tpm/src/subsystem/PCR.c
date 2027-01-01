@@ -1231,16 +1231,18 @@ PCRCapGetProperties(TPM_PT_PCR property,  // IN: the starting PCR property
     // value would never be less than TPM_PT_PCR_FIRST
     MUST_BE(TPM_PT_PCR_FIRST == 0);
 
-    // Iterate PCR properties. TPM_PT_PCR_LAST is the index of the last property
-    // implemented on the TPM.
+    // Iterate PCR properties. TPM_PT_PCR_LAST is the highest property that may
+    // be implemented on the TPM.
     for(i = property; i <= TPM_PT_PCR_LAST; i++)
     {
+        TPMS_TAGGED_PCR_SELECT pcrProperty;
+        if(!PCRGetProperty(i, &pcrProperty))
+            continue;
+
         if(select->count < count)
         {
             // If we have not filled up the return list, add more properties to it
-            if(PCRGetProperty(i, &select->pcrProperty[select->count]))
-                // only increment if the property is implemented
-                select->count++;
+            select->pcrProperty[select->count++] = pcrProperty;
         }
         else
         {
