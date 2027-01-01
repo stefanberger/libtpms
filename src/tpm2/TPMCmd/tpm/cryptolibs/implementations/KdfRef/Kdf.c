@@ -2,11 +2,11 @@
 
 #include "Tpm.h"
 
-#if USE_OPENSSL_FUNCTIONS_SSKDF
+#if USE_OPENSSL_FUNCTIONS_SSKDF		// libtpms added begin
 # include "Helpers_fp.h"
 # include <openssl/kdf.h>
 # include <openssl/core_names.h>
-#endif
+#endif					// libtpms added end
 
 //*** CryptoKdf_LibInit()
 // This function is called at _TPM_Init.
