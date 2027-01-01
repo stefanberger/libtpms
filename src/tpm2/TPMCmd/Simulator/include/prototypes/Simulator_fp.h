@@ -182,6 +182,10 @@ void _rpc__SetTpmFirmwareSvn(uint16_t svn);
 
 //** From TPMCmds.c
 
+//*** Simulator_IsQuiet()
+// Returns true if informational logging should be suppressed.
+bool Simulator_IsQuiet(void);
+
 //*** main()
 // This is the main entry point for the simulator.
 // It registers the interface and starts listening for clients
