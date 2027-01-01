@@ -178,44 +178,6 @@ BOOL NvWrite(UINT32 nvOffset,  // IN: location in NV to receive data
     return _plat__NvMemoryWrite(nvOffset, size, inBuffer);
 }
 
-#if 0 // libtpms added begin (for Coverity)
-//*** NvUpdatePersistent()
-// This function is used to update a value in the PERSISTENT_DATA structure and
-// commits the value to NV.
-void NvUpdatePersistent(
-    UINT32 offset,  // IN: location in PERMANENT_DATA to be updated
-    UINT32 size,    // IN: size of the value
-    void*  buffer   // IN: the new data
-)
-{
-    // Input addresses must be inside the memory buffer. Any callers using the
-    // expected CLEAR_PERSISTENT macro should encounter a build error before
-    // tripping this assert so void is reasonable as a defense in depth against
-    // a manual caller of this function. Skipping the write is the only
-    // reasonable response.
-    pAssert_VOID_OK(offset + size <= sizeof(gp));
-    MemoryCopy(&gp + offset, buffer, size);
-    NvWrite(offset, size, buffer);
-}
-
-//*** NvClearPersistent()
-// This function is used to clear a persistent data entry and commit it to NV
-void NvClearPersistent(UINT32 offset,  // IN: the offset in the PERMANENT_DATA
-                                       //     structure to be cleared (zeroed)
-                       UINT32 size     // IN: number of bytes to clear
-)
-{
-    // Input addresses must be inside the memory buffer. Any callers using the
-    // expected CLEAR_PERSISTENT macro should encounter a build error before
-    // tripping this assert so void is reasonable as a defense in depth against
-    // a manual caller of this function. Skipping the write is the only
-    // reasonable response.
-    pAssert_VOID_OK(offset + size <= sizeof(gp));
-    MemorySet((&gp) + offset, 0, size);
-    NvWrite(offset, size, (&gp) + offset);
-}
-#endif // libtpms added end
-
 //*** NvReadPersistent()
 // This function reads persistent data to the RAM copy of the 'gp' structure.
 void NvReadPersistent(void)

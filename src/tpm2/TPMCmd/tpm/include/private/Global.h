@@ -1205,9 +1205,6 @@ EXTERN CONTEXT_SLOT s_ContextSlotMask;
 #  define NV_WRITE_PERSISTENT(to, from) \
       NvWrite(offsetof(PERSISTENT_DATA, to), sizeof(gp.to), &from)
 
-#  define CLEAR_PERSISTENT(item) \
-      NvClearPersistent(offsetof(PERSISTENT_DATA, item), sizeof(gp.item))
-
 #  define NV_SYNC_PERSISTENT(item) NV_WRITE_PERSISTENT(item, gp.item)
 
 // At the start of command processing, the index of the command is determined. This

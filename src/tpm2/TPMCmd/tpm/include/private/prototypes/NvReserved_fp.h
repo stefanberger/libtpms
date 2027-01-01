@@ -55,22 +55,6 @@ BOOL NvWrite(UINT32 nvOffset,  // IN: location in NV to receive data
              void*  inBuffer   // IN: location containing data to write
 );
 
-//*** NvUpdatePersistent()
-// This function is used to update a value in the PERSISTENT_DATA structure and
-// commits the value to NV.
-void NvUpdatePersistent(
-    UINT32 offset,  // IN: location in PERMANENT_DATA to be updated
-    UINT32 size,    // IN: size of the value
-    void*  buffer   // IN: the new data
-);
-
-//*** NvClearPersistent()
-// This function is used to clear a persistent data entry and commit it to NV
-void NvClearPersistent(UINT32 offset,  // IN: the offset in the PERMANENT_DATA
-                                       //     structure to be cleared (zeroed)
-                       UINT32 size     // IN: number of bytes to clear
-);
-
 //*** NvReadPersistent()
 // This function reads persistent data to the RAM copy of the 'gp' structure.
 void NvReadPersistent(void);
