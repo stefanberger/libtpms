@@ -54,7 +54,7 @@ void PopulateDispatchEntry(DispatchEntry*            entry,
                            int                       dispatchTableSize)
 {
     entry->table     = dispatchTable;
-    entry->tableSize = dispatchTableSize;
+    entry->tableSize = (UINT8)dispatchTableSize;
     for(UINT8 i = 0; i < dispatchTableSize; i++)
     {
         // Find the separators and use them to populate the entry
@@ -104,7 +104,7 @@ void GetDispatchEntry(DISPATCH_ID id, DispatchEntry* entry)
 // This file is expected to define a const array of DispatchEntry called
 // "vendorCommandDispatch" that handles the vendor-specific commands.
 #  include "TpmConfiguration/VendorCommands/VendorCommandDispatch.inl"
-//#endif  // VENDOR_COMMAND_ARRAY_COUNT > 0
+//#endif  // VENDOR_COMMAND_ARRAY_COUNT > 0		// libtpms changed
 
 BOOL GetVendorDispatchEntry(TPM_CC code, DispatchEntry* entry, VendorCommandHandler* handler)
 {
