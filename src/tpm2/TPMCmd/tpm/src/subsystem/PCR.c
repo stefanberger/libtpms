@@ -44,11 +44,8 @@ BOOL PCRBelongsAuthGroup(TPMI_DH_PCR handle,     // IN: handle of PCR
     *groupIndex = 0;
 
 #if defined NUM_AUTHVALUE_PCR_GROUP && NUM_AUTHVALUE_PCR_GROUP > 0
-    // Platform specification determines to which authorization group a PCR belongs
-    // (if any). In this implementation, we assume there is only
-    // one authorization group which contains PCR[20-22].  If the platform
-    // specification requires differently, the implementation should be changed
-    // accordingly
+    // Platform specification determines to which authorization group a PCR
+    // belongs (if any).
     UINT32         pcr = handle - PCR_FIRST;
     PCR_Attributes currentPcrAttributes =
         _platPcr__GetPcrInitializationAttributes(pcr);
@@ -167,7 +164,7 @@ PCRGetAuthPolicy(TPMI_DH_PCR   handle,  // IN: PCR handle
                  TPM2B_DIGEST* policy   // OUT: policy of PCR
 )
 {
-#if defined NUM_AUTHVALUE_PCR_GROUP && NUM_AUTHVALUE_PCR_GROUP > 0
+#if defined NUM_POLICY_PCR_GROUP && NUM_POLICY_PCR_GROUP > 0
     UINT32 groupIndex;
 
     if(PCRBelongsPolicyGroup(handle, &groupIndex))
@@ -226,7 +223,7 @@ void PCRManufacture(void)
     }
 
     // Store the initial configuration to NV
-#if defined NUM_AUTHVALUE_PCR_GROUP && NUM_AUTHVALUE_PCR_GROUP > 0
+#if defined NUM_POLICY_PCR_GROUP && NUM_POLICY_PCR_GROUP > 0
     NV_SYNC_PERSISTENT(pcrPolicies);
 #endif
     NV_SYNC_PERSISTENT(pcrAllocated);
@@ -1112,7 +1109,6 @@ static void PCRSetSelectBit(UINT32 pcr,    // IN: PCR number
 BOOL PCRGetProperty(TPM_PT_PCR property, TPMS_TAGGED_PCR_SELECT* select)
 {
     UINT32 pcr;
-    UINT32 groupIndex;
 
     select->tag = property;
     // Always set the bitmap to be the size of all PCR
@@ -1180,15 +1176,21 @@ BOOL PCRGetProperty(TPM_PT_PCR property, TPMS_TAGGED_PCR_SELECT* select)
                 break;
 #if defined NUM_POLICY_PCR_GROUP && NUM_POLICY_PCR_GROUP > 0
             case TPM_PT_PCR_POLICY:
+            {
+                UINT32 groupIndex;
                 if(PCRBelongsPolicyGroup(pcr + PCR_FIRST, &groupIndex))
                     PCRSetSelectBit(pcr, select->pcrSelect);
                 break;
+            }
 #endif
 #if defined NUM_AUTHVALUE_PCR_GROUP && NUM_AUTHVALUE_PCR_GROUP > 0
             case TPM_PT_PCR_AUTH:
+            {
+                UINT32 groupIndex;
                 if(PCRBelongsAuthGroup(pcr + PCR_FIRST, &groupIndex))
                     PCRSetSelectBit(pcr, select->pcrSelect);
                 break;
+            }
 #endif
 #if ENABLE_PCR_NO_INCREMENT == YES
             case TPM_PT_PCR_NO_INCREMENT:

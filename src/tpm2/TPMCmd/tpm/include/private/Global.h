@@ -484,12 +484,14 @@ typedef struct PCR_POLICY
 #  endif
 
 //***PCR_AUTHVALUE
+#  if defined NUM_AUTHVALUE_PCR_GROUP && NUM_AUTHVALUE_PCR_GROUP > 0
 // This structure holds the PCR policies, one for each group of PCR controlled
 // by policy.
 typedef struct PCR_AUTH_VALUE
 {
     TPM2B_DIGEST auth[NUM_AUTHVALUE_PCR_GROUP];
 } PCR_AUTHVALUE;
+#  endif
 
 //**STARTUP_TYPE
 // This enumeration is the possible startup types. The type is determined
