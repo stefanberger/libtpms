@@ -124,7 +124,15 @@
 #    error ALG_ECC enabled, but no ECC Curves Enabled
 #  endif
 
-#  define MAX_ECC_KEY_BYTES ((MAX_ECC_KEY_BITS + 7) / 8)
+#  if MAX_ECC_KEY_BITS == CURVE_448_KEY_SIZE
+// For most curves, the maximum parameter size in bytes is ceil(keySize / 8).
+// However, for Curve448 (where keySize is 448 bits), an EdDSA (Ed448) public or
+// private key parameter is 57 bytes as specified in RFC 8032, whereas an ECDH
+// (X448) parameter is 56 bytes as specified in RFC 7748.
+#    define MAX_ECC_KEY_BYTES 57
+#  else
+#    define MAX_ECC_KEY_BYTES ((MAX_ECC_KEY_BITS + 7) / 8)
+#  endif
 
 #endif  // ALG_ECC
 
