@@ -41,32 +41,4 @@ TPM_RC ComputeContextIntegrity(TPMS_CONTEXT* contextBlob,  // IN: context blob
                                TPM2B_DIGEST* integrity     // OUT: integrity
 );
 
-//*** SequenceDataExport()
-// This function is used scan through the sequence object and
-// either modify the hash state data for export (contextSave) or to
-// import it into the internal format (contextLoad).
-// This function should only be called after the sequence object has been copied
-// to the context buffer (contextSave) or from the context buffer into the sequence
-// object. The presumption is that the context buffer version of the data is the
-// same size as the internal representation so nothing outsize of the hash context
-// area gets modified.
-void SequenceDataExport(
-    HASH_OBJECT*        object,       // IN: an internal hash object
-    HASH_OBJECT_BUFFER* exportObject  // OUT: a sequence context in a buffer
-);
-
-//*** SequenceDataImport()
-// This function is used scan through the sequence object and
-// either modify the hash state data for export (contextSave) or to
-// import it into the internal format (contextLoad).
-// This function should only be called after the sequence object has been copied
-// to the context buffer (contextSave) or from the context buffer into the sequence
-// object. The presumption is that the context buffer version of the data is the
-// same size as the internal representation so nothing outsize of the hash context
-// area gets modified.
-void SequenceDataImport(
-    HASH_OBJECT*        object,       // IN/OUT: an internal hash object
-    HASH_OBJECT_BUFFER* exportObject  // IN/OUT: a sequence context in a buffer
-);
-
 #endif  // _CONTEXT_SPT_FP_H_

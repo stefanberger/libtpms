@@ -115,10 +115,6 @@ TPM2_ContextSave(ContextSave_In*  in,  // IN: input parameter list
             if(ObjectIsSequence(object))
             {
                 out->context.savedHandle = 0x80000001;
-                /* ANY_OBJECT_Marshal already wrote it			// libtpms changed begin
-                SequenceDataExport((HASH_OBJECT*)object,
-                                   (HASH_OBJECT_BUFFER*)outObject);
-                */							// libtpms changed end
             }
             else
                 out->context.savedHandle =
