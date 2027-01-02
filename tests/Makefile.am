@@ -95,6 +95,20 @@ object_size_CFLAGS = $(AM_CFLAGS) \
 	-static \
 	-DTPM_POSIX
 object_size_LDFLAGS = $(AM_LDFLAGS)
+
+# ecc_sign_cleanse needs CryptoEcc_Sign which only is accessible with '-static'
+check_PROGRAMS += \
+	ecc_sign_cleanse
+TESTS += \
+	ecc_sign_cleanse.sh
+
+ecc_sign_cleanse_SOURCES = ecc_sign_cleanse.c
+ecc_sign_cleanse_CFLAGS = $(AM_CFLAGS) \
+	$(HEADER_CFLAGS) \
+	-static \
+	-pthread \
+	-DTPM_POSIX
+ecc_sign_cleanse_LDFLAGS = $(AM_LDFLAGS)
 endif # ENABLE_STATIC_TESTS
 endif # WITH_TPM2
 
@@ -133,6 +147,8 @@ EXTRA_DIST = \
 	base64decode.c \
 	base64decode.sh \
 	common \
+	ecc_sign_cleanse.c \
+	ecc_sign_cleanse.sh \
 	tpm2_createprimary.c \
 	tpm2_createprimary.sh \
 	tpm2_cve-2023-1017.c \

@@ -8,6 +8,8 @@
 #include "private/TpmMath_Debug_fp.h"
 #include "EccUtil_fp.h"
 
+#include <openssl/crypto.h>  // libtpms added
+
 #if ALG_ECC && ALG_ECDSA
 //*** TpmEcc_AdjustEcdsaDigest()
 // Function to adjust the digest so that it is no larger than the order of the
@@ -117,6 +119,11 @@ TpmEcc_SignEcdsa(Crypt_Int*            bnR,   // OUT: 'r' component of the signa
         // If S is zero, try again
     } while(CryptoMath_IsZero(bnS));
 Exit:
+    // libtpms added begin: the private key can be computed from the signature
+    // and k or k^-1
+    OPENSSL_cleanse(&bnK_buf, sizeof(bnK_buf));
+    OPENSSL_cleanse(&bnIk_buf, sizeof(bnIk_buf));
+    // libtpms added end
     return retVal;
 }
 

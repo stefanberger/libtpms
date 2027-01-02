@@ -8,6 +8,8 @@
 #include "private/TpmEcc_Signature_Util_fp.h"
 #include "private/TpmMath_Debug_fp.h"
 
+#include <openssl/crypto.h>  // libtpms added
+
 #if ALG_ECC && ALG_ECSCHNORR
 
 //*** SchnorrReduce()
@@ -101,6 +103,10 @@ TPM_RC TpmEcc_SignEcSchnorr(
             CryptoMath_CurveGetOrder(CryptoMath_CurveGetCurveId(E)));
     } while(retVal == TPM_RC_NO_RESULT);
 Exit:
+    // libtpms added begin: the private key can be computed from the signature
+    // and k
+    OPENSSL_cleanse(&bnK_buf, sizeof(bnK_buf));
+    // libtpms added end
     return retVal;
 }
 
