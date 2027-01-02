@@ -7,10 +7,10 @@ LIB_EXPORT BOOL _TPM_Hash_Data(uint32_t dataSize,   // IN: size of data to be ex
                                unsigned char* data  // IN: data buffer
 )
 {
-    UINT32       i;
-    HASH_OBJECT* hashObject;
-    TPMI_DH_PCR  pcrHandle = TPMIsStarted() ? PCR_FIRST + DRTM_PCR
-                                            : PCR_FIRST + HCRTM_PCR;
+    UINT32           i;
+    SEQUENCE_OBJECT* sequenceObject;
+    TPMI_DH_PCR      pcrHandle = TPMIsStarted() ? PCR_FIRST + DRTM_PCR
+                                                : PCR_FIRST + HCRTM_PCR;
 
     // If there is no DRTM sequence object, then _TPM_Hash_Start
     // was not called so this function returns without doing
@@ -22,18 +22,19 @@ LIB_EXPORT BOOL _TPM_Hash_Data(uint32_t dataSize,   // IN: size of data to be ex
         return FALSE;
     }
 
-    hashObject = (HASH_OBJECT*)HandleToObject(g_DRTMHandle);
-    pAssert_BOOL(hashObject != NULL);
-    pAssert_BOOL(hashObject->attributes.eventSeq);
+    sequenceObject = (SEQUENCE_OBJECT*)HandleToObject(g_DRTMHandle);
+    pAssert_BOOL(sequenceObject != NULL);
+    pAssert_BOOL(sequenceObject->attributes.eventSeq);
 
     // For each of the implemented hash algorithms, update the digest with the
     // data provided.
     for(i = 0; i < HASH_COUNT; i++)
     {
         // make sure that the PCR is implemented for this algorithm
-        if(PcrIsAllocated(pcrHandle, hashObject->state.hashState[i].hashAlg))
+        if(PcrIsAllocated(pcrHandle, sequenceObject->state.hashState[i].hashAlg))
             // Update sequence object
-            CryptoHash_DigestUpdate(&hashObject->state.hashState[i], dataSize, data);
+            CryptoHash_DigestUpdate(
+                &sequenceObject->state.hashState[i], dataSize, data);
     }
 
     return TRUE;

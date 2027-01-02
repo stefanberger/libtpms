@@ -420,17 +420,18 @@ ObjectLoad(OBJECT* object,           // IN: pointer to object slot
 // are used by the normal objects so that a sequence object is not inadvertently
 // used for an operation that is not appropriate for a sequence.
 //
-static HASH_OBJECT* AllocateSequenceSlot(
+static SEQUENCE_OBJECT* AllocateSequenceSlot(
     TPM_HANDLE* newHandle,  // OUT: receives the allocated handle
     TPM2B_AUTH* auth        // IN: the authValue for the slot
 )
 {
-    HASH_OBJECT* object = (HASH_OBJECT*)ObjectAllocateSlot(newHandle);
+    SEQUENCE_OBJECT* object = (SEQUENCE_OBJECT*)ObjectAllocateSlot(newHandle);
     //
     // Validate that the proper location of the hash state data relative to the
     // object state data. It would be good if this could have been done at compile
     // time but it can't so do it in something that can be removed after debug.
-    MUST_BE(offsetof(HASH_OBJECT, auth) == offsetof(OBJECT, publicArea.authPolicy));
+    MUST_BE(
+        offsetof(SEQUENCE_OBJECT, auth) == offsetof(OBJECT, publicArea.authPolicy));
 
     if(object != NULL)
     {
@@ -474,8 +475,8 @@ ObjectCreateHMACSequence(
     TPMI_DH_OBJECT* newHandle   // OUT: HMAC sequence object handle
 )
 {
-    HASH_OBJECT* hmacObject;
-    TPM2B*       sensitiveBuffer;
+    SEQUENCE_OBJECT* hmacObject;
+    TPM2B*           sensitiveBuffer;
     //
     // Try to allocate a slot for new object
     hmacObject = AllocateSequenceSlot(newHandle, auth);
@@ -530,16 +531,16 @@ ObjectCreateHashSequence(TPMI_ALG_HASH   hashAlg,   // IN: hash algorithm
                          TPMI_DH_OBJECT* newHandle  // OUT: sequence object handle
 )
 {
-    HASH_OBJECT* hashObject = AllocateSequenceSlot(newHandle, auth);
+    SEQUENCE_OBJECT* sequenceObject = AllocateSequenceSlot(newHandle, auth);
     //
     // See if slot allocated
-    if(hashObject == NULL)
+    if(sequenceObject == NULL)
         return TPM_RC_OBJECT_MEMORY;
     // Set hash sequence bit
-    hashObject->attributes.hashSeq = SET;
+    sequenceObject->attributes.hashSeq = SET;
 
     // Start hash for hash sequence
-    CryptoHash_HashStart(&hashObject->state.hashState[0], hashAlg);
+    CryptoHash_HashStart(&sequenceObject->state.hashState[0], hashAlg);
 
     return TPM_RC_SUCCESS;
 }
@@ -553,19 +554,19 @@ ObjectCreateEventSequence(TPM2B_AUTH*     auth,      // IN: authValue
                           TPMI_DH_OBJECT* newHandle  // OUT: sequence object handle
 )
 {
-    HASH_OBJECT* hashObject = AllocateSequenceSlot(newHandle, auth);
-    UINT32       count;
-    TPM_ALG_ID   hash;
+    SEQUENCE_OBJECT* sequenceObject = AllocateSequenceSlot(newHandle, auth);
+    UINT32           count;
+    TPM_ALG_ID       hash;
     //
     // See if slot allocated
-    if(hashObject == NULL)
+    if(sequenceObject == NULL)
         return TPM_RC_OBJECT_MEMORY;
     // Set the event sequence attribute
-    hashObject->attributes.eventSeq = SET;
+    sequenceObject->attributes.eventSeq = SET;
 
     // Initialize hash states for each implemented PCR algorithms
     for(count = 0; (hash = CryptoHash_GetAlgByIndex(count)) != TPM_ALG_NULL; count++)
-        CryptoHash_HashStart(&hashObject->state.hashState[count], hash);
+        CryptoHash_HashStart(&sequenceObject->state.hashState[count], hash);
     return TPM_RC_SUCCESS;
 }
 
@@ -574,16 +575,16 @@ ObjectCreateEventSequence(TPM2B_AUTH*     auth,      // IN: authValue
 // context states.
 void ObjectTerminateDRTMEvent(void)
 {
-    HASH_OBJECT* hashObject;
-    int          count;
-    BYTE         buffer[MAX_DIGEST_SIZE];
+    SEQUENCE_OBJECT* sequenceObject;
+    int              count;
+    BYTE             buffer[MAX_DIGEST_SIZE];
 
     // will trigger failure if g_DRTMHandle is invalid, and this function
     // becomes a no-op after that.
-    hashObject = (HASH_OBJECT*)HandleToObject(g_DRTMHandle);
+    sequenceObject = (SEQUENCE_OBJECT*)HandleToObject(g_DRTMHandle);
 
     // Don't assume that this is a proper sequence object
-    if(hashObject && hashObject->attributes.eventSeq)
+    if(sequenceObject && sequenceObject->attributes.eventSeq)
     {
         // If it is, close any open hash contexts. This is done in case
         // the cryptographic implementation has some context values that need to be
@@ -591,7 +592,7 @@ void ObjectTerminateDRTMEvent(void)
         //
         for(count = 0; CryptoHash_GetAlgByIndex(count) != TPM_ALG_NULL; count++)
         {
-            CryptoHash_HashEnd(&hashObject->state.hashState[count], 0, buffer);
+            CryptoHash_HashEnd(&sequenceObject->state.hashState[count], 0, buffer);
         }
         // Flush sequence object.  If this fails, the calling code will
         // check for failure mode
