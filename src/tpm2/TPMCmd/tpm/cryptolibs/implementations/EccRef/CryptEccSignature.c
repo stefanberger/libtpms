@@ -10,6 +10,8 @@
 #include "private/TpmEcc_Signature_SM2_fp.h"
 #include "private/TpmEcc_Util_fp.h"
 
+#include <openssl/crypto.h>  // libtpms added
+
 #if ALG_ECC
 
 //** Utility Functions
@@ -94,6 +96,9 @@ LIB_EXPORT TPM_RC CryptoEcc_Sign(TPMT_SIGNATURE* signature,  // OUT: signature
                 bnS, &signature->signature.ecdsa.signatureS.b, orderBytes);
     }
 Exit:
+    // libtpms added begin: bnD_buf holds the private key
+    OPENSSL_cleanse(&bnD_buf, sizeof(bnD_buf));
+    // libtpms added end
     CRYPT_CURVE_FREE(E);
     return retVal;
 }

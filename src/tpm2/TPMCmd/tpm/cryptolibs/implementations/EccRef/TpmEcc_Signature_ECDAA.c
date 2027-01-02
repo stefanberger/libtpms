@@ -8,6 +8,8 @@
 #include "private/TpmEcc_Signature_Util_fp.h"
 #include "private/TpmMath_Debug_fp.h"
 
+#include <openssl/crypto.h>  // libtpms added
+
 #if ALG_ECC && ALG_ECDAA
 
 //*** TpmEcc_SignEcdaa()
@@ -97,7 +99,12 @@ TPM_RC TpmEcc_SignEcdaa(
         // need to be run again to get a new commit value for the signature.
         if(retVal == TPM_RC_SUCCESS)
             CryptoEcc_EndCommit(scheme->details.ecdaa.count);
+        OPENSSL_cleanse(&bnR_buf, sizeof(bnR_buf));	// libtpms added
     }
+    // libtpms added begin: the private key can be computed from the signature
+    // and the commit value r
+    OPENSSL_cleanse(&r, sizeof(r));
+    // libtpms added end
     return retVal;
 }
 

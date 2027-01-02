@@ -7,6 +7,8 @@
 #include "private/TpmEcc_Signature_SM2_fp.h"
 #include "private/TpmMath_Debug_fp.h"
 
+#include <openssl/crypto.h>  // libtpms added
+
 #if ALG_ECC && ALG_SM2
 
 //*** TpmEcc_SignEcSm2()
@@ -141,6 +143,12 @@ loop:
                                     "6FC6DAC32C5D5CF10C77DFB20F7C2EB6"
                                     "67A457872FB09EC56327A67EC7DEEBE7"));
 #  endif
+    // libtpms added begin: the private key can be computed from the signature
+    // and k (bnK, bnK1 = k + order) and from (1 + dA)^-1 (bnT)
+    OPENSSL_cleanse(&bnK_buf, sizeof(bnK_buf));
+    OPENSSL_cleanse(&bnK1_buf, sizeof(bnK1_buf));
+    OPENSSL_cleanse(&bnT_buf, sizeof(bnT_buf));
+    // libtpms added end
     return TPM_RC_SUCCESS;
 }
 

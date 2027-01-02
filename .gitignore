@@ -50,6 +50,7 @@ Makefile
 !man/man3/TPM_Realloc.3
 /tests/NVChip
 /tests/base64decode
+/tests/ecc_sign_cleanse
 /tests/fuzz
 /tests/freebl_sha1flattensize
 /tests/nvram_offsets
