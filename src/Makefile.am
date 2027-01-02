@@ -503,6 +503,8 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/BnToOsslMath_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/CryptDes_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/HashTypes.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/MldsaTypes.h \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/MlkemTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/OsslSupport_fp.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/Ossl/SymTypes.h \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/include/private/ExpDCache_fp.h \

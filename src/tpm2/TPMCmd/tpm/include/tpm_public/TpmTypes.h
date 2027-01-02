@@ -1382,6 +1382,10 @@ typedef union
 #if ALG_SM3_256
     BYTE sm3_256[SM3_256_DIGEST_SIZE];
 #endif  // ALG_SM3_256
+#if ALG_MLDSA
+    // Ensure that a TPM2B_DIGEST can always hold an ML-DSA mu (or tr) value.
+    BYTE mldsa_mu[64];
+#endif
 } TPMU_HA;
 
 typedef struct
@@ -2208,6 +2212,113 @@ typedef struct
     TPM2B_ECC_PARAMETER h;
 } TPMS_ALGORITHM_DETAIL_ECC;
 
+typedef union
+{
+    struct
+    {
+        UINT16 size;
+        BYTE   buffer[MAX_SHARED_SECRET_SIZE];
+    } t;
+    TPM2B b;
+} TPM2B_SHARED_SECRET;
+
+typedef union
+{
+#if ALG_ECC
+    BYTE ecdh[sizeof(TPMS_ECC_POINT)];
+#endif  // ALG_ECC
+#if ALG_MLKEM
+    BYTE mlkem[MAX_MLKEM_CT_SIZE];
+#endif  // ALG_MLKEM
+#if !ALG_ECC && !ALG_MLKEM
+    BYTE empty[1];
+#endif  // !ALG_ECC && !ALG_MLKEM
+} TPMU_KEM_CIPHERTEXT;
+
+typedef union
+{
+    struct
+    {
+        UINT16 size;
+        BYTE   buffer[sizeof(TPMU_KEM_CIPHERTEXT)];
+    } t;
+    TPM2B b;
+} TPM2B_KEM_CIPHERTEXT;
+
+#if ALG_MLDSA
+typedef UINT16 TPMI_MLDSA_PARMS;
+
+#  define TYPE_OF_TPMI_MLDSA_PARMS UINT16
+#  define TPM_MLDSA_PARMS_44       (TPMI_MLDSA_PARMS)(0x0001)
+#  define TPM_MLDSA_PARMS_65       (TPMI_MLDSA_PARMS)(0x0002)
+#  define TPM_MLDSA_PARMS_87       (TPMI_MLDSA_PARMS)(0x0003)
+
+typedef union
+{
+    struct
+    {
+        UINT16 size;
+        BYTE   buffer[MAX_MLDSA_SIG_SIZE];
+    } t;
+    TPM2B b;
+} TPM2B_SIGNATURE_MLDSA;
+
+typedef struct
+{
+    TPMI_ALG_HASH         hash;
+    TPM2B_SIGNATURE_MLDSA signature;
+} TPMS_SIGNATURE_HASH_MLDSA;
+
+typedef union
+{
+    struct
+    {
+        UINT16 size;
+        BYTE   buffer[MAX_MLDSA_PUB_SIZE];
+    } t;
+    TPM2B b;
+} TPM2B_PUBLIC_KEY_MLDSA;
+
+typedef union
+{
+    struct
+    {
+        UINT16 size;
+        BYTE   buffer[MLDSA_PRIVATE_KEY_SEED_SIZE];
+    } t;
+    TPM2B b;
+} TPM2B_PRIVATE_KEY_MLDSA;
+#endif  // ALG_MLDSA
+
+#if ALG_MLKEM
+typedef UINT16 TPMI_MLKEM_PARMS;
+
+#  define TYPE_OF_TPMI_MLKEM_PARMS UINT16
+#  define TPM_MLKEM_PARMS_512      (TPMI_MLKEM_PARMS)(0x0001)
+#  define TPM_MLKEM_PARMS_768      (TPMI_MLKEM_PARMS)(0x0002)
+#  define TPM_MLKEM_PARMS_1024     (TPMI_MLKEM_PARMS)(0x0003)
+
+typedef union
+{
+    struct
+    {
+        UINT16 size;
+        BYTE   buffer[MAX_MLKEM_PUB_SIZE];
+    } t;
+    TPM2B b;
+} TPM2B_PUBLIC_KEY_MLKEM;
+
+typedef union
+{
+    struct
+    {
+        UINT16 size;
+        BYTE   buffer[MLKEM_PRIVATE_KEY_SEED_SIZE];
+    } t;
+    TPM2B b;
+} TPM2B_PRIVATE_KEY_MLKEM;
+#endif  // ALG_MLKEM
+
 typedef struct
 {  // (Part 2: Structures)
     TPMI_ALG_HASH        hash;
@@ -2243,9 +2354,6 @@ typedef TPMS_SIGNATURE_ECC TPMS_SIGNATURE_SM2;
 
 typedef union
 {  // (Part 2: Structures)
-#if ALG_HMAC
-    TPMT_HA hmac;
-#endif  // ALG_HMAC
 #if ALG_RSASSA
     TPMS_SIGNATURE_RSASSA rsassa;
 #endif  // ALG_RSASSA
@@ -2276,6 +2384,15 @@ typedef union
 #if ALG_XMSS
     TPMS_SIGNATURE_XMSS xmss;
 #endif  // ALG_XMSS
+#if ALG_MLDSA
+    TPM2B_SIGNATURE_MLDSA mldsa;
+#endif  // ALG_MLDSA
+#if ALG_HASH_MLDSA
+    TPMS_SIGNATURE_HASH_MLDSA hash_mldsa;
+#endif  // ALG_HASH_MLDSA
+#if ALG_HMAC
+    TPMT_HA hmac;
+#endif  // ALG_HMAC
 } TPMU_SIGNATURE;
 
 typedef struct
@@ -2285,6 +2402,39 @@ typedef struct
 } TPMT_SIGNATURE;
 
 typedef union
+{
+#if ALG_ECDAA
+    BYTE commitCount[sizeof(UINT16)];
+#endif  // ALG_ECDAA
+#if ALG_MLDSA || ALG_HASH_MLDSA
+    BYTE buffer[MLDSA_CTX_MAX_SIZE];
+#endif  // ALG_MLDSA || ALG_HASH_MLDSA
+#if !ALG_ECDAA && !ALG_MLDSA && !ALG_HASH_MLDSA
+    BYTE empty[1];
+#endif  // !ALG_ECDAA && !ALG_MLDSA && !ALG_HASH_MLDSA
+} TPMU_SIGNATURE_CTX;
+
+typedef union
+{
+    struct
+    {
+        UINT16 size;
+        BYTE   context[sizeof(TPMU_SIGNATURE_CTX)];
+    } t;
+    TPM2B b;
+} TPM2B_SIGNATURE_CTX;
+
+typedef union
+{
+    struct
+    {
+        UINT16 size;
+        BYTE   hint[MAX_SIGNATURE_HINT_SIZE];
+    } t;
+    TPM2B b;
+} TPM2B_SIGNATURE_HINT;
+
+typedef union
 {  // (Part 2: Structures)
 #if ALG_ECC
     BYTE ecc[sizeof(TPMS_ECC_POINT)];
@@ -2292,6 +2442,9 @@ typedef union
 #if ALG_RSA
     BYTE rsa[MAX_RSA_KEY_BYTES];
 #endif  // ALG_RSA
+#if ALG_MLKEM
+    BYTE mlkem[MAX_MLKEM_CT_SIZE];
+#endif  // ALG_MLKEM
 #if ALG_SYMCIPHER
     BYTE symmetric[sizeof(TPM2B_DIGEST)];
 #endif  // ALG_SYMCIPHER
@@ -2325,6 +2478,12 @@ typedef union
 #if ALG_ECC
     TPMS_ECC_POINT ecc;
 #endif  // ALG_ECC
+#if ALG_MLDSA || ALG_HASH_MLDSA
+    TPM2B_PUBLIC_KEY_MLDSA mldsa;
+#endif  // ALG_MLDSA || ALG_HASH_MLDSA
+#if ALG_MLKEM
+    TPM2B_PUBLIC_KEY_MLKEM mlkem;
+#endif  // ALG_MLKEM
     TPMS_DERIVE derive;
 } TPMU_PUBLIC_ID;
 
@@ -2349,6 +2508,28 @@ typedef struct
     TPMT_KDF_SCHEME     kdf;
 } TPMS_ECC_PARMS;
 
+#if ALG_MLDSA
+typedef struct
+{
+    TPMI_MLDSA_PARMS parameterSet;
+    TPMI_YES_NO      allowExternalMu;
+} TPMS_MLDSA_PARMS;
+
+typedef struct
+{
+    TPMI_MLDSA_PARMS parameterSet;
+    TPMI_ALG_HASH    hashAlg;
+} TPMS_HASH_MLDSA_PARMS;
+#endif  // ALG_MLDSA
+
+#if ALG_MLKEM
+typedef struct
+{
+    TPMT_SYM_DEF_OBJECT symmetric;
+    TPMI_MLKEM_PARMS    parameterSet;
+} TPMS_MLKEM_PARMS;
+#endif  // ALG_MLKEM
+
 typedef union
 {  // (Part 2: Structures)
 #if ALG_KEYEDHASH
@@ -2363,6 +2544,15 @@ typedef union
 #if ALG_ECC
     TPMS_ECC_PARMS eccDetail;
 #endif  // ALG_ECC
+#if ALG_MLDSA
+    TPMS_MLDSA_PARMS mldsaDetail;
+#endif  // ALG_MLDSA
+#if ALG_HASH_MLDSA
+    TPMS_HASH_MLDSA_PARMS hash_mldsaDetail;
+#endif  // ALG_HASH_MLDSA
+#if ALG_MLKEM
+    TPMS_MLKEM_PARMS mlkemDetail;
+#endif  // ALG_MLKEM
     ARCH_PADDING(pad, 20);	// libtpms added: m68k
 } TPMU_PUBLIC_PARMS;
 
@@ -2457,6 +2647,12 @@ typedef union
 #if ALG_SYMCIPHER
     TPM2B_SYM_KEY sym;
 #endif  // ALG_SYMCIPHER
+#if ALG_MLDSA || ALG_HASH_MLDSA
+    TPM2B_PRIVATE_KEY_MLDSA mldsa;
+#endif  // ALG_MLDSA || ALG_HASH_MLDSA
+#if ALG_MLKEM
+    TPM2B_PRIVATE_KEY_MLKEM mlkem;
+#endif  // ALG_MLKEM
     TPM2B_PRIVATE_VENDOR_SPECIFIC any;
 } TPMU_SENSITIVE_COMPOSITE;
 

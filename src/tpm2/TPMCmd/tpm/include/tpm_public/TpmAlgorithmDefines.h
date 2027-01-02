@@ -152,6 +152,104 @@
 #  define MAX_RSA_KEY_BYTES BITS_TO_BYTES(RSA_MAX_KEY_SIZE_BITS)
 #endif  // ALG_RSA
 
+// Below sizes are in bytes
+// ML-DSA seed side, not the expanded private key size
+#define MLDSA_PRIVATE_KEY_SEED_SIZE 32
+// Size of the ML-DSA message representative (mu) defined by FIPS 204
+#define MLDSA_MU_SIZE               64
+#define MLDSA_44_PUB_SIZE           1312
+#define MLDSA_44_SIG_SIZE           2420
+#define MLDSA_65_PUB_SIZE           1952
+#define MLDSA_65_SIG_SIZE           3309
+#define MLDSA_87_PUB_SIZE           2592
+#define MLDSA_87_SIG_SIZE           4627
+#define MLDSA_CTX_MAX_SIZE          255
+
+#if ALG_MLDSA
+#  if MLDSA_87
+#    define MAX_MLDSA_PUB_SIZE MLDSA_87_PUB_SIZE
+#    define MAX_MLDSA_SIG_SIZE MLDSA_87_SIG_SIZE
+#  elif MLDSA_65
+#    define MAX_MLDSA_PUB_SIZE MLDSA_65_PUB_SIZE
+#    define MAX_MLDSA_SIG_SIZE MLDSA_65_SIG_SIZE
+#  elif MLDSA_44
+#    define MAX_MLDSA_PUB_SIZE MLDSA_44_PUB_SIZE
+#    define MAX_MLDSA_SIG_SIZE MLDSA_44_SIG_SIZE
+#  else
+#    error ML-DSA Enabled, but no ML-DSA parameter sets enabled.
+#  endif
+#endif  // ALG_MLDSA
+
+// Below sizes are in bytes
+// ML-KEM seed side, not the expanded private key size
+#define MLKEM_PRIVATE_KEY_SEED_SIZE 64
+#define MLKEM_SHARED_SECRET_SIZE    32
+// Encapsulation Key size
+#define MLKEM_512_PUB_SIZE 800
+// Ciphertext
+#define MLKEM_512_CT_SIZE   768
+#define MLKEM_768_PUB_SIZE  1184
+#define MLKEM_768_CT_SIZE   1088
+#define MLKEM_1024_PUB_SIZE 1568
+#define MLKEM_1024_CT_SIZE  1568
+
+#if ALG_MLKEM
+#  define MAX_MLKEM_SHARED_SECRET_SIZE MLKEM_SHARED_SECRET_SIZE
+#  if MLKEM_1024
+#    define MAX_MLKEM_PUB_SIZE MLKEM_1024_PUB_SIZE
+#    define MAX_MLKEM_CT_SIZE  MLKEM_1024_CT_SIZE
+#  elif MLKEM_768
+#    define MAX_MLKEM_PUB_SIZE MLKEM_768_PUB_SIZE
+#    define MAX_MLKEM_CT_SIZE  MLKEM_768_CT_SIZE
+#  elif MLKEM_512
+#    define MAX_MLKEM_PUB_SIZE MLKEM_512_PUB_SIZE
+#    define MAX_MLKEM_CT_SIZE  MLKEM_512_CT_SIZE
+#  else
+#    error ML-KEM Enabled, but no ML-KEM parameter sets enabled.
+#  endif
+#endif  // ALG_MLKEM
+
+#if ALG_ECC
+// For ECDH KEMs, the secret size is no greater than the key size.
+#  define MAX_ECC_SHARED_SECRET_SIZE MAX_ECC_KEY_BYTES
+#else
+#  define MAX_ECC_SHARED_SECRET_SIZE 1
+#endif
+
+#if ALG_ECC && ALG_MLKEM
+#  define MAX_SHARED_SECRET_SIZE \
+      MAX(MAX_ECC_SHARED_SECRET_SIZE, MAX_MLKEM_SHARED_SECRET_SIZE)
+#elif ALG_MLKEM
+#  define MAX_SHARED_SECRET_SIZE MAX_MLKEM_SHARED_SECRET_SIZE
+#elif ALG_ECC
+#  define MAX_SHARED_SECRET_SIZE MAX_ECC_SHARED_SECRET_SIZE
+#else
+#  define MAX_SHARED_SECRET_SIZE 1
+#endif
+
+#if ALG_EDDSA
+#  define MAX_SIGNATURE_HINT_SIZE MAX_ECC_KEY_BYTES
+#else
+#  define MAX_SIGNATURE_HINT_SIZE 1
+#endif
+
+// 185TODO: Incorporate DAA context size into the calculation of MAX_SIG_CTX_SIZE.
+#if ALG_MLDSA
+#  define MAX_SIG_CTX_SIZE MLDSA_CTX_MAX_SIZE
+#else
+#  define MAX_SIG_CTX_SIZE 0
+#endif
+
+// 185TODO: When adding DHKEM, incorporate it into the calculation of MAX_KEM_CT_SIZE.
+#if ALG_MLKEM
+#  define MAX_KEM_CT_SIZE MAX_MLKEM_CT_SIZE
+#else
+#  define MAX_KEM_CT_SIZE 0
+#endif
+
+// 185TODO: When adding EdDSA, incorporate it into the calculation of MAX_SIG_HINT_SIZE.
+#define MAX_SIG_HINT_SIZE 0
+
 // Table "Defines for AES Symmetric Cipher Algorithm Constants" (TCG Algorithm Registry)
 #define AES_KEY_SIZES_BITS (AES_128 * 128), (AES_192 * 192), (AES_256 * 256)
 #define AES_MAX_KEY_SIZE_BITS \
