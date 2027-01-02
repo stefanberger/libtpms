@@ -12,11 +12,11 @@
 //      TPM_RC_MODE             'sequenceHandle' does not reference a hash or HMAC
 //                              sequence object
 TPM_RC
-TPM2_SequenceUpdate(SequenceUpdate_In* in,    // IN: input parameter list
+TPM2_SequenceUpdate(SequenceUpdate_In*  in,   // IN: input parameter list
                     SequenceUpdate_Out* out)  // OUT: Empty
 {
-    OBJECT*      object;
-    HASH_OBJECT* hashObject;
+    OBJECT*          object;
+    SEQUENCE_OBJECT* sequenceObject;
 
     // Out parameter is not referenced in command action
     NOT_REFERENCED(out);
@@ -24,8 +24,8 @@ TPM2_SequenceUpdate(SequenceUpdate_In* in,    // IN: input parameter list
     // Input Validation
 
     // Get sequence object pointer
-    object     = HandleToObject(in->sequenceHandle);
-    hashObject = (HASH_OBJECT*)object;
+    object         = HandleToObject(in->sequenceHandle);
+    sequenceObject = (SEQUENCE_OBJECT*)object;
 
     // Check that referenced object is a sequence object.
     if(!ObjectIsSequence(object))
@@ -41,35 +41,35 @@ TPM2_SequenceUpdate(SequenceUpdate_In* in,    // IN: input parameter list
         for(i = 0; i < HASH_COUNT; i++)
         {
             // Update sequence object
-            CryptoCommon_DigestUpdate2B(&hashObject->state.hashState[i],
+            CryptoCommon_DigestUpdate2B(&sequenceObject->state.hashState[i],
                                         &in->buffer.b);
         }
     }
     else
     {
         // Update hash/HMAC sequence object
-        if(hashObject->attributes.hashSeq == SET)
+        if(sequenceObject->attributes.hashSeq == SET)
         {
             // Is this the first block of the sequence
-            if(hashObject->attributes.firstBlock == CLEAR)
+            if(sequenceObject->attributes.firstBlock == CLEAR)
             {
                 // If so, indicate that first block was received
-                hashObject->attributes.firstBlock = SET;
+                sequenceObject->attributes.firstBlock = SET;
 
                 // Check the first block to see if the first block can contain
                 // the TPM_GENERATED_VALUE.  If it does, it is not safe for
                 // a ticket.
                 if(CryptoCommon_TicketIsSafe(&in->buffer.b))
-                    hashObject->attributes.ticketSafe = SET;
+                    sequenceObject->attributes.ticketSafe = SET;
             }
             // Update sequence object hash/HMAC stack
-            CryptoCommon_DigestUpdate2B(&hashObject->state.hashState[0],
+            CryptoCommon_DigestUpdate2B(&sequenceObject->state.hashState[0],
                                         &in->buffer.b);
         }
         else if(object->attributes.hmacSeq == SET)
         {
             // Update sequence object HMAC stack
-            CryptoCommon_DigestUpdate2B(&hashObject->state.hmacState.hashState,
+            CryptoCommon_DigestUpdate2B(&sequenceObject->state.hmacState.hashState,
                                         &in->buffer.b);
         }
     }

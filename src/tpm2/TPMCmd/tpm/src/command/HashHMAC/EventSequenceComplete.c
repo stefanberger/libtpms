@@ -17,16 +17,16 @@ TPM2_EventSequenceComplete(
     EventSequenceComplete_Out* out  // OUT: output parameter list
 )
 {
-    HASH_OBJECT* hashObject;
-    UINT32       i;
-    TPM_ALG_ID   hashAlg;
+    SEQUENCE_OBJECT* sequenceObject;
+    UINT32           i;
+    TPM_ALG_ID       hashAlg;
     // Input validation
     // get the event sequence object pointer
-    hashObject = (HASH_OBJECT*)HandleToObject(in->sequenceHandle);
-    pAssert_RC(hashObject != NULL);
+    sequenceObject = (SEQUENCE_OBJECT*)HandleToObject(in->sequenceHandle);
+    pAssert_RC(sequenceObject != NULL);
 
     // input handle must reference an event sequence object
-    if(hashObject->attributes.eventSeq != SET)
+    if(sequenceObject->attributes.eventSeq != SET)
         return TPM_RCS_MODE + RC_EventSequenceComplete_sequenceHandle;
 
     // see if a PCR extend is requested in call
@@ -55,10 +55,11 @@ TPM2_EventSequenceComplete(
     {
         hashAlg = CryptoHash_GetAlgByIndex(i);
         // Update last piece of data
-        CryptoCommon_DigestUpdate2B(&hashObject->state.hashState[i], &in->buffer.b);
+        CryptoCommon_DigestUpdate2B(&sequenceObject->state.hashState[i],
+                                    &in->buffer.b);
         // Complete hash
         out->results.digests[out->results.count].hashAlg = hashAlg;
-        CryptoHash_HashEnd(&hashObject->state.hashState[i],
+        CryptoHash_HashEnd(&sequenceObject->state.hashState[i],
                            CryptoCommon_HashGetDigestSize(hashAlg),
                            (BYTE*)&out->results.digests[out->results.count].digest);
         // Extend PCR
@@ -71,7 +72,7 @@ TPM2_EventSequenceComplete(
     }
     // Internal Data Update
     // mark sequence object as evict so it will be flushed on the way out
-    hashObject->attributes.evict = SET;
+    sequenceObject->attributes.evict = SET;
 
     return TPM_RC_SUCCESS;
 }

@@ -219,7 +219,7 @@ typedef struct OBJECT
     UINT8               _pad[3];
 } OBJECT;
 
-//*** HASH_OBJECT Structure
+//*** SEQUENCE_OBJECT Structure
 // This structure holds a hash sequence object or an event sequence object.
 //
 // The first four components of this structure are manually set to be the same as
@@ -227,8 +227,7 @@ typedef struct OBJECT
 // from being inadvertently misused as sequence objects occupy the same memory as
 // a regular object. A debug check is present to make sure that the offsets are
 // what they are supposed to be.
-// NOTE: In a future version, this will probably be renamed as SEQUENCE_OBJECT
-typedef struct HASH_OBJECT
+typedef struct SEQUENCE_OBJECT
 {
     OBJECT_ATTRIBUTES attributes;        // The attributes of the HASH object
     TPMI_ALG_PUBLIC   type;              // algorithm
@@ -242,17 +241,17 @@ typedef struct HASH_OBJECT
         HASH_STATE hashState[HASH_COUNT];
         HMAC_STATE hmacState;
     } state;
-} HASH_OBJECT;
+} SEQUENCE_OBJECT;
 
-typedef BYTE HASH_OBJECT_BUFFER[sizeof(HASH_OBJECT)];
+typedef BYTE SEQUENCE_OBJECT_BUFFER[sizeof(SEQUENCE_OBJECT)];
 
 //*** ANY_OBJECT
 // This is the union for holding either a sequence object or a regular object
 // for ContextSave and ContextLoad.
 typedef union ANY_OBJECT
 {
-    OBJECT      entity;
-    HASH_OBJECT hash;
+    OBJECT          entity;
+    SEQUENCE_OBJECT sequence;
 } ANY_OBJECT;
 
 typedef BYTE ANY_OBJECT_BUFFER[sizeof(ANY_OBJECT)];

@@ -226,7 +226,7 @@ EntityGetAuthValue(TPMI_DH_ENTITY handle,  // IN: handle of entity
                 // special handling if this is a sequence object
                 if(ObjectIsSequence(object))
                 {
-                    pAuth = &((HASH_OBJECT*)object)->auth;
+                    pAuth = &((SEQUENCE_OBJECT*)object)->auth;
                 }
                 else
                 {

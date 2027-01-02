@@ -2678,11 +2678,11 @@ HMAC_STATE_Unmarshal(HMAC_STATE *data, BYTE **buffer, INT32 *size)
     return rc;
 }
 
-#define HASH_OBJECT_MAGIC 0xb874fe38
-#define HASH_OBJECT_VERSION 3
+#define SEQUENCE_OBJECT_MAGIC 0xb874fe38
+#define SEQUENCE_OBJECT_VERSION 3
 
 static TPM_RC
-HASH_OBJECT_Marshal(HASH_OBJECT *data, BYTE **buffer, INT32 *size)
+SEQUENCE_OBJECT_Marshal(SEQUENCE_OBJECT *data, BYTE **buffer, INT32 *size)
 {
     UINT16 written;
     size_t i;
@@ -2690,7 +2690,7 @@ HASH_OBJECT_Marshal(HASH_OBJECT *data, BYTE **buffer, INT32 *size)
     BLOCK_SKIP_INIT;
 
     written = NV_HEADER_Marshal(buffer, size,
-                                HASH_OBJECT_VERSION, HASH_OBJECT_MAGIC, 1);
+                                SEQUENCE_OBJECT_VERSION, SEQUENCE_OBJECT_MAGIC, 1);
     written += TPMI_ALG_PUBLIC_Marshal(&data->type, buffer, size);
     written += TPMI_ALG_HASH_Marshal(&data->nameAlg, buffer, size);
     written += TPMA_OBJECT_Marshal(&data->objectAttributes, buffer, size);
@@ -2718,7 +2718,7 @@ HASH_OBJECT_Marshal(HASH_OBJECT *data, BYTE **buffer, INT32 *size)
 }
 
 static TPM_RC
-HASH_OBJECT_Unmarshal(HASH_OBJECT *data, BYTE **buffer, INT32 *size)
+SEQUENCE_OBJECT_Unmarshal(SEQUENCE_OBJECT *data, BYTE **buffer, INT32 *size)
 {
     TPM_RC rc = TPM_RC_SUCCESS;
     size_t i;
@@ -2727,7 +2727,7 @@ HASH_OBJECT_Unmarshal(HASH_OBJECT *data, BYTE **buffer, INT32 *size)
 
     if (rc == TPM_RC_SUCCESS) {
         rc = NV_HEADER_Unmarshal(&hdr, buffer, size,
-                                 HASH_OBJECT_VERSION, HASH_OBJECT_MAGIC);
+                                 SEQUENCE_OBJECT_VERSION, SEQUENCE_OBJECT_MAGIC);
     }
     if (rc == TPM_RC_SUCCESS) {
         rc = TPMI_ALG_PUBLIC_Unmarshal(&data->type, buffer, size);
@@ -2752,7 +2752,7 @@ HASH_OBJECT_Unmarshal(HASH_OBJECT *data, BYTE **buffer, INT32 *size)
             }
             if (rc == TPM_RC_SUCCESS) {
                 if (array_size != ARRAYSIZE(data->state.hashState)) {
-                    TPMLIB_LogTPM2Error("HASH_OBJECT: Bad array size for state.hashState; "
+                    TPMLIB_LogTPM2Error("SEQUENCE_OBJECT: Bad array size for state.hashState; "
                                         "expected %zu, got %u\n",
                                         ARRAYSIZE(data->state.hashState),
                                         array_size);
@@ -2772,7 +2772,7 @@ HASH_OBJECT_Unmarshal(HASH_OBJECT *data, BYTE **buffer, INT32 *size)
        this allows us to downgrade state */
     if (rc == TPM_RC_SUCCESS && hdr.version >= 2) {
         BLOCK_SKIP_READ(skip_future_versions, FALSE, buffer, size,
-                        "HASH_OBJECT", "version 3 or later");
+                        "SEQUENCE_OBJECT", "version 3 or later");
         /* future versions nest-append here */
     }
 
@@ -3014,7 +3014,7 @@ ANY_OBJECT_Marshal(OBJECT *data, BYTE **buffer, INT32 *size,
     /* the slot must be occupied, otherwise the rest may not be initialized */
     if (data->attributes.occupied) {
         if (ObjectIsSequence(data))
-            written += HASH_OBJECT_Marshal((HASH_OBJECT *)data, buffer, size);
+            written += SEQUENCE_OBJECT_Marshal((SEQUENCE_OBJECT *)data, buffer, size);
         else
             written += OBJECT_Marshal(data, buffer, size, RuntimeProfile);
     }
@@ -3047,7 +3047,7 @@ ANY_OBJECT_Unmarshal(OBJECT *data, BYTE **buffer, INT32 *size, BOOL verbose)
 
     if (rc == TPM_RC_SUCCESS && data->attributes.occupied) {
         if (ObjectIsSequence(data))
-            rc = HASH_OBJECT_Unmarshal((HASH_OBJECT *)data, buffer, size);
+            rc = SEQUENCE_OBJECT_Unmarshal((SEQUENCE_OBJECT *)data, buffer, size);
         else
             rc = OBJECT_Unmarshal(data, buffer, size);
 

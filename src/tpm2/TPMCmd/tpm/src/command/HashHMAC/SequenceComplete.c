@@ -16,36 +16,37 @@ TPM2_SequenceComplete(SequenceComplete_In*  in,  // IN: input parameter list
                       SequenceComplete_Out* out  // OUT: output parameter list
 )
 {
-    HASH_OBJECT* hashObject;
+    SEQUENCE_OBJECT* sequenceObject;
     // Input validation
     // Get hash object pointer
-    hashObject = (HASH_OBJECT*)HandleToObject(in->sequenceHandle);
-    pAssert_RC(hashObject != NULL);
+    sequenceObject = (SEQUENCE_OBJECT*)HandleToObject(in->sequenceHandle);
+    pAssert_RC(sequenceObject != NULL);
 
     // input handle must be a hash or HMAC sequence object.
-    if(hashObject->attributes.hashSeq == CLEAR
-       && hashObject->attributes.hmacSeq == CLEAR)
+    if(sequenceObject->attributes.hashSeq == CLEAR
+       && sequenceObject->attributes.hmacSeq == CLEAR)
         return TPM_RCS_MODE + RC_SequenceComplete_sequenceHandle;
     // Command Output
-    if(hashObject->attributes.hashSeq == SET)  // sequence object for hash
+    if(sequenceObject->attributes.hashSeq == SET)  // sequence object for hash
     {
         // Get the hash algorithm before the algorithm is lost in TpmHash_HashEnd
-        TPM_ALG_ID hashAlg = hashObject->state.hashState[0].hashAlg;
+        TPM_ALG_ID hashAlg = sequenceObject->state.hashState[0].hashAlg;
 
         // Update last piece of the data
-        CryptoCommon_DigestUpdate2B(&hashObject->state.hashState[0], &in->buffer.b);
+        CryptoCommon_DigestUpdate2B(&sequenceObject->state.hashState[0],
+                                    &in->buffer.b);
 
         // Complete hash
-        out->result.t.size = CryptoHash_HashEnd(&hashObject->state.hashState[0],
+        out->result.t.size = CryptoHash_HashEnd(&sequenceObject->state.hashState[0],
                                                 sizeof(out->result.t.buffer),
                                                 out->result.t.buffer);
         // Check if the first block of the sequence has been received
-        if(hashObject->attributes.firstBlock == CLEAR)
+        if(sequenceObject->attributes.firstBlock == CLEAR)
         {
             // If not, then this is the first block so see if it is 'safe'
             // to sign.
             if(CryptoCommon_TicketIsSafe(&in->buffer.b))
-                hashObject->attributes.ticketSafe = SET;
+                sequenceObject->attributes.ticketSafe = SET;
         }
         // Output ticket
         out->validation.tag       = TPM_ST_HASHCHECK;
@@ -56,7 +57,7 @@ TPM2_SequenceComplete(SequenceComplete_In*  in,  // IN: input parameter list
             // Ticket is not required
             out->validation.digest.t.size = 0;
         }
-        else if(hashObject->attributes.ticketSafe == CLEAR)
+        else if(sequenceObject->attributes.ticketSafe == CLEAR)
         {
             // Ticket is not safe to generate
             out->validation.hierarchy     = TPM_RH_NULL;
@@ -75,16 +76,16 @@ TPM2_SequenceComplete(SequenceComplete_In*  in,  // IN: input parameter list
     else
     {
         //   Update last piece of data
-        CryptoCommon_DigestUpdate2B(&hashObject->state.hmacState.hashState,
+        CryptoCommon_DigestUpdate2B(&sequenceObject->state.hmacState.hashState,
                                     &in->buffer.b);
 #  if !SMAC_IMPLEMENTED
         // Complete HMAC
-        out->result.t.size = CryptoHash_HmacEnd(&(hashObject->state.hmacState),
+        out->result.t.size = CryptoHash_HmacEnd(&(sequenceObject->state.hmacState),
                                                 sizeof(out->result.t.buffer),
                                                 out->result.t.buffer);
 #  else
         // Complete the MAC
-        out->result.t.size = CryptoHash_MacEnd(&hashObject->state.hmacState,
+        out->result.t.size = CryptoHash_MacEnd(&sequenceObject->state.hmacState,
                                                sizeof(out->result.t.buffer),
                                                out->result.t.buffer);
 #  endif
@@ -95,7 +96,7 @@ TPM2_SequenceComplete(SequenceComplete_In*  in,  // IN: input parameter list
     }
     // Internal Data Update
     // mark sequence object as evict so it will be flushed on the way out
-    hashObject->attributes.evict = SET;
+    sequenceObject->attributes.evict = SET;
 
     return TPM_RC_SUCCESS;
 }
