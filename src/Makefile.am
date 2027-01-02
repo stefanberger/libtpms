@@ -236,6 +236,7 @@ libtpms_tpm2_la_SOURCES = \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/ExpDCache.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/Helpers.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/OsslHash.c \
+	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/OsslMlkem.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/OsslSupport.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/Ossl/OsslDesSupport.c \
 	tpm2/TPMCmd/tpm/cryptolibs/implementations/RandRef/CryptRand.c \
@@ -482,6 +483,7 @@ noinst_HEADERS += \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoHash_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoKdf_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoMath_Interface.h \
+	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoMlkem_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoRsa_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoRand_Interface.h \
 	tpm2/TPMCmd/tpm/cryptolibs/interfaces/CryptoSym_Interface.h \
