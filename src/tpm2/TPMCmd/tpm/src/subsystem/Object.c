@@ -617,13 +617,14 @@ OBJECT* ObjectContextLoad(
     // Try to allocate a slot for new object
     if(newObject != NULL)
     {
-        // Copy the first part of the object
-        MemoryCopy(newObject, object, offsetof(HASH_OBJECT, state));
+        // The attributes are the first member of both OBJECT and SEQUENCE_OBJECT,
+        // so they can be read before it is known which one was saved.
+        MemoryCopy(newObject, object, sizeof(OBJECT_ATTRIBUTES));
         // See if this is a sequence object
         if(ObjectIsSequence(newObject))
         {
-            // If this is a sequence object, import the data
-            SequenceDataImport((HASH_OBJECT*)newObject, (HASH_OBJECT_BUFFER*)object);
+            // Sequence objects are stored in exported form at rest, so copy directly.
+            MemoryCopy(newObject, object, sizeof(SEQUENCE_OBJECT));
         }
         else
         {
